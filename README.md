@@ -10,7 +10,12 @@ The project is structured as a monorepo with a decoupled frontend and backend, o
 - **Backend**: FastAPI (Python) using `uv` for high-performance dependency management.
 - **Database**: PostgreSQL with `pgvector` support for future AI-driven features.
 
-## 🛠 Quick Start
+## ✅ Validation
+
+Before pushing changes to GitHub, you can verify both Frontend and Backend with a single command:
+```bash
+pnpm validate
+```
 
 To get the entire stack running locally, ensure you have **Docker** and **Docker Compose** installed.
 

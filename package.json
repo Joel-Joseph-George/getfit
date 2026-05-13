@@ -1,0 +1,8 @@
+{
+  "name": "getfit",
+  "private": true,
+  "scripts": {
+    "validate": "./scripts/validate.sh",
+    "lint": "npm run validate"
+  }
+}

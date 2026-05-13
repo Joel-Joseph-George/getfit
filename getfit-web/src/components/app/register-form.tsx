@@ -19,7 +19,7 @@ import { useToast } from "@/hooks/use-toast"
 import { register as registerApi } from "@/api/auth"
 
 const formSchema = z.object({
-  full_name: z.string().min(2, "Name must be at least 2 characters"),
+  name: z.string().min(2, "Name must be at least 2 characters"),
   email: z.string().email("Invalid email address"),
   password: z.string().min(6, "Password must be at least 6 characters"),
   confirm_password: z.string(),
@@ -36,7 +36,7 @@ export function RegisterForm() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      full_name: "",
+      name: "",
       email: "",
       password: "",
       confirm_password: "",
@@ -46,7 +46,7 @@ export function RegisterForm() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true)
     try {
-      await registerApi(values.full_name, values.email, values.password)
+      await registerApi(values.name, values.email, values.password)
       
       toast({
         title: "Account created!",
@@ -73,12 +73,12 @@ export function RegisterForm() {
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         <FormField
           control={form.control}
-          name="full_name"
+          name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Full Name</FormLabel>
+              <FormLabel className="text-slate-200">Full Name</FormLabel>
               <FormControl>
-                <Input placeholder="Joel Joseph George" {...field} />
+                <Input placeholder="Joel Joseph George" className="glass-input" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -89,9 +89,9 @@ export function RegisterForm() {
           name="email"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Email</FormLabel>
+              <FormLabel className="text-slate-200">Email</FormLabel>
               <FormControl>
-                <Input placeholder="name@example.com" {...field} />
+                <Input placeholder="name@example.com" className="glass-input" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -102,9 +102,9 @@ export function RegisterForm() {
           name="password"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Password</FormLabel>
+              <FormLabel className="text-slate-200">Password</FormLabel>
               <FormControl>
-                <PasswordInput placeholder="••••••••" {...field} />
+                <PasswordInput placeholder="••••••••" className="glass-input" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -115,9 +115,9 @@ export function RegisterForm() {
           name="confirm_password"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Confirm Password</FormLabel>
+              <FormLabel className="text-slate-200">Confirm Password</FormLabel>
               <FormControl>
-                <PasswordInput placeholder="••••••••" {...field} />
+                <PasswordInput placeholder="••••••••" className="glass-input" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
