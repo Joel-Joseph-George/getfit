@@ -17,11 +17,11 @@ services:
 
   backend:
     build: ./getfit-server
+    command: uv run uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
     environment:
       DATABASE_URL: ${DATABASE_URL:-postgresql://getfit:getfit_password@db:5432/getfit}
       SECRET_KEY: ${SECRET_KEY}
       DEBUG: "True"
-      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3001,http://localhost:5173,http://localhost:3000}
     depends_on:
       db:
         condition: service_healthy
