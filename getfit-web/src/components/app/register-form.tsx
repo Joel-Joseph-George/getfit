@@ -1,10 +1,9 @@
-import { useState } from "react"
+import * as React from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
-import { useNavigate, Link } from "@tanstack/react-router"
-import apiClient from "@/api/client"
-
+import { AxiosError } from "axios"
+import { useNavigate } from "@tanstack/react-router"
 import { Button } from "@/components/ui/button"
 import {
   Form,
@@ -16,56 +15,53 @@ import {
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { PasswordInput } from "@/components/ui/password-input"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { useToast } from "@/hooks/use-toast"
+import { register as registerApi } from "@/api/auth"
 
-const registerSchema = z.object({
+const formSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
   email: z.string().email("Invalid email address"),
   password: z.string().min(6, "Password must be at least 6 characters"),
-  confirmPassword: z.string(),
-}).refine((data) => data.password === data.confirmPassword, {
+  confirm_password: z.string(),
+}).refine((data) => data.password === data.confirm_password, {
   message: "Passwords don't match",
-  path: ["confirmPassword"],
+  path: ["confirm_password"],
 })
 
-type RegisterFormValues = z.infer<typeof registerSchema>
-
 export function RegisterForm() {
-  const [isLoading, setIsLoading] = useState(false)
+  const [isLoading, setIsLoading] = React.useState(false)
   const navigate = useNavigate()
   const { toast } = useToast()
 
-  const form = useForm<RegisterFormValues>({
-    resolver: zodResolver(registerSchema),
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
     defaultValues: {
       name: "",
       email: "",
       password: "",
-      confirmPassword: "",
+      confirm_password: "",
     },
   })
 
-  async function onSubmit(values: RegisterFormValues) {
+  async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true)
     try {
-      await apiClient.post("/auth/register", {
-        name: values.name,
-        email: values.email,
-        password: values.password,
-      })
-
+      await registerApi(values.name, values.email, values.password)
+      
       toast({
-        title: "Account created",
-        description: "You can now log in with your credentials.",
+        title: "Account created!",
+        description: "You can now login with your credentials.",
       })
 
       navigate({ to: "/login" })
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const message = error instanceof AxiosError 
+        ? error.response?.data?.detail 
+        : "Something went wrong. Please try again."
       toast({
         variant: "destructive",
         title: "Registration failed",
-        description: error.response?.data?.detail || "Something went wrong. Please try again.",
+        description: message,
       })
     } finally {
       setIsLoading(false)
@@ -73,82 +69,64 @@ export function RegisterForm() {
   }
 
   return (
-    <Card className="w-full max-w-md border-none shadow-lg bg-white/80 backdrop-blur-sm">
-      <CardHeader className="space-y-1">
-        <CardTitle className="text-3xl font-bold tracking-tight text-center">Create an account</CardTitle>
-        <CardDescription className="text-center">
-          Enter your details below to get started with GetFit
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Full Name</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Joel George" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Email</FormLabel>
-                  <FormControl>
-                    <Input placeholder="name@example.com" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="password"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Password</FormLabel>
-                  <FormControl>
-                    <PasswordInput placeholder="••••••••" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="confirmPassword"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Confirm Password</FormLabel>
-                  <FormControl>
-                    <PasswordInput placeholder="••••••••" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <Button type="submit" className="w-full h-11 text-lg font-semibold mt-6" disabled={isLoading}>
-              {isLoading ? "Creating account..." : "Register"}
-            </Button>
-          </form>
-        </Form>
-      </CardContent>
-      <CardFooter className="flex flex-col gap-4">
-        <div className="text-sm text-center text-muted-foreground">
-          Already have an account?{" "}
-          <Link to="/login" className="text-primary font-semibold hover:underline">
-            Login
-          </Link>
-        </div>
-      </CardFooter>
-    </Card>
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        <FormField
+          control={form.control}
+          name="name"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel className="text-slate-200">Full Name</FormLabel>
+              <FormControl>
+                <Input placeholder="Joel Joseph George" className="glass-input" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="email"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel className="text-slate-200">Email</FormLabel>
+              <FormControl>
+                <Input placeholder="name@example.com" className="glass-input" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="password"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel className="text-slate-200">Password</FormLabel>
+              <FormControl>
+                <PasswordInput placeholder="••••••••" className="glass-input" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="confirm_password"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel className="text-slate-200">Confirm Password</FormLabel>
+              <FormControl>
+                <PasswordInput placeholder="••••••••" className="glass-input" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <Button type="submit" className="w-full" disabled={isLoading}>
+          {isLoading ? "Creating account..." : "Register"}
+        </Button>
+      </form>
+    </Form>
   )
 }

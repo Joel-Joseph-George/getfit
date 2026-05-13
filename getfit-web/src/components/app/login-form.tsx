@@ -1,11 +1,10 @@
-import { useState } from "react"
+import * as React from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
-import { useNavigate, Link } from "@tanstack/react-router"
-import { useAuthStore } from "@/store/auth"
-import apiClient from "@/api/client"
-
+import { AxiosError } from "axios"
+import { useNavigate } from "@tanstack/react-router"
+import { useAuthStore } from "@/store/authStore"
 import { Button } from "@/components/ui/button"
 import {
   Form,
@@ -17,65 +16,48 @@ import {
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { PasswordInput } from "@/components/ui/password-input"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { useToast } from "@/hooks/use-toast"
+import { login as loginApi } from "@/api/auth"
 
-const loginSchema = z.object({
+const formSchema = z.object({
   email: z.string().email("Invalid email address"),
   password: z.string().min(6, "Password must be at least 6 characters"),
 })
 
-type LoginFormValues = z.infer<typeof loginSchema>
-
 export function LoginForm() {
-  const [isLoading, setIsLoading] = useState(false)
+  const [isLoading, setIsLoading] = React.useState(false)
+  const { login } = useAuthStore()
   const navigate = useNavigate()
-  const { setAuth } = useAuthStore()
   const { toast } = useToast()
 
-  const form = useForm<LoginFormValues>({
-    resolver: zodResolver(loginSchema),
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
     defaultValues: {
       email: "",
       password: "",
     },
   })
 
-  async function onSubmit(values: LoginFormValues) {
+  async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true)
     try {
-      const formData = new FormData()
-      formData.append("username", values.email)
-      formData.append("password", values.password)
-
-      const response = await apiClient.post("/auth/token", formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      })
-
-      const { access_token } = response.data
-      
-      // Fetch user info
-      const userResponse = await apiClient.get("/users/me", {
-        headers: {
-          Authorization: `Bearer ${access_token}`,
-        },
-      })
-
-      setAuth(userResponse.data, access_token)
+      const response = await loginApi(values.email, values.password)
+      login(response.user, response.access_token)
       
       toast({
-        title: "Login successful",
-        description: `Welcome back, ${userResponse.data.name}!`,
+        title: "Welcome back!",
+        description: "You have successfully logged in.",
       })
 
       navigate({ to: "/" })
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const message = error instanceof AxiosError 
+        ? error.response?.data?.detail 
+        : "Invalid email or password"
       toast({
         variant: "destructive",
         title: "Login failed",
-        description: error.response?.data?.detail || "Invalid email or password",
+        description: message,
       })
     } finally {
       setIsLoading(false)
@@ -83,56 +65,38 @@ export function LoginForm() {
   }
 
   return (
-    <Card className="w-full max-w-md border-none shadow-lg bg-white/80 backdrop-blur-sm">
-      <CardHeader className="space-y-1">
-        <CardTitle className="text-3xl font-bold tracking-tight text-center">Login</CardTitle>
-        <CardDescription className="text-center">
-          Enter your email and password to access your account
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Email</FormLabel>
-                  <FormControl>
-                    <Input placeholder="name@example.com" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="password"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Password</FormLabel>
-                  <FormControl>
-                    <PasswordInput placeholder="••••••••" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <Button type="submit" className="w-full h-11 text-lg font-semibold mt-6" disabled={isLoading}>
-              {isLoading ? "Logging in..." : "Login"}
-            </Button>
-          </form>
-        </Form>
-      </CardContent>
-      <CardFooter className="flex flex-col gap-4">
-        <div className="text-sm text-center text-muted-foreground">
-          Don't have an account?{" "}
-          <Link to="/register" className="text-primary font-semibold hover:underline">
-            Sign up
-          </Link>
-        </div>
-      </CardFooter>
-    </Card>
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        <FormField
+          control={form.control}
+          name="email"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel className="text-slate-200">Email</FormLabel>
+              <FormControl>
+                <Input placeholder="name@example.com" className="glass-input" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="password"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel className="text-slate-200">Password</FormLabel>
+              <FormControl>
+                <PasswordInput placeholder="••••••••" className="glass-input" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <Button type="submit" className="w-full" disabled={isLoading}>
+          {isLoading ? "Logging in..." : "Login"}
+        </Button>
+      </form>
+    </Form>
   )
 }
