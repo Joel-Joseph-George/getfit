@@ -1,0 +1,49 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-getfit}
+      POSTGRES_USER: ${POSTGRES_USER:-getfit}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-getfit_password}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5438:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-getfit} -d ${POSTGRES_DB:-getfit}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./getfit-server
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql://getfit:getfit_password@db:5432/getfit}
+      SECRET_KEY: ${SECRET_KEY}
+      DEBUG: "True"
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3001,http://localhost:5173,http://localhost:3000}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3000:8000"
+    volumes:
+      - ./getfit-server:/app
+
+  frontend:
+    build: 
+      context: ./getfit-web
+      dockerfile: Dockerfile.dev
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./getfit-web:/app
+      - /app/node_modules
+    environment:
+      - VITE_API_URL=http://localhost:3000/api/v1
+      - CI=true
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
