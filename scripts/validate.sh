@@ -1,12 +1,13 @@
 #!/bin/bash
 set -e
 
-echo "🔍 Validating Frontend..."
-cd getfit-web && pnpm lint
-cd ..
+# This script runs the same checks as the CI/CD pipeline using Docker containers.
+# Ensure your containers are running (docker compose up) before running this.
 
-echo "🔍 Validating Backend..."
-cd getfit-server && uv run ruff check .
-cd ..
+echo "🔍 Validating Frontend (ESLint)..."
+docker exec getfit-frontend-1 pnpm lint || { echo "❌ Frontend lint failed"; exit 1; }
 
-echo "✅ All validations passed!"
+echo "🔍 Validating Backend (Ruff)..."
+docker exec getfit-backend-1 uv run ruff check . || { echo "❌ Backend lint failed"; exit 1; }
+
+echo "✅ All validations passed! Safe to push. 🚀"

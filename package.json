@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "validate": "./scripts/validate.sh",
+    "check": "npm run validate",
     "lint": "npm run validate"
   }
 }
