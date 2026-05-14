@@ -32,6 +32,6 @@ def create_all_tables() -> None:
     """
     from app.models.base import Base
     # Import all models here to ensure they are registered with Base.metadata
-    from app.models import user  # noqa: F401
+    from app import models  # noqa: F401
     
     Base.metadata.create_all(bind=engine)
