@@ -1,0 +1,618 @@
+name,name_malayalam,category,calories_per_100g,protein_per_100g,carbs_per_100g,fat_per_100g,fiber_per_100g,is_kerala_item,serving_unit,grams_per_serving
+Puttu (Rice),അരി പുട്ട്,Kerala - Breakfast & Breads,198,3.5,40.2,4.8,1.2,True,Piece,90
+Puttu (Wheat),ഗോതമ്പ് പുട്ട്,Kerala - Breakfast & Breads,210,5.2,38.5,5.1,4.5,True,Piece,90
+Puttu (Ragi),റാഗി പുട്ട്,Kerala - Breakfast & Breads,190,4.5,41.0,2.0,5.0,True,Piece,90
+Appam,അപ്പം,Kerala - Breakfast & Breads,185,2.8,38.0,2.5,1.0,True,Piece,50
+Idiyappam,ഇടിയപ്പം,Kerala - Breakfast & Breads,170,2.5,36.0,1.5,1.5,True,Piece,50
+Dosa,ദോശ,Kerala - Breakfast & Breads,168,3.9,29.0,3.7,0.9,True,Piece,80
+Ghee Roast Dosa,നെയ് ദോശ,Kerala - Breakfast & Breads,240,4.0,30.0,11.0,1.0,True,Piece,100
+Idli,ഇഡ്ഡലി,Kerala - Breakfast & Breads,145,4.0,30.5,0.4,1.5,True,Piece,50
+Pathiri,പത്തിരി,Kerala - Breakfast & Breads,220,4.5,48.0,0.5,1.2,True,Piece,40
+Ney Pathiri,നെയ് പത്തിരി,Kerala - Breakfast & Breads,310,5.0,40.0,14.0,2.0,True,Piece,50
+Upma (Rava),ഉപ്പുമാവ്,Kerala - Breakfast & Breads,230,4.5,38.0,6.0,2.0,True,Cup,150
+Kappa (Tapioca) Boiled,കപ്പ പുഴുങ്ങിയത്,Kerala - Breakfast & Breads,160,1.4,38.1,0.3,1.8,True,Cup,150
+Matta Rice,മട്ട അരി ചോറ്,Kerala - Rice & Biriyani,135,3.0,29.5,0.5,2.5,True,Cup,160
+White Rice,വെള്ള ചോറ്,Global - Misc,130,2.7,28.0,0.3,0.4,False,Cup,158
+Chicken Biriyani (Kerala Style),ചിക്കൻ ബിരിയാണി,Kerala - Rice & Biriyani,195,8.5,22.0,7.5,1.5,True,Plate,350
+Beef Biriyani,ബീഫ് ബിരിയാണി,Kerala - Rice & Biriyani,210,9.5,21.0,9.5,1.5,True,Plate,350
+Mutton Biriyani,മട്ടൻ ബിരിയാണി,Kerala - Rice & Biriyani,230,10.0,20.0,11.5,1.2,True,Plate,350
+Fish Biriyani,മീൻ ബിരിയാണി,Kerala - Rice & Biriyani,180,11.0,21.0,6.0,1.5,True,Plate,350
+Chicken Mandi,ചിക്കൻ മന്തി,Kerala - Rice & Biriyani,215,9.0,25.0,8.0,1.5,True,Plate,400
+Beef Mandi,ബീഫ് മന്തി,Kerala - Rice & Biriyani,230,10.5,24.0,10.0,1.5,True,Plate,400
+Al Faham Chicken,അൽ ഫഹാം,Kerala - Rice & Biriyani,240,20.0,2.0,16.0,0.5,True,Piece,150
+Shawarma Roll (Chicken),ഷവർമ,Kerala - Rice & Biriyani,235,11.0,24.0,10.5,2.0,True,Roll,200
+Shawarma Plate,ഷവർമ പ്ലേറ്റ്,Kerala - Rice & Biriyani,210,14.0,12.0,12.0,1.5,True,Plate,250
+Ghee Rice (Neychoru),നെയ്ച്ചോറ്,Kerala - Rice & Biriyani,250,3.5,35.0,10.0,1.0,True,Cup,160
+Kerala Chicken Curry,ചിക്കൻ കറി,Kerala - Meats,145,12.0,4.5,8.5,1.0,True,Cup,150
+Chicken Roast,ചിക്കൻ റോസ്റ്റ്,Kerala - Meats,180,14.0,5.0,11.0,1.2,True,Cup,150
+Kerala Beef Roast,ബീഫ് റോസ്റ്റ്,Kerala - Meats,260,18.0,5.0,18.5,1.5,True,Cup,150
+Beef Ularthiyathu (Fry),ബീഫ് ഉലർത്തിയത്,Kerala - Meats,320,22.0,4.0,24.0,1.5,True,Cup,120
+Beef Chilli,ചില്ലി ബീഫ്,Kerala - Meats,280,16.0,10.0,19.0,1.0,True,Cup,150
+Pork Curry (Kerala),പോർക്ക് കറി,Kerala - Meats,300,15.0,3.0,25.0,0.5,True,Cup,150
+Pork Roast,പോർക്ക് റോസ്റ്റ്,Kerala - Meats,350,16.0,4.0,30.0,1.0,True,Cup,150
+Fish Curry (Meen Mulakittathu),മീൻ കറി,Kerala - Seafood,120,14.0,3.0,5.5,0.5,True,Cup,150
+Fish Curry (Coconut),തേങ്ങ അരച്ച മീൻ കറി,Kerala - Seafood,160,12.0,4.0,10.0,1.0,True,Cup,150
+Fish Fry (Meen Varuthathu),മീൻ വറുത്തത്,Kerala - Seafood,250,18.0,2.0,19.0,0.5,True,Piece,100
+Sambar,സാമ്പാർ,Kerala - Snacks (Chaya Kadi),85,3.0,12.0,2.5,3.5,True,Cup,200
+Parippu Curry (Dal),പരിപ്പ് കറി,Kerala - Vegetarian & Sadhya,110,5.5,16.0,2.5,4.0,True,Cup,150
+Avial,അവിയൽ,Kerala - Snacks (Chaya Kadi),130,2.5,10.0,9.0,3.0,True,Cup,150
+Cabbage Thoran,കാബേജ് തോരൻ,Kerala - Snacks (Chaya Kadi),95,2.0,6.0,7.0,3.0,True,Cup,100
+Beans Thoran,ബീൻസ് തോരൻ,Kerala - Snacks (Chaya Kadi),90,2.5,7.0,6.0,3.5,True,Cup,100
+Carrot Thoran,കാരറ്റ് തോരൻ,Kerala - Snacks (Chaya Kadi),100,1.5,9.0,6.5,3.0,True,Cup,100
+Beetroot Thoran,ബീറ്റ്റൂട്ട് തോരൻ,Kerala - Snacks (Chaya Kadi),95,1.5,8.0,6.0,2.5,True,Cup,100
+Olan,ഓലൻ,Kerala - Snacks (Chaya Kadi),110,2.0,8.0,8.0,2.0,True,Cup,100
+Kalan,കാളൻ,Kerala - Snacks (Chaya Kadi),140,3.0,12.0,9.0,2.0,True,Cup,100
+Pachadi,പച്ചടി,Kerala - Snacks (Chaya Kadi),120,2.5,10.0,8.0,1.5,True,Cup,100
+Moru Curry (Seasoned Buttermilk),മോര് കറി,Kerala - Vegetarian & Sadhya,60,2.0,4.0,4.0,0.5,True,Cup,150
+Egg Curry,മുട്ട കറി,Kerala - Meats,150,8.5,6.0,10.5,1.5,True,Cup,150
+Egg Roast,മുട്ട റോസ്റ്റ്,Kerala - Meats,170,9.0,8.0,12.0,2.0,True,Cup,150
+Kadala Curry,കടല കറി,Kerala - Vegetarian & Sadhya,165,7.5,20.0,6.0,6.5,True,Cup,150
+Green Peas Curry,ഗ്രീൻ പീസ് കറി,Kerala - Vegetarian & Sadhya,140,6.0,18.0,5.0,5.5,True,Cup,150
+Vegetable Stew,വെജിറ്റബിൾ സ്റ്റ്യൂ,Kerala - Snacks (Chaya Kadi),125,2.5,12.0,7.5,2.0,True,Cup,150
+Chicken Stew,ചിക്കൻ സ്റ്റ്യൂ,Kerala - Meats,160,10.0,8.0,9.5,1.5,True,Cup,150
+Pazham Pori,പഴംപൊരി,Kerala - Snacks (Chaya Kadi),245,2.5,38.0,9.0,2.0,True,Piece,70
+Uzhunnu Vada,ഉഴുന്ന് വട,Kerala - Snacks (Chaya Kadi),285,7.5,35.0,12.5,4.0,True,Piece,45
+Parippu Vada,പരിപ്പ് വട,Kerala - Snacks (Chaya Kadi),310,10.0,42.0,11.0,6.0,True,Piece,40
+Unniyappam,ഉണ്ണിയപ്പം,Kerala - Snacks (Chaya Kadi),340,3.5,52.0,13.0,2.5,True,Piece,30
+Neyyappam,നെയ്യപ്പം,Kerala - Snacks (Chaya Kadi),360,3.0,50.0,16.0,2.0,True,Piece,40
+Bonda,ബോണ്ട,Kerala - Snacks (Chaya Kadi),290,4.0,40.0,12.0,3.0,True,Piece,50
+Sukhiyan,സുഖിയൻ,Kerala - Snacks (Chaya Kadi),260,6.0,45.0,6.0,5.0,True,Piece,40
+Kumbilappam,കുമ്പിളപ്പം,Kerala - Snacks (Chaya Kadi),210,2.0,45.0,3.0,4.0,True,Piece,60
+Achappam,അച്ചപ്പം,Kerala - Snacks (Chaya Kadi),450,4.0,60.0,20.0,1.0,True,Piece,20
+Kuzhalappam,കുഴലപ്പം,Kerala - Snacks (Chaya Kadi),420,5.0,55.0,18.0,1.5,True,Piece,20
+Banana Chips,നേന്ത്രക്കായ ഉപ്പേരി,Kerala - Snacks (Chaya Kadi),519,2.3,58.0,33.0,4.0,True,Cup,50
+Tapioca Chips,കപ്പ വറുത്തത്,Kerala - Snacks (Chaya Kadi),490,1.5,65.0,25.0,3.5,True,Cup,50
+Palada Payasam,പാലട പായസം,Kerala - Sweets & Payasam,210,4.0,35.0,6.0,0.5,True,Cup,150
+Semiya Payasam,സേമിയ പായസം,Kerala - Sweets & Payasam,190,3.5,32.0,5.5,0.8,True,Cup,150
+Parippu Payasam,പരിപ്പ് പായസം,Kerala - Sweets & Payasam,240,5.0,40.0,7.0,2.0,True,Cup,150
+Gothambu Payasam,ഗോതമ്പ് പായസം,Kerala - Sweets & Payasam,220,3.0,42.0,5.0,3.0,True,Cup,150
+Black Tea (Kattan Chaya),കട്ടൻ ചായ,Kerala - Beverages,5,0.0,1.0,0.0,0.0,True,Cup,200
+Tea with Milk,ചായ,Kerala - Beverages,45,1.5,6.0,1.5,0.0,True,Cup,200
+Filter Coffee,കാപ്പി,Kerala - Beverages,50,1.5,7.0,1.5,0.0,True,Cup,200
+Lime Juice,നാരങ്ങ വെള്ളം,Kerala - Beverages,40,0.1,10.0,0.0,0.1,True,Glass,250
+Kuluki Sarbath,കുലുക്കി സർബത്ത്,Kerala - Beverages,80,0.2,20.0,0.0,0.5,True,Glass,300
+Roti / Chapati,ചപ്പാത്തി,Indian - Breads & Breakfast,297,9.5,60.0,3.5,9.5,False,Piece,40
+Naan (Butter),ബട്ടർ നാൻ,Indian - Breads & Breakfast,320,9.0,50.0,9.0,2.5,False,Piece,80
+Naan (Garlic),ഗാർലിക് നാൻ,Indian - Breads & Breakfast,310,9.0,48.0,8.5,2.5,False,Piece,80
+Paratha (Plain),പരാത്ത,Indian - Breads & Breakfast,330,7.0,45.0,14.0,3.0,False,Piece,60
+Aloo Paratha,ആലൂ പരാത്ത,Indian - Breads & Breakfast,280,6.0,40.0,10.0,4.0,False,Piece,80
+Paneer Paratha,പനീർ പരാത്ത,Indian - Breads & Breakfast,310,10.0,35.0,14.0,3.0,False,Piece,80
+Puri,പൂരി,Indian - Breads & Breakfast,360,6.0,42.0,18.0,2.0,False,Piece,30
+Bhatura,ഭട്ടൂര,Indian - Breads & Breakfast,380,7.0,45.0,19.0,2.0,False,Piece,60
+Paneer Butter Masala,പനീർ ബട്ടർ മസാല,Indian - Misc,285,9.5,12.0,22.0,2.0,False,Cup,150
+Palak Paneer,പാലക് പനീർ,Indian - Misc,220,10.0,10.0,16.0,3.5,False,Cup,150
+Kadai Paneer,കടായ് പനീർ,Indian - Misc,240,11.0,12.0,17.0,2.5,False,Cup,150
+Dal Makhani,ദാൽ മഖാനി,Indian - Misc,230,7.5,22.0,12.0,7.0,False,Cup,150
+Dal Tadka,ദാൽ തഡ്ക,Indian - Misc,180,9.0,20.0,7.0,6.0,False,Cup,150
+Chole (Chickpea Curry),ചോലെ,Indian - Misc,190,8.0,25.0,6.0,7.0,False,Cup,150
+Rajma (Kidney Bean Curry),രാജ്മ കറി,Indian - Misc,185,8.5,24.0,5.5,8.0,False,Cup,150
+Butter Chicken,ബട്ടർ ചിക്കൻ,Indian - Misc,290,14.0,10.0,22.0,1.0,False,Cup,150
+Chicken Tikka Masala,ചിക്കൻ ടിക്ക മസാല,Indian - Misc,260,15.0,12.0,17.0,1.5,False,Cup,150
+Mutton Rogan Josh,മട്ടൻ രോഗൻ ജോഷ്,Indian - Misc,280,16.0,8.0,20.0,1.0,False,Cup,150
+Tandoori Chicken,തന്തൂരി ചിക്കൻ,Indian - Misc,185,22.0,3.0,9.0,1.0,False,Piece,150
+Chicken Tikka (Dry),ചിക്കൻ ടിക്ക,Indian - Misc,170,23.0,4.0,7.0,1.0,False,Piece,100
+Samosa,സമോസ,Indian - Snacks & Street Food,320,4.5,36.0,18.0,3.5,False,Piece,80
+Kachori,കച്ചോരി,Indian - Snacks & Street Food,350,5.0,38.0,20.0,3.0,False,Piece,70
+Pakora (Onion),ഉള്ളി പക്കോട,Indian - Snacks & Street Food,310,6.0,30.0,18.0,4.0,False,Piece,50
+Vada Pav,വട പാവ്,Indian - Snacks & Street Food,280,5.0,35.0,12.0,2.5,False,Piece,120
+Pav Bhaji,പാവ് ഭാജി,Indian - Snacks & Street Food,250,6.0,30.0,11.0,5.0,False,Plate,200
+Pani Puri (6 pieces),പാനി പൂരി,Indian - Snacks & Street Food,180,3.0,28.0,6.0,2.0,False,Plate,100
+Bhel Puri,ഭേൽ പൂരി,Indian - Snacks & Street Food,200,4.0,35.0,4.0,3.0,False,Plate,150
+Masala Dosa,മസാല ദോശ,Indian - Breads & Breakfast,210,4.5,32.0,7.0,2.5,False,Plate,150
+Pongal,പൊങ്കൽ,Indian - Breads & Breakfast,230,5.0,30.0,10.0,3.0,False,Cup,150
+Medu Vada,മെദു വട,Indian - Snacks & Street Food,290,7.0,34.0,14.0,4.0,False,Piece,40
+Gulab Jamun,ഗുലാബ് ജാമുൻ,Indian - Sweets,380,4.0,60.0,14.0,0.5,False,Piece,40
+Rasgulla,രസഗുള,Indian - Sweets,280,4.0,60.0,2.0,0.0,False,Piece,50
+Jalebi,ജിലേബി,Indian - Sweets,450,2.0,80.0,13.0,0.5,False,Piece,30
+Ladoo (Motichoor),ലഡ്ഡു,Indian - Sweets,420,5.0,60.0,18.0,1.0,False,Piece,40
+Barfi,ബർഫി,Indian - Sweets,390,6.0,55.0,16.0,0.5,False,Piece,30
+Beef Burger (Regular),ബർഗർ (Beef),Global - Fast Food,270,13,28,12,2.0,False,Burger,150
+Beef Cheeseburger,ബർഗർ (Beef),Global - Fast Food,300,15,29,15,2.0,False,Burger,150
+Double Cheeseburger,ബർഗർ (Double),Global - Fast Food,380,22,30,21,2.0,False,Burger,150
+Bacon Cheeseburger,ബർഗർ (Bacon),Global - Fast Food,410,20,29,24,2.0,False,Burger,150
+Chicken Burger (Fried),ബർഗർ (Chicken),Global - Fast Food,290,14,35,11,2.0,False,Burger,150
+Chicken Burger (Grilled),ബർഗർ (Chicken),Global - Fast Food,220,18,25,6,2.0,False,Burger,150
+Veggie Burger,ബർഗർ (Veggie),Global - Fast Food,240,10,30,9,2.0,False,Burger,150
+Fish Burger,ബർഗർ (Fish),Global - Fast Food,280,13,33,10,2.0,False,Burger,150
+Margherita Pizza,പിസ്സ,Global - Fast Food,260,11,33,10,2.0,False,Slice,100
+Pepperoni Pizza,പിസ്സ,Global - Fast Food,290,12,32,13,2.0,False,Slice,100
+Chicken Tikka Pizza,പിസ്സ,Global - Fast Food,270,13,31,10,2.0,False,Slice,100
+Veggie Supreme Pizza,പിസ്സ,Global - Fast Food,240,9,34,8,2.0,False,Slice,100
+BBQ Chicken Pizza,പിസ്സ,Global - Fast Food,280,13,35,9,2.0,False,Slice,100
+Four Cheese Pizza,പിസ്സ,Global - Fast Food,310,14,30,15,2.0,False,Slice,100
+Hawaiian Pizza,പിസ്സ,Global - Fast Food,260,11,35,9,2.0,False,Slice,100
+Club Sandwich,സാൻഡ്‌വിച്ച്,Global - Fast Food,250,12,28,10,2.5,False,Sandwich,150
+Grilled Cheese Sandwich,സാൻഡ്‌വിച്ച്,Global - Fast Food,320,14,30,16,2.5,False,Sandwich,150
+Tuna Sandwich,സാൻഡ്‌വിച്ച്,Global - Fast Food,280,15,26,12,2.5,False,Sandwich,150
+Egg Sandwich,സാൻഡ്‌വിച്ച്,Global - Fast Food,260,13,27,11,2.5,False,Sandwich,150
+Peanut Butter & Jelly,സാൻഡ്‌വിച്ച്,Global - Fast Food,340,10,45,14,2.5,False,Sandwich,150
+French Fries (Regular),ഫ്രഞ്ച് ഫ്രൈസ്,Global - Fast Food,312,3.4,41.0,15.0,3.8,False,Portion,100
+Fried Chicken (Breast),ഫ്രൈഡ് ചിക്കൻ,Global - Fast Food,260,16.0,10.0,17.0,0.5,False,Piece,120
+Chicken Nuggets,ചിക്കൻ നഗറ്റ്സ്,Global - Fast Food,296,15.0,15.0,20.0,1.2,False,6 Pieces,100
+Hot Dog,ഹോട്ട് ഡോഗ്,Global - Fast Food,290,10.0,24.0,17.0,1.5,False,Item,110
+Onion Rings,ഒനിയൻ റിങ്സ്,Global - Fast Food,400,4.0,45.0,22.0,2.5,False,Portion,100
+Nachos with Cheese,നാച്ചോസ്,Global - Fast Food,340,6.0,40.0,18.0,3.0,False,Portion,100
+Spaghetti Bolognese,സ്പഗെറ്റി ബൊളോനീസ്,Global - Cuisine,160,7.0,20.0,6.0,1.5,False,Cup,200
+Pasta Carbonara,പാസ്ത കാർബൊണാര,Global - Cuisine,220,8.0,22.0,11.0,1.0,False,Cup,200
+Pasta Alfredo,പാസ്ത അൽഫ്രെഡോ,Global - Cuisine,240,7.0,21.0,14.0,1.0,False,Cup,200
+Lasagna (Meat),ലസാഗ്ന,Global - Cuisine,180,9.0,15.0,9.0,1.2,False,Piece,200
+Garlic Bread,ഗാർലിക് ബ്രെഡ്,Global - Cuisine,350,8.0,45.0,15.0,2.0,False,Slice,40
+Risotto (Mushroom),റിസോർട്ടോ,Global - Cuisine,170,4.0,25.0,6.0,1.5,False,Cup,200
+Croissant,ക്രോസന്റ്,Global - Cuisine,406,8.2,45.8,21.0,2.6,False,Piece,50
+Baguette,ബഗെറ്റ്,Global - Cuisine,270,9.0,55.0,1.5,2.5,False,Slice,50
+Quiche Lorraine,ക്വിഷ്,Global - Cuisine,290,9.0,20.0,19.0,1.0,False,Slice,120
+Crepe (Sweet),ക്രെപ്പ്,Global - Cuisine,220,5.0,35.0,7.0,1.0,False,Piece,80
+Ratatouille,രറ്റാറ്റൂയി,Global - Cuisine,70,1.5,8.0,4.0,2.5,False,Cup,150
+Beef Taco (Hard Shell),ടാക്കോ,Global - Cuisine,220,10.0,18.0,12.0,2.0,False,Item,100
+Chicken Burrito,ബുറിറ്റോ,Global - Cuisine,200,9.0,25.0,7.0,3.0,False,Item,250
+Quesadilla (Cheese & Chicken),ക്വസഡിയ,Global - Cuisine,260,14.0,24.0,12.0,2.0,False,Item,150
+Guacamole,ഗ്വാക്കമോളി,Global - Cuisine,160,2.0,8.0,14.0,6.0,False,Tbsp,15
+Fajita (Chicken),ഫഹിറ്റ,Global - Cuisine,180,12.0,15.0,8.0,2.5,False,Item,150
+Hummus,ഹമ്മൂസ്,Global - Cuisine,166,7.9,14.3,9.6,6.0,False,Tbsp,15
+Falafel,ഫലാഫൽ,Global - Cuisine,333,13.3,31.8,17.8,0.0,False,Piece,20
+Pita Bread,പിറ്റ ബ്രെഡ്,Global - Cuisine,275,9.0,55.0,1.2,2.2,False,Piece,60
+Moutabal / Baba Ganoush,മുതബൽ,Global - Cuisine,120,2.0,10.0,8.0,3.0,False,Tbsp,15
+Sushi (Salmon Roll),സൂഷി,Global - Cuisine,140,5.0,25.0,2.0,1.0,False,6 Pieces,100
+Fried Rice (Chicken),ഫ്രൈഡ് റൈസ്,Global - Cuisine,180,8.0,25.0,6.0,1.5,False,Cup,200
+Noodles (Chow Mein),നൂഡിൽസ്,Global - Cuisine,170,6.0,26.0,5.0,2.0,False,Cup,200
+Spring Roll (Veg),സ്പ്രിംഗ് റോൾ,Global - Cuisine,250,4.0,30.0,12.0,3.0,False,Piece,50
+Pad Thai,പാഡ് തായ്,Global - Cuisine,190,8.0,28.0,6.0,2.0,False,Cup,200
+Dim Sum (Chicken Momos),മോമോസ്,Global - Cuisine,150,8.0,20.0,3.0,1.5,False,5 Pieces,100
+Chicken Breast (Raw),ചിക്കൻ ബ്രെസ്റ്റ് (പച്ച),Fitness - Macros & Ingredients,110.0,23.0,0,1.2,0,False,100g,100
+Chicken Breast (Boiled),ചിക്കൻ ബ്രെസ്റ്റ് (വേവിച്ചത്),Fitness - Macros & Ingredients,121.0,25.3,0,1.1,0,False,100g,100
+Chicken Breast (Grilled),ചിക്കൻ ബ്രെസ്റ്റ് (ഗ്രിൽ ചെയ്തത്),Fitness - Macros & Ingredients,143.0,29.9,0,1.4,0,False,100g,100
+Chicken Breast (Fried),ചിക്കൻ ബ്രെസ്റ്റ് (വറുത്തത്),Fitness - Macros & Ingredients,198.0,20.7,0,12.2,0,False,100g,100
+Chicken Thigh (Raw),ചിക്കൻ തുട (പച്ച),Fitness - Macros & Ingredients,135.0,17.0,0,8.0,0,False,100g,100
+Chicken Thigh (Boiled),ചിക്കൻ തുട (വേവിച്ചത്),Fitness - Macros & Ingredients,148.5,18.7,0,7.2,0,False,100g,100
+Chicken Thigh (Grilled),ചിക്കൻ തുട (ഗ്രിൽ ചെയ്തത്),Fitness - Macros & Ingredients,175.5,22.1,0,9.6,0,False,100g,100
+Chicken Thigh (Fried),ചിക്കൻ തുട (വറുത്തത്),Fitness - Macros & Ingredients,243.0,15.3,0,24.4,0,False,100g,100
+Beef (Lean) (Raw),ബീഫ് (പച്ച),Fitness - Macros & Ingredients,250.0,26.0,0,15.0,0,False,100g,100
+Beef (Lean) (Boiled),ബീഫ് (വേവിച്ചത്),Fitness - Macros & Ingredients,275.0,28.6,0,13.5,0,False,100g,100
+Beef (Lean) (Grilled),ബീഫ് (ഗ്രിൽ ചെയ്തത്),Fitness - Macros & Ingredients,325.0,33.8,0,18.0,0,False,100g,100
+Beef (Lean) (Fried),ബീഫ് (വറുത്തത്),Fitness - Macros & Ingredients,450.0,23.4,0,37.0,0,False,100g,100
+Mutton (Raw),മട്ടൻ (പച്ച),Fitness - Macros & Ingredients,294.0,25.0,0,21.0,0,False,100g,100
+Mutton (Boiled),മട്ടൻ (വേവിച്ചത്),Fitness - Macros & Ingredients,323.4,27.5,0,18.9,0,False,100g,100
+Mutton (Grilled),മട്ടൻ (ഗ്രിൽ ചെയ്തത്),Fitness - Macros & Ingredients,382.2,32.5,0,25.2,0,False,100g,100
+Mutton (Fried),മട്ടൻ (വറുത്തത്),Fitness - Macros & Ingredients,529.2,22.5,0,47.8,0,False,100g,100
+Pork (Raw),പോർക്ക് (പച്ച),Fitness - Macros & Ingredients,242.0,27.0,0,14.0,0,False,100g,100
+Pork (Boiled),പോർക്ക് (വേവിച്ചത്),Fitness - Macros & Ingredients,266.2,29.7,0,12.6,0,False,100g,100
+Pork (Grilled),പോർക്ക് (ഗ്രിൽ ചെയ്തത്),Fitness - Macros & Ingredients,314.6,35.1,0,16.8,0,False,100g,100
+Pork (Fried),പോർക്ക് (വറുത്തത്),Fitness - Macros & Ingredients,435.6,24.3,0,35.2,0,False,100g,100
+Fish (Salmon) (Raw),സാല്‍മൺ മീൻ (പച്ച),Fitness - Macros & Ingredients,208.0,20.0,0,13.0,0,False,100g,100
+Fish (Salmon) (Boiled),സാല്‍മൺ മീൻ (വേവിച്ചത്),Fitness - Macros & Ingredients,228.8,22.0,0,11.7,0,False,100g,100
+Fish (Salmon) (Grilled),സാല്‍മൺ മീൻ (ഗ്രിൽ ചെയ്തത്),Fitness - Macros & Ingredients,270.4,26.0,0,15.6,0,False,100g,100
+Fish (Salmon) (Fried),സാല്‍മൺ മീൻ (വറുത്തത്),Fitness - Macros & Ingredients,374.4,18.0,0,33.4,0,False,100g,100
+Fish (Tuna) (Raw),ചൂര മീൻ (പച്ച),Fitness - Macros & Ingredients,132.0,28.0,0,1.0,0,False,100g,100
+Fish (Tuna) (Boiled),ചൂര മീൻ (വേവിച്ചത്),Fitness - Macros & Ingredients,145.2,30.8,0,0.9,0,False,100g,100
+Fish (Tuna) (Grilled),ചൂര മീൻ (ഗ്രിൽ ചെയ്തത്),Fitness - Macros & Ingredients,171.6,36.4,0,1.2,0,False,100g,100
+Fish (Tuna) (Fried),ചൂര മീൻ (വറുത്തത്),Fitness - Macros & Ingredients,237.6,25.2,0,11.8,0,False,100g,100
+Fish (Tilapia) (Raw),തിലോപ്പിയ (പച്ച),Fitness - Macros & Ingredients,96.0,20.0,0,1.7,0,False,100g,100
+Fish (Tilapia) (Boiled),തിലോപ്പിയ (വേവിച്ചത്),Fitness - Macros & Ingredients,105.6,22.0,0,1.5,0,False,100g,100
+Fish (Tilapia) (Grilled),തിലോപ്പിയ (ഗ്രിൽ ചെയ്തത്),Fitness - Macros & Ingredients,124.8,26.0,0,2.0,0,False,100g,100
+Fish (Tilapia) (Fried),തിലോപ്പിയ (വറുത്തത്),Fitness - Macros & Ingredients,172.8,18.0,0,13.1,0,False,100g,100
+Fish (Sardine) (Raw),മത്തി (പച്ച),Fitness - Macros & Ingredients,208.0,24.0,0,11.0,0,False,100g,100
+Fish (Sardine) (Boiled),മത്തി (വേവിച്ചത്),Fitness - Macros & Ingredients,228.8,26.4,0,9.9,0,False,100g,100
+Fish (Sardine) (Grilled),മത്തി (ഗ്രിൽ ചെയ്തത്),Fitness - Macros & Ingredients,270.4,31.2,0,13.2,0,False,100g,100
+Fish (Sardine) (Fried),മത്തി (വറുത്തത്),Fitness - Macros & Ingredients,374.4,21.6,0,29.8,0,False,100g,100
+"Egg (Whole, Raw)",മുട്ട (പച്ച),Fitness - Macros & Ingredients,143,12.6,0.7,9.5,0,False,Large Egg,50
+Egg (Boiled),മുട്ട (പുഴുങ്ങിയത്),Fitness - Macros & Ingredients,155,13.0,1.1,11.0,0,False,Large Egg,50
+Egg (Fried / Bullseye),മുട്ട (ബുൾസൈ),Fitness - Macros & Ingredients,190,13.0,1.0,15.0,0,False,Large Egg,50
+Egg (Scrambled),മുട്ട (സ്ക്രാംബിൾ),Fitness - Macros & Ingredients,170,11.0,2.0,13.0,0,False,Large Egg,50
+Egg White (Raw),മുട്ട വെള്ള,Fitness - Macros & Ingredients,52,10.9,0.7,0.2,0,False,Large Egg,50
+Egg White (Boiled),മുട്ട വെള്ള (പുഴുങ്ങിയത്),Fitness - Macros & Ingredients,49,10.5,0.7,0.1,0,False,Large Egg,50
+Milk (Whole),പാൽ (Whole),Fitness - Macros & Ingredients,61,3.2,4.8,3.3,0.0,False,Cup,244
+Milk (Skim),പാൽ (Skim),Fitness - Macros & Ingredients,34,3.4,5.0,0.1,0.0,False,Cup,245
+Yogurt (Plain),തൈര്,Fitness - Macros & Ingredients,61,3.5,4.7,3.3,0.0,False,Cup,245
+Greek Yogurt,ഗ്രീക്ക് തൈര്,Fitness - Macros & Ingredients,97,10.0,3.6,5.0,0.0,False,Cup,200
+Paneer (Raw),പനീർ,Fitness - Macros & Ingredients,296,14.0,3.0,25.0,0.0,False,100g,100
+Cheddar Cheese,ചീസ്,Fitness - Macros & Ingredients,402,25.0,1.3,33.0,0.0,False,Slice,28
+Butter,ബട്ടർ,Fitness - Macros & Ingredients,717,0.8,0.1,81.0,0.0,False,Tbsp,14
+Ghee,നെയ്യ്,Kerala - Snacks (Chaya Kadi),900,0.0,0.0,100.0,0.0,True,Tbsp,14
+Whey Protein Powder,വെ പ്രോട്ടീൻ,Fitness - Macros & Ingredients,352,75.0,7.0,3.0,0.5,False,Scoop,30
+Mass Gainer,മാസ്സ് ഗെയിനർ,Fitness - Macros & Ingredients,380,15.0,75.0,2.0,2.0,False,Scoop,50
+Creatine,ക്രിയാറ്റിൻ,Fitness - Macros & Ingredients,0,0.0,0.0,0.0,0.0,False,Scoop,5
+Oats (Raw),ഓട്സ്,Fitness - Macros & Ingredients,389,16.9,66.3,6.9,10.6,False,Cup,80
+Quinoa (Cooked),ക്വിനോവ,Fitness - Macros & Ingredients,120,4.4,21.3,1.9,2.8,False,Cup,185
+Bread (Whole Wheat),ഗോതമ്പ് ബ്രെഡ്,Global - Misc,252,12.5,43.0,3.5,6.0,False,Slice,28
+Bread (White),വെള്ള ബ്രെഡ്,Global - Misc,265,9.0,49.0,3.2,2.7,False,Slice,25
+Potato (Raw),ഉരുളക്കിഴങ്ങ്,Fitness - Macros & Ingredients,77,2.0,17.0,0.1,2.2,False,Medium,150
+Potato (Boiled),ഉരുളക്കിഴങ്ങ് വേവിച്ചത്,Fitness - Macros & Ingredients,87,1.9,20.1,0.1,1.8,False,Medium,150
+Sweet Potato (Boiled),മധുരക്കിഴങ്ങ്,Fitness - Macros & Ingredients,86,1.6,20.1,0.1,3.0,False,Medium,130
+Banana,പഴം,Fitness - Macros & Ingredients,89,1.1,22.8,0.3,2.6,False,Medium,118
+Apple,ആപ്പിൾ,Fitness - Macros & Ingredients,52,0.3,13.8,0.2,2.4,False,Medium,182
+Orange,ഓറഞ്ച്,Fitness - Macros & Ingredients,47,0.9,11.8,0.1,2.4,False,Medium,130
+Mango,മാമ്പഴം,Fitness - Macros & Ingredients,60,0.8,15.0,0.4,1.6,False,Medium,200
+Grapes,മുന്തിരി,Fitness - Macros & Ingredients,69,0.7,18.1,0.2,0.9,False,Cup,150
+Watermelon,തണ്ണിമത്തൻ,Fitness - Macros & Ingredients,30,0.6,7.6,0.2,0.4,False,Cup,152
+Pineapple,കൈതച്ചക്ക,Fitness - Macros & Ingredients,50,0.5,13.1,0.1,1.4,False,Cup,165
+Papaya,പപ്പായ,Fitness - Macros & Ingredients,43,0.5,10.8,0.3,1.7,False,Cup,145
+Peanut Butter,പീനട്ട് ബട്ടർ,Fitness - Macros & Ingredients,588,25.0,20.0,50.0,6.0,False,Tbsp,16
+Almonds,ബദാം,Fitness - Macros & Ingredients,579,21.2,21.6,49.9,12.5,False,Handful,30
+Cashews,കശുവണ്ടി,Fitness - Macros & Ingredients,553,18.2,30.2,43.8,3.3,False,Handful,30
+Walnuts,വാൽനട്ട്,Fitness - Macros & Ingredients,654,15.2,13.7,65.2,6.7,False,Handful,30
+Chia Seeds,ചിയ സീഡ്സ്,Fitness - Macros & Ingredients,486,16.5,42.1,30.7,34.4,False,Tbsp,15
+Broccoli (Raw),ബ്രൊക്കോളി,Fitness - Macros & Ingredients,34,2.8,6.6,0.4,2.6,False,Cup,91
+Spinach (Raw),ചീര,Fitness - Macros & Ingredients,23,2.9,3.6,0.4,2.2,False,Cup,30
+Carrot (Raw),കാരറ്റ്,Fitness - Macros & Ingredients,41,0.9,9.6,0.2,2.8,False,Medium,61
+Tomato (Raw),തക്കാളി,Fitness - Macros & Ingredients,18,0.9,3.9,0.2,1.2,False,Medium,123
+Onion (Raw),ഉള്ളി,Fitness - Macros & Ingredients,40,1.1,9.3,0.1,1.7,False,Medium,110
+Cucumber,വെള്ളരിക്ക,Fitness - Macros & Ingredients,15,0.6,3.6,0.1,0.5,False,Medium,200
+Lentils (Cooked),പരിപ്പ് വേവിച്ചത്,Fitness - Macros & Ingredients,116,9.0,20.1,0.4,7.9,False,Cup,198
+Chickpeas (Cooked),വെള്ളക്കടല വേവിച്ചത്,Fitness - Macros & Ingredients,164,8.9,27.4,2.6,7.6,False,Cup,164
+Green Peas (Cooked),ഗ്രീൻ പീസ് വേവിച്ചത്,Fitness - Macros & Ingredients,81,5.4,14.5,0.4,5.7,False,Cup,160
+Kidney Beans (Cooked),രാജ്മ വേവിച്ചത്,Fitness - Macros & Ingredients,127,8.7,22.8,0.5,6.4,False,Cup,177
+Aloo Gobi,ആലൂ ഗോബി,Indian - Misc,110,3.0,14.0,5.0,3.5,False,Cup,150
+Bhindi Masala,വെണ്ടക്ക മസാല,Indian - Misc,130,2.5,12.0,8.0,4.0,False,Cup,150
+Baingan Bharta,വഴുതനങ്ങ ഭർത്ത,Indian - Misc,115,2.0,10.0,7.0,4.5,False,Cup,150
+Chicken Korma,ചിക്കൻ കോർമ,Indian - Misc,240,12.0,8.0,18.0,1.5,False,Cup,150
+Mutton Korma,മട്ടൻ കോർമ,Indian - Misc,260,13.0,7.0,20.0,1.0,False,Cup,150
+Paneer Tikka,പനീർ ടിക്ക,Indian - Curries & Mains,260,14.0,8.0,18.0,1.0,False,Plate,150
+Fish Tikka,ഫിഷ് ടിക്ക,Indian - Curries & Mains,190,18.0,4.0,10.0,0.5,False,Plate,150
+Seekh Kebab,സീഖ് കബാബ്,Indian - Curries & Mains,250,16.0,5.0,18.0,1.0,False,Piece,100
+Chicken 65,ചിക്കൻ 65,Indian - Curries & Mains,320,15.0,12.0,22.0,1.0,False,Plate,150
+Gobi Manchurian,ഗോബി മഞ്ചൂരിയൻ,Global - Cuisine,240,3.0,30.0,12.0,3.0,False,Plate,150
+Chilli Chicken,ചില്ലി ചിക്കൻ,Global - Cuisine,280,14.0,15.0,18.0,1.5,False,Plate,150
+Hakka Noodles,ഹക്ക നൂഡിൽസ്,Global - Cuisine,210,5.0,32.0,7.0,2.5,False,Plate,200
+Schezwan Fried Rice,ഷെസ്വാൻ ഫ്രൈഡ് റൈസ്,Global - Cuisine,220,4.5,34.0,8.0,2.0,False,Plate,200
+Dahi Vada,തൈര് വട,Indian - Snacks & Street Food,150,5.0,18.0,6.0,2.0,False,Plate,150
+Papdi Chaat,പാപ്‌ഡി ചാട്ട്,Indian - Snacks & Street Food,210,4.0,28.0,9.0,3.0,False,Plate,150
+Aloo Tikki,ആലൂ ടിക്കി,Indian - Snacks & Street Food,270,3.0,35.0,14.0,4.0,False,Piece,80
+Poha,പോഹ,Indian - Breads & Breakfast,180,3.5,35.0,4.0,2.5,False,Cup,150
+Upma (Oats),ഓട്സ് ഉപ്പുമാവ്,Indian - Breads & Breakfast,160,5.0,25.0,4.0,4.0,False,Cup,150
+Khaman Dhokla,ധോക്ല,Indian - Snacks & Street Food,160,5.0,22.0,5.0,2.0,False,Piece,50
+Mysore Pak,മൈസൂർ പാക്,Indian - Sweets,520,4.0,55.0,32.0,0.5,False,Piece,40
+Kaju Katli,കാജു കത്‌ലി,Indian - Sweets,450,10.0,45.0,25.0,2.0,False,Piece,30
+Rasmalai,രസ്മലായ്,Indian - Sweets,250,6.0,30.0,12.0,0.0,False,Piece,80
+Ketchup,കെച്ചപ്പ്,Global - Misc,112,1.0,27.0,0.1,0.3,False,Tbsp,15
+Mayonnaise,മയോണൈസ്,Global - Misc,680,1.0,0.6,75.0,0.0,False,Tbsp,14
+Mustard,മസ്റ്റാർഡ്,Global - Misc,66,4.4,5.8,3.3,3.3,False,Tbsp,15
+Soy Sauce,സോയ സോസ്,Global - Misc,53,8.0,4.9,0.1,0.8,False,Tbsp,15
+Olive Oil,ഒലിവ് ഓയിൽ,Global - Misc,884,0.0,0.0,100.0,0.0,False,Tbsp,14
+Coconut Oil,വെളിച്ചെണ്ണ,Kerala - Snacks (Chaya Kadi),862,0.0,0.0,100.0,0.0,True,Tbsp,14
+Chocolate (Milk),മിൽക്ക് ചോക്ലേറ്റ്,Global - Misc,535,7.7,59.4,29.7,3.4,False,Bar,50
+"Chocolate (Dark, 70%)",ഡാർക്ക് ചോക്ലേറ്റ്,Global - Misc,598,7.8,45.9,42.6,10.9,False,Bar,50
+Ice Cream (Vanilla),ഐസ് ക്രീം (വാനില),Global - Misc,207,3.5,23.6,11.0,0.7,False,Scoop,70
+Ice Cream (Chocolate),ഐസ് ക്രീം (ചോക്ലേറ്റ്),Global - Misc,216,3.8,28.2,10.6,1.2,False,Scoop,70
+Cheesecake,ചീസ്കേക്ക്,Global - Misc,321,5.5,25.5,22.5,0.4,False,Slice,120
+Brownie,ബ്രൗണി,Global - Misc,466,5.5,50.0,29.0,3.5,False,Piece,60
+Donut (Glazed),ഡോനട്ട്,Global - Misc,452,4.9,51.3,25.3,1.7,False,Item,60
+Muffin (Blueberry),മഫിൻ,Global - Misc,377,4.5,52.0,17.0,1.5,False,Item,110
+Coca Cola / Soda,കോള,Global - Misc,42,0.0,10.6,0.0,0.0,False,Can,330
+Orange Juice,ഓറഞ്ച് ജ്യൂസ്,Global - Misc,45,0.7,10.4,0.2,0.2,False,Glass,250
+Apple Juice,ആപ്പിൾ ജ്യൂസ്,Global - Misc,46,0.1,11.3,0.1,0.2,False,Glass,250
+Beer (Regular),ബിയർ,Global - Misc,43,0.5,3.6,0.0,0.0,False,Pint,473
+Wine (Red),റെഡ് വൈൻ,Global - Misc,85,0.1,2.6,0.0,0.0,False,Glass,150
+Wine (White),വൈറ്റ് വൈൻ,Global - Misc,82,0.1,2.6,0.0,0.0,False,Glass,150
+"Coffee (Black, No Sugar)",കാപ്പി (കറുത്ത),Global - Misc,2,0.3,0.0,0.0,0.0,False,Mug,240
+Basmati Rice (Raw),ബസ്മതി അരി (പച്ച),Fitness - Macros & Ingredients,350,8.0,78.0,0.5,1.5,False,Cup,190
+Brown Rice (Raw),ബ്രൗൺ റൈസ് (പച്ച),Fitness - Macros & Ingredients,360,7.5,76.0,2.5,3.5,False,Cup,190
+Pasta (Dry),പാസ്ത (ഡ്രൈ),Fitness - Macros & Ingredients,370,13.0,74.0,1.5,3.0,False,Cup,100
+Black Beans (Cooked),കറുത്ത ബീൻസ് വേവിച്ചത്,Fitness - Macros & Ingredients,132,8.9,23.7,0.5,8.7,False,Cup,172
+Tofu (Firm),ടോഫു,Fitness - Macros & Ingredients,144,15.8,2.8,8.7,2.3,False,Block,100
+Soya Chunks (Raw),സോയ ചങ്ക്സ്,Fitness - Macros & Ingredients,345,52.0,33.0,0.5,13.0,False,Cup,50
+Mushroom (Raw),കൂൺ,Fitness - Macros & Ingredients,22,3.1,3.3,0.3,1.0,False,Cup,70
+Bell Pepper / Capsicum (Raw),ക്യാപ്സിക്കം,Fitness - Macros & Ingredients,20,0.9,4.6,0.2,1.7,False,Medium,119
+Cabbage (Raw),കാബേജ്,Fitness - Macros & Ingredients,25,1.3,5.8,0.1,2.5,False,Cup,89
+Cauliflower (Raw),കോളിഫ്ലവർ,Fitness - Macros & Ingredients,25,1.9,4.9,0.3,2.0,False,Cup,100
+Penne in Tomato Basil Sauce,Penne പാസ്ത (Tomato Basil),Global - Cuisine,162.0,4.8,29.8,2.2,2.0,False,Plate,250
+Penne in Arrabbiata Sauce,Penne പാസ്ത (Arrabbiata),Global - Cuisine,164.0,4.8,30.2,2.2,2.0,False,Plate,250
+Penne in Pesto Sauce,Penne പാസ്ത (Pesto),Global - Cuisine,270.0,6.4,28.2,15.0,2.0,False,Plate,250
+Penne in Bolognese (Meat) Sauce,Penne പാസ്ത (Bolognese (Meat)),Global - Cuisine,182.0,7.2,29.0,3.4,2.0,False,Plate,250
+Penne in Aglio e Olio Sauce,Penne പാസ്ത (Aglio e Olio),Global - Cuisine,210.0,5.6,31.0,6.6,2.0,False,Plate,250
+Macaroni in Tomato Basil Sauce,Macaroni പാസ്ത (Tomato Basil),Global - Cuisine,162.0,4.8,29.8,2.2,2.0,False,Plate,250
+Macaroni in Arrabbiata Sauce,Macaroni പാസ്ത (Arrabbiata),Global - Cuisine,164.0,4.8,30.2,2.2,2.0,False,Plate,250
+Macaroni in Pesto Sauce,Macaroni പാസ്ത (Pesto),Global - Cuisine,270.0,6.4,28.2,15.0,2.0,False,Plate,250
+Macaroni in Bolognese (Meat) Sauce,Macaroni പാസ്ത (Bolognese (Meat)),Global - Cuisine,182.0,7.2,29.0,3.4,2.0,False,Plate,250
+Macaroni in Aglio e Olio Sauce,Macaroni പാസ്ത (Aglio e Olio),Global - Cuisine,210.0,5.6,31.0,6.6,2.0,False,Plate,250
+Fusilli in Tomato Basil Sauce,Fusilli പാസ്ത (Tomato Basil),Global - Cuisine,162.0,4.8,29.8,2.2,2.0,False,Plate,250
+Fusilli in Arrabbiata Sauce,Fusilli പാസ്ത (Arrabbiata),Global - Cuisine,164.0,4.8,30.2,2.2,2.0,False,Plate,250
+Fusilli in Pesto Sauce,Fusilli പാസ്ത (Pesto),Global - Cuisine,270.0,6.4,28.2,15.0,2.0,False,Plate,250
+Fusilli in Bolognese (Meat) Sauce,Fusilli പാസ്ത (Bolognese (Meat)),Global - Cuisine,182.0,7.2,29.0,3.4,2.0,False,Plate,250
+Fusilli in Aglio e Olio Sauce,Fusilli പാസ്ത (Aglio e Olio),Global - Cuisine,210.0,5.6,31.0,6.6,2.0,False,Plate,250
+Farfalle in Tomato Basil Sauce,Farfalle പാസ്ത (Tomato Basil),Global - Cuisine,162.0,4.8,29.8,2.2,2.0,False,Plate,250
+Farfalle in Arrabbiata Sauce,Farfalle പാസ്ത (Arrabbiata),Global - Cuisine,164.0,4.8,30.2,2.2,2.0,False,Plate,250
+Farfalle in Pesto Sauce,Farfalle പാസ്ത (Pesto),Global - Cuisine,270.0,6.4,28.2,15.0,2.0,False,Plate,250
+Farfalle in Bolognese (Meat) Sauce,Farfalle പാസ്ത (Bolognese (Meat)),Global - Cuisine,182.0,7.2,29.0,3.4,2.0,False,Plate,250
+Farfalle in Aglio e Olio Sauce,Farfalle പാസ്ത (Aglio e Olio),Global - Cuisine,210.0,5.6,31.0,6.6,2.0,False,Plate,250
+Linguine in Tomato Basil Sauce,Linguine പാസ്ത (Tomato Basil),Global - Cuisine,162.0,4.8,29.8,2.2,2.0,False,Plate,250
+Linguine in Arrabbiata Sauce,Linguine പാസ്ത (Arrabbiata),Global - Cuisine,164.0,4.8,30.2,2.2,2.0,False,Plate,250
+Linguine in Pesto Sauce,Linguine പാസ്ത (Pesto),Global - Cuisine,270.0,6.4,28.2,15.0,2.0,False,Plate,250
+Linguine in Bolognese (Meat) Sauce,Linguine പാസ്ത (Bolognese (Meat)),Global - Cuisine,182.0,7.2,29.0,3.4,2.0,False,Plate,250
+Linguine in Aglio e Olio Sauce,Linguine പാസ്ത (Aglio e Olio),Global - Cuisine,210.0,5.6,31.0,6.6,2.0,False,Plate,250
+BBQ Beef Pizza (Thin Crust),പിസ്സ (BBQ Beef),Global - Fast Food,280.0,13,30.0,12.0,2.0,False,Slice,120
+Mushroom & Truffle Pizza (Thin Crust),പിസ്സ (Mushroom & Truffle),Global - Fast Food,250.0,10,28.0,11.0,2.0,False,Slice,120
+Spicy Paneer Pizza (Thin Crust),പിസ്സ (Spicy Paneer),Global - Fast Food,270.0,12,29.0,11.0,2.0,False,Slice,120
+Chicken Sausage Pizza (Thin Crust),പിസ്സ (Chicken Sausage),Global - Fast Food,260.0,13,29.0,10.0,2.0,False,Slice,120
+Tandoori Chicken Pizza (Thin Crust),പിസ്സ (Tandoori Chicken),Global - Fast Food,255.0,14,28.0,9.0,2.0,False,Slice,120
+BBQ Beef Pizza (Stuffed Crust),പിസ്സ (BBQ Beef),Global - Fast Food,336.0,13,36.0,14.4,2.0,False,Slice,120
+Mushroom & Truffle Pizza (Stuffed Crust),പിസ്സ (Mushroom & Truffle),Global - Fast Food,300.0,10,33.6,13.2,2.0,False,Slice,120
+Spicy Paneer Pizza (Stuffed Crust),പിസ്സ (Spicy Paneer),Global - Fast Food,324.0,12,34.8,13.2,2.0,False,Slice,120
+Chicken Sausage Pizza (Stuffed Crust),പിസ്സ (Chicken Sausage),Global - Fast Food,312.0,13,34.8,12.0,2.0,False,Slice,120
+Tandoori Chicken Pizza (Stuffed Crust),പിസ്സ (Tandoori Chicken),Global - Fast Food,306.0,14,33.6,10.8,2.0,False,Slice,120
+BBQ Beef Pizza (Deep Dish),പിസ്സ (BBQ Beef),Global - Fast Food,364.0,13,39.0,12.0,2.0,False,Slice,120
+Mushroom & Truffle Pizza (Deep Dish),പിസ്സ (Mushroom & Truffle),Global - Fast Food,325.0,10,36.4,11.0,2.0,False,Slice,120
+Spicy Paneer Pizza (Deep Dish),പിസ്സ (Spicy Paneer),Global - Fast Food,351.0,12,37.7,11.0,2.0,False,Slice,120
+Chicken Sausage Pizza (Deep Dish),പിസ്സ (Chicken Sausage),Global - Fast Food,338.0,13,37.7,10.0,2.0,False,Slice,120
+Tandoori Chicken Pizza (Deep Dish),പിസ്സ (Tandoori Chicken),Global - Fast Food,331.5,14,36.4,9.0,2.0,False,Slice,120
+Roasted Chicken Sub,സബ് വെ സാൻഡ്‌വിച്ച്,Global - Fast Food,160,10,22,3,2.5,False,6-inch Sub,200
+Tuna Sub,സബ് വെ സാൻഡ്‌വിച്ച്,Global - Fast Food,190,9,20,8,2.5,False,6-inch Sub,200
+Meatball Marinara Sub,സബ് വെ സാൻഡ്‌വിച്ച്,Global - Fast Food,210,11,21,9,2.5,False,6-inch Sub,200
+Veggie Delight Sub,സബ് വെ സാൻഡ്‌വിച്ച്,Global - Fast Food,130,5,22,2,2.5,False,6-inch Sub,200
+Steak and Cheese Sub,സബ് വെ സാൻഡ്‌വിച്ച്,Global - Fast Food,200,12,21,7,2.5,False,6-inch Sub,200
+Turkey Breast Sub,സബ് വെ സാൻഡ്‌വിച്ച്,Global - Fast Food,150,10,22,2,2.5,False,6-inch Sub,200
+Kung Pao Chicken,കുങ് പാവോ ചിക്കൻ,Global - Cuisine,180,12.0,10.0,10.0,1.5,False,Cup,150
+Sweet & Sour Chicken,സ്വീറ്റ് & സോർ ചിക്കൻ,Global - Cuisine,220,10.0,25.0,9.0,1.0,False,Cup,150
+Beef Broccoli,ബീഫ് ബ്രൊക്കോളി,Global - Cuisine,150,11.0,8.0,8.0,2.0,False,Cup,150
+Tom Yum Soup,ടോം യം സൂപ്പ്,Global - Cuisine,60,5.0,4.0,2.0,0.5,False,Bowl,250
+Green Curry (Chicken),ഗ്രീൻ കറി,Global - Cuisine,140,8.0,6.0,10.0,1.0,False,Cup,150
+Red Curry (Beef),റെഡ് കറി,Global - Cuisine,150,9.0,6.0,11.0,1.0,False,Cup,150
+Sushi (Tuna Roll),സൂഷി (ട്യൂണ),Global - Cuisine,130,6.0,24.0,1.0,1.0,False,6 Pieces,100
+Sashimi (Salmon),സാഷിമി,Global - Cuisine,140,20.0,0.0,6.0,0.0,False,5 Pieces,100
+Ramen (Pork / Tonkotsu),റാമെൻ,Global - Cuisine,180,7.0,20.0,8.0,1.5,False,Bowl,400
+Miso Soup,മിസോ സൂപ്പ്,Global - Cuisine,35,3.0,4.0,1.0,1.0,False,Bowl,250
+Edamame,എഡമാമെ,Global - Cuisine,121,11.9,8.9,5.2,5.2,False,Cup,155
+Makki di Roti,മക്കി ദി റോട്ടി,Indian - Breads & Breakfast,310,6.5,60.0,4.0,8.0,False,Piece,50
+Sarson ka Saag,സർസോൻ കാ സാഗ്,Indian - Misc,90,4.0,10.0,4.0,4.5,False,Cup,150
+Dhokla,ധോക്ല,Indian - Snacks & Street Food,152,5.0,20.0,4.5,2.0,False,Piece,50
+Thepla,തേപ്ല,Indian - Breads & Breakfast,290,8.0,45.0,10.0,5.0,False,Piece,40
+Khandvi,ഖാന്ഡ്‌വി,Indian - Snacks & Street Food,160,6.0,22.0,5.0,3.0,False,Plate,100
+Idli (Rava),റവ ഇഡ്ഡലി,Indian - Breads & Breakfast,160,4.5,28.0,2.5,2.0,False,Piece,50
+Visi Bele Bath,വിസി ബേലെ ബാത്ത്,Indian - Curries & Mains,180,5.0,28.0,6.0,3.5,False,Cup,150
+Curd Rice,തൈര് ചോറ്,Indian - Curries & Mains,110,3.0,18.0,2.5,1.0,False,Cup,150
+Lemon Rice,ലെമൺ റൈസ്,Indian - Curries & Mains,150,3.5,25.0,4.0,1.5,False,Cup,150
+Tamarind Rice,പുളിയോഗരെ,Indian - Curries & Mains,160,3.0,26.0,5.0,1.5,False,Cup,150
+Pesarattu (Green Gram Dosa),പെസരട്ട്,Indian - Breads & Breakfast,190,8.0,28.0,4.0,3.0,False,Piece,80
+Uttapam,ഉത്തപ്പം,Indian - Breads & Breakfast,180,5.0,30.0,4.0,2.0,False,Piece,100
+Puran Poli,പുരൺ പോളി,Indian - Sweets,310,6.0,60.0,6.0,4.0,False,Piece,60
+Modak,മോദക്,Indian - Sweets,280,3.0,55.0,5.0,2.0,False,Piece,30
+Litti Chokha,ലിട്ടി ചൊഖാ,Indian - Misc,260,8.0,48.0,5.0,6.0,False,Plate,150
+Pancakes (Plain),പാൻകേക്ക്,Global - Misc,227,6.4,28.3,9.8,1.0,False,Piece,60
+Waffles,വാഫിൾസ്,Global - Misc,291,7.9,33.0,14.0,1.5,False,Piece,75
+French Toast,ഫ്രഞ്ച് ടോസ്റ്റ്,Global - Misc,229,7.5,25.0,11.0,1.5,False,Slice,65
+Oatmeal (Cooked),ഓട്സ് വേവിച്ചത്,Global - Misc,68,2.4,12.0,1.4,1.7,False,Cup,234
+Granola,ഗ്രാനോള,Global - Misc,471,10.0,64.0,20.0,9.0,False,Cup,120
+Bagel,ബാഗെൽ,Global - Misc,250,10.0,49.0,1.5,2.0,False,Item,105
+Muesli,മ്യൂസ്‌ലി,Global - Misc,370,11.0,66.0,7.0,8.0,False,Cup,85
+Cornflakes,കോൺഫ്ലേക്സ്,Global - Misc,357,8.0,84.0,0.4,3.3,False,Cup,30
+Hash Browns,ഹാഷ് ബ്രൗൺസ്,Global - Misc,270,2.5,28.0,17.0,2.5,False,Item,60
+Caesar Salad,സീസർ സാലഡ്,Global - Misc,190,6.0,8.0,15.0,2.0,False,Bowl,200
+Greek Salad,ഗ്രീക്ക് സാലഡ്,Global - Misc,106,3.5,5.0,8.5,1.5,False,Bowl,200
+Cobb Salad,കോബ് സാലഡ്,Global - Misc,140,9.0,4.0,10.0,2.0,False,Bowl,250
+Fruit Salad,ഫ്രൂട്ട് സാലഡ്,Global - Misc,50,0.5,13.0,0.1,2.0,False,Bowl,150
+Tomato Soup,തക്കാളി സൂപ്പ്,Global - Misc,30,1.0,6.0,0.2,1.0,False,Bowl,250
+Chicken Clear Soup,ചിക്കൻ ക്ലിയർ സൂപ്പ്,Global - Misc,25,4.0,1.0,0.5,0.0,False,Bowl,250
+Sweet Corn Soup,സ്വീറ്റ് കോൺ സൂപ്പ്,Global - Misc,45,1.5,9.0,0.5,1.0,False,Bowl,250
+Hot and Sour Soup,ഹോട്ട് ആൻഡ് സോർ സൂപ്പ്,Global - Misc,35,2.0,5.0,1.0,0.5,False,Bowl,250
+Mushroom Soup,മഷ്റൂം സൂപ്പ്,Global - Misc,40,1.5,4.0,2.0,0.5,False,Bowl,250
+Turkey Breast (Raw),ടർക്കി (പച്ച),Fitness - Macros & Ingredients,114,24,0,1.5,0,False,100g,100
+Turkey Breast (Boiled/Cooked),ടർക്കി (വേവിച്ചത്),Fitness - Macros & Ingredients,136.8,28.8,0,1.7,0,False,100g,100
+Turkey Breast (Fried),ടർക്കി (വറുത്തത്),Fitness - Macros & Ingredients,205.2,26.4,5,13.8,0,False,100g,100
+Turkey Breast (Curry),ടർക്കി (കറി),Fitness - Macros & Ingredients,148.2,21.6,4,7.2,0.5,False,Cup,150
+Venison (Raw),മാൻ ഇറച്ചി (പച്ച),Fitness - Macros & Ingredients,158,30,0,3.2,0,False,100g,100
+Venison (Boiled/Cooked),മാൻ ഇറച്ചി (വേവിച്ചത്),Fitness - Macros & Ingredients,189.6,36.0,0,3.5,0,False,100g,100
+Venison (Fried),മാൻ ഇറച്ചി (വറുത്തത്),Fitness - Macros & Ingredients,284.4,33.0,5,18.0,0,False,100g,100
+Venison (Curry),മാൻ ഇറച്ചി (കറി),Fitness - Macros & Ingredients,205.4,27.0,4,9.8,0.5,False,Cup,150
+Duck (Raw),താറാവ് (പച്ച),Fitness - Macros & Ingredients,337,19,0,28,0,False,100g,100
+Duck (Boiled/Cooked),താറാവ് (വേവിച്ചത്),Fitness - Macros & Ingredients,404.4,22.8,0,30.8,0,False,100g,100
+Duck (Fried),താറാവ് (വറുത്തത്),Fitness - Macros & Ingredients,606.6,20.9,5,80.0,0,False,100g,100
+Duck (Curry),താറാവ് (കറി),Fitness - Macros & Ingredients,438.1,17.1,4,47.0,0.5,False,Cup,150
+Quail (Raw),കാട (പച്ച),Fitness - Macros & Ingredients,227,25,0,14,0,False,100g,100
+Quail (Boiled/Cooked),കാട (വേവിച്ചത്),Fitness - Macros & Ingredients,272.4,30.0,0,15.4,0,False,100g,100
+Quail (Fried),കാട (വറുത്തത്),Fitness - Macros & Ingredients,408.6,27.5,5,45.0,0,False,100g,100
+Quail (Curry),കാട (കറി),Fitness - Macros & Ingredients,295.1,22.5,4,26.0,0.5,False,Cup,150
+Basa Fish (Raw),ബാസ മീൻ (പച്ച),Fitness - Macros & Ingredients,90,14,0,3.5,0,False,100g,100
+Basa Fish (Boiled/Cooked),ബാസ മീൻ (വേവിച്ചത്),Fitness - Macros & Ingredients,108.0,16.8,0,3.9,0,False,100g,100
+Basa Fish (Fried),ബാസ മീൻ (വറുത്തത്),Fitness - Macros & Ingredients,162.0,15.4,5,18.8,0,False,100g,100
+Basa Fish (Curry),ബാസ മീൻ (കറി),Fitness - Macros & Ingredients,117.0,12.6,4,10.2,0.5,False,Cup,150
+Prawns (Raw),ചെമ്മീൻ (പച്ച),Fitness - Macros & Ingredients,99,24,0,0.3,0,False,100g,100
+Prawns (Boiled/Cooked),ചെമ്മീൻ (വേവിച്ചത്),Fitness - Macros & Ingredients,118.8,28.8,0,0.3,0,False,100g,100
+Prawns (Fried),ചെമ്മീൻ (വറുത്തത്),Fitness - Macros & Ingredients,178.2,26.4,5,10.8,0,False,100g,100
+Prawns (Curry),ചെമ്മീൻ (കറി),Fitness - Macros & Ingredients,128.7,21.6,4,5.5,0.5,False,Cup,150
+Crab (Raw),ഞണ്ട് (പച്ച),Fitness - Macros & Ingredients,83,18,0,0.7,0,False,100g,100
+Crab (Boiled/Cooked),ഞണ്ട് (വേവിച്ചത്),Fitness - Macros & Ingredients,99.6,21.6,0,0.8,0,False,100g,100
+Crab (Fried),ഞണ്ട് (വറുത്തത്),Fitness - Macros & Ingredients,149.4,19.8,5,11.8,0,False,100g,100
+Crab (Curry),ഞണ്ട് (കറി),Fitness - Macros & Ingredients,107.9,16.2,4,6.0,0.5,False,Cup,150
+Lobster (Raw),കൊഞ്ച് (പച്ച),Fitness - Macros & Ingredients,89,19,0,0.9,0,False,100g,100
+Lobster (Boiled/Cooked),കൊഞ്ച് (വേവിച്ചത്),Fitness - Macros & Ingredients,106.8,22.8,0,1.0,0,False,100g,100
+Lobster (Fried),കൊഞ്ച് (വറുത്തത്),Fitness - Macros & Ingredients,160.2,20.9,5,12.2,0,False,100g,100
+Lobster (Curry),കൊഞ്ച് (കറി),Fitness - Macros & Ingredients,115.7,17.1,4,6.3,0.5,False,Cup,150
+Squid/Calamari (Raw),കണവ (പച്ച),Fitness - Macros & Ingredients,92,16,3.1,1.4,0,False,100g,100
+Squid/Calamari (Boiled/Cooked),കണവ (വേവിച്ചത്),Fitness - Macros & Ingredients,110.4,19.2,3.1,1.5,0,False,100g,100
+Squid/Calamari (Fried),കണവ (വറുത്തത്),Fitness - Macros & Ingredients,165.6,17.6,8.1,13.5,0,False,100g,100
+Squid/Calamari (Curry),കണവ (കറി),Fitness - Macros & Ingredients,119.6,14.4,7.1,7.1,0.5,False,Cup,150
+Mozzarella Cheese,മൊസറെല്ല ചീസ്,Fitness - Macros & Ingredients,300,22.0,2.2,22.0,0.0,False,100g,100
+Parmesan Cheese,പാർമെസാൻ ചീസ്,Fitness - Macros & Ingredients,431,38.0,4.1,29.0,0.0,False,Tbsp,5
+Feta Cheese,ഫെറ്റ ചീസ്,Fitness - Macros & Ingredients,264,14.0,4.1,21.0,0.0,False,Cup,150
+Swiss Cheese,സ്വിസ് ചീസ്,Fitness - Macros & Ingredients,380,27.0,5.4,28.0,0.0,False,Slice,28
+Brie Cheese,ബ്രീ ചീസ്,Fitness - Macros & Ingredients,334,21.0,0.5,28.0,0.0,False,Wedge,38
+Sour Cream,സോർ ക്രീം,Fitness - Macros & Ingredients,193,2.1,4.6,19.0,0.0,False,Tbsp,12
+Cream Cheese,ക്രീം ചീസ്,Fitness - Macros & Ingredients,342,5.9,4.1,34.0,0.0,False,Tbsp,14
+Heavy Cream,ഹെവി ക്രീം,Fitness - Macros & Ingredients,340,2.8,2.8,36.0,0.0,False,Tbsp,15
+Protein Bar (Chocolate),പ്രോട്ടീൻ ബാർ,Global - Misc,390,33.0,35.0,12.0,5.0,False,Bar,60
+Energy Bar,എനർജി ബാർ,Global - Misc,420,10.0,60.0,15.0,6.0,False,Bar,50
+Potato Chips,പൊട്ടറ്റോ ചിപ്സ്,Global - Misc,536,7.0,53.0,35.0,5.0,False,Bag,50
+Tortilla Chips,ടോർട്ടിയ ചിപ്സ്,Global - Misc,489,7.0,62.0,23.0,5.0,False,Bag,50
+Popcorn (Air Popped),പോപ്കോൺ,Global - Misc,387,13.0,78.0,4.5,14.5,False,Cup,8
+Popcorn (Butter),പോപ്കോൺ (ബട്ടർ),Global - Misc,500,8.0,55.0,28.0,10.0,False,Cup,11
+Pretzels,പ്രെറ്റ്സെൽസ്,Global - Misc,380,10.0,80.0,2.6,3.4,False,Handful,30
+Crackers,ക്രാക്കേഴ്സ്,Global - Misc,502,7.0,60.0,26.0,3.0,False,5 Crackers,16
+Chemmeen Roast (Prawns),ചെമ്മീൻ റോസ്റ്റ്,Kerala - Seafood,210,20.0,4.0,12.0,0.5,True,Cup,150
+Kakkiyirachi (Clam Meat) Roast,കക്ക ഇറച്ചി റോസ്റ്റ്,Kerala - Seafood,180,16.0,5.0,10.0,0.5,True,Cup,150
+Karimeen Pollichathu,കരിമീൻ പൊള്ളിച്ചത്,Kerala - Seafood,190,18.0,3.0,11.0,1.0,True,Piece,150
+Mathi Peera,മത്തി പീര,Kerala - Seafood,170,14.0,6.0,10.0,2.0,True,Cup,150
+Koonthal (Squid) Roast,കൂന്തൽ റോസ്റ്റ്,Kerala - Seafood,200,16.0,6.0,12.0,0.5,True,Cup,150
+Kallappam,കള്ളപ്പം,Kerala - Breakfast & Breads,190,3.0,40.0,2.0,1.5,True,Piece,60
+Vattayappam,വട്ടയപ്പം,Kerala - Snacks (Chaya Kadi),210,3.0,45.0,1.5,1.0,True,Piece,80
+Mutta Surka,മുട്ട സുർക്ക,Kerala - Snacks (Chaya Kadi),280,6.0,40.0,10.0,1.5,True,Piece,50
+Unnakkaya,ഉന്നക്കായ,Kerala - Snacks (Chaya Kadi),320,4.0,50.0,12.0,3.0,True,Piece,40
+Chatti Pathiri,ചട്ടി പത്തിരി,Kerala - Snacks (Chaya Kadi),340,6.0,42.0,16.0,2.0,True,Piece,60
+Erachi Pathiri,ഇറച്ചി പത്തിരി,Kerala - Snacks (Chaya Kadi),310,10.0,35.0,14.0,2.0,True,Piece,60
+Kozhi Nirachathu,കോഴി നിറച്ചത്,Kerala - Rice & Biriyani,220,18.0,10.0,12.0,1.0,True,Piece,200
+Aloo Chaat,ആലൂ ചാട്ട്,Indian - Snacks & Street Food,160,3.0,25.0,6.0,3.0,False,Plate,150
+Samosa Chaat,സമോസ ചാട്ട്,Indian - Snacks & Street Food,210,5.0,30.0,8.0,4.0,False,Plate,200
+Kachori Chaat,കച്ചോരി ചാട്ട്,Indian - Snacks & Street Food,230,5.0,32.0,9.0,4.0,False,Plate,200
+Chole Bhature,ചോലെ ഭട്ടൂര,Indian - Curries & Mains,290,7.0,35.0,13.0,5.0,False,Plate,250
+Rajma Chawal,രാജ്മ ചാവൽ,Indian - Curries & Mains,140,5.0,25.0,2.0,4.0,False,Plate,300
+Kadi Pakora,കഡി പക്കോട,Indian - Misc,120,4.0,10.0,7.0,2.0,False,Cup,200
+Dal Bati Churma,ദാൽ ബാട്ടി ചുർമ,Indian - Misc,320,8.0,45.0,12.0,6.0,False,Plate,250
+Puran Poli,പുരൺ പോളി,Indian - Sweets,310,6.0,60.0,6.0,4.0,False,Piece,60
+Chum Chum,ചം ചം,Indian - Sweets,280,4.0,55.0,4.0,0.0,False,Piece,50
+Ghevar,ഗേവർ,Indian - Sweets,410,3.0,50.0,22.0,1.0,False,Piece,60
+Pistachios,പിസ്ത,Fitness - Macros & Ingredients,562,20.0,28.0,45.0,10.0,False,Handful,30
+Macadamia Nuts,മക്കാഡാമിയ,Fitness - Macros & Ingredients,718,8.0,14.0,76.0,9.0,False,Handful,30
+Pecans,പെക്കാൻ,Fitness - Macros & Ingredients,691,9.0,14.0,72.0,10.0,False,Handful,30
+Flaxseeds,ഫ്ലാക്സ് സീഡ്സ്,Fitness - Macros & Ingredients,534,18.0,29.0,42.0,27.0,False,Tbsp,10
+Pumpkin Seeds,മത്തങ്ങ കുരു,Fitness - Macros & Ingredients,559,30.0,10.0,49.0,6.0,False,Tbsp,15
+Sunflower Seeds,സൂര്യകാന്തി കുരു,Fitness - Macros & Ingredients,584,21.0,20.0,51.0,8.0,False,Tbsp,15
+Sesame Seeds,എള്ള്,Fitness - Macros & Ingredients,573,17.0,23.0,49.0,11.0,False,Tbsp,9
+Pine Nuts,പൈൻ നട്സ്,Fitness - Macros & Ingredients,673,14.0,13.0,68.0,3.7,False,Tbsp,10
+Brazil Nuts,ബ്രസീൽ നട്സ്,Fitness - Macros & Ingredients,659,14.0,12.0,67.0,7.5,False,Handful,30
+Dates,ഈന്തപ്പഴം,Fitness - Macros & Ingredients,282,2.5,75.0,0.4,8.0,False,Piece,24
+Raisins,ഉണക്കമുന്തിരി,Fitness - Macros & Ingredients,299,3.1,79.0,0.5,3.7,False,Cup,40
+Milkshake (Chocolate),മിൽക്ക് ഷേക്ക് (ചോക്ലേറ്റ്),Global - Misc,112,3.5,18.0,3.0,0.5,False,Glass,300
+Milkshake (Vanilla),മിൽക്ക് ഷേക്ക് (വാനില),Global - Misc,110,3.5,17.5,2.8,0.0,False,Glass,300
+Cold Coffee,കോൾഡ് കോഫി,Global - Misc,85,2.5,12.0,2.5,0.0,False,Glass,300
+Frappuccino,ഫ്രാപ്പുച്ചിനോ,Global - Misc,90,2.0,14.0,3.0,0.0,False,Glass,300
+Bubble Tea (Boba),ബബിൾ ടീ,Global - Misc,75,1.0,16.0,1.0,0.5,False,Cup,350
+Lemonade,നാരങ്ങ വെള്ളം (മധുരം),Global - Misc,40,0.1,10.5,0.0,0.0,False,Glass,250
+Energy Drink (Red Bull),എനർജി ഡ്രിങ്ക്,Global - Misc,45,0.3,11.0,0.0,0.0,False,Can,250
+Macaron,മാക്കറോൺ,Global - Cuisine,403,7.0,56.0,17.0,2.5,False,Piece,20
+Eclair,എക്ലെയർ,Global - Cuisine,262,5.0,32.0,13.0,1.0,False,Piece,50
+Tiramisu,തിരാമിസു,Global - Cuisine,280,5.0,25.0,18.0,0.5,False,Slice,100
+Panna Cotta,പന്ന കോട്ട,Global - Cuisine,310,4.0,22.0,24.0,0.0,False,Bowl,120
+Gelato (Vanilla),ജെലാറ്റോ,Global - Cuisine,160,4.0,22.0,6.0,0.0,False,Scoop,80
+Churros,ചുറോസ്,Global - Cuisine,360,4.0,48.0,17.0,1.5,False,Piece,50
+Tres Leches Cake,ട്രെസ് ലെച്ചസ് കേക്ക്,Global - Cuisine,250,5.0,35.0,10.0,0.5,False,Slice,120
+Beef Stroganoff,ബീഫ് സ്ട്രോഗനോഫ്,Global - Cuisine,150,12.0,8.0,9.0,1.0,False,Cup,200
+Chicken Schnitzel,ചിക്കൻ ഷ്നിറ്റ്സെൽ,Global - Cuisine,240,15.0,14.0,13.0,1.0,False,Piece,150
+Shepherd's Pie,ഷെപ്പേർഡ്സ് പൈ,Global - Cuisine,120,7.0,12.0,5.0,1.5,False,Slice,200
+Fish and Chips,ഫിഷ് ആൻഡ് ചിപ്സ്,Global - Cuisine,195,10.0,18.0,10.0,1.5,False,Plate,300
+Bangers and Mash,ബാംഗേഴ്സ് ആൻഡ് മാഷ്,Global - Cuisine,140,6.0,11.0,8.0,1.5,False,Plate,300
+Peking Duck,പീക്കിംഗ് ഡക്ക്,Global - Cuisine,280,15.0,5.0,22.0,0.0,False,Plate,150
+Dim Sum (Pork),പോർക്ക് ഡിം സം,Global - Cuisine,180,8.0,18.0,9.0,1.0,False,5 Pieces,100
+Pho (Beef Noodle Soup),ഫോ,Global - Cuisine,60,4.0,8.0,1.5,0.5,False,Bowl,400
+Banh Mi (Sandwich),ബാൻ മി,Global - Cuisine,210,10.0,28.0,6.0,2.0,False,Item,200
+Kimchi,കിംചി,Global - Cuisine,15,1.1,2.4,0.2,1.2,False,Cup,150
+Bibimbap,ബിബിംബാപ്,Global - Cuisine,120,5.0,18.0,3.0,2.0,False,Bowl,350
+Bulgogi (Beef),ബുൾഗോഗി,Global - Cuisine,220,16.0,12.0,11.0,1.0,False,Plate,150
+Chicken Shawarma (Plate),ചിക്കൻ ഷവർമ പ്ലേറ്റ്,Global - Cuisine,210,14.0,12.0,12.0,1.5,False,Plate,250
+Beef Shawarma (Roll),ബീഫ് ഷവർമ റോൾ,Global - Cuisine,250,12.0,22.0,13.0,2.0,False,Roll,200
+Kebab (Lamb),ലാംബ് കബാബ്,Global - Cuisine,260,17.0,3.0,20.0,1.0,False,Piece,100
+Baklava,ബക്ലാവ,Global - Cuisine,430,6.0,48.0,25.0,3.0,False,Piece,40
+Zatar Bread,സത്താർ ബ്രെഡ്,Global - Cuisine,310,8.0,45.0,10.0,4.0,False,Piece,60
+Kerala Porotta (Malabar Porotta),കേരള പൊറോട്ട,Kerala - Breakfast & Breads,330,7.0,48.0,12.0,2.0,True,Piece,60
+Wheat Porotta,ഗോതമ്പ് പൊറോട്ട,Kerala - Breakfast & Breads,310,8.5,45.0,10.0,5.0,True,Piece,60
+Coin Porotta,കോയിൻ പൊറോട്ട,Kerala - Breakfast & Breads,340,7.0,48.0,14.0,1.5,True,Piece,30
+Kothu Porotta (Chicken),ചിക്കൻ കൊത്തു പൊറോട്ട,Kerala - Rice & Biriyani,280,12.0,35.0,10.0,2.5,True,Plate,250
+Kothu Porotta (Beef),ബീഫ് കൊത്തു പൊറോട്ട,Kerala - Rice & Biriyani,295,14.0,32.0,12.0,2.5,True,Plate,250
+Kothu Porotta (Egg),മുട്ട കൊത്തു പൊറോട്ട,Kerala - Rice & Biriyani,260,10.0,36.0,9.0,2.5,True,Plate,250
+Kappa Biriyani (Ellum Kappayum),കപ്പ ബിരിയാണി,Kerala - Rice & Biriyani,210,12.0,25.0,8.0,2.0,True,Plate,300
+Kallummakkaya Roast (Mussels),കല്ലുമ്മക്കായ റോസ്റ്റ്,Kerala - Seafood,185,15.0,6.0,10.0,0.5,True,Cup,150
+Arikkadukka (Stuffed Mussels),അരിക്കടുക്ക,Kerala - Snacks (Chaya Kadi),250,12.0,28.0,9.0,1.0,True,Piece,60
+Thalassery Biriyani (Chicken),തലശ്ശേരി ചിക്കൻ ബിരിയാണി,Kerala - Rice & Biriyani,210,10.0,24.0,8.5,1.5,True,Plate,350
+Ramassery Idli,രാമശ്ശേരി ഇഡ്ഡലി,Kerala - Breakfast & Breads,150,4.2,31.0,0.5,1.5,True,Piece,60
+Orotti,ഒറൊട്ടി,Kerala - Breakfast & Breads,240,3.5,45.0,4.0,2.0,True,Piece,50
+Chiratta Puttu,ചിരട്ട പുട്ട്,Kerala - Breakfast & Breads,198,3.5,40.2,4.8,1.2,True,Piece,80
+Kozhikodan Halwa,കോഴിക്കോടൻ ഹൽവ,Kerala - Sweets & Payasam,410,2.0,75.0,12.0,1.0,True,Piece,50
+Trivandrum Boli,ബോളി,Kerala - Sweets & Payasam,320,6.0,50.0,10.0,2.0,True,Piece,40
+Sarkara Varatti,ശർക്കര വരട്ടി,Kerala - Snacks (Chaya Kadi),450,2.0,75.0,15.0,4.0,True,Piece,20
+Jackfruit Chips (Chakka),ചക്ക വറുത്തത്,Kerala - Snacks (Chaya Kadi),480,2.0,68.0,22.0,5.0,True,Cup,50
+Erissery,എരിശ്ശേരി,Kerala - Vegetarian & Sadhya,145,4.0,15.0,7.0,4.5,True,Cup,100
+Pulissery (Moru Curry),പുളിശ്ശേരി,Kerala - Vegetarian & Sadhya,90,2.5,8.0,5.0,1.0,True,Cup,150
+Pineapple Pachadi,പൈനാപ്പിൾ പച്ചടി,Kerala - Vegetarian & Sadhya,110,1.5,18.0,4.0,1.5,True,Cup,100
+Inji Curry,ഇഞ്ചി കറി,Kerala - Vegetarian & Sadhya,180,1.0,35.0,4.0,2.0,True,Tbsp,20
+Cheera Thoran,ചീര തോരൻ,Kerala - Vegetarian & Sadhya,85,3.0,5.0,6.0,3.5,True,Cup,100
+Vazhakkoombu Thoran,വാഴക്കൂമ്പ് തോരൻ,Kerala - Vegetarian & Sadhya,95,2.5,10.0,5.0,4.5,True,Cup,100
+Chena Mezhukkupuratti,ചേന മെഴുക്കുപുരട്ടി,Kerala - Vegetarian & Sadhya,150,2.0,25.0,5.0,3.0,True,Cup,100
+Koorka Roast,കൂർക്ക റോസ്റ്റ്,Kerala - Vegetarian & Sadhya,160,2.5,26.0,6.0,4.0,True,Cup,100
+Kaya Mezhukkupuratti,കായ മെഴുക്കുപുരട്ടി,Kerala - Vegetarian & Sadhya,140,2.0,22.0,5.0,3.0,True,Cup,100
+Ulli Theeyal,ഉള്ളി തീയൽ,Kerala - Vegetarian & Sadhya,160,2.0,12.0,11.0,3.0,True,Cup,150
+Sambharam (Spiced Buttermilk),സംഭാരം,Kerala - Beverages,30,1.5,3.0,1.0,0.2,True,Glass,250
+Toddy (Kallu),കള്ള്,Kerala - Beverages,35,0.2,2.0,0.0,0.0,True,Glass,300
+Thattu Dosa,തട്ടു ദോശ,Kerala - Breakfast & Breads,175,4.0,30.0,4.0,1.0,True,Piece,50
+Puttu (Red Rice / Chemba),ചെമ്പ പുട്ട്,Kerala - Breakfast & Breads,195,3.8,39.0,4.5,3.5,True,Piece,90
+Appam (Palappam),പാലപ്പം,Kerala - Breakfast & Breads,185,2.8,38.0,2.5,1.0,True,Piece,50
+Vellayappam,വെള്ളയപ്പം,Kerala - Breakfast & Breads,180,2.5,39.0,1.5,1.0,True,Piece,50
+Idiyappam (String Hopper),ഇടിയപ്പം,Kerala - Breakfast & Breads,170,2.5,36.0,1.5,1.5,True,Piece,50
+Erachi Choru (Meat Rice),ഇറച്ചി ചോറ്,Kerala - Rice & Biriyani,220,9.0,28.0,9.0,1.5,True,Plate,300
+Thalassery Beef Biriyani,തലശ്ശേരി ബീഫ് ബിരിയാണി,Kerala - Rice & Biriyani,225,11.0,23.0,10.5,1.5,True,Plate,350
+Thalassery Mutton Biriyani,തലശ്ശേരി മട്ടൻ ബിരിയാണി,Kerala - Rice & Biriyani,240,12.0,22.0,12.0,1.2,True,Plate,350
+Prawns Biriyani (Chemmeen),ചെമ്മീൻ ബിരിയാണി,Kerala - Rice & Biriyani,205,11.0,24.0,8.0,1.5,True,Plate,350
+Meen Peera (Fish with coconut),മീൻ പീര,Kerala - Seafood,150,15.0,5.0,8.0,2.0,True,Cup,150
+Meen Vattichathu,മീൻ വറ്റിച്ചത്,Kerala - Seafood,130,16.0,3.0,6.0,0.5,True,Cup,150
+Mathi (Sardine) Fry,മത്തി വറുത്തത്,Kerala - Seafood,260,18.0,2.0,20.0,0.5,True,Piece,100
+Ayala (Mackerel) Curry,അയല കറി,Kerala - Seafood,140,15.0,3.0,7.0,0.5,True,Cup,150
+Netholi (Anchovy) Fry,നെത്തോലി വറുത്തത്,Kerala - Seafood,280,19.0,4.0,21.0,0.5,True,Plate,100
+Chemmeen Theeyal,ചെമ്മീൻ തീയൽ,Kerala - Seafood,180,16.0,8.0,9.0,2.0,True,Cup,150
+Njandu (Crab) Roast,ഞണ്ട് റോസ്റ്റ്,Kerala - Seafood,170,14.0,5.0,10.0,1.0,True,Cup,150
+Nadan Kozhi Curry (Chicken),നാടൻ കോഴി കറി,Kerala - Meats,150,12.0,4.5,9.0,1.0,True,Cup,150
+Chicken Perattu,ചിക്കൻ പെരട്ട്,Kerala - Meats,190,15.0,4.0,12.0,1.0,True,Cup,150
+Chicken Kondattam,ചിക്കൻ കൊണ്ടാട്ടം,Kerala - Meats,260,16.0,10.0,17.0,1.5,True,Plate,150
+Kozhi Mappas,കോഴി മാപ്പാസ്,Kerala - Meats,175,11.0,6.0,11.0,1.0,True,Cup,150
+Thattukada Chicken Fry,തട്ടുകട ചിക്കൻ ഫ്രൈ,Kerala - Meats,290,16.0,8.0,21.0,1.0,True,Piece,120
+Beef Curry (Nadan),നാടൻ ബീഫ് കറി,Kerala - Meats,220,16.0,6.0,14.0,1.0,True,Cup,150
+Mutton Curry,മട്ടൻ കറി,Kerala - Meats,240,15.0,5.0,17.0,1.0,True,Cup,150
+Mutton Roast,മട്ടൻ റോസ്റ്റ്,Kerala - Meats,270,16.0,6.0,20.0,1.5,True,Cup,150
+Pork Vindaloo,പോർക്ക് വിന്താലൂ,Kerala - Meats,330,15.0,5.0,28.0,1.0,True,Cup,150
+Cucumber Kichadi,വെള്ളരിക്ക കിച്ചടി,Kerala - Vegetarian & Sadhya,60,2.0,5.0,3.0,1.0,True,Cup,100
+Beetroot Pachadi,ബീറ്റ്റൂട്ട് പച്ചടി,Kerala - Vegetarian & Sadhya,100,2.0,12.0,5.0,2.0,True,Cup,100
+Achinga Mezhukkupuratti,അച്ചിങ്ങ മെഴുക്കുപുരട്ടി,Kerala - Vegetarian & Sadhya,110,2.5,12.0,6.0,3.5,True,Cup,100
+Ulli Vada,ഉള്ളി വട,Kerala - Snacks (Chaya Kadi),290,5.0,35.0,14.0,3.0,True,Piece,40
+Ela Ada (Sweet),ഇല അട,Kerala - Snacks (Chaya Kadi),220,3.0,45.0,3.0,3.5,True,Piece,80
+Madakku San,മടക്ക് സാൻ,Kerala - Snacks (Chaya Kadi),380,4.0,55.0,15.0,2.0,True,Piece,40
+Kinnathappam,കിണ്ണത്തപ്പം,Kerala - Snacks (Chaya Kadi),230,3.5,48.0,2.0,1.0,True,Piece,60
+Kalathappam,കലത്തപ്പം,Kerala - Snacks (Chaya Kadi),250,4.0,50.0,4.0,1.5,True,Piece,60
+Pazham Nirachathu,പഴം നിറച്ചത്,Kerala - Snacks (Chaya Kadi),260,3.0,50.0,5.0,3.0,True,Piece,80
+Ada Pradhaman,അട പ്രഥമൻ,Kerala - Sweets & Payasam,250,3.5,45.0,6.0,1.5,True,Cup,150
+Chakka Pradhaman (Jackfruit),ചക്ക പ്രഥമൻ,Kerala - Sweets & Payasam,230,2.0,48.0,4.0,2.5,True,Cup,150
+Parippu Curry (Sadhya),പരിപ്പ് കറി,Kerala - Vegetarian & Sadhya,120,6.0,15.0,3.0,4.0,True,Cup,150
+Mampazha Pulissery,മാമ്പഴ പുളിശ്ശേരി,Kerala - Vegetarian & Sadhya,110,1.5,20.0,4.0,1.5,True,Cup,150
+Vellarikka Pachadi,വെള്ളരിക്ക പച്ചടി,Kerala - Vegetarian & Sadhya,70,2.0,8.0,3.0,1.5,True,Cup,100
+Vendakka Kichadi,വെണ്ടക്ക കിച്ചടി,Kerala - Vegetarian & Sadhya,85,2.0,9.0,4.0,2.0,True,Cup,100
+Pavakka Theeyal,പാവക്ക തീയൽ,Kerala - Vegetarian & Sadhya,130,2.0,15.0,8.0,4.0,True,Cup,100
+Chena Erissery,ചേന എരിശ്ശേരി,Kerala - Vegetarian & Sadhya,140,3.5,20.0,6.0,4.0,True,Cup,100
+Mathanga Erissery,മത്തങ്ങ എരിശ്ശേരി,Kerala - Vegetarian & Sadhya,110,2.5,15.0,6.0,3.5,True,Cup,100
+Kovakka Mezhukkupuratti,കോവക്ക മെഴുക്കുപുരട്ടി,Kerala - Vegetarian & Sadhya,120,2.0,10.0,8.0,3.0,True,Cup,100
+Padavalanga Thoran,പടവലങ്ങ തോരൻ,Kerala - Vegetarian & Sadhya,80,1.5,6.0,5.0,2.0,True,Cup,100
+Kumbalanga Moru Curry,കുമ്പളങ്ങ മോര് കറി,Kerala - Vegetarian & Sadhya,60,1.5,5.0,3.0,1.0,True,Cup,150
+Kurukku Kalan,കുറുക്കു കാളൻ,Kerala - Vegetarian & Sadhya,160,3.0,15.0,10.0,2.0,True,Cup,100
+Kadumanga Achar,കടുമാങ്ങ അച്ചാർ,Kerala - Vegetarian & Sadhya,180,1.0,15.0,12.0,2.0,True,Tbsp,15
+Narangya Achar (Lemon Pickle),നാരങ്ങ അച്ചാർ,Kerala - Vegetarian & Sadhya,150,1.0,10.0,10.0,2.0,True,Tbsp,15
+Nellikka Achar,നെല്ലിക്ക അച്ചാർ,Kerala - Vegetarian & Sadhya,140,1.0,12.0,9.0,3.0,True,Tbsp,15
+Garlic Pickle (Veluthulli),വെളുത്തുള്ളി അച്ചാർ,Kerala - Vegetarian & Sadhya,200,2.0,15.0,15.0,2.0,True,Tbsp,15
+Netholi Peera,നെത്തോലി പീര,Kerala - Seafood,140,16.0,4.0,7.0,1.0,True,Cup,150
+Kera (Tuna) Curry,കേര കറി,Kerala - Seafood,130,18.0,2.0,5.0,0.5,True,Cup,150
+Kera (Tuna) Fry,കേര വറുത്തത്,Kerala - Seafood,250,20.0,2.0,18.0,0.5,True,Piece,100
+Sura (Shark) Puttu,സ്രാവ് പുട്ട്,Kerala - Seafood,180,18.0,8.0,8.0,1.0,True,Cup,150
+Sura (Shark) Curry,സ്രാവ് കറി,Kerala - Seafood,140,17.0,3.0,6.0,0.5,True,Cup,150
+Kakka (Clam) Fry,കക്ക ഇറച്ചി ഫ്രൈ,Kerala - Seafood,220,18.0,4.0,14.0,0.5,True,Cup,100
+Njandu (Crab) Masala,ഞണ്ട് മസാല,Kerala - Seafood,180,15.0,6.0,11.0,1.0,True,Cup,150
+Karimeen Curry,കരിമീൻ കറി,Kerala - Seafood,150,16.0,3.0,8.0,0.5,True,Cup,150
+Tharavu (Duck) Roast (Kuttanad Style),കുട്ടനാടൻ താറാവ് റോസ്റ്റ്,Kerala - Meats,320,14.0,5.0,27.0,1.0,True,Cup,150
+Pork Curry (Coorg/Wayanad Style),നാടൻ പോർക്ക് കറി,Kerala - Meats,300,15.0,4.0,25.0,0.5,True,Cup,150
+Beef Idichirachi (Crushed Beef),ഇടിച്ചിറച്ചി,Kerala - Meats,340,25.0,2.0,26.0,1.0,True,Cup,100
+Potti (Tripe) Roast,പോട്ടി റോസ്റ്റ്,Kerala - Meats,210,18.0,2.0,14.0,0.5,True,Cup,150
+Kozhi (Chicken) Porichathu,കോഴി പൊരിച്ചത്,Kerala - Meats,270,16.0,5.0,20.0,1.0,True,Piece,120
+Mutton Chaps,മട്ടൻ ചാപ്സ്,Kerala - Meats,260,15.0,8.0,18.0,1.0,True,Cup,150
+Kozhi Pidi,കോഴി പിടി,Kerala - Meats,220,10.0,25.0,8.0,2.0,True,Plate,250
+Mutta (Egg) Bonda,മുട്ട ബോണ്ട,Kerala - Snacks (Chaya Kadi),220,8.0,15.0,14.0,1.0,True,Piece,60
+Kuzhalappam (Sweet),മധുര കുഴലപ്പം,Kerala - Snacks (Chaya Kadi),430,4.0,58.0,20.0,1.0,True,Piece,20
+Achu Murukku,അച്ചു മുറുക്ക്,Kerala - Snacks (Chaya Kadi),450,4.0,60.0,22.0,1.0,True,Piece,20
+Pakkavada,പക്കാവട,Kerala - Snacks (Chaya Kadi),480,6.0,50.0,28.0,4.0,True,Cup,50
+Mixture (Kerala Style),മിക്സ്ചർ,Kerala - Snacks (Chaya Kadi),510,8.0,45.0,32.0,5.0,True,Cup,50
+Kappalandi Mittai (Peanut Candy),കപ്പലണ്ടി മിഠായി,Kerala - Snacks (Chaya Kadi),480,12.0,60.0,25.0,4.0,True,Piece,30
+Ellunda (Sesame Balls),എള്ളുണ്ട,Kerala - Snacks (Chaya Kadi),460,10.0,50.0,26.0,5.0,True,Piece,30
+Ariunda (Rice Balls),അരിയുണ്ട,Kerala - Snacks (Chaya Kadi),350,4.0,70.0,6.0,3.0,True,Piece,40
+Churuttu,ചുരുട്ട്,Kerala - Snacks (Chaya Kadi),380,4.0,65.0,12.0,2.0,True,Piece,30
+Avil Vilayichathu,അവൽ വിളയിച്ചത്,Kerala - Snacks (Chaya Kadi),280,3.0,58.0,5.0,3.0,True,Cup,100
+Avil Milk,അവൽ മിൽക്ക്,Kerala - Beverages,180,4.0,35.0,3.0,2.5,True,Glass,300
+Jigarthanda (Madurai/Kerala),ജിഗർതണ്ട,Kerala - Beverages,210,5.0,35.0,6.0,0.5,True,Glass,300
+Podi Pathiri,പൊടി പത്തിരി,Kerala - Breakfast & Breads,200,4.0,45.0,0.5,1.5,True,Piece,30
+Ney Pathal,നെയ് പത്തൽ,Kerala - Breakfast & Breads,320,5.0,42.0,15.0,2.0,True,Piece,50
+Kunji Pathiri,കുഞ്ഞി പത്തിരി,Kerala - Breakfast & Breads,180,3.5,38.0,1.0,1.0,True,Cup,100
+Kakkarotti,കക്കറൊട്ടി,Kerala - Breakfast & Breads,190,4.0,40.0,1.5,1.5,True,Cup,100
+Vattapathiri,വട്ടപ്പത്തിരി,Kerala - Breakfast & Breads,210,4.0,46.0,0.8,1.5,True,Piece,40
+Mutta Mala,മുട്ട മാല,Kerala - Sweets & Payasam,380,12.0,45.0,18.0,0.0,True,Cup,100
+Pinjanathappam,പിഞ്ഞാണത്തപ്പം,Kerala - Sweets & Payasam,240,8.0,30.0,10.0,0.5,True,Piece,80
+Kinnathappam (Egg),മുട്ട കിണ്ണത്തപ്പം,Kerala - Sweets & Payasam,260,6.0,35.0,11.0,0.5,True,Piece,60
+Gothambu (Wheat) Dosa,ഗോതമ്പ് ദോശ,Kerala - Breakfast & Breads,160,4.5,32.0,1.5,3.5,True,Piece,60

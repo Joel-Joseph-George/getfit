@@ -29,6 +29,11 @@ pnpm install
 pnpm dev
 ```
 
+### Linting & Type Checking
+```bash
+pnpm lint
+```
+
 ## 📂 Project Structure
 
 - `src/components/ui`: Base UI components from Shadcn.

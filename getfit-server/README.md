@@ -28,6 +28,11 @@ uv sync
 uv run uvicorn app.main:app --reload
 ```
 
+### Linting
+```bash
+uv run ruff check .
+```
+
 ## 📚 API Documentation
 
 Once the server is running, the interactive Swagger documentation is available at:

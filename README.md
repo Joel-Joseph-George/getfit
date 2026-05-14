@@ -12,9 +12,9 @@ The project is structured as a monorepo with a decoupled frontend and backend, o
 
 ## ✅ Validation
 
-Before pushing changes to GitHub, you can verify both Frontend and Backend with a single command:
+Before pushing changes to GitHub, you can verify both Frontend and Backend with a single command (requires Docker to be running):
 ```bash
-pnpm check
+npm run validate
 ```
 
 To get the entire stack running locally, ensure you have **Docker** and **Docker Compose** installed.

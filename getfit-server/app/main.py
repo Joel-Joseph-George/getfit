@@ -4,7 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from app.core.config import settings
 from app.core.database import create_all_tables
-from app.routers import auth, users
+from app.routers import auth, users, exercises, foods, weight, workouts, nutrition
 
 
 @asynccontextmanager
@@ -35,14 +35,22 @@ app.add_middleware(
 # Global Exception Handler for standardized error responses
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
+    import traceback
+    if settings.DEBUG:
+        traceback.print_exc()
     return JSONResponse(
         status_code=500,
         content={"detail": "Internal server error", "message": str(exc) if settings.DEBUG else None},
     )
 
 
-app.include_router(auth.router, prefix=settings.API_V1_STR)
-app.include_router(users.router, prefix=settings.API_V1_STR)
+app.include_router(auth, prefix=settings.API_V1_STR)
+app.include_router(users, prefix=settings.API_V1_STR)
+app.include_router(exercises, prefix=settings.API_V1_STR)
+app.include_router(foods, prefix=settings.API_V1_STR)
+app.include_router(weight, prefix=settings.API_V1_STR)
+app.include_router(workouts, prefix=settings.API_V1_STR)
+app.include_router(nutrition, prefix=settings.API_V1_STR)
 
 
 @app.get("/health")

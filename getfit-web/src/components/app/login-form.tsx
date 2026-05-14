@@ -17,7 +17,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { PasswordInput } from "@/components/ui/password-input"
 import { useToast } from "@/hooks/use-toast"
-import { login as loginApi } from "@/api/auth"
+import { login as loginApi, getMe } from "@/api/auth"
 
 const formSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -41,16 +41,25 @@ export function LoginForm() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true)
     try {
+      // 1. Get Token
       const response = await loginApi(values.email, values.password)
-      login(response.user, response.access_token)
+      const token = response.access_token
+      
+      // 2. Fetch User Info (since /token doesn't return user)
+      localStorage.setItem("token", token) // Set temporary token for getMe
+      const user = await getMe()
+      
+      // 3. Save to Store
+      login(user, token)
       
       toast({
         title: "Welcome back!",
-        description: "You have successfully logged in.",
+        description: `Successfully logged in as ${user.name}`,
       })
 
       navigate({ to: "/" })
     } catch (error: unknown) {
+      localStorage.removeItem("token")
       const message = error instanceof AxiosError 
         ? error.response?.data?.detail 
         : "Invalid email or password"
@@ -66,15 +75,15 @@ export function LoginForm() {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
         <FormField
           control={form.control}
           name="email"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-slate-200">Email</FormLabel>
+              <FormLabel className="text-muted-foreground uppercase text-[10px] font-bold tracking-widest">Email Address</FormLabel>
               <FormControl>
-                <Input placeholder="name@example.com" className="glass-input" {...field} />
+                <Input placeholder="name@example.com" className="bg-white/5 border-white/10 h-12 rounded-xl focus:ring-primary" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -85,15 +94,15 @@ export function LoginForm() {
           name="password"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-slate-200">Password</FormLabel>
+              <FormLabel className="text-muted-foreground uppercase text-[10px] font-bold tracking-widest">Password</FormLabel>
               <FormControl>
-                <PasswordInput placeholder="••••••••" className="glass-input" {...field} />
+                <PasswordInput placeholder="••••••••" className="bg-white/5 border-white/10 h-12 rounded-xl focus:ring-primary" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
-        <Button type="submit" className="w-full" disabled={isLoading}>
+        <Button type="submit" className="w-full h-14 rounded-2xl text-lg font-bold orange-glow mt-4" disabled={isLoading}>
           {isLoading ? "Logging in..." : "Login"}
         </Button>
       </form>
