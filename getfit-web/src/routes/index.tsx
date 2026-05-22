@@ -1,5 +1,7 @@
 import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
+import { useEffect, useState } from 'react'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
+import { useAuthStore } from '@/store/authStore'
 import { 
   ArrowRight,
   Flame,
@@ -21,8 +23,9 @@ import {
   Pie,
   Cell
 } from 'recharts'
+import apiClient from '@/api/client'
 
-export const Route = createFileRoute('/')({
+export const Route = createFileRoute('/')({ 
   beforeLoad: () => {
     const token = localStorage.getItem('token')
     if (!token) {
@@ -34,19 +37,54 @@ export const Route = createFileRoute('/')({
   component: Dashboard,
 })
 
-// Hardcoded Sparkline Data for perfect reference match
-const sparklineDataWeight = [
-  { value: 68 }, { value: 70 }, { value: 69 }, { value: 71 }, { value: 72.5 }
-]
-const sparklineDataWorkouts = [
-  { value: 0 }, { value: 0 }, { value: 1 }, { value: 1 }, { value: 0 }, { value: 1 }, { value: 2 }
-]
-const sparklineDataCalories = [
-  { value: 2100 }, { value: 1950 }, { value: 1800 }, { value: 2200 }, { value: 2000 }, { value: 1842 }, { value: 178 }
-]
+interface UserStats {
+  current_weight_kg: number | null
+  workout_count_this_week: number
+  calories_today: number
+  protein_today: number
+  carbs_today: number
+  fat_today: number
+  streak_days: number
+}
+
+function useUserStats() {
+  const [stats, setStats] = useState<UserStats | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    apiClient.get('/users/me/stats')
+      .then(r => setStats(r.data))
+      .catch(() => setStats(null))
+      .finally(() => setLoading(false))
+  }, [])
+
+  return { stats, loading }
+}
 
 function Dashboard() {
   const navigate = useNavigate()
+  const { user } = useAuthStore()
+  const { stats } = useUserStats()
+
+  const firstName = user?.name?.split(' ')[0] ?? 'there'
+  const goalCalories = user?.goal_calories ?? 2000
+  const goalProtein = user?.goal_protein_g ?? 0
+
+  const caloriesToday = stats?.calories_today ?? 0
+  const caloriePercent = goalCalories > 0 ? Math.min(100, Math.round((caloriesToday / goalCalories) * 100)) : 0
+  const proteinToday = stats?.protein_today ?? 0
+  const carbsToday = stats?.carbs_today ?? 0
+  const fatToday = stats?.fat_today ?? 0
+  const currentWeight = stats?.current_weight_kg
+  const workoutsThisWeek = stats?.workout_count_this_week ?? 0
+  const streakDays = stats?.streak_days ?? 0
+
+  // Sparkline placeholders — replaced by real trend data in Phase 2c
+  const sparklineDataWeight = currentWeight
+    ? [{ value: currentWeight }]
+    : [{ value: 0 }]
+  const sparklineDataWorkouts = [{ value: workoutsThisWeek }]
+  const sparklineDataCalories = [{ value: caloriesToday }]
 
   return (
     <DashboardLayout>
@@ -57,11 +95,13 @@ function Dashboard() {
           <div className="relative z-10 flex-1 p-8 md:p-12 flex flex-col justify-center bg-gradient-to-r from-[#121212] via-[#121212] to-transparent rounded-2xl">
             <p className="text-xl text-white font-medium mb-2">Welcome back,</p>
             <h1 className="text-5xl md:text-6xl font-extrabold tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B00] to-[#ffaa00] drop-shadow-[0_0_15px_rgba(255,107,0,0.4)] mb-4">
-              Nidhin! 🔥
+              {firstName}! 🔥
             </h1>
             <p className="text-zinc-400 text-lg font-medium max-w-lg mb-8">
               Discipline today, results tomorrow.<br/>
-              You're on a 5-day streak, keep it up!
+              {streakDays > 0
+                ? `You're on a ${streakDays}-day streak, keep it up!`
+                : 'Start logging today to build your streak!'}
             </p>
             <div>
               <button 
@@ -89,24 +129,24 @@ function Dashboard() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <SparklineCard 
             title="Current Weight" 
-            value="72.5 kg" 
-            trend="↓ 0.5kg this week" 
+            value={currentWeight ? `${currentWeight} kg` : '— kg'}
+            trend={currentWeight ? 'From your latest log' : 'No weight logged yet'}
             icon={Package}
             data={sparklineDataWeight}
             trendColor="text-green-500"
           />
           <SparklineCard 
-            title="Workouts" 
-            value="2 sessions" 
-            trend="↑ 2 from last week" 
+            title="Workouts This Week" 
+            value={`${workoutsThisWeek} session${workoutsThisWeek !== 1 ? 's' : ''}`}
+            trend={workoutsThisWeek > 0 ? 'Great work!' : 'Log your first session'}
             icon={Activity}
             data={sparklineDataWorkouts}
             trendColor="text-green-500"
           />
           <SparklineCard 
-            title="Calories" 
-            value="178 kcal" 
-            trend="Daily Avg: 1,950" 
+            title="Calories Today" 
+            value={`${caloriesToday} kcal`}
+            trend={goalCalories > 0 ? `Goal: ${goalCalories} kcal` : 'Set a calorie goal'}
             icon={Flame}
             data={sparklineDataCalories}
             trendColor="text-[#FF6B00]"
@@ -129,8 +169,8 @@ function Dashboard() {
                   <PieChart>
                     <Pie
                       data={[
-                        { name: 'Progress', value: 75, color: '#FF6B00' },
-                        { name: 'Remaining', value: 25, color: '#27272a' }
+                        { name: 'Progress', value: caloriePercent, color: '#FF6B00' },
+                        { name: 'Remaining', value: Math.max(0, 100 - caloriePercent), color: '#27272a' }
                       ]}
                       startAngle={225}
                       endAngle={-45}
@@ -146,15 +186,27 @@ function Dashboard() {
                   </PieChart>
                 </ResponsiveContainer>
                 <div className="absolute inset-0 flex flex-col items-center justify-center pt-2">
-                  <span className="text-5xl font-extrabold text-white">75%</span>
+                  <span className="text-5xl font-extrabold text-white">{caloriePercent}%</span>
                   <span className="text-[10px] text-zinc-500 uppercase tracking-widest font-bold mt-1">DAILY GOAL</span>
                 </div>
               </div>
               
               <div className="flex-1 w-full space-y-8 mt-6 md:mt-8">
-                <MiniBar label="WORKOUTS" value="1 / 1 SESSION" percentage={100} />
-                <MiniBar label="CALORIES" value="1842 / 2400 KCAL" percentage={76} />
-                <MiniBar label="STEPS" value="6842 / 10000 STEPS" percentage={68} />
+                <MiniBar
+                  label="WORKOUTS"
+                  value={`${workoutsThisWeek} SESSION${workoutsThisWeek !== 1 ? 'S' : ''} THIS WEEK`}
+                  percentage={Math.min(100, workoutsThisWeek * 25)}
+                />
+                <MiniBar
+                  label="CALORIES"
+                  value={`${caloriesToday} / ${goalCalories} KCAL`}
+                  percentage={caloriePercent}
+                />
+                <MiniBar
+                  label="PROTEIN"
+                  value={`${Math.round(proteinToday)}g / ${goalProtein > 0 ? `${Math.round(goalProtein)}g` : '—'}`}
+                  percentage={goalProtein > 0 ? Math.min(100, Math.round((proteinToday / goalProtein) * 100)) : 0}
+                />
               </div>
             </CardContent>
           </Card>
@@ -177,8 +229,8 @@ function Dashboard() {
                   <PieChart>
                     <Pie
                       data={[
-                        { name: 'Calories', value: 178, color: '#FF6B00' },
-                        { name: 'Remaining', value: 2400 - 178, color: '#1a1a1a' }
+                        { name: 'Calories', value: caloriesToday, color: '#FF6B00' },
+                        { name: 'Remaining', value: Math.max(0, goalCalories - caloriesToday), color: '#1a1a1a' }
                       ]}
                       innerRadius={45}
                       outerRadius={60}
@@ -191,14 +243,14 @@ function Dashboard() {
                   </PieChart>
                 </ResponsiveContainer>
                 <div className="absolute inset-0 flex flex-col items-center justify-center mt-1">
-                  <span className="text-xl font-extrabold text-white">178 <span className="text-xs text-zinc-500">kcal</span></span>
+                  <span className="text-xl font-extrabold text-white">{caloriesToday} <span className="text-xs text-zinc-500">kcal</span></span>
                 </div>
               </div>
 
               <div className="flex-1 w-full flex flex-col justify-center gap-6">
-                <LegendRow label="PROTEIN" value="120g" dotColor="#FF6B00" />
-                <LegendRow label="CARBS" value="180g" dotColor="#FF6B00" />
-                <LegendRow label="FATS" value="60g" dotColor="#cc5500" />
+                <LegendRow label="PROTEIN" value={`${Math.round(proteinToday)}g`} dotColor="#FF6B00" />
+                <LegendRow label="CARBS" value={`${Math.round(carbsToday)}g`} dotColor="#FF6B00" />
+                <LegendRow label="FATS" value={`${Math.round(fatToday)}g`} dotColor="#cc5500" />
               </div>
             </CardContent>
           </Card>
