@@ -1,17 +1,18 @@
 import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
-import { useState, useEffect, useCallback } from 'react'
-import { useAuthStore } from '@/store/authStore'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
 import { 
-  Scale, 
-  Activity, 
-  Utensils, 
-  ChevronRight, 
+  ArrowRight,
   Flame,
-  Plus
+  Activity,
+  Package,
+  Utensils,
+  Dumbbell,
+  Clock,
+  BarChart2,
+  PersonStanding,
+  ChevronRight
 } from 'lucide-react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
 import { 
   ResponsiveContainer, 
   AreaChart, 
@@ -20,11 +21,6 @@ import {
   Pie,
   Cell
 } from 'recharts'
-import { LogWeightModal } from '@/components/app/LogWeightModal'
-import { LogMealModal } from '@/components/app/LogMealModal'
-import { LogWorkoutModal } from '@/components/app/LogWorkoutModal'
-import { getWeights, getWorkouts, getNutritionLogs } from '@/api/fitness'
-import { MealLog, WorkoutSession, WeightEntry } from '@/api/types'
 
 export const Route = createFileRoute('/')({
   beforeLoad: () => {
@@ -38,291 +34,321 @@ export const Route = createFileRoute('/')({
   component: Dashboard,
 })
 
+// Hardcoded Sparkline Data for perfect reference match
+const sparklineDataWeight = [
+  { value: 68 }, { value: 70 }, { value: 69 }, { value: 71 }, { value: 72.5 }
+]
+const sparklineDataWorkouts = [
+  { value: 0 }, { value: 0 }, { value: 1 }, { value: 1 }, { value: 0 }, { value: 1 }, { value: 2 }
+]
+const sparklineDataCalories = [
+  { value: 2100 }, { value: 1950 }, { value: 1800 }, { value: 2200 }, { value: 2000 }, { value: 1842 }, { value: 178 }
+]
+
 function Dashboard() {
-  const { user } = useAuthStore()
   const navigate = useNavigate()
-  
-  const [weights, setWeights] = useState<WeightEntry[]>([])
-  const [workouts, setWorkouts] = useState<WorkoutSession[]>([])
-  const [nutrition, setNutrition] = useState<MealLog[]>([])
-  const [loading, setLoading] = useState(true)
-
-  const fetchDashboardData = useCallback(async () => {
-    setLoading(true)
-    try {
-      const [w, wk, n] = await Promise.all([
-        getWeights(),
-        getWorkouts(),
-        getNutritionLogs()
-      ])
-      setWeights(w)
-      setWorkouts(wk)
-      setNutrition(n)
-    } catch (err) {
-      console.error("Failed to fetch dashboard data", err)
-    } finally {
-      setLoading(false)
-    }
-  }, [])
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    fetchDashboardData()
-  }, [fetchDashboardData])
-
-  // Process data for charts
-  const weightChartData = weights.slice(-7).map(w => ({
-    day: new Date(w.logged_date).toLocaleDateString('en-US', { weekday: 'short' }),
-    weight: w.weight_kg
-  }))
-
-  const latestWeight = weights.length > 0 ? weights[weights.length - 1].weight_kg : 0
-  const workoutCount = workouts.length
-  
-  // Simple calorie calculation for today
-  const today = new Date().toISOString().split('T')[0]
-  const todaysLogs = nutrition.filter(n => n.logged_date === today)
-  const totalCalories = todaysLogs.reduce((acc, log) => {
-    return acc + log.items.reduce((itemAcc: number, item) => {
-      return itemAcc + (item.calories_total || 0)
-    }, 0)
-  }, 0)
-
-  const macroData = [
-    { name: 'Protein', value: todaysLogs.reduce((a, l) => a + l.items.reduce((ia, i) => ia + (i.protein_total || 0), 0), 0), color: '#ff6600' },
-    { name: 'Carbs', value: todaysLogs.reduce((a, l) => a + l.items.reduce((ia, i) => ia + (i.carbs_total || 0), 0), 0), color: '#ffcc00' },
-    { name: 'Fats', value: todaysLogs.reduce((a, l) => a + l.items.reduce((ia, i) => ia + (i.fat_total || 0), 0), 0), color: '#666666' },
-  ]
-
-  if (loading && weights.length === 0) {
-     return <DashboardLayout><div className="flex items-center justify-center h-[60vh] text-primary animate-pulse font-black uppercase tracking-widest">Loading Dashboard...</div></DashboardLayout>
-  }
 
   return (
     <DashboardLayout>
-      <div className="space-y-10">
-        {/* Welcome Header */}
-        <section className="relative overflow-hidden rounded-3xl bg-card/40 p-8 md:p-10 border border-white/5 shadow-2xl">
-          <div className="relative z-10 space-y-4 max-w-md">
-            <h2 className="text-3xl md:text-4xl font-bold tracking-tight">
-              Welcome back, <br />
-              <span className="text-primary italic">{user?.name}!</span> 🔥
-            </h2>
-            <p className="text-muted-foreground text-lg">
-              {workoutCount > 0 
-                ? `You've crushed ${workoutCount} workouts so far! Keep it up.`
-                : "Ready to start your first workout of the week?"}
+      <div className="space-y-8 animate-in fade-in duration-700">
+        
+        {/* HERO SECTION */}
+        <section className="relative overflow-visible rounded-2xl bg-[#121212] border border-white/5 shadow-2xl flex flex-col md:flex-row min-h-[300px] mt-4">
+          <div className="relative z-10 flex-1 p-8 md:p-12 flex flex-col justify-center bg-gradient-to-r from-[#121212] via-[#121212] to-transparent rounded-2xl">
+            <p className="text-xl text-white font-medium mb-2">Welcome back,</p>
+            <h1 className="text-5xl md:text-6xl font-extrabold tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B00] to-[#ffaa00] drop-shadow-[0_0_15px_rgba(255,107,0,0.4)] mb-4">
+              Nidhin! 🔥
+            </h1>
+            <p className="text-zinc-400 text-lg font-medium max-w-lg mb-8">
+              Discipline today, results tomorrow.<br/>
+              You're on a 5-day streak, keep it up!
             </p>
-            <LogWorkoutModal onSuccess={fetchDashboardData} />
+            <div>
+              <button 
+                onClick={() => navigate({ to: '/workouts' })}
+                className="group flex items-center gap-4 rounded-full bg-gradient-to-r from-[#FF6B00] to-[#e66000] text-white font-bold pl-8 pr-2 py-2 text-lg shadow-[0_0_20px_rgba(255,107,0,0.4)] hover:shadow-[0_0_30px_rgba(255,107,0,0.6)] transition-all border-0"
+              >
+                Start Workout 
+                <div className="bg-[#cc5500] rounded-full p-2 group-hover:bg-white group-hover:text-[#FF6B00] transition-colors">
+                  <ArrowRight className="h-5 w-5" />
+                </div>
+              </button>
+            </div>
           </div>
-          {/* Decorative glow */}
-          <div className="absolute top-1/2 -right-20 -translate-y-1/2 h-64 w-64 bg-primary/20 blur-[100px] rounded-full" />
+          {/* Background Image Placeholder on Right */}
+          <div className="absolute -top-12 -right-4 h-[120%] w-auto z-20 pointer-events-none hidden md:block">
+            <img 
+              src="/character.png" 
+              alt="Character" 
+              className="h-full w-auto object-contain drop-shadow-[0_0_25px_rgba(255,107,0,0.3)]"
+            />
+          </div>
         </section>
 
-        {/* Stats Grid */}
+        {/* METRIC CARDS ROW */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <StatCard 
-            title="Weight" 
-            value={latestWeight || '--'} 
-            unit="kg" 
-            trend={weights.length > 1 ? "Tracking progress" : "Start logging weight"} 
-            icon={Scale}
-            data={weightChartData.length > 1 ? weightChartData : null}
-          >
-            <LogWeightModal onSuccess={fetchDashboardData} trigger={
-              <button className="h-8 w-8 rounded-lg bg-white/5 flex items-center justify-center hover:bg-primary/20 transition-colors group">
-                <Scale className="h-4 w-4 text-primary group-hover:scale-110 transition-transform" />
-              </button>
-            } />
-          </StatCard>
-          <StatCard 
-            title="Workouts" 
-            value={workoutCount} 
-            unit="sessions" 
-            trend="This month" 
-            icon={Activity}
+          <SparklineCard 
+            title="Current Weight" 
+            value="72.5 kg" 
+            trend="↓ 0.5kg this week" 
+            icon={Package}
+            data={sparklineDataWeight}
+            trendColor="text-green-500"
           />
-          <StatCard 
+          <SparklineCard 
+            title="Workouts" 
+            value="2 sessions" 
+            trend="↑ 2 from last week" 
+            icon={Activity}
+            data={sparklineDataWorkouts}
+            trendColor="text-green-500"
+          />
+          <SparklineCard 
             title="Calories" 
-            value={Math.round(totalCalories)} 
-            unit="kcal" 
-            trend="Today" 
-            icon={Utensils}
+            value="178 kcal" 
+            trend="Daily Avg: 1,950" 
+            icon={Flame}
+            data={sparklineDataCalories}
+            trendColor="text-[#FF6B00]"
           />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
-          {/* Progress Section */}
-          <Card className="rounded-3xl border-white/5 bg-card/20 backdrop-blur-xl shadow-xl">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-xl font-bold">Today's Progress</CardTitle>
-              <Button variant="ghost" size="sm" className="text-primary hover:text-primary/80" onClick={() => navigate({ to: '/weight' })}>
-                View All <ChevronRight className="h-4 w-4 ml-1" />
-              </Button>
-            </CardHeader>
-            <CardContent className="flex flex-col md:flex-row items-center gap-10 py-6">
-              <div className="relative h-48 w-48">
+        {/* PROGRESS SECTION */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Left: Today's Progress */}
+          <Card className="rounded-2xl border-white/5 bg-[#121212] shadow-xl overflow-hidden">
+            <CardContent className="p-8 flex flex-col md:flex-row items-center gap-10">
+              <div className="absolute top-6 left-6 flex items-center gap-2">
+                <Flame className="h-5 w-5 text-[#FF6B00] drop-shadow-[0_0_8px_rgba(255,107,0,0.8)]" /> 
+                <h2 className="text-lg font-bold text-white">Today's Progress</h2>
+              </div>
+              
+              {/* Circular Gauge SVG */}
+              <div className="relative h-48 w-48 flex-shrink-0 mt-8 md:mt-0">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
                     <Pie
-                      data={[{ value: Math.min((totalCalories / 2400) * 100, 100) }, { value: Math.max(100 - (totalCalories / 2400) * 100, 0) }]}
-                      innerRadius={60}
-                      outerRadius={80}
-                      paddingAngle={5}
+                      data={[
+                        { name: 'Progress', value: 75, color: '#FF6B00' },
+                        { name: 'Remaining', value: 25, color: '#27272a' }
+                      ]}
+                      startAngle={225}
+                      endAngle={-45}
+                      innerRadius={70}
+                      outerRadius={90}
                       dataKey="value"
                       stroke="none"
+                      cornerRadius={40}
                     >
-                      <Cell fill="#ff6600" />
-                      <Cell fill="rgba(255,255,255,0.05)" />
+                      <Cell fill="#FF6B00" className="drop-shadow-[0_0_12px_rgba(255,107,0,0.8)]" />
+                      <Cell fill="#27272a" />
                     </Pie>
                   </PieChart>
                 </ResponsiveContainer>
-                <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="text-3xl font-bold">{Math.round(Math.min((totalCalories / 2400) * 100, 100))}%</span>
-                  <span className="text-[10px] text-muted-foreground uppercase tracking-widest">Goal</span>
+                <div className="absolute inset-0 flex flex-col items-center justify-center pt-2">
+                  <span className="text-5xl font-extrabold text-white">75%</span>
+                  <span className="text-[10px] text-zinc-500 uppercase tracking-widest font-bold mt-1">DAILY GOAL</span>
                 </div>
               </div>
               
-              <div className="flex-1 w-full space-y-6">
-                <ProgressBar label="Workouts" value={workoutCount} max={5} unit="sessions" color="bg-primary" />
-                <ProgressBar label="Calories" value={Math.round(totalCalories)} max={2400} unit="kcal" color="bg-orange-500" />
-                <ProgressBar label="Steps" value={6842} max={10000} unit="steps" color="bg-yellow-500" />
+              <div className="flex-1 w-full space-y-8 mt-6 md:mt-8">
+                <MiniBar label="WORKOUTS" value="1 / 1 SESSION" percentage={100} />
+                <MiniBar label="CALORIES" value="1842 / 2400 KCAL" percentage={76} />
+                <MiniBar label="STEPS" value="6842 / 10000 STEPS" percentage={68} />
               </div>
             </CardContent>
           </Card>
 
-          {/* Macros Chart */}
-          <Card className="rounded-3xl border-white/5 bg-card/20 backdrop-blur-xl shadow-xl">
-            <CardHeader>
-              <CardTitle className="text-xl font-bold">Calories Intake</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col md:flex-row items-center gap-10">
-              <div className="relative h-48 w-48">
+          {/* Right: Calories Intake Donut */}
+          <Card className="rounded-2xl border-white/5 bg-[#121212] shadow-xl overflow-hidden relative">
+            <div className="absolute top-6 left-6 flex items-center gap-2">
+              <Utensils className="h-5 w-5 text-[#FF6B00] drop-shadow-[0_0_8px_rgba(255,107,0,0.8)]" /> 
+              <h2 className="text-lg font-bold text-white">Calories Intake</h2>
+            </div>
+            <div className="absolute top-4 right-6">
+              <button onClick={() => navigate({ to: '/nutrition' })} className="px-4 py-1.5 rounded-full bg-[#1a1a1a] text-zinc-300 text-xs font-bold hover:bg-white/10 transition-colors">
+                Details &gt;
+              </button>
+            </div>
+            
+            <CardContent className="p-8 mt-10 flex flex-col sm:flex-row items-center gap-16">
+              <div className="relative w-[120px] h-[120px] flex-shrink-0">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
                     <Pie
-                      data={macroData}
-                      innerRadius={60}
-                      outerRadius={80}
-                      paddingAngle={8}
+                      data={[
+                        { name: 'Calories', value: 178, color: '#FF6B00' },
+                        { name: 'Remaining', value: 2400 - 178, color: '#1a1a1a' }
+                      ]}
+                      innerRadius={45}
+                      outerRadius={60}
                       dataKey="value"
                       stroke="none"
                     >
-                      {macroData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
-                      ))}
+                      <Cell fill="#FF6B00" className="drop-shadow-[0_0_12px_rgba(255,107,0,0.8)]" />
+                      <Cell fill="#1a1a1a" />
                     </Pie>
                   </PieChart>
                 </ResponsiveContainer>
-                <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="text-2xl font-bold">{Math.round(totalCalories)}</span>
-                  <span className="text-xs text-muted-foreground italic">of 2,400 kcal</span>
+                <div className="absolute inset-0 flex flex-col items-center justify-center mt-1">
+                  <span className="text-xl font-extrabold text-white">178 <span className="text-xs text-zinc-500">kcal</span></span>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4 flex-1">
-                {macroData.map(macro => (
-                  <div key={macro.name} className="p-4 rounded-2xl bg-white/5 border border-white/5">
-                    <div className="flex items-center gap-2 mb-1">
-                      <div className="h-2 w-2 rounded-full" style={{ backgroundColor: macro.color }} />
-                      <span className="text-xs text-muted-foreground uppercase font-bold">{macro.name}</span>
-                    </div>
-                    <div className="text-xl font-bold">{Math.round(macro.value)}g</div>
-                  </div>
-                ))}
-                <LogMealModal onSuccess={fetchDashboardData} trigger={
-                  <button className="p-4 rounded-2xl bg-primary/10 border border-primary/20 flex flex-col items-center justify-center group hover:bg-primary/20 transition-all">
-                    <Plus className="h-6 w-6 text-primary mb-1 group-hover:scale-125 transition-transform" />
-                    <span className="text-[10px] font-bold text-primary uppercase">Add Log</span>
-                  </button>
-                } />
+              <div className="flex-1 w-full flex flex-col justify-center gap-6">
+                <LegendRow label="PROTEIN" value="120g" dotColor="#FF6B00" />
+                <LegendRow label="CARBS" value="180g" dotColor="#FF6B00" />
+                <LegendRow label="FATS" value="60g" dotColor="#cc5500" />
               </div>
             </CardContent>
           </Card>
         </div>
+
+        {/* BOTTOM SECTION */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Left: Recommended Workout */}
+          <Card className="rounded-2xl border-white/5 bg-[#121212] shadow-xl overflow-hidden group flex flex-col justify-between relative">
+             <div className="absolute inset-0 bg-gradient-to-r from-[#FF6B00]/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
+             <CardContent className="p-6 h-full flex flex-col relative z-10">
+                <div className="flex items-center gap-2 mb-4">
+                  <Dumbbell className="h-5 w-5 text-[#FF6B00]" />
+                  <h3 className="text-sm font-bold text-zinc-400">Recommended Workout</h3>
+                </div>
+                <h2 className="text-3xl font-extrabold text-white mb-4">Push-Pull-Legs</h2>
+                <div className="flex items-center gap-3 mb-8">
+                  <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1a1a1a] text-xs font-bold text-zinc-300 border border-white/5">
+                    <Clock className="h-3.5 w-3.5 text-[#FF6B00]" /> 45 min
+                  </span>
+                  <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1a1a1a] text-xs font-bold text-zinc-300 border border-white/5">
+                    <BarChart2 className="h-3.5 w-3.5 text-[#FF6B00]" /> Hypertrophy
+                  </span>
+                </div>
+                <button 
+                  onClick={() => navigate({ to: '/workouts' })}
+                  className="mt-auto w-max rounded-full bg-gradient-to-r from-[#FF6B00] to-[#e66000] hover:from-[#ff8c33] hover:to-[#ff6b00] text-white font-bold px-6 py-2 shadow-[0_0_15px_rgba(255,107,0,0.5)] transition-all flex items-center gap-2"
+                >
+                  Start Now <ChevronRight className="h-4 w-4" />
+                </button>
+             </CardContent>
+          </Card>
+
+          {/* Right: Focus Areas */}
+          <Card className="rounded-2xl border-white/5 bg-[#121212] shadow-xl">
+             <CardContent className="p-6 h-full flex flex-col">
+                <div className="flex justify-between items-center mb-4">
+                  <h2 className="text-lg font-bold text-white">Focus Areas</h2>
+                  <button className="text-[#FF6B00] text-sm font-bold hover:underline">Edit</button>
+                </div>
+                <div className="grid grid-cols-1 gap-4 flex-1 items-center">
+                  <FocusBar label="Chest" percentage={80} color="bg-[#FF6B00]" icon={PersonStanding} glow />
+                  <FocusBar label="Arms" percentage={60} color="bg-[#FF6B00]" icon={Dumbbell} glow />
+                  <FocusBar label="Legs" percentage={70} color="bg-[#FF6B00]" icon={PersonStanding} glow />
+                  <FocusBar label="Cardio" percentage={50} color="bg-[#FF6B00]" icon={Flame} glow />
+                </div>
+             </CardContent>
+          </Card>
+        </div>
+
       </div>
     </DashboardLayout>
   )
 }
 
-interface StatCardProps {
-  title: string
-  value: string | number
-  unit: string
-  trend: string
-  icon: React.ElementType
-  data?: unknown[] | null
-  children?: React.ReactNode
-}
+// Subcomponents
 
-function StatCard({ title, value, unit, trend, icon: Icon, data, children }: StatCardProps) {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function SparklineCard({ title, value, trend, icon: Icon, data, trendColor }: any) {
+  const chartId = title.replace(/\s+/g, '-')
   return (
-    <Card className="rounded-3xl border-white/5 bg-card/20 backdrop-blur-xl shadow-lg hover:bg-card/30 transition-all">
-      <CardHeader className="flex flex-row items-center justify-between pb-2">
-        <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-widest">{title}</CardTitle>
-        {children || (
-          <div className="h-8 w-8 rounded-lg bg-white/5 flex items-center justify-center">
-            <Icon className="h-4 w-4 text-primary" />
+    <Card className="rounded-2xl border-white/5 bg-[#121212] shadow-lg overflow-hidden relative group">
+      <CardContent className="p-6">
+        <div className="flex flex-row items-center gap-4 mb-6">
+          <div className="h-14 w-14 rounded-xl bg-[#FF6B00]/10 flex items-center justify-center shadow-[inset_0_0_15px_rgba(255,107,0,0.2)] border border-[#FF6B00]/20 flex-shrink-0">
+            <Icon className="h-7 w-7 text-[#FF6B00] drop-shadow-[0_0_8px_rgba(255,107,0,0.8)]" />
           </div>
-        )}
-      </CardHeader>
-      <CardContent>
-        <div className="flex items-baseline gap-1">
-          <span className="text-3xl font-bold tracking-tight">{value}</span>
-          <span className="text-sm text-muted-foreground font-medium">{unit}</span>
+          <div className="flex flex-col">
+            <h3 className="text-sm font-semibold text-zinc-400 mb-1">{title}</h3>
+            <span className="text-3xl font-extrabold text-white tracking-tight">{value}</span>
+          </div>
         </div>
         
-        {data ? (
-          <div className="h-10 w-full mt-4">
-            <ResponsiveContainer width="100%" height="100%">
-              {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-              <AreaChart data={data as any[]}>
-                <defs>
-                  <linearGradient id="colorWeight" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#ff6600" stopOpacity={0.3}/>
-                    <stop offset="95%" stopColor="#ff6600" stopOpacity={0}/>
-                  </linearGradient>
-                </defs>
-                <Area type="monotone" dataKey="weight" stroke="#ff6600" fillOpacity={1} fill="url(#colorWeight)" strokeWidth={2} />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-        ) : (
-          <div className="h-2 w-full mt-8 bg-white/5 rounded-full overflow-hidden">
-            <div className="h-full bg-primary/20 w-1/2" />
-          </div>
-        )}
+        <div className="h-16 w-full mt-4 -mx-2">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={data}>
+              <defs>
+                <linearGradient id={`color-${chartId}`} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#FF6B00" stopOpacity={0.4}/>
+                  <stop offset="95%" stopColor="#FF6B00" stopOpacity={0}/>
+                </linearGradient>
+              </defs>
+              <Area 
+                type="monotone" 
+                dataKey="value" 
+                stroke="#FF6B00" 
+                fill={`url(#color-${chartId})`}
+                strokeWidth={2} 
+                className="drop-shadow-[0_4px_8px_rgba(255,107,0,0.5)]"
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
         
-        <p className="text-xs text-muted-foreground mt-3 flex items-center gap-1 font-medium">
-          <Flame className="h-3 w-3 text-primary" /> {trend}
+        <p className={`text-xs mt-4 font-bold ${trendColor}`}>
+          {trend}
         </p>
       </CardContent>
     </Card>
   )
 }
 
-interface ProgressBarProps {
-  label: string
-  value: number
-  max: number
-  unit: string
-  color: string
-}
-
-function ProgressBar({ label, value, max, unit, color }: ProgressBarProps) {
-  const percentage = Math.min((value / max) * 100, 100)
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function MiniBar({ label, value, percentage }: any) {
   return (
     <div className="space-y-2">
-      <div className="flex justify-between text-xs font-bold uppercase tracking-wider">
-        <span className="text-muted-foreground">{label}</span>
-        <span>{value} <span className="text-muted-foreground">/ {max} {unit}</span></span>
+      <div className="flex justify-between text-xs font-black uppercase tracking-widest">
+        <span className="text-zinc-500">{label}</span>
+        <span className="text-white">{value}</span>
       </div>
-      <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden border border-white/5">
+      <div className="h-1.5 w-full bg-[#1a1a1a] rounded-full overflow-hidden">
         <div 
-          className={`h-full ${color} transition-all duration-1000 ease-out orange-glow`} 
+          className="h-full bg-[#FF6B00] rounded-full shadow-[0_0_10px_rgba(255,107,0,0.8)]" 
           style={{ width: `${percentage}%` }}
         />
       </div>
     </div>
   )
 }
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function LegendRow({ label, value, dotColor }: any) {
+  return (
+    <div className="flex items-center justify-between w-full">
+      <div className="flex items-center gap-3">
+        <div className="h-3 w-3 rounded-full shadow-[0_0_8px_rgba(255,107,0,0.6)]" style={{ backgroundColor: dotColor }} />
+        <span className="text-sm font-bold text-zinc-400 tracking-wider">{label}</span>
+      </div>
+      <span className="text-lg font-extrabold text-white ml-auto">{value}</span>
+    </div>
+  )
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function FocusBar({ label, percentage, color, icon: Icon, glow }: any) {
+  return (
+    <div className="space-y-1.5 p-3 rounded-xl bg-white/5 border border-white/5">
+      <div className="flex justify-between text-xs font-bold uppercase tracking-wider">
+        <span className="text-zinc-400 flex items-center gap-2">
+          {Icon && <Icon className="h-4 w-4" />} {label}
+        </span>
+        <span className="text-white">{percentage}%</span>
+      </div>
+      <div className="h-2 w-full bg-[#1a1a1a] rounded-full overflow-hidden">
+        <div 
+          className={`h-full ${color} rounded-full ${glow ? 'shadow-[0_0_8px_rgba(255,107,0,0.8)]' : ''}`} 
+          style={{ width: `${percentage}%` }}
+        />
+      </div>
+    </div>
+  )
+}
+

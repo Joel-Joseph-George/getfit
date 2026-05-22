@@ -9,7 +9,7 @@ import { AddCustomFoodModal } from '@/components/app/AddCustomFoodModal'
 import { LogMealModal } from '@/components/app/LogMealModal'
 import { getNutritionLogs } from '@/api/fitness'
 import { useToast } from '@/hooks/use-toast'
-import { FoodItem, MealLog } from '@/api/types'
+import type { FoodItem, MealLog } from '@/api/types'
 
 export const Route = createFileRoute('/nutrition')({
   component: NutritionPage,
