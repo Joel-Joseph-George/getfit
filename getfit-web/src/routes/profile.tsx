@@ -13,17 +13,23 @@ export const Route = createFileRoute('/profile')({
 function ProfilePage() {
   const { user } = useAuthStore()
 
+  const goalWeight = user?.goal_weight_kg != null ? `${user.goal_weight_kg} kg` : '—'
+  const goalCalories = user?.goal_calories != null ? `${user.goal_calories.toLocaleString()} kcal` : '—'
+  const goalType = user?.goal_type
+    ? { weight_loss: 'Weight Loss', muscle_gain: 'Muscle Gain', maintenance: 'Maintenance' }[user.goal_type]
+    : '—'
+
   return (
     <DashboardLayout>
       <div className="max-w-3xl mx-auto space-y-10">
         <header className="flex flex-col items-center text-center space-y-4">
           <Avatar className="h-32 w-32 border-4 border-primary/20 shadow-2xl">
-            <AvatarFallback className="text-4xl bg-primary/10 text-primary">{user?.name?.[0]}</AvatarFallback>
+            <AvatarFallback className="text-4xl bg-primary/10 text-primary">{user?.name?.[0]?.toUpperCase()}</AvatarFallback>
           </Avatar>
           <div>
-            <h1 className="text-4xl font-black tracking-tight">{user?.name}</h1>
+            <h1 className="text-4xl font-black tracking-tight">{user?.name ?? '—'}</h1>
             <p className="text-muted-foreground flex items-center justify-center gap-2">
-              <Mail className="h-4 w-4" /> {user?.email}
+              <Mail className="h-4 w-4" /> {user?.email ?? '—'}
             </p>
           </div>
           <Button variant="outline" className="rounded-full px-8">Edit Profile</Button>
@@ -42,17 +48,23 @@ function ProfilePage() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex justify-between items-center">
+              <span className="text-muted-foreground">Goal Type</span>
+              <span className="font-bold text-lg">{goalType}</span>
+            </div>
+            <div className="flex justify-between items-center">
               <span className="text-muted-foreground">Target Weight</span>
-              <span className="font-bold text-lg">70.0 kg</span>
+              <span className="font-bold text-lg">{goalWeight}</span>
             </div>
             <div className="flex justify-between items-center">
               <span className="text-muted-foreground">Daily Calories</span>
-              <span className="font-bold text-lg">2,400 kcal</span>
+              <span className="font-bold text-lg">{goalCalories}</span>
             </div>
-            <div className="flex justify-between items-center">
-              <span className="text-muted-foreground">Workout Frequency</span>
-              <span className="font-bold text-lg">4 sessions / week</span>
-            </div>
+            {user?.height_cm && (
+              <div className="flex justify-between items-center">
+                <span className="text-muted-foreground">Height</span>
+                <span className="font-bold text-lg">{user.height_cm} cm</span>
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>

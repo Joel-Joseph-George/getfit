@@ -1,5 +1,7 @@
+import { useEffect } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useAuthStore } from '@/store/authStore'
+import { getMe } from '@/api/auth'
 import { 
   LayoutDashboard, 
   Dumbbell, 
@@ -21,8 +23,24 @@ interface DashboardLayoutProps {
 }
 
 export function DashboardLayout({ children }: DashboardLayoutProps) {
-  const { user, logout } = useAuthStore()
+  const { user, token, setUser, logout } = useAuthStore()
   const navigate = useNavigate()
+
+  useEffect(() => {
+    if (token && (!user || !user.name)) {
+      getMe()
+        .then((fetchedUser) => {
+          setUser(fetchedUser)
+        })
+        .catch((err) => {
+          console.error("Failed to fetch user profile:", err)
+          if (err.response?.status === 401) {
+            logout()
+            navigate({ to: '/login' })
+          }
+        })
+    }
+  }, [token, user, setUser, logout, navigate])
 
   const handleLogout = () => {
     logout()
@@ -39,9 +57,9 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
     { label: 'Settings', icon: Settings, to: '/settings' },
   ]
 
-  // Default to 'Nidhin' for the reference design if user is missing
-  const displayName = user?.name ? user.name.split(' ')[0] : 'Nidhin'
-  const displayInitial = displayName[0] || 'N'
+  // Use first name from user store, fall back to generic 'User'
+  const displayName = user?.name ? user.name.split(' ')[0] : 'User'
+  const displayInitial = displayName[0].toUpperCase() || 'U'
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-white flex font-sans">

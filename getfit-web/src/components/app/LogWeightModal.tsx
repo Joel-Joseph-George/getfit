@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Scale, Loader2 } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
-import axios from 'axios'
+import apiClient from '@/api/client'
 
 interface LogWeightModalProps {
   onSuccess?: () => void
@@ -21,6 +21,8 @@ interface LogWeightModalProps {
 
 export function LogWeightModal({ onSuccess, trigger }: LogWeightModalProps) {
   const [weight, setWeight] = useState('')
+  const [note, setNote] = useState('')
+  const [date, setDate] = useState(new Date().toISOString().split('T')[0])
   const [loading, setLoading] = useState(false)
   const [open, setOpen] = useState(false)
   const { toast } = useToast()
@@ -30,21 +32,21 @@ export function LogWeightModal({ onSuccess, trigger }: LogWeightModalProps) {
     
     setLoading(true)
     try {
-      const today = new Date().toISOString().split('T')[0]
-      await axios.post('http://localhost:3000/api/v1/weight/', {
+      await apiClient.post('/weight/', {
         weight_kg: parseFloat(weight),
-        logged_date: today,
-        note: 'Daily check-in'
-      }, {
-        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+        logged_date: date,
+        note: note || undefined,
       })
       
       toast({
         title: "Weight Logged!",
-        description: `Successfully logged ${weight}kg for today.`,
+        description: `Successfully logged ${weight}kg for ${date}.`,
       })
       
       setOpen(false)
+      setWeight('')
+      setNote('')
+      setDate(new Date().toISOString().split('T')[0])
       onSuccess?.()
     } catch {
       toast({
@@ -83,6 +85,27 @@ export function LogWeightModal({ onSuccess, trigger }: LogWeightModalProps) {
               className="bg-white/5 border-white/10 h-14 text-2xl font-bold rounded-2xl focus-visible:ring-primary"
               value={weight}
               onChange={(e) => setWeight(e.target.value)}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="log-date" className="text-muted-foreground uppercase text-[10px] font-bold tracking-widest">Date</Label>
+            <Input
+              id="log-date"
+              type="date"
+              className="bg-white/5 border-white/10 h-12 rounded-2xl focus-visible:ring-primary"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="log-note" className="text-muted-foreground uppercase text-[10px] font-bold tracking-widest">Note (optional)</Label>
+            <Input
+              id="log-note"
+              type="text"
+              placeholder="e.g. After morning run"
+              className="bg-white/5 border-white/10 h-12 rounded-2xl focus-visible:ring-primary"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
             />
           </div>
         </div>
