@@ -14,7 +14,7 @@ import { Search, Plus, Utensils, Loader2, ChevronRight, Scale, X } from 'lucide-
 import { useToast } from '@/hooks/use-toast'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import apiClient from '@/api/client'
-import { FoodItem } from '@/api/types'
+import type { FoodItem } from '@/api/types'
 
 interface LogMealModalProps {
   onSuccess?: () => void

@@ -9,7 +9,7 @@ import { AddCustomExerciseModal } from '@/components/app/AddCustomExerciseModal'
 import { LogWorkoutModal } from '@/components/app/LogWorkoutModal'
 import { getWorkouts } from '@/api/fitness'
 import { useToast } from '@/hooks/use-toast'
-import { Exercise, WorkoutSession } from '@/api/types'
+import type { Exercise, WorkoutSession } from '@/api/types'
 
 export const Route = createFileRoute('/workouts')({
   component: WorkoutsPage,

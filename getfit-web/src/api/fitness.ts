@@ -1,5 +1,5 @@
 import apiClient from "./client"
-import { MealLog, WorkoutSession, FoodItem, Exercise } from "./types"
+import type { MealLog, WorkoutSession, FoodItem, Exercise } from "./types"
 
 export async function getWeights() {
   const response = await apiClient.get("/weight/")
