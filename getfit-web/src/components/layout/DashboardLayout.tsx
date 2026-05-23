@@ -13,7 +13,8 @@ import {
   Target,
   History,
   Settings,
-  ChevronRight
+  ChevronRight,
+  Flame
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
@@ -82,12 +83,12 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
               key={item.label}
               to={item.to}
               activeProps={{ 
-                className: 'bg-[#FF6B00]/10 text-[#FF6B00] shadow-[inset_4px_0_10px_rgba(255,107,0,0.2)] drop-shadow-[0_0_8px_rgba(255,107,0,0.5)]' 
+                className: 'bg-[#FF6B00]/10 text-[#FF6B00] shadow-[inset_4px_0_10px_rgba(255,107,0,0.2)] drop-shadow-[0_0_8px_rgba(255,107,0,0.5)] border-l-[3px] border-[#FF6B00]' 
               }}
               inactiveProps={{
                 className: 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200'
               }}
-              className="flex items-center gap-3 px-4 py-3.5 rounded-xl transition-all duration-200"
+              className="flex items-center gap-3 px-4 py-3.5 rounded-xl transition-all duration-200 border-l-[3px] border-transparent"
             >
               <item.icon className="h-5 w-5" />
               <span className="font-medium text-sm">{item.label}</span>
@@ -95,7 +96,26 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
           ))}
         </nav>
 
-        <div className="p-4 border-t border-white/5 mt-auto space-y-3">
+        <div className="px-4 py-2 mt-auto">
+          <div className="bg-[#0a0a0a] border border-white/5 rounded-xl p-4 relative overflow-hidden group">
+            <div className="flex items-center gap-2 mb-3">
+              <Flame className="h-4 w-4 text-[#FF6B00]" />
+              <span className="text-xs font-bold text-white uppercase tracking-wider">Weekly Goal</span>
+            </div>
+            <div className="flex items-end gap-2 mb-1">
+              <span className="text-3xl font-black text-white leading-none">4</span>
+              <span className="text-lg text-zinc-500 font-bold leading-none mb-1">/ 6</span>
+            </div>
+            <p className="text-xs text-zinc-400 mb-4 font-medium">Workouts Completed</p>
+            <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
+              <div className="h-full bg-[#FF6B00] w-[66%] rounded-full shadow-[0_0_10px_rgba(255,107,0,0.8)] relative">
+                <div className="absolute inset-0 bg-gradient-to-r from-transparent to-white/30" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="p-4 border-t border-white/5 space-y-3">
           <div className="flex items-center justify-between px-3 py-3 rounded-xl bg-[#0a0a0a] border border-white/5 cursor-pointer">
             <div className="flex items-center gap-3">
               <Avatar className="h-10 w-10 border border-white/10">

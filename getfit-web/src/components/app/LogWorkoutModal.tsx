@@ -13,11 +13,12 @@ import { Label } from '@/components/ui/label'
 import { Search, Dumbbell, Plus, Trash2, Loader2, X } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
 import apiClient from '@/api/client'
-import type { Exercise, WorkoutSet } from '@/api/types'
+import type { Exercise, WorkoutSet, WorkoutTemplate } from '@/api/types'
 
 interface LogWorkoutModalProps {
   onSuccess?: () => void
   trigger?: React.ReactNode
+  initialTemplate?: WorkoutTemplate
 }
 
 interface ExerciseInWorkout {
@@ -26,14 +27,27 @@ interface ExerciseInWorkout {
   sets: Partial<WorkoutSet>[]
 }
 
-export function LogWorkoutModal({ onSuccess, trigger }: LogWorkoutModalProps) {
+export function LogWorkoutModal({ onSuccess, trigger, initialTemplate }: LogWorkoutModalProps) {
   const [search, setSearch] = useState('')
   const [results, setResults] = useState<Exercise[]>([])
-  const [exercises, setExercises] = useState<ExerciseInWorkout[]>([])
+  const [exercises, setExercises] = useState<ExerciseInWorkout[]>(initialTemplate ? initialTemplate.exercises : [])
   const [loading, setLoading] = useState(false)
   const [open, setOpen] = useState(false)
-  const [workoutTitle, setWorkoutTitle] = useState('My Workout')
+  const [workoutTitle, setWorkoutTitle] = useState(initialTemplate ? initialTemplate.title : 'My Workout')
   const { toast } = useToast()
+
+  // Reset form when modal opens
+  useEffect(() => {
+    if (open) {
+      if (initialTemplate) {
+        setExercises(initialTemplate.exercises)
+        setWorkoutTitle(initialTemplate.title)
+      } else {
+        setExercises([])
+        setWorkoutTitle('My Workout')
+      }
+    }
+  }, [open, initialTemplate])
 
   const fetchExercises = useCallback(async () => {
     try {
@@ -115,7 +129,9 @@ export function LogWorkoutModal({ onSuccess, trigger }: LogWorkoutModalProps) {
       })
       
       setOpen(false)
-      setExercises([])
+      if (!initialTemplate) {
+        setExercises([])
+      }
       onSuccess?.()
     } catch (err) {
       toast({

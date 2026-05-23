@@ -80,3 +80,14 @@ export interface User {
   email: string
   name: string
 }
+
+export interface WorkoutTemplate {
+  id: string
+  title: string
+  exercises: {
+    id: string
+    title: string
+    sets: Partial<WorkoutSet>[]
+  }[]
+  tags: string[]
+}

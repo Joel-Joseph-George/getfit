@@ -12,8 +12,25 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Plus, Loader2, Dumbbell } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Command, CommandInput, CommandList, CommandEmpty, CommandGroup, CommandItem } from '@/components/ui/command'
+import { Check, ChevronsUpDown } from "lucide-react"
+import { cn } from "@/lib/utils"
 import axios from 'axios'
+
+const WORKOUT_TYPES = [
+  "Strength",
+  "Cardio",
+  "Stretching",
+  "Powerlifting",
+  "Yoga",
+  "Pilates",
+  "CrossFit",
+  "HIIT",
+  "Calisthenics",
+  "Strongman",
+  "Plyometrics"
+]
 
 interface AddCustomExerciseModalProps {
   onSuccess?: () => void
@@ -27,6 +44,7 @@ export function AddCustomExerciseModal({ onSuccess, trigger }: AddCustomExercise
   const [equipment, setEquipment] = useState('')
   const [loading, setLoading] = useState(false)
   const [open, setOpen] = useState(false)
+  const [openType, setOpenType] = useState(false)
   const { toast } = useToast()
 
   const handleSave = async () => {
@@ -98,17 +116,50 @@ export function AddCustomExerciseModal({ onSuccess, trigger }: AddCustomExercise
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label className="text-muted-foreground uppercase text-[10px] font-bold tracking-widest">Type</Label>
-              <Select value={type} onValueChange={setType}>
-                <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl">
-                  <SelectValue placeholder="Type" />
-                </SelectTrigger>
-                <SelectContent className="glass-card border-white/10">
-                  <SelectItem value="Strength">Strength</SelectItem>
-                  <SelectItem value="Cardio">Cardio</SelectItem>
-                  <SelectItem value="Stretching">Stretching</SelectItem>
-                  <SelectItem value="Powerlifting">Powerlifting</SelectItem>
-                </SelectContent>
-              </Select>
+              <Popover open={openType} onOpenChange={setOpenType}>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    role="combobox"
+                    aria-expanded={openType}
+                    className="w-full justify-between bg-white/5 hover:bg-white/10 border-white/10 h-12 rounded-xl font-normal text-white"
+                  >
+                    {type ? type : "Search type..."}
+                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-[200px] p-0 bg-[#121212] border-white/10 rounded-xl overflow-hidden" align="start">
+                  <Command className="bg-transparent">
+                    <CommandInput placeholder="Search type..." className="text-white h-10" />
+                    <CommandList>
+                      <CommandEmpty>No type found.</CommandEmpty>
+                      <CommandGroup>
+                        {WORKOUT_TYPES.map((t) => (
+                          <CommandItem
+                            key={t}
+                            value={t}
+                            onSelect={(currentValue) => {
+                              // CommandItem converts value to lowercase by default, so we find the original
+                              const selected = WORKOUT_TYPES.find(wt => wt.toLowerCase() === currentValue) || currentValue
+                              setType(selected)
+                              setOpenType(false)
+                            }}
+                            className="text-white aria-selected:bg-[#FF6B00]/20 aria-selected:text-white cursor-pointer px-3 py-2"
+                          >
+                            <Check
+                              className={cn(
+                                "mr-2 h-4 w-4 text-[#FF6B00]",
+                                type === t ? "opacity-100" : "opacity-0"
+                              )}
+                            />
+                            {t}
+                          </CommandItem>
+                        ))}
+                      </CommandGroup>
+                    </CommandList>
+                  </Command>
+                </PopoverContent>
+              </Popover>
             </div>
             <div className="space-y-2">
               <Label className="text-muted-foreground uppercase text-[10px] font-bold tracking-widest">Body Part</Label>
