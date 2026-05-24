@@ -235,20 +235,39 @@ export function LogMealModal({ onSuccess, trigger, initialMealType = 'Breakfast'
                 </div>
 
                 <div className="grid grid-cols-2 gap-6">
-                  <div className="space-y-2">
+                  <div className="space-y-2 col-span-2">
                     <Label className="text-muted-foreground uppercase text-[10px] font-black tracking-widest ml-1">{useGrams ? 'Weight (grams)' : 'Quantity'}</Label>
-                    <div className="relative">
-                      {useGrams && <Scale className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-primary opacity-50" />}
-                      <Input
-                        type="number"
-                        value={quantity}
-                        onChange={(e) => setQuantity(e.target.value)}
-                        className={`bg-white/5 border-white/10 h-16 rounded-[20px] text-3xl font-black text-white text-center focus:ring-primary ${useGrams ? 'pl-10' : ''}`}
-                      />
+                    <div className="flex items-center gap-2">
+                      <Button 
+                        type="button"
+                        variant="ghost" 
+                        className="h-16 w-16 rounded-[20px] bg-white/5 border border-white/10 text-white font-black text-2xl hover:bg-white/10 shrink-0"
+                        onClick={() => setQuantity(prev => String(Math.max(useGrams ? 1 : 0.25, (parseFloat(prev) || 0) - (useGrams ? 10 : 1))))}
+                      >
+                        -
+                      </Button>
+                      <div className="relative flex-1">
+                        {useGrams && <Scale className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-primary opacity-50" />}
+                        <Input
+                          type="number"
+                          step={useGrams ? "1" : "0.25"}
+                          value={quantity}
+                          onChange={(e) => setQuantity(e.target.value)}
+                          className={`bg-white/5 border-white/10 h-16 rounded-[20px] text-3xl font-black text-white text-center focus:ring-primary ${useGrams ? 'pl-10' : ''}`}
+                        />
+                      </div>
+                      <Button 
+                        type="button"
+                        variant="ghost" 
+                        className="h-16 w-16 rounded-[20px] bg-white/5 border border-white/10 text-white font-black text-2xl hover:bg-white/10 shrink-0"
+                        onClick={() => setQuantity(prev => String((parseFloat(prev) || 0) + (useGrams ? 10 : 1)))}
+                      >
+                        +
+                      </Button>
                     </div>
                   </div>
                   {!useGrams && (
-                    <div className="space-y-2">
+                    <div className="space-y-2 col-span-2">
                       <Label className="text-muted-foreground uppercase text-[10px] font-black tracking-widest ml-1">Serving Unit</Label>
                       <Select value={selectedUnit} onValueChange={setSelectedUnit}>
                         <SelectTrigger className="bg-white/5 border-white/10 h-16 rounded-[20px] text-lg font-black text-white">
