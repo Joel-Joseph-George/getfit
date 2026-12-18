@@ -127,3 +127,53 @@ describe("ifct part", () => {
     expect(byCode.get("P071")?.aliases).toContain("Nalla Mathi");
   });
 });
+
+describe("indb part", () => {
+  const result = validateCatalog(read("indb.json"));
+
+  it("is a valid catalog", () => {
+    expect(result.ok ? [] : result.errors).toEqual([]);
+  });
+
+  const catalog = (result.ok ? result.catalog : undefined) as Catalog;
+  const byCode = new Map(catalog.foods.map((f) => [f.source.id, f]));
+
+  it("has the reliable INDB recipes, pinned to a commit", () => {
+    expect(catalog.foods.length).toBe(987);
+    expect(catalog.sources[0]).toMatchObject({
+      id: "indb",
+      version: expect.stringMatching(/^[0-9a-f]{40}$/),
+    });
+  });
+
+  it("has no dish whose energy contradicts its macros by more than 40%", () => {
+    const bad = catalog.foods.filter((f) => {
+      const implied = 4 * f.per100g.proteinG + 4 * f.per100g.carbsG + 9 * f.per100g.fatG;
+      return implied > 0 && Math.abs(f.per100g.kcal - implied) / implied > 0.4;
+    });
+    expect(bad.map((f) => f.name)).toEqual([]);
+  });
+
+  // [code, name fragment, kcal per 100 g, default portion label, grams]
+  it.each([
+    ["ASC144", "Idli", 137.5, "idli", 25],
+    ["ASC146", "Masala dosa", 164.6, "dosa", 210],
+    ["ASC167", "Sambar", 96.9, "bowl", 257],
+    ["ASC219", "Avial", 124.6, "bowl", 335],
+    ["ASC246", "Fish curry", 111.1, "bowl", 254],
+    ["BFP153", "Appam", 267.7, "appam", 153],
+    ["OSR105", "Rice puttu", 82, "puttu", 420],
+    ["ASC122", "Mutton biryani", 190.8, "plate", 208],
+    ["BFP090", "Chicken stew", 127.5, "bowl", 297],
+  ])("%s %s: %d kcal, %s ≈ %d g", (code, name, kcal, label, grams) => {
+    const f = byCode.get(code);
+    expect(f?.name).toContain(name);
+    expect(f?.per100g.kcal).toBeCloseTo(kcal, 0);
+    expect(f?.portions[0]).toMatchObject({ label, grams, isDefault: true });
+  });
+
+  it("makes common names searchable", () => {
+    expect(byCode.get("ASC147")?.aliases).toEqual(["Suji dosa", "Rava dosa"]);
+    expect(byCode.get("OSR105")?.aliases).toContain("Ari puttu");
+  });
+});
