@@ -44,6 +44,9 @@ importers:
       csv-parse:
         specifier: ^7.0.3
         version: 7.0.3
+      fflate:
+        specifier: ^0.8.4
+        version: 0.8.4
       read-excel-file:
         specifier: ^9.3.29
         version: 9.3.29

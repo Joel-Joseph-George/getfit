@@ -177,3 +177,64 @@ describe("indb part", () => {
     expect(byCode.get("OSR105")?.aliases).toContain("Ari puttu");
   });
 });
+
+describe("usda parts", () => {
+  const parts = ["usda-sr-legacy", "usda-foundation", "usda-fndds"].map((name) => {
+    const result = validateCatalog(read(`${name}.json`));
+    return { name, result };
+  });
+
+  it.each(parts)("$name is a valid catalog", ({ result }) => {
+    expect(result.ok ? [] : result.errors).toEqual([]);
+  });
+
+  const foods = parts.flatMap(({ result }) => (result.ok ? result.catalog.foods : []));
+  const byFdc = new Map(foods.map((f) => [f.source.id, f]));
+
+  it("has the expected number of foods per release", () => {
+    expect(parts.map(({ result }) => (result.ok ? result.catalog.foods.length : 0))).toEqual([
+      7793, 419, 5431,
+    ]);
+  });
+
+  // [fdc id, name fragment, kcal, protein g, fat g] — checked against FoodData Central
+  it.each([
+    ["173468", "Salt, table", 0, 0, 0],
+    ["169655", "Sugars, granulated", 387, 0, 0],
+    ["169714", "Rice flour, white", 366, 5.95, 1.42],
+    ["170172", "coconut milk, raw", 230, 2.29, 23.84],
+    ["171284", "Yogurt, plain, whole milk", 61, 3.47, 3.25],
+    ["173647", "water, tap, drinking", 0, 0, 0],
+    ["2706920", "Hamburger, NFS", 288, 0, 0],
+    ["2708357", "Pasta, cooked", 157, 0, 0],
+  ])("%s %s: %d kcal", (fdc, name, kcal, protein, fat) => {
+    const f = byFdc.get(fdc);
+    expect(f?.name).toContain(name);
+    expect(f?.per100g.kcal).toBeCloseTo(kcal, 0);
+    if (protein) expect(f?.per100g.proteinG).toBeCloseTo(protein, 1);
+    if (fat) expect(f?.per100g.fatG).toBeCloseTo(fat, 1);
+  });
+
+  it("salt carries its sodium (used by Kerala recipes)", () => {
+    expect(byFdc.get("173468")?.per100g.sodiumMg).toBe(38758);
+  });
+
+  // Every word must appear, in any order ("fried rice" finds "Rice, fried, with chicken").
+  it.each(["fried rice", "hamburger", "pasta", "cheese pizza", "chow mein"])(
+    'searching "%s" finds a sourced USDA dish with a portion',
+    (query) => {
+      const words = query.split(" ");
+      const hit = foods.find(
+        (f) =>
+          f.kind === "dish" &&
+          f.portions.length > 0 &&
+          words.every((w) => f.name.toLowerCase().includes(w)),
+      );
+      expect(hit?.source.source).toMatch(/^usda-/);
+    },
+  );
+
+  it("never stores fibre inside available carbohydrate below zero", () => {
+    expect(foods.filter((f) => f.per100g.carbsG < 0)).toEqual([]);
+  });
+});

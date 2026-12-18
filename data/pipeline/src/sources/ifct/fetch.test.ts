@@ -1,9 +1,9 @@
 import { gzipSync } from "node:zlib";
 import { sha256Hex } from "@getfit/catalog";
 import { describe, expect, it } from "vitest";
+import { fetchIfctCsv } from "./fetch.ts";
 
 type ResponseBody = ConstructorParameters<typeof Response>[0];
-import { fetchIfctCsv } from "./fetch.ts";
 
 function packageTgz(csv: string): Uint8Array {
   const enc = new TextEncoder();

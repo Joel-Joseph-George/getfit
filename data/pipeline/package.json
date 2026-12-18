@@ -10,7 +10,8 @@
     "catalog:validate": "tsx src/cli/validate.ts",
     "catalog:import:exercises": "tsx src/cli/import-exercises.ts",
     "catalog:import:ifct": "tsx src/cli/import-ifct.ts",
-    "catalog:import:indb": "tsx src/cli/import-indb.ts"
+    "catalog:import:indb": "tsx src/cli/import-indb.ts",
+    "catalog:import:usda": "tsx src/cli/import-usda.ts"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^5.1.2",
@@ -20,6 +21,7 @@
   "dependencies": {
     "@getfit/catalog": "workspace:*",
     "csv-parse": "^7.0.3",
+    "fflate": "^0.8.4",
     "read-excel-file": "^9.3.29",
     "zod": "^4.6.7"
   }
