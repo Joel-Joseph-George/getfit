@@ -142,7 +142,7 @@ export function validateCatalog(input: unknown): ValidationResult {
         message: `protein + carbs + fat + fibre = ${macroGrams.toFixed(1)} g, more than 100 g per 100 g`,
       });
     }
-    if (!kcalIsConsistent(n.kcal, n.proteinG, n.carbsG, n.fatG)) {
+    if (!kcalIsConsistent(n.kcal, n)) {
       warnings.push({
         path: `${at}.per100g.kcal`,
         message: `${n.kcal} kcal differs >15% from macros (${(n.proteinG * 4 + n.carbsG * 4 + n.fatG * 9).toFixed(0)} kcal)`,

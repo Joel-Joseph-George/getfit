@@ -55,6 +55,7 @@ jobs:
           pnpm catalog:import:exercises
           pnpm catalog:import:ifct
           pnpm catalog:import:indb
+          pnpm catalog:import:usda
       - name: Committed data must match a fresh import
         run: git diff --exit-code -- data/catalog
 

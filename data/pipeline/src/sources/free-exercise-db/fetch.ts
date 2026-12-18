@@ -24,6 +24,8 @@ export async function fetchUpstream(
   try {
     return JSON.parse(new TextDecoder().decode(bytes));
   } catch (err) {
-    throw new UpstreamError(`upstream file is not JSON: ${(err as Error).message}`, { cause: err });
+    throw new UpstreamError(`upstream file is not JSON: ${(err as Error).message}`, false, {
+      cause: err,
+    });
   }
 }

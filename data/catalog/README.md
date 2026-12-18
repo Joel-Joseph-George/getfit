@@ -2,11 +2,12 @@
 
 Files in `parts/` are **generated** by `data/pipeline` from pinned, checksum-verified upstream sources. Don't edit them by hand; change the importer and re-run it.
 
-| Part                   | Command                         | Source                                                                                                                                                                                                                                                                         |
-| ---------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `parts/exercises.json` | `pnpm catalog:import:exercises` | [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (Unlicense), pinned commit in `data/pipeline/src/sources/free-exercise-db/upstream.ts`                                                                                                                         |
-| `parts/ifct.json`      | `pnpm catalog:import:ifct`      | Indian Food Composition Tables 2017 (ICMR–NIN) via `@ifct2017/compositions@2.0.9` — the **last MIT-licensed release** (the repo moved to AGPL in 2025). Tarball SHA-256 pinned.                                                                                                |
-| `parts/indb.json`      | `pnpm catalog:import:indb`      | [Indian Nutrient Databank](https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-) (Vijayakumar et al., 2024): 1,014 recipes, pinned commit + file SHA-256. **No licence is stated**; the project owner approved use (2026-12-19). Revisit before any public release. |
+| Part                                                                               | Command                         | Source                                                                                                                                                                                                                                                                         |
+| ---------------------------------------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `parts/exercises.json`                                                             | `pnpm catalog:import:exercises` | [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (Unlicense), pinned commit in `data/pipeline/src/sources/free-exercise-db/upstream.ts`                                                                                                                         |
+| `parts/ifct.json`                                                                  | `pnpm catalog:import:ifct`      | Indian Food Composition Tables 2017 (ICMR–NIN) via `@ifct2017/compositions@2.0.9` — the **last MIT-licensed release** (the repo moved to AGPL in 2025). Tarball SHA-256 pinned.                                                                                                |
+| `parts/indb.json`                                                                  | `pnpm catalog:import:indb`      | [Indian Nutrient Databank](https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-) (Vijayakumar et al., 2024): 1,014 recipes, pinned commit + file SHA-256. **No licence is stated**; the project owner approved use (2026-12-19). Revisit before any public release. |
+| `parts/usda-sr-legacy.json`, `parts/usda-foundation.json`, `parts/usda-fndds.json` | `pnpm catalog:import:usda`      | [USDA FoodData Central](https://fdc.nal.usda.gov): SR Legacy (2018-04), Foundation Foods (2026-10-29), FNDDS survey foods and dishes (2024-10-31). CC0 / public domain. Zip SHA-256 pinned.                                                                                    |
 
 CI validates every part and re-runs each import; the build fails if the committed file differs from a fresh import.
 
@@ -24,3 +25,11 @@ Remaining `kcal differs >15% from macros` warnings (9 foods) are left as publish
 ## INDB exclusions
 
 27 INDB recipes (mostly soups and consommés) are **not imported**: their stated energy differs from what their own protein, carbs and fat give by more than 40%. The macros appear to describe the dry ingredients. The importer prints each skipped recipe. Smaller gaps (≤ 40%) are kept and flagged as validator warnings. 96 recipes have no serving unit in the source, so only grams can be logged for them.
+
+## USDA notes
+
+- **Carbohydrate** is stored as _available_ carbohydrate (USDA "by difference" minus fibre), so it matches IFCT.
+- **Energy:** USDA counts fibre at 2 kcal/g and uses food-specific factors; IFCT doesn't count fibre. The consistency check accepts either convention. The remaining USDA warnings are mostly alcoholic drinks (alcohol energy isn't a macro here), seaweed, and dry drink mixes. They are left as published.
+- **Skipped:** 79 Foundation entries and 1 FNDDS entry ("Milk, human") have no energy or macronutrient values.
+- **Duplicates:** generic items such as rice and milk exist in both IFCT and USDA. Both are kept with their source shown. The app's search should rank Kerala → Indian → world.
+- **Flaky server:** the FDC download server sometimes returns a stale, broken zip. The importer retries up to 5 times and only accepts bytes that match the pinned checksum.
