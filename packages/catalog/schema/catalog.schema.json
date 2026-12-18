@@ -37,6 +37,10 @@
           "version": {
             "type": "string",
             "minLength": 1
+          },
+          "assetBaseUrl": {
+            "type": "string",
+            "format": "uri"
           }
         },
         "required": [

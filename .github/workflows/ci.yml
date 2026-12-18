@@ -35,6 +35,26 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test:coverage
 
+  data:
+    name: Data (validate catalog, reproducible import)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Validate committed catalog parts
+        run: pnpm catalog:validate data/catalog/parts/*.json
+      - name: Re-run pinned imports (checksum-verified)
+        run: pnpm catalog:import:exercises
+      - name: Committed data must match a fresh import
+        run: git diff --exit-code -- data/catalog
+
   rust:
     name: Rust (fmt, clippy, test + coverage)
     runs-on: ubuntu-latest
@@ -97,7 +117,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: .nvmrc
-          cache: pnpm
+          # no cache: this job doesn't install packages, so there is no store to save
       - name: npm advisories (high and critical fail)
         run: pnpm audit --audit-level high
       - name: cargo-deny (advisories, licences, bans, sources)
@@ -169,7 +189,8 @@ jobs:
   ci-ok:
     name: CI passed
     if: always()
-    needs: [typescript, rust, worker-build, dependency-audit, secrets, dependency-review, codeql]
+    needs:
+      [typescript, data, rust, worker-build, dependency-audit, secrets, dependency-review, codeql]
     runs-on: ubuntu-latest
     steps:
       - name: Fail if any required job failed or was cancelled

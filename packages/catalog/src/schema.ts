@@ -48,8 +48,10 @@ export const Source = z.strictObject({
   licence: nonEmpty,
   /** Text the app must show when attribution is required. */
   attribution: nonEmpty.optional(),
-  /** Version / release of the upstream dataset that was imported. */
+  /** Version / release of the upstream dataset that was imported (e.g. a commit SHA). */
   version: nonEmpty.optional(),
+  /** Base URL that relative asset paths (exercise images) from this source resolve against. */
+  assetBaseUrl: z.url().optional(),
 });
 
 /** Where one row came from. `id` is the row's id in the upstream dataset. */
