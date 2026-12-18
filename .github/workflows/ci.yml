@@ -51,7 +51,9 @@ jobs:
       - name: Validate committed catalog parts
         run: pnpm catalog:validate data/catalog/parts/*.json
       - name: Re-run pinned imports (checksum-verified)
-        run: pnpm catalog:import:exercises
+        run: |
+          pnpm catalog:import:exercises
+          pnpm catalog:import:ifct
       - name: Committed data must match a fresh import
         run: git diff --exit-code -- data/catalog
 

@@ -1,14 +1,8 @@
-import { canonicalJson, validateCatalog, type Issue } from "@getfit/catalog";
+import type { Issue, validateCatalog } from "@getfit/catalog";
+import { renderPart } from "../../lib/part.ts";
 import { importExercises } from "./transform.ts";
 
-export class CatalogPartError extends Error {
-  override name = "CatalogPartError";
-  constructor(readonly errors: Issue[]) {
-    super(
-      `exercise catalog part is invalid:\n${errors.map((e) => `  ${e.path}: ${e.message}`).join("\n")}`,
-    );
-  }
-}
+export { CatalogPartError } from "../../lib/part.ts";
 
 /**
  * Raw upstream JSON → validated, deterministic catalog part text.
@@ -16,11 +10,8 @@ export class CatalogPartError extends Error {
  */
 export function buildExercisesPart(
   raw: unknown,
-  validate: typeof validateCatalog = validateCatalog,
+  validate?: typeof validateCatalog,
 ): { text: string; skipped: Issue[]; warnings: Issue[] } {
   const { catalog, skipped } = importExercises(raw);
-  const result = validate(catalog);
-  if (!result.ok) throw new CatalogPartError(result.errors);
-  const text = `${JSON.stringify(JSON.parse(canonicalJson(result.catalog)), null, 2)}\n`;
-  return { text, skipped, warnings: result.warnings };
+  return { ...renderPart(catalog, validate), skipped };
 }

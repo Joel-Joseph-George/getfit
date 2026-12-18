@@ -58,3 +58,72 @@ describe("exercises part", () => {
     expect(e?.equipment).toContain(equipment);
   });
 });
+
+describe("ifct part", () => {
+  const result = validateCatalog(read("ifct.json"));
+
+  it("is a valid catalog", () => {
+    expect(result.ok ? [] : result.errors).toEqual([]);
+  });
+
+  const catalog = (result.ok ? result.catalog : undefined) as Catalog;
+  const byCode = new Map(catalog.foods.map((f) => [f.source.id, f]));
+
+  it("has every IFCT food, all from the pinned MIT release", () => {
+    expect(catalog.foods.length).toBe(542);
+    expect(catalog.sources).toEqual([
+      expect.objectContaining({
+        id: "ifct2017",
+        version: "@ifct2017/compositions@2.0.9",
+        licence: expect.stringMatching(/^MIT/),
+      }),
+    ]);
+  });
+
+  it("has no zero-energy foods that contain macros", () => {
+    const bad = catalog.foods.filter(
+      (f) => f.per100g.kcal === 0 && f.per100g.proteinG + f.per100g.carbsG + f.per100g.fatG > 1,
+    );
+    expect(bad.map((f) => f.name)).toEqual([]);
+  });
+
+  it("explains every corrected value", () => {
+    const corrected = catalog.foods.filter((f) => f.notes);
+    expect(corrected.map((f) => f.source.id).sort()).toEqual(
+      [
+        "N001",
+        ...Array.from({ length: 14 }, (_, i) => `T${String(i + 1).padStart(3, "0")}`),
+      ].sort(),
+    );
+  });
+
+  // [code, name fragment, kcal, protein g] — kcal within 2%, protein within 0.1 g
+  it.each([
+    ["A015", "Rice, raw, milled", 356.4, 7.94],
+    ["A014", "Rice, parboiled", 351.6, 7.81],
+    ["A019", "Wheat flour, atta", 320.3, 10.57],
+    ["B021", "Red gram, dal", 330.8, 21.7],
+    ["B001", "Bengal gram, dal", 329.1, 21.55],
+    ["L002", "Milk, whole, Cow", 72.9, 3.26],
+    ["M001", "Egg, poultry, whole, raw", 134.8, 13.28],
+    ["N003", "Chicken, poultry, breast", 168.3, 21.81],
+    ["N001", "Chicken, poultry, leg", 191.5, 19.44],
+    ["P071", "Sardine", 152.2, 17.91],
+    ["P034", "Mackerel", 101.1, 21.51],
+    ["H006", "Coconut, kernal, dry", 624, 7.27],
+    ["T001", "Coconut oil", 900, 0],
+    ["T013", "Ghee", 900, 0],
+    ["E009", "Banana, ripe, montham", 110.7, 1.25],
+    ["I001", "Jaggery", 353.7, 1.85],
+  ])("%s %s: %d kcal, %d g protein", (code, name, kcal, protein) => {
+    const f = byCode.get(code);
+    expect(f?.name).toContain(name);
+    expect(f?.per100g.kcal).toBeGreaterThan(kcal * 0.98);
+    expect(f?.per100g.kcal).toBeLessThan(kcal * 1.02 + 0.01);
+    expect(f?.per100g.proteinG).toBeCloseTo(protein, 1);
+  });
+
+  it("makes Kerala names searchable", () => {
+    expect(byCode.get("P071")?.aliases).toContain("Nalla Mathi");
+  });
+});
