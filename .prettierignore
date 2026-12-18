@@ -7,3 +7,6 @@ crates/api/build/
 # Generated from Zod (pnpm --filter @getfit/catalog schema:generate)
 packages/catalog/schema/
 coverage/
+# Generated catalog data (pnpm catalog:import:*)
+data/catalog/parts/
+data/pipeline/test/fixtures/

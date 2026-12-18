@@ -1,7 +1,11 @@
 // Usage: pnpm catalog:validate <catalog.json> [...more]
+import { resolve } from "node:path";
 import { validateFile } from "../validate-file.ts";
 
-const files = process.argv.slice(2);
+// pnpm runs scripts inside the package dir; resolve paths from where the user ran the command.
+const base = process.env["INIT_CWD"] ?? process.cwd();
+
+const files = process.argv.slice(2).map((f) => resolve(base, f));
 if (files.length === 0) {
   console.error("usage: catalog:validate <catalog.json> [...]");
   process.exit(2);
