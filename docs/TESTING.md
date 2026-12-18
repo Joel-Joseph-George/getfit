@@ -56,13 +56,4 @@ Every PR gets its own Cloudflare preview (web + Worker + throwaway D1). Playwrig
 
 ## Dependency updates
 
-Dependabot opens grouped weekly PRs; they run the full gate like any other PR. Optional (owner's call): auto-merge Dependabot PRs once **CI passed** is green — needs "Allow auto-merge" turned on in the repo settings.
-
-## Where tests live
-
-| Code                     | Tests                                                           |
-| ------------------------ | --------------------------------------------------------------- |
-| `crates/core/src/*.rs`   | `#[cfg(test)] mod tests` in the same file                       |
-| `crates/api`             | `crates/api/test/*.test.ts` (HTTP against the running Worker)   |
-| `data/pipeline/src/*.ts` | `*.test.ts` next to the file                                    |
-| `apps/web`               | `*.test.tsx` next to components; `apps/web/e2e/` for Playwright |
+Dependabot opens grouped weekly PRs (GitHub Actions, npm, cargo). They run the full gate like any other PR, and `.github/workflows/dependabot-auto-merge.yml` queues them for **squash auto-merge**: GitHub merges only once **CI passed** is green. Major bumps get a `major-update` label so they're easy to spot in history. If a Dependabot PR fails CI it stays open for a fix.
