@@ -1,0 +1,14 @@
+{
+  "name": "@getfit/pipeline",
+  "private": true,
+  "type": "module",
+  "description": "Build-time scripts that turn raw datasets and curated recipes into catalog bundles.",
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.16",
+    "vitest": "^5.1.2"
+  }
+}

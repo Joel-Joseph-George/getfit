@@ -1,0 +1,11 @@
+# Cloudflare Worker for the GetFit API (Rust via workers-rs).
+# Local dev:  pnpm api:dev      Build check:  pnpm api:build
+name = "getfit-api"
+main = "build/index.js"
+compatibility_date = "2026-12-01"
+send_metrics = false
+
+[build]
+command = "cargo install -q worker-build@^0.9 && worker-build --release"
+
+# D1 database, R2 bucket and secrets are added in later steps (#34, #37, #35).
