@@ -1,0 +1,25 @@
+# Steamed rice-flour and coconut cylinders.
+name: Puttu
+nameMl: പുട്ട്
+aliases: [Rice puttu]
+category: Breakfast
+reference:
+  title: Example puttu recipe
+  url: https://example.org/puttu
+ingredients:
+  - food: food:test:rice-flour
+    grams: 200
+  - food: food:test:coconut-grated
+    grams: 50
+    note: freshly grated
+  - food: food:test:water
+    grams: 150
+cookedYieldG: 380
+portions:
+  - id: piece
+    label: 1 piece (cylinder)
+    count: 4
+    default: true
+  - id: cup
+    label: 1 cup, crumbled
+    grams: 120
