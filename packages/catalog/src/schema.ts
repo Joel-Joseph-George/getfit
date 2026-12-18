@@ -179,6 +179,8 @@ export const Food = z.strictObject({
   portions: z.array(Portion).default([]),
   /** Set when nutrition was computed from a catalog recipe. */
   recipe: RecipeId.optional(),
+  /** Provenance notes, e.g. a documented correction of a source value. */
+  notes: nonEmpty.optional(),
   source: SourceRef,
 });
 

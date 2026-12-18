@@ -18,7 +18,8 @@
     "test:coverage": "pnpm -r --if-present test:coverage",
     "test:worker": "pnpm --filter @getfit/api test:worker",
     "catalog:validate": "pnpm --filter @getfit/pipeline catalog:validate",
-    "catalog:import:exercises": "pnpm --filter @getfit/pipeline catalog:import:exercises"
+    "catalog:import:exercises": "pnpm --filter @getfit/pipeline catalog:import:exercises",
+    "catalog:import:ifct": "pnpm --filter @getfit/pipeline catalog:import:ifct"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
