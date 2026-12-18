@@ -16,7 +16,8 @@
     "api:dev": "pnpm --filter @getfit/api dev",
     "api:build": "pnpm --filter @getfit/api build",
     "test:coverage": "pnpm -r --if-present test:coverage",
-    "test:worker": "pnpm --filter @getfit/api test:worker"
+    "test:worker": "pnpm --filter @getfit/api test:worker",
+    "catalog:validate": "pnpm --filter @getfit/pipeline catalog:validate"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

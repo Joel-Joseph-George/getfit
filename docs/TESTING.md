@@ -4,12 +4,12 @@ Every PR must keep CI green. CI is the source of truth for "the code isn't broke
 
 ## What runs in CI
 
-| Job            | What it checks                                                                                                                       | Gate                                                                        |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
-| **TypeScript** | Prettier, ESLint, `tsc` for every package, Vitest with coverage                                                                      | Coverage ≥ 90% lines/functions/statements, ≥ 85% branches (`data/pipeline`) |
-| **Rust**       | `cargo fmt`, Clippy (warnings are errors; api checked for `wasm32`), tests with coverage via `cargo-llvm-cov`                        | Coverage ≥ 90% lines/functions (`getfit-core`)                              |
-| **Worker**     | Builds the real Worker, checks bundle size, then runs HTTP tests against it in `wrangler dev` (workerd — same runtime as production) | Bundle < 3 MB compressed; all Worker tests pass                             |
-| **CI passed**  | Summary of the above                                                                                                                 | **Required to merge into `main`**                                           |
+| Job            | What it checks                                                                                                                       | Gate                                                                         |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| **TypeScript** | Prettier, ESLint, `tsc` for every package, Vitest with coverage                                                                      | Coverage ≥ 90% lines/functions/statements, ≥ 85% branches (every TS package) |
+| **Rust**       | `cargo fmt`, Clippy (warnings are errors; api checked for `wasm32`), tests with coverage via `cargo-llvm-cov`                        | Coverage ≥ 90% lines/functions (`getfit-core`)                               |
+| **Worker**     | Builds the real Worker, checks bundle size, then runs HTTP tests against it in `wrangler dev` (workerd — same runtime as production) | Bundle < 3 MB compressed; all Worker tests pass                              |
+| **CI passed**  | Summary of the above                                                                                                                 | **Required to merge into `main`**                                            |
 
 ## Run locally
 
@@ -60,9 +60,10 @@ Dependabot opens grouped weekly PRs; they run the full gate like any other PR. O
 
 ## Where tests live
 
-| Code                     | Tests                                                           |
-| ------------------------ | --------------------------------------------------------------- |
-| `crates/core/src/*.rs`   | `#[cfg(test)] mod tests` in the same file                       |
-| `crates/api`             | `crates/api/test/*.test.ts` (HTTP against the running Worker)   |
-| `data/pipeline/src/*.ts` | `*.test.ts` next to the file                                    |
-| `apps/web`               | `*.test.tsx` next to components; `apps/web/e2e/` for Playwright |
+| Code                     | Tests                                                                       |
+| ------------------------ | --------------------------------------------------------------------------- |
+| `crates/core/src/*.rs`   | `#[cfg(test)] mod tests` in the same file                                   |
+| `crates/api`             | `crates/api/test/*.test.ts` (HTTP against the running Worker)               |
+| `packages/*/src/*.ts`    | `*.test.ts` next to the file; shared fixtures in `@getfit/catalog/fixtures` |
+| `data/pipeline/src/*.ts` | `*.test.ts` next to the file                                                |
+| `apps/web`               | `*.test.tsx` next to components; `apps/web/e2e/` for Playwright             |
