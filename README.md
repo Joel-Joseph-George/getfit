@@ -30,7 +30,9 @@ pnpm api:build        # build the Worker without deploying
 
 ```
 apps/web/        PWA (planned)
-crates/          Rust API + shared domain logic (planned)
+crates/          Rust Worker API (crates/api) + shared domain logic (crates/core)
+packages/catalog Catalog schema, validation, bundle format (shared by pipeline and web)
+data/pipeline/   Build-time data import + `pnpm catalog:validate`
 data/reference/  v1 legacy data, kept for reference only — not trusted nutrition values
 docs/            Scope and decisions
 ```

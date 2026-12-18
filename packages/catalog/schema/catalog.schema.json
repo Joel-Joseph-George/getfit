@@ -1,0 +1,485 @@
+{
+  "$id": "https://github.com/Joel-Joseph-George/getfit/blob/main/packages/catalog/schema/catalog.schema.json",
+  "title": "GetFit catalog",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "sources": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "licence": {
+            "type": "string",
+            "minLength": 1
+          },
+          "attribution": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "url",
+          "licence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "muscles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^muscle:[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "group": {
+            "type": "string",
+            "enum": [
+              "chest",
+              "back",
+              "shoulders",
+              "arms",
+              "core",
+              "legs",
+              "neck"
+            ]
+          },
+          "views": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "front",
+                "back"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "group",
+          "views"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "exercises": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^ex:[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "aliases": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "strength",
+              "cardio",
+              "stretching",
+              "plyometrics",
+              "powerlifting",
+              "olympic",
+              "strongman"
+            ]
+          },
+          "movementPattern": {
+            "type": "string",
+            "enum": [
+              "horizontal-push",
+              "vertical-push",
+              "horizontal-pull",
+              "vertical-pull",
+              "squat",
+              "hinge",
+              "lunge",
+              "carry",
+              "core",
+              "isolation-upper",
+              "isolation-lower",
+              "cardio",
+              "mobility",
+              "other"
+            ]
+          },
+          "equipment": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "barbell",
+                "dumbbell",
+                "kettlebell",
+                "machine",
+                "cable",
+                "band",
+                "bodyweight",
+                "ez-bar",
+                "smith-machine",
+                "medicine-ball",
+                "exercise-ball",
+                "foam-roll",
+                "other"
+              ]
+            }
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "beginner",
+              "intermediate",
+              "expert"
+            ]
+          },
+          "mechanic": {
+            "type": "string",
+            "enum": [
+              "compound",
+              "isolation"
+            ]
+          },
+          "primaryMuscles": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^muscle:[a-z0-9]+(?:-[a-z0-9]+)*$"
+            }
+          },
+          "secondaryMuscles": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^muscle:[a-z0-9]+(?:-[a-z0-9]+)*$"
+            }
+          },
+          "instructions": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "images": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "source",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "category",
+          "movementPattern",
+          "equipment",
+          "level",
+          "primaryMuscles",
+          "source"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "foods": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^food:[a-z0-9]+(?:-[a-z0-9]+)*:[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "nameMl": {
+            "type": "string",
+            "minLength": 1
+          },
+          "aliases": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ingredient",
+              "dish",
+              "packaged"
+            ]
+          },
+          "cuisine": {
+            "type": "string",
+            "enum": [
+              "kerala",
+              "indian",
+              "world"
+            ]
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1
+          },
+          "per100g": {
+            "type": "object",
+            "properties": {
+              "kcal": {
+                "type": "number",
+                "minimum": 0
+              },
+              "proteinG": {
+                "type": "number",
+                "minimum": 0
+              },
+              "carbsG": {
+                "type": "number",
+                "minimum": 0
+              },
+              "fatG": {
+                "type": "number",
+                "minimum": 0
+              },
+              "fibreG": {
+                "type": "number",
+                "minimum": 0
+              },
+              "sugarG": {
+                "type": "number",
+                "minimum": 0
+              },
+              "sodiumMg": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "kcal",
+              "proteinG",
+              "carbsG",
+              "fatG"
+            ],
+            "additionalProperties": false
+          },
+          "portions": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "grams": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "isDefault": {
+                  "default": false,
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "label",
+                "grams"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "recipe": {
+            "type": "string",
+            "pattern": "^recipe:[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "source",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "category",
+          "per100g",
+          "source"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "recipes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^recipe:[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "food": {
+            "type": "string",
+            "pattern": "^food:[a-z0-9]+(?:-[a-z0-9]+)*:[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "ingredients": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "food": {
+                  "type": "string",
+                  "pattern": "^food:[a-z0-9]+(?:-[a-z0-9]+)*:[a-z0-9]+(?:-[a-z0-9]+)*$"
+                },
+                "grams": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "note": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "food",
+                "grams"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "cookedYieldG": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "notes": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "source",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "food",
+          "ingredients",
+          "source"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "muscles",
+    "exercises",
+    "foods",
+    "recipes"
+  ],
+  "additionalProperties": false
+}

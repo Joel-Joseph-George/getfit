@@ -7,6 +7,7 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["src/**/*.ts"],
+      // cli/ = thin argv/stdout wrappers and index.ts = re-exports; all logic lives in tested modules.
       exclude: ["src/**/*.test.ts", "src/**/cli/**"],
       reporter: ["text", "json-summary"],
       // CI fails if coverage drops below these.

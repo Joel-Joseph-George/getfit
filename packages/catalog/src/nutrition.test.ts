@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { kcalFromMacros, kcalIsConsistent } from "./macros.ts";
+import { kcalFromMacros, kcalIsConsistent } from "./nutrition.ts";
 
 describe("kcalFromMacros", () => {
   it("applies 4/4/9 Atwater factors", () => {

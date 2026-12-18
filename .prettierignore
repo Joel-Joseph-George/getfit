@@ -4,3 +4,6 @@ dist/
 data/sources/
 data/reference/
 crates/api/build/
+# Generated from Zod (pnpm --filter @getfit/catalog schema:generate)
+packages/catalog/schema/
+coverage/
