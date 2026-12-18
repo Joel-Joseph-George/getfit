@@ -1,11 +1,14 @@
 # Dependencies
-**/node_modules/
-**/.pnpm-store/
-**/.venv/
-**/venv/
-**/env/
-.pnpm-debug.log*
-.npm/
+node_modules/
+.pnpm-store/
+.venv/
+
+# Rust
+target/
+
+# Cloudflare
+.wrangler/
+.dev.vars
 
 # Environment
 .env
@@ -13,41 +16,23 @@
 !.env.example
 
 # Build outputs
-**/dist/
-**/build/
-.next/
-out/
+dist/
+build/
 **/routeTree.gen.ts
 
+# Raw downloaded datasets (fetched by data/pipeline scripts)
+data/sources/raw/
+
 # Python
-**/__pycache__/
+__pycache__/
 *.pyc
-*.pyo
-*.pyd
-.Python
-pip-log.txt
-pip-delete-this-directory.txt
-.tox/
-.coverage
-.coverage.*
-.cache
-nosetests.xml
-coverage.xml
-*.cover
-*.log
-.mypy_cache/
 .pytest_cache/
 .ruff_cache/
 
-# IDEs
+# Logs / OS / IDE
+*.log
+.DS_Store
+Thumbs.db
 .vscode/
 .idea/
 *.swp
-*.swo
-
-# Docker
-volumes/
-
-# OS
-.DS_Store
-Thumbs.db
