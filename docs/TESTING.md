@@ -29,7 +29,34 @@ pnpm api:build && pnpm test:worker   # Worker HTTP tests
 3. **Every API route gets a Worker test** in `crates/api/test/` covering success and main error cases (auth, validation, not-found).
 4. **Data pipeline outputs are tested**: schema validation + spot-checks of known foods/exercises.
 5. **Don't lower coverage thresholds** to make CI pass. Exclusions (e.g. thin CLI entry points) must be listed in config with a reason.
-6. **Web app** (from step 14): component/unit tests with Vitest + Testing Library; critical flows (log a set, log a meal, offline → sync) get Playwright end-to-end tests.
+6. **Web app** (from step 14): see "UI testing" below — every user-facing feature lands with its tests.
+7. **Every PR goes through the same gates**, whoever opened it (Claude, the owner, Dependabot). The owner may merge without reading the code, so the tests are the review.
+
+## UI testing (added with the web app, step 14 / #20)
+
+These become CI jobs and part of the required **CI passed** check as soon as `apps/web` exists:
+
+| Layer                  | Tool                                                                  | What it proves                                                                                                 |
+| ---------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Component / hook tests | Vitest + Testing Library (jsdom)                                      | Forms, calculations, state, edge cases                                                                         |
+| End-to-end flows       | Playwright (Chromium + WebKit) at **phone, tablet and desktop** sizes | Real user flows work: sign in, log a set, Gym mode, log a meal, add weight, **offline → back online → synced** |
+| Accessibility          | `@axe-core/playwright` on every main screen                           | No serious/critical a11y violations; keyboard usable                                                           |
+| Visual regression      | Playwright screenshot comparison in light, dark and Gym themes        | UI didn't change unexpectedly; intentional changes update baselines in the same PR                             |
+| PWA                    | Playwright + Lighthouse CI                                            | Installable, service worker serves the app offline, performance budget                                         |
+
+Rules for UI work:
+
+- Each feature issue's "Done when" includes its Playwright flow.
+- Tests use stable `data-testid`/role selectors, seeded test data, and never hit real Google sign-in (a test-only auth bypass is enabled **only** in local/CI builds).
+- Flaky tests are fixed or quarantined with an issue, never silently retried forever.
+
+## Preview deploys (from deploy step, #42)
+
+Every PR gets its own Cloudflare preview (web + Worker + throwaway D1). Playwright smoke tests run against the preview URL, and the link is posted on the PR so changes can be tried on a phone before merging.
+
+## Dependency updates
+
+Dependabot opens grouped weekly PRs; they run the full gate like any other PR. Optional (owner's call): auto-merge Dependabot PRs once **CI passed** is green — needs "Allow auto-merge" turned on in the repo settings.
 
 ## Where tests live
 
