@@ -1,0 +1,1871 @@
+{
+  "exercises": [],
+  "foods": [
+    {
+      "aliases": [
+        "Aviyal"
+      ],
+      "category": "Side dish",
+      "cuisine": "kerala",
+      "id": "food:kerala:avial",
+      "kind": "dish",
+      "name": "Avial",
+      "nameMl": "അവിയൽ",
+      "notes": "Nutrition computed from the recipe's ingredients. Amounts from \"Kerala Style Avial Recipe - Onam Sadya Recipe (Archana's Kitchen)\" (https://www.archanaskitchen.com/kerala-avial-recipe). This reference makes avial without curd. Not counted (no sourced weight; trace amounts): curry leaves. Salt 'to taste' is not counted, so sodium excludes added salt.",
+      "per100g": {
+        "carbsG": 11.98,
+        "fatG": 5.01,
+        "fibreG": 3.83,
+        "kcal": 101.7,
+        "proteinG": 1.74,
+        "sodiumMg": 13.3,
+        "sugarG": 1.41
+      },
+      "portions": [
+        {
+          "grams": 332.4,
+          "id": "serving",
+          "isDefault": true,
+          "label": "1 serving"
+        }
+      ],
+      "recipe": "recipe:kerala-avial",
+      "source": {
+        "id": "avial",
+        "source": "getfit-kerala"
+      }
+    },
+    {
+      "aliases": [
+        "Green beans thoran",
+        "Beans mezhukkupuratti"
+      ],
+      "category": "Side dish",
+      "cuisine": "kerala",
+      "id": "food:kerala:beans-thoran",
+      "kind": "dish",
+      "name": "Beans thoran",
+      "nameMl": "ബീൻസ് തോരൻ",
+      "notes": "Nutrition computed from the recipe's ingredients. Amounts from \"Beans Thoran Recipe (Cooking and Me)\" (https://www.cookingandme.com/beans-thoran-recipe-kerala-beans-thoran/). Not counted (no sourced weight; trace amounts): 2 shallots, curry leaves. Salt 'to taste' is not counted, so sodium excludes added salt.",
+      "per100g": {
+        "carbsG": 2.85,
+        "fatG": 6.01,
+        "fibreG": 4.47,
+        "kcal": 75.5,
+        "proteinG": 2.32,
+        "sodiumMg": 8.3,
+        "sugarG": 1.41
+      },
+      "portions": [
+        {
+          "grams": 68.3,
+          "id": "serving",
+          "isDefault": true,
+          "label": "1 serving"
+        }
+      ],
+      "recipe": "recipe:kerala-beans-thoran",
+      "source": {
+        "id": "beans-thoran",
+        "source": "getfit-kerala"
+      }
+    },
+    {
+      "aliases": [
+        "Kerala beef fry",
+        "Beef roast",
+        "Beef olathiyathu"
+      ],
+      "category": "Main",
+      "cuisine": "kerala",
+      "id": "food:kerala:beef-ularthiyathu",
+      "kind": "dish",
+      "name": "Beef ularthiyathu (Kerala beef fry)",
+      "nameMl": "ബീഫ് ഉലർത്തിയത്",
+      "notes": "Nutrition computed from the recipe's ingredients. Amounts from \"Kerala Beef Fry | Beef Ularthiyathu (Nish Kitchen)\" (https://nishkitchen.com/wprm_print/keral-beef-fry-beef-ularthiyathu). Serves 5–6 per the reference; 5.5 used. Oil type not stated; coconut oil used. Garam masala (3 tbsp) not counted: no composition source. Water lost while roasting is not deducted, so values per 100 g may be low. Not counted (no sourced weight; trace amounts): 3 cm ginger, cardamom, bay leaves, cloves, curry leaves. Optional green chillies left out. Salt 'to taste' is not counted, so sodium excludes added salt.",
+      "per100g": {
+        "carbsG": 2.52,
+        "fatG": 7.37,
+        "fibreG": 1.49,
+        "kcal": 141.5,
+        "proteinG": 16.06,
+        "sodiumMg": 29.2
+      },
+      "portions": [
+        {
+          "grams": 268.4,
+          "id": "serving",
+          "isDefault": true,
+          "label": "1 serving"
+        }
+      ],
+      "recipe": "recipe:kerala-beef-ularthiyathu",
+      "source": {
+        "id": "beef-ularthiyathu",
+        "source": "getfit-kerala"
+      }
+    },
+    {
+      "aliases": [
+        "Cabbage stir-fry with coconut"
+      ],
+      "category": "Side dish",
+      "cuisine": "kerala",
+      "id": "food:kerala:cabbage-thoran",
+      "kind": "dish",
+      "name": "Cabbage thoran",
+      "nameMl": "കാബേജ് തോരൻ",
+      "notes": "Nutrition computed from the recipe's ingredients. Amounts from \"Cabbage Thoran Recipe, Kerala Cabbage Thoran (Cooking and Me)\" (https://www.cookingandme.com/cabbage-thoran-recipe-kerala-cabbage/). Not counted (no sourced weight; trace amounts): curry leaves. Salt 'to taste' is not counted, so sodium excludes added salt.",
+      "per100g": {
+        "carbsG": 4.65,
+        "fatG": 7.19,
+        "fibreG": 3.54,
+        "kcal": 91.6,
+        "proteinG": 1.75,
+        "sodiumMg": 12.7,
+        "sugarG": 2.04
+      },
+      "portions": [
+        {
+          "grams": 61.3,
+          "id": "serving",
+          "isDefault": true,
+          "label": "1 serving"
+        }
+      ],
+      "recipe": "recipe:kerala-cabbage-thoran",
+      "source": {
+        "id": "cabbage-thoran",
+        "source": "getfit-kerala"
+      }
+    },
+    {
+      "aliases": [
+        "Prawn roast",
+        "Chemmeen varattiyathu",
+        "Kerala prawn roast"
+      ],
+      "category": "Main",
+      "cuisine": "kerala",
+      "id": "food:kerala:chemmeen-roast",
+      "kind": "dish",
+      "name": "Chemmeen roast (prawn roast)",
+      "nameMl": "ചെമ്മീൻ റോസ്റ്റ്",
+      "notes": "Nutrition computed from the recipe's ingredients. Amounts from \"Nadan Prawn Roast | Kerala Style Chemmeen Varattiyathu (Pachakam)\" (https://www.pachakam.com/wprm_print/nadan-prawn-roast-kerala-style-chemmeen-varattiyathu). Oil type not stated; coconut oil used. Garam masala (1 tsp and a pinch) not counted: no composition source. Not counted (no sourced weight; trace amounts): black pepper pinches. Salt 'to taste' is not counted, so sodium excludes added salt.",
+      "per100g": {
+        "carbsG": 2.66,
+        "fatG": 4.35,
+        "fibreG": 1.03,
+        "kcal": 106.6,
+        "proteinG": 12.65,
+        "sodiumMg": 535.7,
+        "sugarG": 1.38
+      },
+      "portions": [
+        {
+          "grams": 199.1,
+          "id": "serving",
+          "isDefault": true,
+          "label": "1 serving"
+        }
+      ],
+      "recipe": "recipe:kerala-chemmeen-roast",
+      "source": {
+        "id": "chemmeen-roast",
+        "source": "getfit-kerala"
+      }
+    },
+    {
+      "aliases": [
+        "Kerala chicken stew",
+        "Chicken ishtu"
+      ],
+      "category": "Curry",
+      "cuisine": "kerala",
+      "id": "food:kerala:chicken-stew",
+      "kind": "dish",
+      "name": "Chicken stew (Kerala style)",
+      "nameMl": "ചിക്കൻ സ്റ്റൂ",
+      "notes": "Nutrition computed from the recipe's ingredients. Amounts from \"Kerala Chicken Stew (Sailu's Kitchen)\" (https://www.sailusfood.com/kerala-chicken-stew). Bone weight (if any) is counted as meat, so values may be high. Oil type not stated; coconut oil used. Thin coconut milk is modelled as coconut milk and water 1:1 (assumption). Optional turmeric and fennel left out; garam masala (1/2 tsp) not counted. Not counted (no sourced weight; trace amounts): cloves, cinnamon, cardamom, peppercorns, curry leaves. Salt 'to taste' is not counted, so sodium excludes added salt.",
+      "per100g": {
+        "carbsG": 4.43,
+        "fatG": 11.45,
+        "fibreG": 1.03,
+        "kcal": 159.2,
+        "proteinG": 9.12,
+        "sodiumMg": 35,
+        "sugarG": 1.34
+      },
+      "portions": [
+        {
+          "grams": 449.2,
+          "id": "serving",
+          "isDefault": true,
+          "label": "1 serving"
+        }
+      ],
+      "recipe": "recipe:kerala-chicken-stew",
+      "source": {
+        "id": "chicken-stew",
+        "source": "getfit-kerala"
+      }
+    },
+    {
+      "aliases": [
+        "Mathanga erissery",
+        "Pumpkin and red cowpea curry"
+      ],
+      "category": "Side dish",
+      "cuisine": "kerala",
+      "id": "food:kerala:erissery",
+      "kind": "dish",
+      "name": "Erissery",
+      "nameMl": "എരിശ്ശേരി",
+      "notes": "Nutrition computed from the recipe's ingredients. Amounts from \"Erissery - Sadya dish (Thasneen's Cooking)\" (https://thasneen.com/cooking/easyrecipe-print/15913-0). Oil type not stated; coconut oil used. Not counted (no sourced weight; trace amounts): dried red chillies, 3 small onions, curry leaves.",
+      "per100g": {
+        "carbsG": 13.6,
+        "fatG": 8.29,
+        "fibreG": 3.76,
+        "kcal": 151.9,
+        "proteinG": 5.1,
+        "sodiumMg": 482.2,
+        "sugarG": 1.21
+      },
+      "portions": [
+        {
+          "grams": 122.4,
+          "id": "serving",
+          "isDefault": true,
+          "label": "1 serving"
+        }
+      ],
+      "recipe": "recipe:kerala-erissery",
+      "source": {
+        "id": "erissery",
+        "source": "getfit-kerala"
+      }
+    },
+    {
+      "aliases": [
+        "String hoppers",
+        "Noolappam",
+        "Nool puttu"
+      ],
+      "category": "Breakfast",
+      "cuisine": "kerala",
+      "id": "food:kerala:idiyappam",
+      "kind": "dish",
+      "name": "Idiyappam",
+      "nameMl": "ഇടിയപ്പം",
+      "notes": "Nutrition computed from the recipe's ingredients. Amounts from \"Idiyappam recipe | string hopper recipe (Hebbar's Kitchen)\" (https://hebbarskitchen.com/idiyappam-recipe-string-hopper-recipe/). Oil type not stated; coconut oil used. Water used as listed ('as required').",
+      "per100g": {
+        "carbsG": 23.74,
+        "fatG": 0.87,
+        "fibreG": 0.73,
+        "kcal": 115.7,
+        "proteinG": 1.82,
+        "sodiumMg": 115.1,
+        "sugarG": 0.04
+      },
+      "portions": [
+        {
+          "grams": 344.8,
+          "id": "serving",
+          "isDefault": true,
+          "label": "1 serving"
+        }
+      ],
+      "recipe": "recipe:kerala-idiyappam",
+      "source": {
+        "id": "idiyappam",
+        "source": "getfit-kerala"
+      }
+    },
+    {
+      "aliases": [
+        "Black chickpea curry",
+        "Kerala kadala curry"
+      ],
+      "category": "Curry",
+      "cuisine": "kerala",
+      "id": "food:kerala:kadala-curry",
+      "kind": "dish",
+      "name": "Kadala curry",
+      "nameMl": "കടല കറി",
+      "notes": "Nutrition computed from the recipe's ingredients. Amounts from \"Kadala Curry Recipe (Swasthi's Recipes)\" (https://www.indianhealthyrecipes.com/kadala-curry/). Oil type not stated; coconut oil used. Optional tomato and green chilli left out. Not counted (no sourced weight; trace amounts): curry leaves, cardamom, cloves, cinnamon, nutmeg, dried red chilli, 3 shallots. Salt is not listed in the reference.",
+      "per100g": {
+        "carbsG": 9.67,
+        "fatG": 6.28,
+        "fibreG": 6.22,
+        "kcal": 114.3,
+        "proteinG": 4.28,
+        "sodiumMg": 9.2
+      },
+      "portions": [
+        {
+          "grams": 250.3,
+          "id": "serving",
+          "isDefault": true,
+          "label": "1 serving"
+        }
+      ],
+      "recipe": "recipe:kerala-kadala-curry",
+      "source": {
+        "id": "kadala-curry",
+        "source": "getfit-kerala"
+      }
+    },
+    {
+      "aliases": [
+        "Tapioca puzhukku",
+        "Mashed tapioca",
+        "Kappa vevichathu"
+      ],
+      "category": "Main",
+      "cuisine": "kerala",
+      "id": "food:kerala:kappa-puzhukku",
+      "kind": "dish",
+      "name": "Kappa puzhukku",
+      "nameMl": "കപ്പ പുഴുക്ക്",
+      "notes": "Nutrition computed from the recipe's ingredients. Amounts from \"Kappa Puzhukku or Tapioca in Ground Coconut (Thasneen's Cooking)\" (https://thasneen.com/cooking/easyrecipe-print/7736-0). The 3 cups of water for boiling the tapioca are treated as drained (not counted). Not counted (no sourced weight; trace amounts): 3 small onions, dried red chillies, curry leaves.",
+      "per100g": {
+        "carbsG": 14.24,
+        "fatG": 3.99,
+        "fibreG": 4.19,
+        "kcal": 99.1,
+        "proteinG": 1.07,
+        "sodiumMg": 82.1,
+        "sugarG": 1.99
+      },
+      "portions": [
+        {
+          "grams": 320.7,
+          "id": "serving",
+          "isDefault": true,
+          "label": "1 serving"
+        }
+      ],
+      "recipe": "recipe:kerala-kappa-puzhukku",
+      "source": {
+        "id": "kappa-puzhukku",
+        "source": "getfit-kerala"
+      }
+    },
+    {
+      "aliases": [
+        "Kerala fish curry",
+        "Fish curry with kudampuli",
+        "Meen mulakittathu"
+      ],
+      "category": "Curry",
+      "cuisine": "kerala",
+      "id": "food:kerala:meen-curry",
+      "kind": "dish",
+      "name": "Meen curry (Kerala fish curry)",
+      "nameMl": "മീൻ കറി",
+      "notes": "Nutrition computed from the recipe's ingredients. Amounts from \"Kerala Meen (Fish) Curry (Swasthi's Recipes)\" (https://www.indianhealthyrecipes.com/wprm_print/kerala-meen-fish-curry). Serves 3–4 per the reference; 3.5 used. The optional tempering is left out. Not counted (no sourced weight; trace amounts): kudampuli (3 pieces).",
+      "per100g": {
+        "carbsG": 2.94,
+        "fatG": 8.22,
+        "kcal": 133.8,
+        "proteinG": 11.82,
+        "sodiumMg": 333.4
+      },
+      "portions": [
+        {
+          "grams": 338.6,
+          "id": "serving",
+          "isDefault": true,
+          "label": "1 serving"
+        }
+      ],
+      "recipe": "recipe:kerala-meen-curry",
+      "source": {
+        "id": "meen-curry",
+        "source": "getfit-kerala"
+      }
+    },
+    {
+      "aliases": [
+        "Egg roast",
+        "Kerala egg roast"
+      ],
+      "category": "Curry",
+      "cuisine": "kerala",
+      "id": "food:kerala:mutta-roast",
+      "kind": "dish",
+      "name": "Mutta roast (Kerala egg roast)",
+      "nameMl": "മുട്ട റോസ്റ്റ്",
+      "notes": "Nutrition computed from the recipe's ingredients. Amounts from \"Malayali egg roast (SBS Food)\" (https://www.sbs.com.au/food/recipe/malayali-egg-roast/9y5oppimf). Serves 3–4 per the reference; 3.5 used. Garam masala (1 tsp) not counted: no composition source. Not counted (no sourced weight; trace amounts): curry leaves, coriander garnish. Salt 'to taste' is not counted, so sodium excludes added salt.",
+      "per100g": {
+        "carbsG": 3.29,
+        "fatG": 9.04,
+        "fibreG": 1.56,
+        "kcal": 116.1,
+        "proteinG": 5.19,
+        "sodiumMg": 45.5
+      },
+      "portions": [
+        {
+          "grams": 296.5,
+          "id": "serving",
+          "isDefault": true,
+          "label": "1 serving"
+        }
+      ],
+      "recipe": "recipe:kerala-mutta-roast",
+      "source": {
+        "id": "mutta-roast",
+        "source": "getfit-kerala"
+      }
+    },
+    {
+      "aliases": [
+        "Kerala chicken curry",
+        "Nadan kozhi curry"
+      ],
+      "category": "Curry",
+      "cuisine": "kerala",
+      "id": "food:kerala:nadan-chicken-curry",
+      "kind": "dish",
+      "name": "Nadan chicken curry",
+      "nameMl": "നാടൻ ചിക്കൻ കറി",
+      "notes": "Nutrition computed from the recipe's ingredients. Amounts from \"Kerala Chicken Curry (Nadan Kozhi Curry) (Swasthi's Recipes)\" (https://indianhealthyrecipes.com/kerala-chicken). Bone weight is counted as meat, so values may be about 20% high. Thin coconut milk is modelled as coconut milk and water 1:1 (assumption). Optional tomatoes, cumin and tempering left out; garam masala (1/2 tsp) not counted. Not counted (no sourced weight; trace amounts): cinnamon, cloves, cardamom, dried red chillies.",
+      "per100g": {
+        "carbsG": 2.13,
+        "fatG": 14.86,
+        "fibreG": 1.22,
+        "kcal": 191.7,
+        "proteinG": 11.63,
+        "sodiumMg": 136.2
+      },
+      "portions": [
+        {
+          "grams": 282.6,
+          "id": "serving",
+          "isDefault": true,
+          "label": "1 serving"
+        }
+      ],
+      "recipe": "recipe:kerala-nadan-chicken-curry",
+      "source": {
+        "id": "nadan-chicken-curry",
+        "source": "getfit-kerala"
+      }
+    },
+    {
+      "aliases": [
+        "Ash gourd and cowpea in coconut milk"
+      ],
+      "category": "Side dish",
+      "cuisine": "kerala",
+      "id": "food:kerala:olan",
+      "kind": "dish",
+      "name": "Olan",
+      "nameMl": "ഓലൻ",
+      "notes": "Nutrition computed from the recipe's ingredients. Amounts from \"Olan Recipe | Kerala Olan (Sharmis Passions)\" (https://sharmispassions.com/wprm_print/olan-recipe-kerala-olan). Thin coconut milk is modelled as coconut milk and water 1:1 (assumption). Water for cooking the cowpeas is 'as needed' and not counted, so the dish may be lighter and denser than made. Not counted (no sourced weight; trace amounts): curry leaves. Salt 'to taste' is not counted, so sodium excludes added salt.",
+      "per100g": {
+        "carbsG": 8.24,
+        "fatG": 11.8,
+        "fibreG": 3.19,
+        "kcal": 151.4,
+        "proteinG": 3.49,
+        "sodiumMg": 9.3,
+        "sugarG": 1.78
+      },
+      "portions": [
+        {
+          "grams": 258.9,
+          "id": "serving",
+          "isDefault": true,
+          "label": "1 serving"
+        }
+      ],
+      "recipe": "recipe:kerala-olan",
+      "source": {
+        "id": "olan",
+        "source": "getfit-kerala"
+      }
+    },
+    {
+      "aliases": [
+        "Appam",
+        "Vellayappam",
+        "Lace hoppers"
+      ],
+      "category": "Breakfast",
+      "cuisine": "kerala",
+      "id": "food:kerala:palappam",
+      "kind": "dish",
+      "name": "Palappam (appam)",
+      "nameMl": "പാലപ്പം",
+      "notes": "Nutrition computed from the recipe's ingredients. Amounts from \"Palappam (Mariasmenu)\" (https://mariasmenu.com/vegetarian/palappam). Serves 4–5 per the reference; 4.5 used. Medium coconut milk is modelled as coconut milk and water 1:1 (assumption). Salt 'to taste' is not counted, so sodium excludes added salt. Water lost while cooking is not deducted.",
+      "per100g": {
+        "carbsG": 18.18,
+        "fatG": 7.79,
+        "fibreG": 1.27,
+        "kcal": 153.4,
+        "proteinG": 2.17,
+        "sodiumMg": 6.6
+      },
+      "portions": [
+        {
+          "grams": 340.4,
+          "id": "serving",
+          "isDefault": true,
+          "label": "1 serving"
+        }
+      ],
+      "recipe": "recipe:kerala-palappam",
+      "source": {
+        "id": "palappam",
+        "source": "getfit-kerala"
+      }
+    },
+    {
+      "aliases": [
+        "Kerala dal",
+        "Sadya parippu",
+        "Moong dal curry"
+      ],
+      "category": "Curry",
+      "cuisine": "kerala",
+      "id": "food:kerala:parippu-curry",
+      "kind": "dish",
+      "name": "Parippu curry",
+      "nameMl": "പരിപ്പ് കറി",
+      "notes": "Nutrition computed from the recipe's ingredients. Amounts from \"Kerala Parippu Curry (Saffron Trail)\" (https://www.saffrontrail.com/wprm_print/recipe/93791). Cup weight for whole mung beans used for split dal. Not counted (no sourced weight; trace amounts): dried red chillies, curry leaves.",
+      "per100g": {
+        "carbsG": 11.2,
+        "fatG": 4.3,
+        "fibreG": 2.75,
+        "kcal": 105.6,
+        "proteinG": 5.14,
+        "sodiumMg": 229.4,
+        "sugarG": 0.55
+      },
+      "portions": [
+        {
+          "grams": 130,
+          "id": "serving",
+          "isDefault": true,
+          "label": "1 serving"
+        }
+      ],
+      "recipe": "recipe:kerala-parippu-curry",
+      "source": {
+        "id": "parippu-curry",
+        "source": "getfit-kerala"
+      }
+    },
+    {
+      "aliases": [
+        "Moru curry",
+        "Kachiya moru",
+        "Kerala yogurt curry"
+      ],
+      "category": "Curry",
+      "cuisine": "kerala",
+      "id": "food:kerala:pulissery",
+      "kind": "dish",
+      "name": "Pulissery (moru curry)",
+      "nameMl": "പുളിശ്ശേരി",
+      "notes": "Nutrition computed from the recipe's ingredients. Amounts from \"Pulissery (Kachiya Moru) (Pachakam)\" (https://pachakam.com/wprm_print/pulisserykachiya-moru). Curd mapped to plain whole-milk yogurt. Not counted (no sourced weight; trace amounts): 1 small onion, curry leaves. Salt 'to taste' is not counted, so sodium excludes added salt.",
+      "per100g": {
+        "carbsG": 4.61,
+        "fatG": 8.74,
+        "fibreG": 1.25,
+        "kcal": 108.6,
+        "proteinG": 3,
+        "sodiumMg": 34.3,
+        "sugarG": 4.1
+      },
+      "portions": [
+        {
+          "grams": 176.6,
+          "id": "serving",
+          "isDefault": true,
+          "label": "1 serving"
+        }
+      ],
+      "recipe": "recipe:kerala-pulissery",
+      "source": {
+        "id": "pulissery",
+        "source": "getfit-kerala"
+      }
+    },
+    {
+      "aliases": [
+        "Rice puttu",
+        "Ari puttu"
+      ],
+      "category": "Breakfast",
+      "cuisine": "kerala",
+      "id": "food:kerala:puttu",
+      "kind": "dish",
+      "name": "Puttu",
+      "nameMl": "പുട്ട്",
+      "notes": "Nutrition computed from the recipe's ingredients. Amounts from \"Puttu Recipe - Kerala Puttu Breakfast Recipe (Kothiyavunu)\" (https://www.kothiyavunu.com/wprm_print/puttu-recipe-kerala-puttu-breakfast-recipe). Serves 4–6 per the reference; 5 used.",
+      "per100g": {
+        "carbsG": 39.41,
+        "fatG": 5.91,
+        "fibreG": 2.5,
+        "kcal": 233.3,
+        "proteinG": 3.44,
+        "sodiumMg": 185.3,
+        "sugarG": 0.84
+      },
+      "portions": [
+        {
+          "grams": 127.2,
+          "id": "serving",
+          "isDefault": true,
+          "label": "1 serving"
+        }
+      ],
+      "recipe": "recipe:kerala-puttu",
+      "source": {
+        "id": "puttu",
+        "source": "getfit-kerala"
+      }
+    },
+    {
+      "aliases": [
+        "Ishtu",
+        "Kerala vegetable stew",
+        "Veg stew"
+      ],
+      "category": "Curry",
+      "cuisine": "kerala",
+      "id": "food:kerala:vegetable-stew",
+      "kind": "dish",
+      "name": "Vegetable stew (ishtu)",
+      "nameMl": "വെജിറ്റബിൾ സ്റ്റൂ",
+      "notes": "Nutrition computed from the recipe's ingredients. Amounts from \"Veg stew recipe | Kerala style vegetable stew (Hebbar's Kitchen)\" (https://hebbarskitchen.com/veg-stew-kerala-style-vegetable-stew/). Thin coconut milk is modelled as coconut milk and water 1:1 (assumption). Not counted (no sourced weight; trace amounts): cloves, cinnamon, cardamom, 1 inch ginger, curry leaves.",
+      "per100g": {
+        "carbsG": 3.42,
+        "fatG": 6.77,
+        "fibreG": 1.65,
+        "kcal": 78.7,
+        "proteinG": 1.31,
+        "sodiumMg": 208.9,
+        "sugarG": 1.35
+      },
+      "portions": [
+        {
+          "grams": 391.9,
+          "id": "serving",
+          "isDefault": true,
+          "label": "1 serving"
+        }
+      ],
+      "recipe": "recipe:kerala-vegetable-stew",
+      "source": {
+        "id": "vegetable-stew",
+        "source": "getfit-kerala"
+      }
+    }
+  ],
+  "muscles": [],
+  "recipes": [
+    {
+      "food": "food:kerala:avial",
+      "id": "recipe:kerala-avial",
+      "ingredients": [
+        {
+          "food": "food:ifct:d001",
+          "grams": 132,
+          "note": "1 cup; 132 g per cup (usda:170069, cubes)"
+        },
+        {
+          "food": "food:ifct:d046",
+          "grams": 22,
+          "note": "2; 11 g per piece (usda:170483, 1 pod)"
+        },
+        {
+          "food": "food:ifct:f002",
+          "grams": 122,
+          "note": "2 (medium assumed); 61 g per piece (usda:170393, medium)"
+        },
+        {
+          "food": "food:ifct:d049",
+          "grams": 55,
+          "note": "10; 5.5 g per piece (usda:169961, 10 beans = 55 g)"
+        },
+        {
+          "food": "food:ifct:d063",
+          "grams": 267,
+          "note": "1 raw banana; 267 g per piece (usda:168215, 1 plantain)"
+        },
+        {
+          "food": "food:ifct:f006",
+          "grams": 426,
+          "note": "2 (medium assumed); 213 g per piece (usda:170026, medium)"
+        },
+        {
+          "food": "food:ifct:f017",
+          "grams": 150,
+          "note": "1 cup; 150 g per cup (usda:170071, cubes)"
+        },
+        {
+          "food": "food:ifct:g033",
+          "grams": 1.5,
+          "note": "1/2 tsp; 3 g per tsp (usda:172231)"
+        },
+        {
+          "food": "food:ifct:h007",
+          "grams": 120,
+          "note": "1 1/2 cups; 80 g per cup (usda:170169, shredded)"
+        },
+        {
+          "food": "food:ifct:g008",
+          "grams": 18.3,
+          "note": "3; 6.1 g per piece (usda:169395 serrano, 1 pepper)"
+        },
+        {
+          "food": "food:ifct:g025",
+          "grams": 2.1,
+          "note": "1 tsp; 2.1 g per tsp (usda:170923)"
+        },
+        {
+          "food": "food:ifct:t001",
+          "grams": 13.6,
+          "note": "1 tbsp; 13.6 g per tbsp (usda:171412)"
+        }
+      ],
+      "notes": "Amounts from \"Kerala Style Avial Recipe - Onam Sadya Recipe (Archana's Kitchen)\" (https://www.archanaskitchen.com/kerala-avial-recipe)",
+      "source": {
+        "id": "avial",
+        "source": "getfit-kerala"
+      }
+    },
+    {
+      "food": "food:kerala:beans-thoran",
+      "id": "recipe:kerala-beans-thoran",
+      "ingredients": [
+        {
+          "food": "food:ifct:d049",
+          "grams": 300,
+          "note": "3 cups sliced; 100 g per cup (usda:169961, 1/2\" pieces)"
+        },
+        {
+          "food": "food:ifct:h007",
+          "grams": 40,
+          "note": "1/2 cup; 80 g per cup (usda:170169, shredded)"
+        },
+        {
+          "food": "food:ifct:g022",
+          "grams": 1.4,
+          "note": "1/2 tsp; 2.7 g per tsp (usda:171319)"
+        },
+        {
+          "food": "food:ifct:g033",
+          "grams": 0.8,
+          "note": "1/4 tsp; 3 g per tsp (usda:172231)"
+        },
+        {
+          "food": "food:ifct:g025",
+          "grams": 1.1,
+          "note": "1/2 tsp; 2.1 g per tsp (usda:170923)"
+        },
+        {
+          "food": "food:ifct:t001",
+          "grams": 6.8,
+          "note": "1–2 tsp, midpoint; 4.5 g per tsp (usda:171412)"
+        },
+        {
+          "food": "food:ifct:h013",
+          "grams": 0.5,
+          "note": "1/4 tsp; 2 g per tsp (usda:170929)"
+        },
+        {
+          "food": "food:usda:173647",
+          "grams": 59.2,
+          "note": "about 1/4 cup, from the method; 237 g per cup (usda:173647)"
+        }
+      ],
+      "notes": "Amounts from \"Beans Thoran Recipe (Cooking and Me)\" (https://www.cookingandme.com/beans-thoran-recipe-kerala-beans-thoran/)",
+      "source": {
+        "id": "beans-thoran",
+        "source": "getfit-kerala"
+      }
+    },
+    {
+      "food": "food:kerala:beef-ularthiyathu",
+      "id": "recipe:kerala-beef-ularthiyathu",
+      "ingredients": [
+        {
+          "food": "food:ifct:o027",
+          "grams": 1000,
+          "note": "1 kg beef fillet; IFCT beef round (leg) used"
+        },
+        {
+          "food": "food:ifct:g017",
+          "grams": 150,
+          "note": "1 large; 150 g per piece (usda:170000, large)"
+        },
+        {
+          "food": "food:ifct:d076",
+          "grams": 182,
+          "note": "1 large; 182 g per piece (usda:170457, large)"
+        },
+        {
+          "food": "food:ifct:g011",
+          "grams": 27,
+          "note": "8–10 cloves, midpoint; 3 g per piece (usda:169230, 1 clove)"
+        },
+        {
+          "food": "food:ifct:h007",
+          "grams": 40,
+          "note": "1/2 cup coconut slices (shredded cup weight); 80 g per cup (usda:170169, shredded)"
+        },
+        {
+          "food": "food:ifct:g033",
+          "grams": 3,
+          "note": "1 tsp; 3 g per tsp (usda:172231)"
+        },
+        {
+          "food": "food:ifct:g024",
+          "grams": 15,
+          "note": "3 tbsp ground; 1.8 g per tsp (usda:170922)"
+        },
+        {
+          "food": "food:ifct:g031",
+          "grams": 1.1,
+          "note": "1/2 tsp; 2.3 g per tsp (usda:170931, ground)"
+        },
+        {
+          "food": "food:ifct:g022",
+          "grams": 2.7,
+          "note": "1 tsp; 2.7 g per tsp (usda:171319)"
+        },
+        {
+          "food": "food:ifct:h013",
+          "grams": 1,
+          "note": "1/2 tsp; 2 g per tsp (usda:170929)"
+        },
+        {
+          "food": "food:usda:171323",
+          "grams": 1,
+          "note": "1/2 tsp; 2 g per tsp (usda:171323)"
+        },
+        {
+          "food": "food:ifct:t001",
+          "grams": 13.6,
+          "note": "1 tbsp; 13.6 g per tbsp (usda:171412)"
+        },
+        {
+          "food": "food:ifct:g018",
+          "grams": 40,
+          "note": "1/4 cup sliced = 4 tbsp; 10 g per tbsp (usda:170499, chopped)"
+        }
+      ],
+      "notes": "Amounts from \"Kerala Beef Fry | Beef Ularthiyathu (Nish Kitchen)\" (https://nishkitchen.com/wprm_print/keral-beef-fry-beef-ularthiyathu)",
+      "source": {
+        "id": "beef-ularthiyathu",
+        "source": "getfit-kerala"
+      }
+    },
+    {
+      "food": "food:kerala:cabbage-thoran",
+      "id": "recipe:kerala-cabbage-thoran",
+      "ingredients": [
+        {
+          "food": "food:ifct:c015",
+          "grams": 267,
+          "note": "3 cups finely chopped; 89 g per cup (usda:169975, chopped)"
+        },
+        {
+          "food": "food:ifct:h007",
+          "grams": 40,
+          "note": "1/2 cup; 80 g per cup (usda:170169, shredded)"
+        },
+        {
+          "food": "food:ifct:g008",
+          "grams": 9.1,
+          "note": "1–2, midpoint; 6.1 g per piece (usda:169395 serrano, 1 pepper)"
+        },
+        {
+          "food": "food:ifct:g025",
+          "grams": 1.1,
+          "note": "1/2 tsp; 2.1 g per tsp (usda:170923)"
+        },
+        {
+          "food": "food:ifct:g018",
+          "grams": 40,
+          "note": "1/4 cup minced = 4 tbsp; 10 g per tbsp (usda:170499, chopped)"
+        },
+        {
+          "food": "food:ifct:g033",
+          "grams": 0.8,
+          "note": "1/4 tsp; 3 g per tsp (usda:172231)"
+        },
+        {
+          "food": "food:ifct:t001",
+          "grams": 9,
+          "note": "2 tsp; 4.5 g per tsp (usda:171412)"
+        },
+        {
+          "food": "food:ifct:h013",
+          "grams": 0.5,
+          "note": "1/4 tsp; 2 g per tsp (usda:170929)"
+        }
+      ],
+      "notes": "Amounts from \"Cabbage Thoran Recipe, Kerala Cabbage Thoran (Cooking and Me)\" (https://www.cookingandme.com/cabbage-thoran-recipe-kerala-cabbage/)",
+      "source": {
+        "id": "cabbage-thoran",
+        "source": "getfit-kerala"
+      }
+    },
+    {
+      "food": "food:kerala:chemmeen-roast",
+      "id": "recipe:kerala-chemmeen-roast",
+      "ingredients": [
+        {
+          "food": "food:ifct:s008",
+          "grams": 500,
+          "note": "500 g (shelled assumed)"
+        },
+        {
+          "food": "food:ifct:t001",
+          "grams": 27.2,
+          "note": "2 tbsp; 13.6 g per tbsp (usda:171412)"
+        },
+        {
+          "food": "food:ifct:g017",
+          "grams": 150,
+          "note": "1 big; 150 g per piece (usda:170000, large)"
+        },
+        {
+          "food": "food:ifct:g014",
+          "grams": 2,
+          "note": "2 tsp ginger-garlic paste: half ginger (assumed); 2 g per tsp (usda:169231)"
+        },
+        {
+          "food": "food:ifct:g011",
+          "grams": 2.8,
+          "note": "2 tsp ginger-garlic paste: half garlic (assumed); 2.8 g per tsp (usda:169230)"
+        },
+        {
+          "food": "food:ifct:g022",
+          "grams": 5.4,
+          "note": "1 tsp + 1 tsp (marinade); 2.7 g per tsp (usda:171319)"
+        },
+        {
+          "food": "food:ifct:d076",
+          "grams": 91,
+          "note": "1 small; 91 g per piece (usda:170457, small)"
+        },
+        {
+          "food": "food:usda:170172",
+          "grams": 15,
+          "note": "1 tbsp thick; 15 g per tbsp (usda:170172)"
+        },
+        {
+          "food": "food:ifct:g033",
+          "grams": 3,
+          "note": "1 tsp; 3 g per tsp (usda:172231)"
+        }
+      ],
+      "notes": "Amounts from \"Nadan Prawn Roast | Kerala Style Chemmeen Varattiyathu (Pachakam)\" (https://www.pachakam.com/wprm_print/nadan-prawn-roast-kerala-style-chemmeen-varattiyathu)",
+      "source": {
+        "id": "chemmeen-roast",
+        "source": "getfit-kerala"
+      }
+    },
+    {
+      "food": "food:kerala:chicken-stew",
+      "id": "recipe:kerala-chicken-stew",
+      "ingredients": [
+        {
+          "food": "food:usda:171447",
+          "grams": 1000,
+          "note": "1 kg chicken pieces; counted as meat and skin"
+        },
+        {
+          "food": "food:ifct:g017",
+          "grams": 300,
+          "note": "2 large; 150 g per piece (usda:170000, large)"
+        },
+        {
+          "food": "food:ifct:f006",
+          "grams": 369,
+          "note": "1 large; 369 g per piece (usda:170026, large)"
+        },
+        {
+          "food": "food:ifct:g014",
+          "grams": 1,
+          "note": "1/2 tsp paste; 2 g per tsp (usda:169231)"
+        },
+        {
+          "food": "food:ifct:g011",
+          "grams": 9,
+          "note": "3 cloves; 3 g per piece (usda:169230, 1 clove)"
+        },
+        {
+          "food": "food:ifct:g008",
+          "grams": 39.6,
+          "note": "6–7, midpoint; 6.1 g per piece (usda:169395 serrano, 1 pepper)"
+        },
+        {
+          "food": "food:usda:170172",
+          "grams": 120,
+          "note": "1/2 cup thick; 240 g per cup (usda:170172)"
+        },
+        {
+          "food": "food:usda:170172",
+          "grams": 180,
+          "note": "1 1/2 cups thin: half coconut milk; 240 g per cup (usda:170172)"
+        },
+        {
+          "food": "food:usda:173647",
+          "grams": 177.8,
+          "note": "1 1/2 cups thin: half water; 237 g per cup (usda:173647)"
+        },
+        {
+          "food": "food:ifct:g031",
+          "grams": 1.1,
+          "note": "1/2 tsp; 2.3 g per tsp (usda:170931, ground)"
+        },
+        {
+          "food": "food:usda:167747",
+          "grams": 15.2,
+          "note": "1 tbsp; 15.25 g per tbsp (usda:167747 cup ÷ 16)"
+        },
+        {
+          "food": "food:ifct:t001",
+          "grams": 20.4,
+          "note": "1 1/2 tbsp; 13.6 g per tbsp (usda:171412)"
+        },
+        {
+          "food": "food:ifct:t013",
+          "grams": 12.8,
+          "note": "1 tbsp; 12.8 g per tbsp (usda:173412)"
+        }
+      ],
+      "notes": "Amounts from \"Kerala Chicken Stew (Sailu's Kitchen)\" (https://www.sailusfood.com/kerala-chicken-stew)",
+      "source": {
+        "id": "chicken-stew",
+        "source": "getfit-kerala"
+      }
+    },
+    {
+      "food": "food:kerala:erissery",
+      "id": "recipe:kerala-erissery",
+      "ingredients": [
+        {
+          "food": "food:ifct:h007",
+          "grams": 40,
+          "note": "1/2 cup; 80 g per cup (usda:170169, shredded)"
+        },
+        {
+          "food": "food:ifct:h013",
+          "grams": 1,
+          "note": "1/2 tsp; 2 g per tsp (usda:170929)"
+        },
+        {
+          "food": "food:ifct:t001",
+          "grams": 27.2,
+          "note": "2 tbsp; 13.6 g per tbsp (usda:171412)"
+        },
+        {
+          "food": "food:ifct:d066",
+          "grams": 116,
+          "note": "1 cup diced; 116 g per cup (usda:168448, 1\" cubes)"
+        },
+        {
+          "food": "food:ifct:b005",
+          "grams": 167,
+          "note": "1 cup red cowpeas (measured dry, assumed); 167 g per cup (usda:173758)"
+        },
+        {
+          "food": "food:ifct:g033",
+          "grams": 0.8,
+          "note": "1/4 tsp; 3 g per tsp (usda:172231)"
+        },
+        {
+          "food": "food:ifct:g022",
+          "grams": 2,
+          "note": "1/2–1 tsp, midpoint; 2.7 g per tsp (usda:171319)"
+        },
+        {
+          "food": "food:usda:173468",
+          "grams": 9,
+          "note": "1 1/2 tsp; 6 g per tsp (usda:173468)"
+        },
+        {
+          "food": "food:usda:173647",
+          "grams": 355.5,
+          "note": "1 1/2 cups; 237 g per cup (usda:173647)"
+        },
+        {
+          "food": "food:ifct:t001",
+          "grams": 13.6,
+          "note": "1 tbsp; 13.6 g per tbsp (usda:171412)"
+        },
+        {
+          "food": "food:ifct:h013",
+          "grams": 2,
+          "note": "1 tsp; 2 g per tsp (usda:170929)"
+        }
+      ],
+      "notes": "Amounts from \"Erissery - Sadya dish (Thasneen's Cooking)\" (https://thasneen.com/cooking/easyrecipe-print/15913-0)",
+      "source": {
+        "id": "erissery",
+        "source": "getfit-kerala"
+      }
+    },
+    {
+      "food": "food:kerala:idiyappam",
+      "id": "recipe:kerala-idiyappam",
+      "ingredients": [
+        {
+          "food": "food:usda:169714",
+          "grams": 316,
+          "note": "2 cups; 158 g per cup (usda:169714)"
+        },
+        {
+          "food": "food:usda:173468",
+          "grams": 3,
+          "note": "1/2 tsp; 6 g per tsp (usda:173468)"
+        },
+        {
+          "food": "food:usda:173647",
+          "grams": 711,
+          "note": "3 cups, as required; 237 g per cup (usda:173647)"
+        },
+        {
+          "food": "food:ifct:t001",
+          "grams": 4.5,
+          "note": "1 tsp; 4.5 g per tsp (usda:171412)"
+        }
+      ],
+      "notes": "Amounts from \"Idiyappam recipe | string hopper recipe (Hebbar's Kitchen)\" (https://hebbarskitchen.com/idiyappam-recipe-string-hopper-recipe/)",
+      "source": {
+        "id": "idiyappam",
+        "source": "getfit-kerala"
+      }
+    },
+    {
+      "food": "food:kerala:kadala-curry",
+      "id": "recipe:kerala-kadala-curry",
+      "ingredients": [
+        {
+          "food": "food:ifct:b002",
+          "grams": 200,
+          "note": "1 cup dry; 200 g per cup (usda:173756)"
+        },
+        {
+          "food": "food:usda:173647",
+          "grams": 474,
+          "note": "2 cups to cook; 237 g per cup (usda:173647)"
+        },
+        {
+          "food": "food:ifct:g017",
+          "grams": 110,
+          "note": "1 medium; 110 g per piece (usda:170000, medium)"
+        },
+        {
+          "food": "food:ifct:g014",
+          "grams": 4.5,
+          "note": "3/4 tbsp; 2 g per tsp (usda:169231)"
+        },
+        {
+          "food": "food:ifct:g011",
+          "grams": 8.4,
+          "note": "1 tbsp; 2.8 g per tsp (usda:169230)"
+        },
+        {
+          "food": "food:ifct:g024",
+          "grams": 5,
+          "note": "1 tbsp ground (5 g per tbsp); 1.8 g per tsp (usda:170922)"
+        },
+        {
+          "food": "food:ifct:g022",
+          "grams": 2.4,
+          "note": "3/4 to 1 tsp, midpoint; 2.7 g per tsp (usda:171319)"
+        },
+        {
+          "food": "food:ifct:g033",
+          "grams": 0.8,
+          "note": "1/4 tsp; 3 g per tsp (usda:172231)"
+        },
+        {
+          "food": "food:ifct:t001",
+          "grams": 13.6,
+          "note": "1 tbsp oil; 13.6 g per tbsp (usda:171412)"
+        },
+        {
+          "food": "food:ifct:h007",
+          "grams": 40,
+          "note": "1/2 cup; 80 g per cup (usda:170169, shredded)"
+        },
+        {
+          "food": "food:usda:171323",
+          "grams": 2,
+          "note": "1 tsp; 2 g per tsp (usda:171323)"
+        },
+        {
+          "food": "food:ifct:g031",
+          "grams": 0.6,
+          "note": "1/4 tsp; 2.3 g per tsp (usda:170931, ground)"
+        },
+        {
+          "food": "food:usda:173647",
+          "grams": 118.5,
+          "note": "1/2 cup to grind; 237 g per cup (usda:173647)"
+        },
+        {
+          "food": "food:ifct:t001",
+          "grams": 20.4,
+          "note": "1 1/2 tbsp tempering; 13.6 g per tbsp (usda:171412)"
+        },
+        {
+          "food": "food:ifct:h013",
+          "grams": 1,
+          "note": "1/2 tsp; 2 g per tsp (usda:170929)"
+        }
+      ],
+      "notes": "Amounts from \"Kadala Curry Recipe (Swasthi's Recipes)\" (https://www.indianhealthyrecipes.com/kadala-curry/)",
+      "source": {
+        "id": "kadala-curry",
+        "source": "getfit-kerala"
+      }
+    },
+    {
+      "food": "food:kerala:kappa-puzhukku",
+      "id": "recipe:kerala-kappa-puzhukku",
+      "ingredients": [
+        {
+          "food": "food:ifct:f015",
+          "grams": 1236,
+          "note": "6 cups cubed; 206 g per cup (usda:169985)"
+        },
+        {
+          "food": "food:usda:173468",
+          "grams": 3,
+          "note": "1/2 tsp; 6 g per tsp (usda:173468)"
+        },
+        {
+          "food": "food:ifct:h007",
+          "grams": 80,
+          "note": "1 cup; 80 g per cup (usda:170169, shredded)"
+        },
+        {
+          "food": "food:ifct:g025",
+          "grams": 2.1,
+          "note": "1 tsp; 2.1 g per tsp (usda:170923)"
+        },
+        {
+          "food": "food:ifct:g011",
+          "grams": 6,
+          "note": "2 cloves; 3 g per piece (usda:169230, 1 clove)"
+        },
+        {
+          "food": "food:ifct:g008",
+          "grams": 9.1,
+          "note": "1–2, midpoint; 6.1 g per piece (usda:169395 serrano, 1 pepper)"
+        },
+        {
+          "food": "food:ifct:g033",
+          "grams": 1.1,
+          "note": "1/4–1/2 tsp, midpoint; 3 g per tsp (usda:172231)"
+        },
+        {
+          "food": "food:usda:173647",
+          "grams": 237,
+          "note": "1 cup to grind; 237 g per cup (usda:173647)"
+        },
+        {
+          "food": "food:ifct:t001",
+          "grams": 27.2,
+          "note": "2 tbsp; 13.6 g per tbsp (usda:171412)"
+        },
+        {
+          "food": "food:ifct:h013",
+          "grams": 2,
+          "note": "1 tsp; 2 g per tsp (usda:170929)"
+        }
+      ],
+      "notes": "Amounts from \"Kappa Puzhukku or Tapioca in Ground Coconut (Thasneen's Cooking)\" (https://thasneen.com/cooking/easyrecipe-print/7736-0)",
+      "source": {
+        "id": "kappa-puzhukku",
+        "source": "getfit-kerala"
+      }
+    },
+    {
+      "food": "food:kerala:meen-curry",
+      "id": "recipe:kerala-meen-curry",
+      "ingredients": [
+        {
+          "food": "food:usda:175122",
+          "grams": 625,
+          "note": "1/2–3/4 kg, midpoint; firm fish modelled as king mackerel (seer)"
+        },
+        {
+          "food": "food:ifct:t001",
+          "grams": 27.2,
+          "note": "2 tbsp; 13.6 g per tbsp (usda:171412)"
+        },
+        {
+          "food": "food:ifct:g018",
+          "grams": 110,
+          "note": "110 g as stated"
+        },
+        {
+          "food": "food:ifct:g014",
+          "grams": 15,
+          "note": "15 g as stated"
+        },
+        {
+          "food": "food:ifct:g011",
+          "grams": 15,
+          "note": "15 g as stated"
+        },
+        {
+          "food": "food:ifct:d076",
+          "grams": 90,
+          "note": "1/2 cup; 180 g per cup (usda:170457, chopped)"
+        },
+        {
+          "food": "food:ifct:g008",
+          "grams": 12.2,
+          "note": "2; 6.1 g per piece (usda:169395 serrano, 1 pepper)"
+        },
+        {
+          "food": "food:ifct:g033",
+          "grams": 1.5,
+          "note": "1/2 tsp; 3 g per tsp (usda:172231)"
+        },
+        {
+          "food": "food:ifct:g022",
+          "grams": 18,
+          "note": "2–2 1/2 tbsp, midpoint; 8 g per tbsp (usda:171319)"
+        },
+        {
+          "food": "food:ifct:g024",
+          "grams": 7.5,
+          "note": "1 1/2 tbsp ground; 1.8 g per tsp (usda:170922)"
+        },
+        {
+          "food": "food:ifct:g026",
+          "grams": 1.9,
+          "note": "1/2 tsp powder; 3.7 g per tsp (usda:171324)"
+        },
+        {
+          "food": "food:usda:173468",
+          "grams": 7.5,
+          "note": "1–1 1/2 tsp, midpoint; 6 g per tsp (usda:173468)"
+        },
+        {
+          "food": "food:usda:170173",
+          "grams": 254.2,
+          "note": "270 ml × 226 g per cup (usda:170173)"
+        }
+      ],
+      "notes": "Amounts from \"Kerala Meen (Fish) Curry (Swasthi's Recipes)\" (https://www.indianhealthyrecipes.com/wprm_print/kerala-meen-fish-curry)",
+      "source": {
+        "id": "meen-curry",
+        "source": "getfit-kerala"
+      }
+    },
+    {
+      "food": "food:kerala:mutta-roast",
+      "id": "recipe:kerala-mutta-roast",
+      "ingredients": [
+        {
+          "food": "food:ifct:m001",
+          "grams": 345,
+          "note": "6 eggs × 57.5 g (reference: eggs 55–60 g)"
+        },
+        {
+          "food": "food:ifct:t001",
+          "grams": 54.4,
+          "note": "3 Australian tbsp (20 ml = 4/3 US tbsp); 13.6 g per tbsp (usda:171412)"
+        },
+        {
+          "food": "food:ifct:t013",
+          "grams": 4.3,
+          "note": "1 tsp; 4.26667 g per tsp (usda:173412 tbsp ÷ 3)"
+        },
+        {
+          "food": "food:ifct:g008",
+          "grams": 15.2,
+          "note": "2–3, midpoint; 6.1 g per piece (usda:169395 serrano, 1 pepper)"
+        },
+        {
+          "food": "food:ifct:g017",
+          "grams": 220,
+          "note": "2 red onions (reference: medium unless stated); 110 g per piece (usda:170000, medium)"
+        },
+        {
+          "food": "food:ifct:g014",
+          "grams": 12,
+          "note": "12 g"
+        },
+        {
+          "food": "food:ifct:g011",
+          "grams": 9,
+          "note": "3 large cloves; 3 g per piece (usda:169230, 1 clove)"
+        },
+        {
+          "food": "food:ifct:g033",
+          "grams": 2,
+          "note": "2/3 tsp; 3 g per tsp (usda:172231)"
+        },
+        {
+          "food": "food:usda:171323",
+          "grams": 2,
+          "note": "1 tsp ground; 2 g per tsp (usda:171323)"
+        },
+        {
+          "food": "food:ifct:g024",
+          "grams": 6.7,
+          "note": "1 Australian tbsp ground; 1.8 g per tsp (usda:170922)"
+        },
+        {
+          "food": "food:ifct:g031",
+          "grams": 0.6,
+          "note": "1/4 tsp; 2.3 g per tsp (usda:170931, ground)"
+        },
+        {
+          "food": "food:ifct:g022",
+          "grams": 0.7,
+          "note": "1/4 tsp; 2.7 g per tsp (usda:171319)"
+        },
+        {
+          "food": "food:ifct:d076",
+          "grams": 246,
+          "note": "2 tomatoes (medium); 123 g per piece (usda:170457, medium)"
+        },
+        {
+          "food": "food:usda:173647",
+          "grams": 120,
+          "note": "120 ml, from the method"
+        }
+      ],
+      "notes": "Amounts from \"Malayali egg roast (SBS Food)\" (https://www.sbs.com.au/food/recipe/malayali-egg-roast/9y5oppimf)",
+      "source": {
+        "id": "mutta-roast",
+        "source": "getfit-kerala"
+      }
+    },
+    {
+      "food": "food:kerala:nadan-chicken-curry",
+      "id": "recipe:kerala-nadan-chicken-curry",
+      "ingredients": [
+        {
+          "food": "food:usda:171447",
+          "grams": 500,
+          "note": "500 g bone-in; weight counted as meat and skin"
+        },
+        {
+          "food": "food:ifct:g022",
+          "grams": 0.7,
+          "note": "1/4 tsp; 2.7 g per tsp (usda:171319)"
+        },
+        {
+          "food": "food:usda:173468",
+          "grams": 2,
+          "note": "1/3 tsp; 6 g per tsp (usda:173468)"
+        },
+        {
+          "food": "food:ifct:g033",
+          "grams": 0.8,
+          "note": "1/4 tsp; 3 g per tsp (usda:172231)"
+        },
+        {
+          "food": "food:ifct:g031",
+          "grams": 0.9,
+          "note": "1/4–1/2 tsp, midpoint; 2.3 g per tsp (usda:170931, ground)"
+        },
+        {
+          "food": "food:ifct:t001",
+          "grams": 27.2,
+          "note": "2 tbsp; 13.6 g per tbsp (usda:171412)"
+        },
+        {
+          "food": "food:ifct:g017",
+          "grams": 120,
+          "note": "3/4 cup; 160 g per cup (usda:170000, chopped)"
+        },
+        {
+          "food": "food:ifct:g014",
+          "grams": 3,
+          "note": "1 tbsp ginger-garlic paste: half ginger (assumed); 2 g per tsp (usda:169231)"
+        },
+        {
+          "food": "food:ifct:g011",
+          "grams": 4.2,
+          "note": "1 tbsp ginger-garlic paste: half garlic (assumed); 2.8 g per tsp (usda:169230)"
+        },
+        {
+          "food": "food:usda:170172",
+          "grams": 90,
+          "note": "3/4 cup thin coconut milk: half coconut milk; 240 g per cup (usda:170172)"
+        },
+        {
+          "food": "food:usda:173647",
+          "grams": 88.9,
+          "note": "3/4 cup thin coconut milk: half water; 237 g per cup (usda:173647)"
+        },
+        {
+          "food": "food:ifct:g024",
+          "grams": 7.5,
+          "note": "1 1/2 tbsp seeds; 1.8 g per tsp (usda:170922)"
+        },
+        {
+          "food": "food:ifct:g031",
+          "grams": 0.6,
+          "note": "1/4 tsp peppercorns; 2.3 g per tsp (usda:170931, ground)"
+        },
+        {
+          "food": "food:usda:171323",
+          "grams": 2,
+          "note": "1 tsp; 2 g per tsp (usda:171323)"
+        }
+      ],
+      "notes": "Amounts from \"Kerala Chicken Curry (Nadan Kozhi Curry) (Swasthi's Recipes)\" (https://indianhealthyrecipes.com/kerala-chicken)",
+      "source": {
+        "id": "nadan-chicken-curry",
+        "source": "getfit-kerala"
+      }
+    },
+    {
+      "food": "food:kerala:olan",
+      "id": "recipe:kerala-olan",
+      "ingredients": [
+        {
+          "food": "food:ifct:d001",
+          "grams": 198,
+          "note": "1 1/2 cups; 132 g per cup (usda:170069, cubes)"
+        },
+        {
+          "food": "food:ifct:b005",
+          "grams": 83.5,
+          "note": "1/2 cup (dry assumed); 167 g per cup (usda:173758)"
+        },
+        {
+          "food": "food:ifct:g008",
+          "grams": 12.2,
+          "note": "2; 6.1 g per piece (usda:169395 serrano, 1 pepper)"
+        },
+        {
+          "food": "food:usda:170172",
+          "grams": 120,
+          "note": "1 cup thin coconut milk: half coconut milk; 240 g per cup (usda:170172)"
+        },
+        {
+          "food": "food:usda:173647",
+          "grams": 118.5,
+          "note": "1 cup thin coconut milk: half water; 237 g per cup (usda:173647)"
+        },
+        {
+          "food": "food:usda:170172",
+          "grams": 240,
+          "note": "1 cup thick; 240 g per cup (usda:170172)"
+        },
+        {
+          "food": "food:ifct:t001",
+          "grams": 4.5,
+          "note": "1 tsp; 4.5 g per tsp (usda:171412)"
+        }
+      ],
+      "notes": "Amounts from \"Olan Recipe | Kerala Olan (Sharmis Passions)\" (https://sharmispassions.com/wprm_print/olan-recipe-kerala-olan)",
+      "source": {
+        "id": "olan",
+        "source": "getfit-kerala"
+      }
+    },
+    {
+      "food": "food:kerala:palappam",
+      "id": "recipe:kerala-palappam",
+      "ingredients": [
+        {
+          "food": "food:usda:169714",
+          "grams": 316,
+          "note": "2 cups; 158 g per cup (usda:169714)"
+        },
+        {
+          "food": "food:usda:168933",
+          "grams": 20.9,
+          "note": "2 tbsp; 10.4375 g per tbsp (usda:168933 cup ÷ 16)"
+        },
+        {
+          "food": "food:usda:170172",
+          "grams": 240,
+          "note": "2 cups medium coconut milk: half coconut milk; 240 g per cup (usda:170172)"
+        },
+        {
+          "food": "food:usda:173647",
+          "grams": 237,
+          "note": "2 cups medium coconut milk: half water; 237 g per cup (usda:173647)"
+        },
+        {
+          "food": "food:usda:170172",
+          "grams": 240,
+          "note": "1 cup thick coconut milk; 240 g per cup (usda:170172)"
+        },
+        {
+          "food": "food:usda:175043",
+          "grams": 2,
+          "note": "1/2 tsp; 4 g per tsp (usda:175043)"
+        },
+        {
+          "food": "food:usda:169655",
+          "grams": 2.1,
+          "note": "1/2 tsp; 4.2 g per tsp (usda:169655)"
+        },
+        {
+          "food": "food:usda:173647",
+          "grams": 474,
+          "note": "2 cups; 237 g per cup (usda:173647)"
+        }
+      ],
+      "notes": "Amounts from \"Palappam (Mariasmenu)\" (https://mariasmenu.com/vegetarian/palappam)",
+      "source": {
+        "id": "palappam",
+        "source": "getfit-kerala"
+      }
+    },
+    {
+      "food": "food:kerala:parippu-curry",
+      "id": "recipe:kerala-parippu-curry",
+      "ingredients": [
+        {
+          "food": "food:ifct:b010",
+          "grams": 103.5,
+          "note": "1/2 cup split yellow mung dal; 207 g per cup (usda:174256)"
+        },
+        {
+          "food": "food:usda:173647",
+          "grams": 355.5,
+          "note": "1 1/2 cups; 237 g per cup (usda:173647)"
+        },
+        {
+          "food": "food:usda:173468",
+          "grams": 3,
+          "note": "1/2 tsp; 6 g per tsp (usda:173468)"
+        },
+        {
+          "food": "food:ifct:g033",
+          "grams": 0.8,
+          "note": "1/4 tsp; 3 g per tsp (usda:172231)"
+        },
+        {
+          "food": "food:ifct:h007",
+          "grams": 26.7,
+          "note": "1/3 cup; 80 g per cup (usda:170169, shredded)"
+        },
+        {
+          "food": "food:ifct:g008",
+          "grams": 18.3,
+          "note": "3; 6.1 g per piece (usda:169395 serrano, 1 pepper)"
+        },
+        {
+          "food": "food:ifct:g025",
+          "grams": 2.1,
+          "note": "1 tsp; 2.1 g per tsp (usda:170923)"
+        },
+        {
+          "food": "food:ifct:t001",
+          "grams": 9,
+          "note": "2 tsp; 4.5 g per tsp (usda:171412)"
+        },
+        {
+          "food": "food:ifct:h013",
+          "grams": 1,
+          "note": "1/2 tsp; 2 g per tsp (usda:170929)"
+        }
+      ],
+      "notes": "Amounts from \"Kerala Parippu Curry (Saffron Trail)\" (https://www.saffrontrail.com/wprm_print/recipe/93791)",
+      "source": {
+        "id": "parippu-curry",
+        "source": "getfit-kerala"
+      }
+    },
+    {
+      "food": "food:kerala:pulissery",
+      "id": "recipe:kerala-pulissery",
+      "ingredients": [
+        {
+          "food": "food:usda:171284",
+          "grams": 490,
+          "note": "2 cups; 245 g per cup (usda:171284)"
+        },
+        {
+          "food": "food:ifct:h007",
+          "grams": 40,
+          "note": "1/2 cup; 80 g per cup (usda:170169, shredded)"
+        },
+        {
+          "food": "food:ifct:g008",
+          "grams": 12.2,
+          "note": "2; 6.1 g per piece (usda:169395 serrano, 1 pepper)"
+        },
+        {
+          "food": "food:ifct:g011",
+          "grams": 3,
+          "note": "1 pod; 3 g per piece (usda:169230, 1 clove)"
+        },
+        {
+          "food": "food:ifct:g025",
+          "grams": 5.2,
+          "note": "1 1/2 + 1 tsp; 2.1 g per tsp (usda:170923)"
+        },
+        {
+          "food": "food:ifct:g033",
+          "grams": 1.5,
+          "note": "1/2 tsp; 3 g per tsp (usda:172231)"
+        },
+        {
+          "food": "food:ifct:t001",
+          "grams": 27.2,
+          "note": "2 tbsp; 13.6 g per tbsp (usda:171412)"
+        },
+        {
+          "food": "food:ifct:h013",
+          "grams": 2,
+          "note": "1 tsp; 2 g per tsp (usda:170929)"
+        },
+        {
+          "food": "food:ifct:g026",
+          "grams": 3.7,
+          "note": "1/2 tsp seeds + 1/2 tsp powder; 3.7 g per tsp (usda:171324)"
+        },
+        {
+          "food": "food:usda:169655",
+          "grams": 3.2,
+          "note": "3/4 tsp; 4.2 g per tsp (usda:169655)"
+        },
+        {
+          "food": "food:usda:173647",
+          "grams": 118.5,
+          "note": "1/2 cup; 237 g per cup (usda:173647)"
+        }
+      ],
+      "notes": "Amounts from \"Pulissery (Kachiya Moru) (Pachakam)\" (https://pachakam.com/wprm_print/pulisserykachiya-moru)",
+      "source": {
+        "id": "pulissery",
+        "source": "getfit-kerala"
+      }
+    },
+    {
+      "food": "food:kerala:puttu",
+      "id": "recipe:kerala-puttu",
+      "ingredients": [
+        {
+          "food": "food:usda:169714",
+          "grams": 316,
+          "note": "2 cups; 158 g per cup (usda:169714)"
+        },
+        {
+          "food": "food:ifct:h007",
+          "grams": 80,
+          "note": "1 cup grated; 80 g per cup (usda:170169, shredded)"
+        },
+        {
+          "food": "food:usda:173468",
+          "grams": 3,
+          "note": "1/2 tsp; 6 g per tsp (usda:173468)"
+        },
+        {
+          "food": "food:usda:173647",
+          "grams": 237,
+          "note": "1 cup; 237 g per cup (usda:173647)"
+        }
+      ],
+      "notes": "Amounts from \"Puttu Recipe - Kerala Puttu Breakfast Recipe (Kothiyavunu)\" (https://www.kothiyavunu.com/wprm_print/puttu-recipe-kerala-puttu-breakfast-recipe)",
+      "source": {
+        "id": "puttu",
+        "source": "getfit-kerala"
+      }
+    },
+    {
+      "food": "food:kerala:vegetable-stew",
+      "id": "recipe:kerala-vegetable-stew",
+      "ingredients": [
+        {
+          "food": "food:ifct:t001",
+          "grams": 6.8,
+          "note": "1/2 tbsp; 13.6 g per tbsp (usda:171412)"
+        },
+        {
+          "food": "food:ifct:g017",
+          "grams": 55,
+          "note": "1/2 onion (medium assumed); 110 g per piece (usda:170000, medium)"
+        },
+        {
+          "food": "food:ifct:d049",
+          "grams": 27.5,
+          "note": "5 beans; 5.5 g per piece (usda:169961, 10 beans = 55 g)"
+        },
+        {
+          "food": "food:ifct:f002",
+          "grams": 30.5,
+          "note": "1/2 carrot (medium assumed); 61 g per piece (usda:170393, medium)"
+        },
+        {
+          "food": "food:ifct:f006",
+          "grams": 106.5,
+          "note": "1/2 potato (medium assumed); 213 g per piece (usda:170026, medium)"
+        },
+        {
+          "food": "food:ifct:d061",
+          "grams": 27.2,
+          "note": "3 tbsp; 9.0625 g per tbsp (usda:170419 cup ÷ 16)"
+        },
+        {
+          "food": "food:ifct:d036",
+          "grams": 130,
+          "note": "10 florets; 13 g per piece (usda:169986, 1 floweret)"
+        },
+        {
+          "food": "food:ifct:g008",
+          "grams": 12.2,
+          "note": "2; 6.1 g per piece (usda:169395 serrano, 1 pepper)"
+        },
+        {
+          "food": "food:usda:173647",
+          "grams": 237,
+          "note": "1 cup; 237 g per cup (usda:173647)"
+        },
+        {
+          "food": "food:usda:173468",
+          "grams": 6,
+          "note": "1 tsp; 6 g per tsp (usda:173468)"
+        },
+        {
+          "food": "food:usda:170172",
+          "grams": 240,
+          "note": "2 cups thin coconut milk: half coconut milk; 240 g per cup (usda:170172)"
+        },
+        {
+          "food": "food:usda:173647",
+          "grams": 237,
+          "note": "2 cups thin coconut milk: half water; 237 g per cup (usda:173647)"
+        },
+        {
+          "food": "food:usda:170172",
+          "grams": 60,
+          "note": "1/4 cup thick; 240 g per cup (usda:170172)"
+        }
+      ],
+      "notes": "Amounts from \"Veg stew recipe | Kerala style vegetable stew (Hebbar's Kitchen)\" (https://hebbarskitchen.com/veg-stew-kerala-style-vegetable-stew/)",
+      "source": {
+        "id": "vegetable-stew",
+        "source": "getfit-kerala"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "attribution": "Ingredient amounts from the recipe cited on each dish; nutrition from IFCT 2017 (ICMR–NIN) and USDA FoodData Central.",
+      "id": "getfit-kerala",
+      "licence": "MIT (this repository); amounts from the cited recipes",
+      "name": "GetFit Kerala recipes",
+      "url": "https://github.com/Joel-Joseph-George/getfit/tree/main/data/recipes/kerala"
+    }
+  ]
+}

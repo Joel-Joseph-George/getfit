@@ -1,0 +1,54 @@
+# Meen curry (Kerala fish curry): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Meen curry (Kerala fish curry)"
+nameMl: "മീൻ കറി"
+aliases: ["Kerala fish curry", "Fish curry with kudampuli", "Meen mulakittathu"]
+category: "Curry"
+reference:
+  title: "Kerala Meen (Fish) Curry (Swasthi's Recipes)"
+  url: https://www.indianhealthyrecipes.com/wprm_print/kerala-meen-fish-curry
+ingredients:
+  - food: food:usda:175122 # kingfish
+    grams: 625
+    note: "1/2–3/4 kg, midpoint; firm fish modelled as king mackerel (seer)"
+  - food: food:ifct:t001 # coconut-oil
+    grams: 27.2
+    note: "2 tbsp; 13.6 g per tbsp (usda:171412)"
+  - food: food:ifct:g018 # shallot
+    grams: 110
+    note: "110 g as stated"
+  - food: food:ifct:g014 # ginger
+    grams: 15
+    note: "15 g as stated"
+  - food: food:ifct:g011 # garlic
+    grams: 15
+    note: "15 g as stated"
+  - food: food:ifct:d076 # tomato
+    grams: 90
+    note: "1/2 cup; 180 g per cup (usda:170457, chopped)"
+  - food: food:ifct:g008 # green-chilli
+    grams: 12.2
+    note: "2; 6.1 g per piece (usda:169395 serrano, 1 pepper)"
+  - food: food:ifct:g033 # turmeric
+    grams: 1.5
+    note: "1/2 tsp; 3 g per tsp (usda:172231)"
+  - food: food:ifct:g022 # chilli
+    grams: 18
+    note: "2–2 1/2 tbsp, midpoint; 8 g per tbsp (usda:171319)"
+  - food: food:ifct:g024 # coriander
+    grams: 7.5
+    note: "1 1/2 tbsp ground; 1.8 g per tsp (usda:170922)"
+  - food: food:ifct:g026 # fenugreek
+    grams: 1.9
+    note: "1/2 tsp powder; 3.7 g per tsp (usda:171324)"
+  - food: food:usda:173468 # salt
+    grams: 7.5
+    note: "1–1 1/2 tsp, midpoint; 6 g per tsp (usda:173468)"
+  - food: food:usda:170173 # coconut-milk-canned
+    grams: 254.2
+    note: "270 ml × 226 g per cup (usda:170173)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 3.5
+    default: true
+notes: "Serves 3–4 per the reference; 3.5 used. The optional tempering is left out. Not counted (no sourced weight; trace amounts): kudampuli (3 pieces)."

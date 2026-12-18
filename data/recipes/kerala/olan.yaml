@@ -1,0 +1,36 @@
+# Olan: amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Olan"
+nameMl: "ഓലൻ"
+aliases: ["Ash gourd and cowpea in coconut milk"]
+category: "Side dish"
+reference:
+  title: "Olan Recipe | Kerala Olan (Sharmis Passions)"
+  url: https://sharmispassions.com/wprm_print/olan-recipe-kerala-olan
+ingredients:
+  - food: food:ifct:d001 # ash-gourd
+    grams: 198
+    note: "1 1/2 cups; 132 g per cup (usda:170069, cubes)"
+  - food: food:ifct:b005 # cowpea
+    grams: 83.5
+    note: "1/2 cup (dry assumed); 167 g per cup (usda:173758)"
+  - food: food:ifct:g008 # green-chilli
+    grams: 12.2
+    note: "2; 6.1 g per piece (usda:169395 serrano, 1 pepper)"
+  - food: food:usda:170172 # coconut-milk
+    grams: 120
+    note: "1 cup thin coconut milk: half coconut milk; 240 g per cup (usda:170172)"
+  - food: food:usda:173647 # water
+    grams: 118.5
+    note: "1 cup thin coconut milk: half water; 237 g per cup (usda:173647)"
+  - food: food:usda:170172 # coconut-milk
+    grams: 240
+    note: "1 cup thick; 240 g per cup (usda:170172)"
+  - food: food:ifct:t001 # coconut-oil
+    grams: 4.5
+    note: "1 tsp; 4.5 g per tsp (usda:171412)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 3
+    default: true
+notes: "Thin coconut milk is modelled as coconut milk and water 1:1 (assumption). Water for cooking the cowpeas is 'as needed' and not counted, so the dish may be lighter and denser than made. Not counted (no sourced weight; trace amounts): curry leaves. Salt 'to taste' is not counted, so sodium excludes added salt."

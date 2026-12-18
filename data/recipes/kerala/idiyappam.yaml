@@ -1,0 +1,27 @@
+# Idiyappam: amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Idiyappam"
+nameMl: "ഇടിയപ്പം"
+aliases: ["String hoppers", "Noolappam", "Nool puttu"]
+category: "Breakfast"
+reference:
+  title: "Idiyappam recipe | string hopper recipe (Hebbar's Kitchen)"
+  url: https://hebbarskitchen.com/idiyappam-recipe-string-hopper-recipe/
+ingredients:
+  - food: food:usda:169714 # rice-flour
+    grams: 316
+    note: "2 cups; 158 g per cup (usda:169714)"
+  - food: food:usda:173468 # salt
+    grams: 3
+    note: "1/2 tsp; 6 g per tsp (usda:173468)"
+  - food: food:usda:173647 # water
+    grams: 711
+    note: "3 cups, as required; 237 g per cup (usda:173647)"
+  - food: food:ifct:t001 # coconut-oil
+    grams: 4.5
+    note: "1 tsp; 4.5 g per tsp (usda:171412)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 3
+    default: true
+notes: "Oil type not stated; coconut oil used. Water used as listed ('as required')."

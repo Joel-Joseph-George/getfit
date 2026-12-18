@@ -1,0 +1,48 @@
+# Erissery: amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Erissery"
+nameMl: "എരിശ്ശേരി"
+aliases: ["Mathanga erissery", "Pumpkin and red cowpea curry"]
+category: "Side dish"
+reference:
+  title: "Erissery - Sadya dish (Thasneen's Cooking)"
+  url: https://thasneen.com/cooking/easyrecipe-print/15913-0
+ingredients:
+  - food: food:ifct:h007 # coconut
+    grams: 40
+    note: "1/2 cup; 80 g per cup (usda:170169, shredded)"
+  - food: food:ifct:h013 # mustard
+    grams: 1
+    note: "1/2 tsp; 2 g per tsp (usda:170929)"
+  - food: food:ifct:t001 # coconut-oil
+    grams: 27.2
+    note: "2 tbsp; 13.6 g per tbsp (usda:171412)"
+  - food: food:ifct:d066 # pumpkin
+    grams: 116
+    note: '1 cup diced; 116 g per cup (usda:168448, 1" cubes)'
+  - food: food:ifct:b005 # cowpea
+    grams: 167
+    note: "1 cup red cowpeas (measured dry, assumed); 167 g per cup (usda:173758)"
+  - food: food:ifct:g033 # turmeric
+    grams: 0.8
+    note: "1/4 tsp; 3 g per tsp (usda:172231)"
+  - food: food:ifct:g022 # chilli
+    grams: 2
+    note: "1/2–1 tsp, midpoint; 2.7 g per tsp (usda:171319)"
+  - food: food:usda:173468 # salt
+    grams: 9
+    note: "1 1/2 tsp; 6 g per tsp (usda:173468)"
+  - food: food:usda:173647 # water
+    grams: 355.5
+    note: "1 1/2 cups; 237 g per cup (usda:173647)"
+  - food: food:ifct:t001 # coconut-oil
+    grams: 13.6
+    note: "1 tbsp; 13.6 g per tbsp (usda:171412)"
+  - food: food:ifct:h013 # mustard
+    grams: 2
+    note: "1 tsp; 2 g per tsp (usda:170929)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 6
+    default: true
+notes: "Oil type not stated; coconut oil used. Not counted (no sourced weight; trace amounts): dried red chillies, 3 small onions, curry leaves."

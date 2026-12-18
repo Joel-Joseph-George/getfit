@@ -1,0 +1,54 @@
+# Vegetable stew (ishtu): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Vegetable stew (ishtu)"
+nameMl: "വെജിറ്റബിൾ സ്റ്റൂ"
+aliases: ["Ishtu", "Kerala vegetable stew", "Veg stew"]
+category: "Curry"
+reference:
+  title: "Veg stew recipe | Kerala style vegetable stew (Hebbar's Kitchen)"
+  url: https://hebbarskitchen.com/veg-stew-kerala-style-vegetable-stew/
+ingredients:
+  - food: food:ifct:t001 # coconut-oil
+    grams: 6.8
+    note: "1/2 tbsp; 13.6 g per tbsp (usda:171412)"
+  - food: food:ifct:g017 # onion
+    grams: 55
+    note: "1/2 onion (medium assumed); 110 g per piece (usda:170000, medium)"
+  - food: food:ifct:d049 # beans
+    grams: 27.5
+    note: "5 beans; 5.5 g per piece (usda:169961, 10 beans = 55 g)"
+  - food: food:ifct:f002 # carrot
+    grams: 30.5
+    note: "1/2 carrot (medium assumed); 61 g per piece (usda:170393, medium)"
+  - food: food:ifct:f006 # potato
+    grams: 106.5
+    note: "1/2 potato (medium assumed); 213 g per piece (usda:170026, medium)"
+  - food: food:ifct:d061 # peas
+    grams: 27.2
+    note: "3 tbsp; 9.0625 g per tbsp (usda:170419 cup ÷ 16)"
+  - food: food:ifct:d036 # cauliflower
+    grams: 130
+    note: "10 florets; 13 g per piece (usda:169986, 1 floweret)"
+  - food: food:ifct:g008 # green-chilli
+    grams: 12.2
+    note: "2; 6.1 g per piece (usda:169395 serrano, 1 pepper)"
+  - food: food:usda:173647 # water
+    grams: 237
+    note: "1 cup; 237 g per cup (usda:173647)"
+  - food: food:usda:173468 # salt
+    grams: 6
+    note: "1 tsp; 6 g per tsp (usda:173468)"
+  - food: food:usda:170172 # coconut-milk
+    grams: 240
+    note: "2 cups thin coconut milk: half coconut milk; 240 g per cup (usda:170172)"
+  - food: food:usda:173647 # water
+    grams: 237
+    note: "2 cups thin coconut milk: half water; 237 g per cup (usda:173647)"
+  - food: food:usda:170172 # coconut-milk
+    grams: 60
+    note: "1/4 cup thick; 240 g per cup (usda:170172)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 3
+    default: true
+notes: "Thin coconut milk is modelled as coconut milk and water 1:1 (assumption). Not counted (no sourced weight; trace amounts): cloves, cinnamon, cardamom, 1 inch ginger, curry leaves."

@@ -1,0 +1,54 @@
+# Beef ularthiyathu (Kerala beef fry): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Beef ularthiyathu (Kerala beef fry)"
+nameMl: "ബീഫ് ഉലർത്തിയത്"
+aliases: ["Kerala beef fry", "Beef roast", "Beef olathiyathu"]
+category: "Main"
+reference:
+  title: "Kerala Beef Fry | Beef Ularthiyathu (Nish Kitchen)"
+  url: https://nishkitchen.com/wprm_print/keral-beef-fry-beef-ularthiyathu
+ingredients:
+  - food: food:ifct:o027 # beef
+    grams: 1000
+    note: "1 kg beef fillet; IFCT beef round (leg) used"
+  - food: food:ifct:g017 # onion
+    grams: 150
+    note: "1 large; 150 g per piece (usda:170000, large)"
+  - food: food:ifct:d076 # tomato
+    grams: 182
+    note: "1 large; 182 g per piece (usda:170457, large)"
+  - food: food:ifct:g011 # garlic
+    grams: 27
+    note: "8–10 cloves, midpoint; 3 g per piece (usda:169230, 1 clove)"
+  - food: food:ifct:h007 # coconut
+    grams: 40
+    note: "1/2 cup coconut slices (shredded cup weight); 80 g per cup (usda:170169, shredded)"
+  - food: food:ifct:g033 # turmeric
+    grams: 3
+    note: "1 tsp; 3 g per tsp (usda:172231)"
+  - food: food:ifct:g024 # coriander
+    grams: 15
+    note: "3 tbsp ground; 1.8 g per tsp (usda:170922)"
+  - food: food:ifct:g031 # pepper
+    grams: 1.1
+    note: "1/2 tsp; 2.3 g per tsp (usda:170931, ground)"
+  - food: food:ifct:g022 # chilli
+    grams: 2.7
+    note: "1 tsp; 2.7 g per tsp (usda:171319)"
+  - food: food:ifct:h013 # mustard
+    grams: 1
+    note: "1/2 tsp; 2 g per tsp (usda:170929)"
+  - food: food:usda:171323 # fennel
+    grams: 1
+    note: "1/2 tsp; 2 g per tsp (usda:171323)"
+  - food: food:ifct:t001 # coconut-oil
+    grams: 13.6
+    note: "1 tbsp; 13.6 g per tbsp (usda:171412)"
+  - food: food:ifct:g018 # shallot
+    grams: 40
+    note: "1/4 cup sliced = 4 tbsp; 10 g per tbsp (usda:170499, chopped)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 5.5
+    default: true
+notes: "Serves 5–6 per the reference; 5.5 used. Oil type not stated; coconut oil used. Garam masala (3 tbsp) not counted: no composition source. Water lost while roasting is not deducted, so values per 100 g may be low. Not counted (no sourced weight; trace amounts): 3 cm ginger, cardamom, bay leaves, cloves, curry leaves. Optional green chillies left out. Salt 'to taste' is not counted, so sodium excludes added salt."

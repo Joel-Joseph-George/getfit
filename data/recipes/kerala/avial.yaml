@@ -1,0 +1,51 @@
+# Avial: amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Avial"
+nameMl: "അവിയൽ"
+aliases: ["Aviyal"]
+category: "Side dish"
+reference:
+  title: "Kerala Style Avial Recipe - Onam Sadya Recipe (Archana's Kitchen)"
+  url: https://www.archanaskitchen.com/kerala-avial-recipe
+ingredients:
+  - food: food:ifct:d001 # ash-gourd
+    grams: 132
+    note: "1 cup; 132 g per cup (usda:170069, cubes)"
+  - food: food:ifct:d046 # drumstick
+    grams: 22
+    note: "2; 11 g per piece (usda:170483, 1 pod)"
+  - food: food:ifct:f002 # carrot
+    grams: 122
+    note: "2 (medium assumed); 61 g per piece (usda:170393, medium)"
+  - food: food:ifct:d049 # beans
+    grams: 55
+    note: "10; 5.5 g per piece (usda:169961, 10 beans = 55 g)"
+  - food: food:ifct:d063 # plantain
+    grams: 267
+    note: "1 raw banana; 267 g per piece (usda:168215, 1 plantain)"
+  - food: food:ifct:f006 # potato
+    grams: 426
+    note: "2 (medium assumed); 213 g per piece (usda:170026, medium)"
+  - food: food:ifct:f017 # yam
+    grams: 150
+    note: "1 cup; 150 g per cup (usda:170071, cubes)"
+  - food: food:ifct:g033 # turmeric
+    grams: 1.5
+    note: "1/2 tsp; 3 g per tsp (usda:172231)"
+  - food: food:ifct:h007 # coconut
+    grams: 120
+    note: "1 1/2 cups; 80 g per cup (usda:170169, shredded)"
+  - food: food:ifct:g008 # green-chilli
+    grams: 18.3
+    note: "3; 6.1 g per piece (usda:169395 serrano, 1 pepper)"
+  - food: food:ifct:g025 # cumin
+    grams: 2.1
+    note: "1 tsp; 2.1 g per tsp (usda:170923)"
+  - food: food:ifct:t001 # coconut-oil
+    grams: 13.6
+    note: "1 tbsp; 13.6 g per tbsp (usda:171412)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 4
+    default: true
+notes: "This reference makes avial without curd. Not counted (no sourced weight; trace amounts): curry leaves. Salt 'to taste' is not counted, so sodium excludes added salt."

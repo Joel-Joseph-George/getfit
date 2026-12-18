@@ -238,3 +238,58 @@ describe("usda parts", () => {
     expect(foods.filter((f) => f.per100g.carbsG < 0)).toEqual([]);
   });
 });
+
+describe("kerala part (dishes built from cited recipes)", () => {
+  const deps = ["ifct", "usda-sr-legacy", "usda-foundation", "usda-fndds"].map((name) => {
+    const result = validateCatalog(read(`${name}.json`));
+    return (result.ok ? result.catalog : undefined) as Catalog;
+  });
+  const result = validateCatalog(read("kerala.json"), { dependencies: deps });
+
+  // The validator recomputes every dish from its recipe, so this also proves that
+  // no nutrition number in the part was typed in by hand.
+  it("is a valid catalog whose numbers match its recipes", () => {
+    expect(result.ok ? [] : result.errors).toEqual([]);
+    expect(result.warnings).toEqual([]);
+  });
+
+  const catalog = (result.ok ? result.catalog : undefined) as Catalog;
+  const byId = new Map(catalog.foods.map((f) => [f.id, f]));
+
+  it("gives every dish a cited recipe, a Malayalam name and a default serving", () => {
+    expect(catalog.foods.length).toBeGreaterThanOrEqual(19);
+    for (const f of catalog.foods) {
+      expect(f.cuisine).toBe("kerala");
+      expect(f.recipe).toBe(`recipe:kerala-${f.source.id}`);
+      expect(f.notes).toMatch(/Amounts from ".+" \(https:\/\//);
+      expect(f.nameMl).toMatch(/[\u0D00-\u0D7F]/);
+      expect(f.portions.filter((p) => p.isDefault)).toHaveLength(1);
+    }
+  });
+
+  it("only uses sourced ingredients (IFCT or USDA)", () => {
+    const used = catalog.recipes.flatMap((r) => r.ingredients.map((i) => i.food));
+    expect(used.filter((id) => !/^food:(ifct|usda):/.test(id))).toEqual([]);
+  });
+
+  // Sanity bands, not exact values: dry staples are energy-dense, curries are not.
+  it.each([
+    ["food:kerala:puttu", 200, 260],
+    ["food:kerala:idiyappam", 90, 140],
+    ["food:kerala:parippu-curry", 80, 140],
+    ["food:kerala:meen-curry", 100, 170],
+    ["food:kerala:beef-ularthiyathu", 110, 200],
+    ["food:kerala:vegetable-stew", 50, 110],
+  ])("%s is between %d and %d kcal per 100 g", (id, low, high) => {
+    const kcal = byId.get(id)?.per100g.kcal ?? 0;
+    expect(kcal).toBeGreaterThan(low);
+    expect(kcal).toBeLessThan(high);
+  });
+
+  it("finds dishes by their everyday names", () => {
+    const names = catalog.foods.flatMap((f) => [f.name, ...f.aliases]);
+    for (const n of ["Appam", "Kerala fish curry", "Prawn roast", "Moru curry", "String hoppers"]) {
+      expect(names).toContain(n);
+    }
+  });
+});

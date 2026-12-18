@@ -1,0 +1,45 @@
+# Kappa puzhukku: amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Kappa puzhukku"
+nameMl: "കപ്പ പുഴുക്ക്"
+aliases: ["Tapioca puzhukku", "Mashed tapioca", "Kappa vevichathu"]
+category: "Main"
+reference:
+  title: "Kappa Puzhukku or Tapioca in Ground Coconut (Thasneen's Cooking)"
+  url: https://thasneen.com/cooking/easyrecipe-print/7736-0
+ingredients:
+  - food: food:ifct:f015 # tapioca
+    grams: 1236
+    note: "6 cups cubed; 206 g per cup (usda:169985)"
+  - food: food:usda:173468 # salt
+    grams: 3
+    note: "1/2 tsp; 6 g per tsp (usda:173468)"
+  - food: food:ifct:h007 # coconut
+    grams: 80
+    note: "1 cup; 80 g per cup (usda:170169, shredded)"
+  - food: food:ifct:g025 # cumin
+    grams: 2.1
+    note: "1 tsp; 2.1 g per tsp (usda:170923)"
+  - food: food:ifct:g011 # garlic
+    grams: 6
+    note: "2 cloves; 3 g per piece (usda:169230, 1 clove)"
+  - food: food:ifct:g008 # green-chilli
+    grams: 9.1
+    note: "1–2, midpoint; 6.1 g per piece (usda:169395 serrano, 1 pepper)"
+  - food: food:ifct:g033 # turmeric
+    grams: 1.1
+    note: "1/4–1/2 tsp, midpoint; 3 g per tsp (usda:172231)"
+  - food: food:usda:173647 # water
+    grams: 237
+    note: "1 cup to grind; 237 g per cup (usda:173647)"
+  - food: food:ifct:t001 # coconut-oil
+    grams: 27.2
+    note: "2 tbsp; 13.6 g per tbsp (usda:171412)"
+  - food: food:ifct:h013 # mustard
+    grams: 2
+    note: "1 tsp; 2 g per tsp (usda:170929)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 5
+    default: true
+notes: "The 3 cups of water for boiling the tapioca are treated as drained (not counted). Not counted (no sourced weight; trace amounts): 3 small onions, dried red chillies, curry leaves."

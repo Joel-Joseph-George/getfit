@@ -1,0 +1,42 @@
+# Chemmeen roast (prawn roast): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Chemmeen roast (prawn roast)"
+nameMl: "ചെമ്മീൻ റോസ്റ്റ്"
+aliases: ["Prawn roast", "Chemmeen varattiyathu", "Kerala prawn roast"]
+category: "Main"
+reference:
+  title: "Nadan Prawn Roast | Kerala Style Chemmeen Varattiyathu (Pachakam)"
+  url: https://www.pachakam.com/wprm_print/nadan-prawn-roast-kerala-style-chemmeen-varattiyathu
+ingredients:
+  - food: food:ifct:s008 # prawns
+    grams: 500
+    note: "500 g (shelled assumed)"
+  - food: food:ifct:t001 # coconut-oil
+    grams: 27.2
+    note: "2 tbsp; 13.6 g per tbsp (usda:171412)"
+  - food: food:ifct:g017 # onion
+    grams: 150
+    note: "1 big; 150 g per piece (usda:170000, large)"
+  - food: food:ifct:g014 # ginger
+    grams: 2
+    note: "2 tsp ginger-garlic paste: half ginger (assumed); 2 g per tsp (usda:169231)"
+  - food: food:ifct:g011 # garlic
+    grams: 2.8
+    note: "2 tsp ginger-garlic paste: half garlic (assumed); 2.8 g per tsp (usda:169230)"
+  - food: food:ifct:g022 # chilli
+    grams: 5.4
+    note: "1 tsp + 1 tsp (marinade); 2.7 g per tsp (usda:171319)"
+  - food: food:ifct:d076 # tomato
+    grams: 91
+    note: "1 small; 91 g per piece (usda:170457, small)"
+  - food: food:usda:170172 # coconut-milk
+    grams: 15
+    note: "1 tbsp thick; 15 g per tbsp (usda:170172)"
+  - food: food:ifct:g033 # turmeric
+    grams: 3
+    note: "1 tsp; 3 g per tsp (usda:172231)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 4
+    default: true
+notes: "Oil type not stated; coconut oil used. Garam masala (1 tsp and a pinch) not counted: no composition source. Not counted (no sourced weight; trace amounts): black pepper pinches. Salt 'to taste' is not counted, so sodium excludes added salt."
