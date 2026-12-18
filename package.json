@@ -19,7 +19,8 @@
     "test:worker": "pnpm --filter @getfit/api test:worker",
     "catalog:validate": "pnpm --filter @getfit/pipeline catalog:validate",
     "catalog:import:exercises": "pnpm --filter @getfit/pipeline catalog:import:exercises",
-    "catalog:import:ifct": "pnpm --filter @getfit/pipeline catalog:import:ifct"
+    "catalog:import:ifct": "pnpm --filter @getfit/pipeline catalog:import:ifct",
+    "catalog:import:indb": "pnpm --filter @getfit/pipeline catalog:import:indb"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

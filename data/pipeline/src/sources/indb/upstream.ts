@@ -1,0 +1,21 @@
+/**
+ * Indian Nutrient Databank (INDB): 1,014 recipes commonly consumed in India,
+ * from Vijayakumar A. et al., Current Developments in Nutrition (2024).
+ * https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-
+ *
+ * Licence: none stated in the repository. The owner approved using it
+ * (2026-12-19); revisit before any public/commercial release.
+ * Pinned to an exact commit; file SHA-256 verified.
+ */
+export const SOURCE_ID = "indb";
+export const REPO = "lindsayjaacks/Indian-Nutrient-Databank-INDB-";
+export const COMMIT = "fbdb62bec519c6e2468582a799fb47e194b42558";
+export const XLSX_URL = `https://raw.githubusercontent.com/${REPO}/${COMMIT}/INDB.xlsx`;
+export const XLSX_SHA256 = "65f91911de09ebdb4b80c4a3dc3ff372a35420e05444239d8df8a42e8b5b9ecf";
+
+/**
+ * Rows whose stated energy and macronutrients disagree by more than this
+ * fraction are excluded as unreliable (mostly soups whose macros appear to be
+ * for the dry ingredients). Smaller gaps are kept and flagged as warnings.
+ */
+export const MAX_ENERGY_MACRO_GAP = 0.4;
