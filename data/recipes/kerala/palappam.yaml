@@ -1,0 +1,39 @@
+# Palappam (appam): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Palappam (appam)"
+nameMl: "പാലപ്പം"
+aliases: ["Appam", "Vellayappam", "Lace hoppers"]
+category: "Breakfast"
+reference:
+  title: "Palappam (Mariasmenu)"
+  url: https://mariasmenu.com/vegetarian/palappam
+ingredients:
+  - food: food:usda:169714 # rice-flour
+    grams: 316
+    note: "2 cups; 158 g per cup (usda:169714)"
+  - food: food:usda:168933 # semolina
+    grams: 20.9
+    note: "2 tbsp; 10.4375 g per tbsp (usda:168933 cup ÷ 16)"
+  - food: food:usda:170172 # coconut-milk
+    grams: 240
+    note: "2 cups medium coconut milk: half coconut milk; 240 g per cup (usda:170172)"
+  - food: food:usda:173647 # water
+    grams: 237
+    note: "2 cups medium coconut milk: half water; 237 g per cup (usda:173647)"
+  - food: food:usda:170172 # coconut-milk
+    grams: 240
+    note: "1 cup thick coconut milk; 240 g per cup (usda:170172)"
+  - food: food:usda:175043 # yeast
+    grams: 2
+    note: "1/2 tsp; 4 g per tsp (usda:175043)"
+  - food: food:usda:169655 # sugar
+    grams: 2.1
+    note: "1/2 tsp; 4.2 g per tsp (usda:169655)"
+  - food: food:usda:173647 # water
+    grams: 474
+    note: "2 cups; 237 g per cup (usda:173647)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 4.5
+    default: true
+notes: "Serves 4–5 per the reference; 4.5 used. Medium coconut milk is modelled as coconut milk and water 1:1 (assumption). Salt 'to taste' is not counted, so sodium excludes added salt. Water lost while cooking is not deducted."

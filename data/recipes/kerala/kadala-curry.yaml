@@ -1,0 +1,60 @@
+# Kadala curry: amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Kadala curry"
+nameMl: "കടല കറി"
+aliases: ["Black chickpea curry", "Kerala kadala curry"]
+category: "Curry"
+reference:
+  title: "Kadala Curry Recipe (Swasthi's Recipes)"
+  url: https://www.indianhealthyrecipes.com/kadala-curry/
+ingredients:
+  - food: food:ifct:b002 # black-chickpea
+    grams: 200
+    note: "1 cup dry; 200 g per cup (usda:173756)"
+  - food: food:usda:173647 # water
+    grams: 474
+    note: "2 cups to cook; 237 g per cup (usda:173647)"
+  - food: food:ifct:g017 # onion
+    grams: 110
+    note: "1 medium; 110 g per piece (usda:170000, medium)"
+  - food: food:ifct:g014 # ginger
+    grams: 4.5
+    note: "3/4 tbsp; 2 g per tsp (usda:169231)"
+  - food: food:ifct:g011 # garlic
+    grams: 8.4
+    note: "1 tbsp; 2.8 g per tsp (usda:169230)"
+  - food: food:ifct:g024 # coriander
+    grams: 5
+    note: "1 tbsp ground (5 g per tbsp); 1.8 g per tsp (usda:170922)"
+  - food: food:ifct:g022 # chilli
+    grams: 2.4
+    note: "3/4 to 1 tsp, midpoint; 2.7 g per tsp (usda:171319)"
+  - food: food:ifct:g033 # turmeric
+    grams: 0.8
+    note: "1/4 tsp; 3 g per tsp (usda:172231)"
+  - food: food:ifct:t001 # coconut-oil
+    grams: 13.6
+    note: "1 tbsp oil; 13.6 g per tbsp (usda:171412)"
+  - food: food:ifct:h007 # coconut
+    grams: 40
+    note: "1/2 cup; 80 g per cup (usda:170169, shredded)"
+  - food: food:usda:171323 # fennel
+    grams: 2
+    note: "1 tsp; 2 g per tsp (usda:171323)"
+  - food: food:ifct:g031 # pepper
+    grams: 0.6
+    note: "1/4 tsp; 2.3 g per tsp (usda:170931, ground)"
+  - food: food:usda:173647 # water
+    grams: 118.5
+    note: "1/2 cup to grind; 237 g per cup (usda:173647)"
+  - food: food:ifct:t001 # coconut-oil
+    grams: 20.4
+    note: "1 1/2 tbsp tempering; 13.6 g per tbsp (usda:171412)"
+  - food: food:ifct:h013 # mustard
+    grams: 1
+    note: "1/2 tsp; 2 g per tsp (usda:170929)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 4
+    default: true
+notes: "Oil type not stated; coconut oil used. Optional tomato and green chilli left out. Not counted (no sourced weight; trace amounts): curry leaves, cardamom, cloves, cinnamon, nutmeg, dried red chilli, 3 shallots. Salt is not listed in the reference."

@@ -1,0 +1,10 @@
+# Kerala dishes. Each file lists ingredient amounts from a cited published
+# recipe; nutrition is computed from IFCT 2017 and USDA FoodData Central.
+source:
+  id: getfit-kerala
+  name: GetFit Kerala recipes
+  url: https://github.com/Joel-Joseph-George/getfit/tree/main/data/recipes/kerala
+  licence: MIT (this repository); amounts from the cited recipes
+  attribution: Ingredient amounts from the recipe cited on each dish; nutrition from IFCT 2017 (ICMR–NIN) and USDA FoodData Central.
+foodPrefix: kerala
+cuisine: kerala

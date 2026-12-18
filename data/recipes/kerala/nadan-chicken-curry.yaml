@@ -1,0 +1,57 @@
+# Nadan chicken curry: amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Nadan chicken curry"
+nameMl: "നാടൻ ചിക്കൻ കറി"
+aliases: ["Kerala chicken curry", "Nadan kozhi curry"]
+category: "Curry"
+reference:
+  title: "Kerala Chicken Curry (Nadan Kozhi Curry) (Swasthi's Recipes)"
+  url: https://indianhealthyrecipes.com/kerala-chicken
+ingredients:
+  - food: food:usda:171447 # chicken
+    grams: 500
+    note: "500 g bone-in; weight counted as meat and skin"
+  - food: food:ifct:g022 # chilli
+    grams: 0.7
+    note: "1/4 tsp; 2.7 g per tsp (usda:171319)"
+  - food: food:usda:173468 # salt
+    grams: 2
+    note: "1/3 tsp; 6 g per tsp (usda:173468)"
+  - food: food:ifct:g033 # turmeric
+    grams: 0.8
+    note: "1/4 tsp; 3 g per tsp (usda:172231)"
+  - food: food:ifct:g031 # pepper
+    grams: 0.9
+    note: "1/4–1/2 tsp, midpoint; 2.3 g per tsp (usda:170931, ground)"
+  - food: food:ifct:t001 # coconut-oil
+    grams: 27.2
+    note: "2 tbsp; 13.6 g per tbsp (usda:171412)"
+  - food: food:ifct:g017 # onion
+    grams: 120
+    note: "3/4 cup; 160 g per cup (usda:170000, chopped)"
+  - food: food:ifct:g014 # ginger
+    grams: 3
+    note: "1 tbsp ginger-garlic paste: half ginger (assumed); 2 g per tsp (usda:169231)"
+  - food: food:ifct:g011 # garlic
+    grams: 4.2
+    note: "1 tbsp ginger-garlic paste: half garlic (assumed); 2.8 g per tsp (usda:169230)"
+  - food: food:usda:170172 # coconut-milk
+    grams: 90
+    note: "3/4 cup thin coconut milk: half coconut milk; 240 g per cup (usda:170172)"
+  - food: food:usda:173647 # water
+    grams: 88.9
+    note: "3/4 cup thin coconut milk: half water; 237 g per cup (usda:173647)"
+  - food: food:ifct:g024 # coriander
+    grams: 7.5
+    note: "1 1/2 tbsp seeds; 1.8 g per tsp (usda:170922)"
+  - food: food:ifct:g031 # pepper
+    grams: 0.6
+    note: "1/4 tsp peppercorns; 2.3 g per tsp (usda:170931, ground)"
+  - food: food:usda:171323 # fennel
+    grams: 2
+    note: "1 tsp; 2 g per tsp (usda:171323)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 3
+    default: true
+notes: "Bone weight is counted as meat, so values may be about 20% high. Thin coconut milk is modelled as coconut milk and water 1:1 (assumption). Optional tomatoes, cumin and tempering left out; garam masala (1/2 tsp) not counted. Not counted (no sourced weight; trace amounts): cinnamon, cloves, cardamom, dried red chillies."

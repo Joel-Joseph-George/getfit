@@ -1,0 +1,39 @@
+# Beans thoran: amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Beans thoran"
+nameMl: "ബീൻസ് തോരൻ"
+aliases: ["Green beans thoran", "Beans mezhukkupuratti"]
+category: "Side dish"
+reference:
+  title: "Beans Thoran Recipe (Cooking and Me)"
+  url: https://www.cookingandme.com/beans-thoran-recipe-kerala-beans-thoran/
+ingredients:
+  - food: food:ifct:d049 # beans
+    grams: 300
+    note: '3 cups sliced; 100 g per cup (usda:169961, 1/2" pieces)'
+  - food: food:ifct:h007 # coconut
+    grams: 40
+    note: "1/2 cup; 80 g per cup (usda:170169, shredded)"
+  - food: food:ifct:g022 # chilli
+    grams: 1.4
+    note: "1/2 tsp; 2.7 g per tsp (usda:171319)"
+  - food: food:ifct:g033 # turmeric
+    grams: 0.8
+    note: "1/4 tsp; 3 g per tsp (usda:172231)"
+  - food: food:ifct:g025 # cumin
+    grams: 1.1
+    note: "1/2 tsp; 2.1 g per tsp (usda:170923)"
+  - food: food:ifct:t001 # coconut-oil
+    grams: 6.8
+    note: "1–2 tsp, midpoint; 4.5 g per tsp (usda:171412)"
+  - food: food:ifct:h013 # mustard
+    grams: 0.5
+    note: "1/4 tsp; 2 g per tsp (usda:170929)"
+  - food: food:usda:173647 # water
+    grams: 59.2
+    note: "about 1/4 cup, from the method; 237 g per cup (usda:173647)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 6
+    default: true
+notes: "Not counted (no sourced weight; trace amounts): 2 shallots, curry leaves. Salt 'to taste' is not counted, so sodium excludes added salt."

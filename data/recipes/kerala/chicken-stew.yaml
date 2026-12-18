@@ -1,0 +1,54 @@
+# Chicken stew (Kerala style): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Chicken stew (Kerala style)"
+nameMl: "ചിക്കൻ സ്റ്റൂ"
+aliases: ["Kerala chicken stew", "Chicken ishtu"]
+category: "Curry"
+reference:
+  title: "Kerala Chicken Stew (Sailu's Kitchen)"
+  url: https://www.sailusfood.com/kerala-chicken-stew
+ingredients:
+  - food: food:usda:171447 # chicken
+    grams: 1000
+    note: "1 kg chicken pieces; counted as meat and skin"
+  - food: food:ifct:g017 # onion
+    grams: 300
+    note: "2 large; 150 g per piece (usda:170000, large)"
+  - food: food:ifct:f006 # potato
+    grams: 369
+    note: "1 large; 369 g per piece (usda:170026, large)"
+  - food: food:ifct:g014 # ginger
+    grams: 1
+    note: "1/2 tsp paste; 2 g per tsp (usda:169231)"
+  - food: food:ifct:g011 # garlic
+    grams: 9
+    note: "3 cloves; 3 g per piece (usda:169230, 1 clove)"
+  - food: food:ifct:g008 # green-chilli
+    grams: 39.6
+    note: "6–7, midpoint; 6.1 g per piece (usda:169395 serrano, 1 pepper)"
+  - food: food:usda:170172 # coconut-milk
+    grams: 120
+    note: "1/2 cup thick; 240 g per cup (usda:170172)"
+  - food: food:usda:170172 # coconut-milk
+    grams: 180
+    note: "1 1/2 cups thin: half coconut milk; 240 g per cup (usda:170172)"
+  - food: food:usda:173647 # water
+    grams: 177.8
+    note: "1 1/2 cups thin: half water; 237 g per cup (usda:173647)"
+  - food: food:ifct:g031 # pepper
+    grams: 1.1
+    note: "1/2 tsp; 2.3 g per tsp (usda:170931, ground)"
+  - food: food:usda:167747 # lemon
+    grams: 15.2
+    note: "1 tbsp; 15.25 g per tbsp (usda:167747 cup ÷ 16)"
+  - food: food:ifct:t001 # coconut-oil
+    grams: 20.4
+    note: "1 1/2 tbsp; 13.6 g per tbsp (usda:171412)"
+  - food: food:ifct:t013 # ghee
+    grams: 12.8
+    note: "1 tbsp; 12.8 g per tbsp (usda:173412)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 5
+    default: true
+notes: "Bone weight (if any) is counted as meat, so values may be high. Oil type not stated; coconut oil used. Thin coconut milk is modelled as coconut milk and water 1:1 (assumption). Optional turmeric and fennel left out; garam masala (1/2 tsp) not counted. Not counted (no sourced weight; trace amounts): cloves, cinnamon, cardamom, peppercorns, curry leaves. Salt 'to taste' is not counted, so sodium excludes added salt."

@@ -1,0 +1,27 @@
+# Puttu: amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Puttu"
+nameMl: "പുട്ട്"
+aliases: ["Rice puttu", "Ari puttu"]
+category: "Breakfast"
+reference:
+  title: "Puttu Recipe - Kerala Puttu Breakfast Recipe (Kothiyavunu)"
+  url: https://www.kothiyavunu.com/wprm_print/puttu-recipe-kerala-puttu-breakfast-recipe
+ingredients:
+  - food: food:usda:169714 # rice-flour
+    grams: 316
+    note: "2 cups; 158 g per cup (usda:169714)"
+  - food: food:ifct:h007 # coconut
+    grams: 80
+    note: "1 cup grated; 80 g per cup (usda:170169, shredded)"
+  - food: food:usda:173468 # salt
+    grams: 3
+    note: "1/2 tsp; 6 g per tsp (usda:173468)"
+  - food: food:usda:173647 # water
+    grams: 237
+    note: "1 cup; 237 g per cup (usda:173647)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 5
+    default: true
+notes: "Serves 4–6 per the reference; 5 used."

@@ -8,6 +8,7 @@ Files in `parts/` are **generated** by `data/pipeline` from pinned, checksum-ver
 | `parts/ifct.json`                                                                  | `pnpm catalog:import:ifct`      | Indian Food Composition Tables 2017 (ICMR–NIN) via `@ifct2017/compositions@2.0.9` — the **last MIT-licensed release** (the repo moved to AGPL in 2025). Tarball SHA-256 pinned.                                                                                                |
 | `parts/indb.json`                                                                  | `pnpm catalog:import:indb`      | [Indian Nutrient Databank](https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-) (Vijayakumar et al., 2024): 1,014 recipes, pinned commit + file SHA-256. **No licence is stated**; the project owner approved use (2026-12-19). Revisit before any public release. |
 | `parts/usda-sr-legacy.json`, `parts/usda-foundation.json`, `parts/usda-fndds.json` | `pnpm catalog:import:usda`      | [USDA FoodData Central](https://fdc.nal.usda.gov): SR Legacy (2018-04), Foundation Foods (2026-10-29), FNDDS survey foods and dishes (2024-10-31). CC0 / public domain. Zip SHA-256 pinned.                                                                                    |
+| `parts/kerala.json`                                                                | `pnpm catalog:build:recipes`    | Kerala dishes built from the recipes in [`data/recipes/kerala`](../recipes/kerala). Each recipe cites a published recipe for its amounts; nutrition is **computed** from IFCT and USDA ingredients, never typed in.                                                            |
 
 CI validates every part and re-runs each import; the build fails if the committed file differs from a fresh import.
 
@@ -33,3 +34,20 @@ Remaining `kcal differs >15% from macros` warnings (9 foods) are left as publish
 - **Skipped:** 79 Foundation entries and 1 FNDDS entry ("Milk, human") have no energy or macronutrient values.
 - **Duplicates:** generic items such as rice and milk exist in both IFCT and USDA. Both are kept with their source shown. The app's search should rank Kerala → Indian → world.
 - **Flaky server:** the FDC download server sometimes returns a stale, broken zip. The importer retries up to 5 times and only accepts bytes that match the pinned checksum.
+
+## Kerala dishes
+
+`parts/kerala.json` is built, not imported. Each dish in `data/recipes/kerala/*.yaml` lists the amounts from a cited, published recipe. Cups, spoons and counts are converted to grams with USDA FoodData Central portion weights, and each ingredient's `note` says which one. The validator recomputes every dish from its ingredients, so a hand-edited number fails CI.
+
+Rules the recipes follow (each dish's `notes` repeat the ones that apply):
+
+- **Salt "to taste"** is not counted, so sodium excludes added salt. Salt with a stated amount is counted.
+- **Trace items** with no sourced weight (curry leaves, whole spices, kudampuli, garam masala) are left out and named in the notes.
+- **Thin or medium coconut milk** is modelled as coconut milk and water 1:1.
+- **Ranges** ("4–6 servings", "1–2 chillies") use the midpoint.
+- **Not included yet:**
+  - Deep-fried dishes (pazham pori, vadas, unniyappam, fish fry): recipes never say how much oil is absorbed.
+  - Kerala parotta: the frying oil isn't stated.
+  - Payasams and plain matta rice: milk is reduced or water drained, so the cooked weight is unknown.
+
+  INDB already has several of these, such as Appam and Rice puttu.

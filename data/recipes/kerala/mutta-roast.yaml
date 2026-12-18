@@ -1,0 +1,57 @@
+# Mutta roast (Kerala egg roast): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Mutta roast (Kerala egg roast)"
+nameMl: "മുട്ട റോസ്റ്റ്"
+aliases: ["Egg roast", "Kerala egg roast"]
+category: "Curry"
+reference:
+  title: "Malayali egg roast (SBS Food)"
+  url: https://www.sbs.com.au/food/recipe/malayali-egg-roast/9y5oppimf
+ingredients:
+  - food: food:ifct:m001 # egg
+    grams: 345
+    note: "6 eggs × 57.5 g (reference: eggs 55–60 g)"
+  - food: food:ifct:t001 # coconut-oil
+    grams: 54.4
+    note: "3 Australian tbsp (20 ml = 4/3 US tbsp); 13.6 g per tbsp (usda:171412)"
+  - food: food:ifct:t013 # ghee
+    grams: 4.3
+    note: "1 tsp; 4.26667 g per tsp (usda:173412 tbsp ÷ 3)"
+  - food: food:ifct:g008 # green-chilli
+    grams: 15.2
+    note: "2–3, midpoint; 6.1 g per piece (usda:169395 serrano, 1 pepper)"
+  - food: food:ifct:g017 # onion
+    grams: 220
+    note: "2 red onions (reference: medium unless stated); 110 g per piece (usda:170000, medium)"
+  - food: food:ifct:g014 # ginger
+    grams: 12
+    note: "12 g"
+  - food: food:ifct:g011 # garlic
+    grams: 9
+    note: "3 large cloves; 3 g per piece (usda:169230, 1 clove)"
+  - food: food:ifct:g033 # turmeric
+    grams: 2
+    note: "2/3 tsp; 3 g per tsp (usda:172231)"
+  - food: food:usda:171323 # fennel
+    grams: 2
+    note: "1 tsp ground; 2 g per tsp (usda:171323)"
+  - food: food:ifct:g024 # coriander
+    grams: 6.7
+    note: "1 Australian tbsp ground; 1.8 g per tsp (usda:170922)"
+  - food: food:ifct:g031 # pepper
+    grams: 0.6
+    note: "1/4 tsp; 2.3 g per tsp (usda:170931, ground)"
+  - food: food:ifct:g022 # chilli
+    grams: 0.7
+    note: "1/4 tsp; 2.7 g per tsp (usda:171319)"
+  - food: food:ifct:d076 # tomato
+    grams: 246
+    note: "2 tomatoes (medium); 123 g per piece (usda:170457, medium)"
+  - food: food:usda:173647 # water
+    grams: 120
+    note: "120 ml, from the method"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 3.5
+    default: true
+notes: "Serves 3–4 per the reference; 3.5 used. Garam masala (1 tsp) not counted: no composition source. Not counted (no sourced weight; trace amounts): curry leaves, coriander garnish. Salt 'to taste' is not counted, so sodium excludes added salt."
