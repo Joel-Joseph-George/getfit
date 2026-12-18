@@ -5,9 +5,11 @@
   "description": "Build-time scripts that turn raw datasets and curated recipes into catalog bundles.",
   "scripts": {
     "typecheck": "tsc -p .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
   },
   "devDependencies": {
+    "@vitest/coverage-v8": "^5.1.2",
     "tsx": "^4.23.16",
     "vitest": "^5.1.2"
   }

@@ -14,4 +14,8 @@ describe("kcalIsConsistent", () => {
   it("flags values far from the macro-implied energy", () => {
     expect(kcalIsConsistent(400, 10, 20, 5)).toBe(false);
   });
+  it("treats zero-macro foods (water, black coffee) as consistent only at 0 kcal", () => {
+    expect(kcalIsConsistent(0, 0, 0, 0)).toBe(true);
+    expect(kcalIsConsistent(5, 0, 0, 0)).toBe(false);
+  });
 });

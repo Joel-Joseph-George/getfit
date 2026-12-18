@@ -13,8 +13,10 @@
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
-    "api:dev": "cd crates/api && wrangler dev",
-    "api:build": "cd crates/api && wrangler deploy --dry-run --outdir dist"
+    "api:dev": "pnpm --filter @getfit/api dev",
+    "api:build": "pnpm --filter @getfit/api build",
+    "test:coverage": "pnpm -r --if-present test:coverage",
+    "test:worker": "pnpm --filter @getfit/api test:worker"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -22,7 +24,6 @@
     "eslint": "^10.17.0",
     "prettier": "^3.10.3",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.76.0",
-    "wrangler": "^4.176.0"
+    "typescript-eslint": "^8.76.0"
   }
 }

@@ -1,0 +1,3 @@
+[alias]
+# Rust coverage gate (same thresholds as CI): `cargo cov`
+cov = "llvm-cov -p getfit-core --fail-under-lines 90 --fail-under-functions 90"

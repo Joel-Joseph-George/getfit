@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   typescript:
-    name: TypeScript (format, lint, typecheck, test)
+    name: TypeScript (format, lint, typecheck, test + coverage)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -27,25 +27,30 @@ jobs:
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm typecheck
-      - run: pnpm test
+      - run: pnpm test:coverage
 
   rust:
-    name: Rust (fmt, clippy, test)
+    name: Rust (fmt, clippy, test + coverage)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
-          components: clippy, rustfmt
+          components: clippy, rustfmt, llvm-tools-preview
           targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-llvm-cov
       - run: cargo fmt --all --check
       - run: cargo clippy -p getfit-core --all-targets -- -D warnings
       - run: cargo clippy -p getfit-api --target wasm32-unknown-unknown -- -D warnings
-      - run: cargo test -p getfit-core
+      - name: Tests with coverage gate
+        run: cargo cov --summary-only
+      - run: cargo test -p getfit-core --doc
 
   worker-build:
-    name: Worker build (size check)
+    name: Worker (build, size, HTTP tests)
     runs-on: ubuntu-latest
     needs: rust
     steps:
@@ -66,6 +71,8 @@ jobs:
           size=$(tar -czf - -C crates/api/dist . | wc -c)
           echo "Compressed Worker size: $((size / 1024)) KiB"
           test "$size" -lt 3000000
+      - name: HTTP tests against the running Worker
+        run: pnpm test:worker
 
   # Single stable check name to require in branch protection.
   ci-ok:

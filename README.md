@@ -5,6 +5,7 @@ Kerala-first fitness and nutrition tracker for a small friend group. Installable
 **Status:** rebuilding from scratch (v2). Nothing runnable yet.
 
 - Scope, architecture and build order: [docs/SCOPE.md](docs/SCOPE.md)
+- How we test and what CI enforces: [docs/TESTING.md](docs/TESTING.md)
 - v1 (FastAPI + React) lives in git history before the `rebuild/v2` reset.
 
 ## Planned stack
