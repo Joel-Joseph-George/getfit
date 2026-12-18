@@ -1,0 +1,201 @@
+{
+  "$comment": "Shared cases for the recipe calculator. Tested by packages/catalog (TypeScript) and crates/core (Rust); both must produce exactly these results.",
+  "cases": [
+    {
+      "name": "single ingredient, no yield: per 100 g equals the ingredient",
+      "ingredients": [
+        {
+          "grams": 250,
+          "per100g": {
+            "kcal": 366,
+            "proteinG": 5.95,
+            "carbsG": 77.73,
+            "fatG": 1.42,
+            "fibreG": 2.4,
+            "sugarG": 0.12,
+            "sodiumMg": 0
+          }
+        }
+      ],
+      "expect": {
+        "rawG": 250,
+        "yieldG": 250,
+        "per100g": {
+          "kcal": 366,
+          "proteinG": 5.95,
+          "carbsG": 77.73,
+          "fatG": 1.42,
+          "fibreG": 2.4,
+          "sugarG": 0.12,
+          "sodiumMg": 0
+        }
+      }
+    },
+    {
+      "name": "water dilutes, salt adds sodium",
+      "ingredients": [
+        {
+          "grams": 200,
+          "per100g": {
+            "kcal": 366,
+            "proteinG": 5.95,
+            "carbsG": 77.73,
+            "fatG": 1.42,
+            "fibreG": 2.4,
+            "sugarG": 0.12,
+            "sodiumMg": 0
+          }
+        },
+        {
+          "grams": 197,
+          "per100g": {
+            "kcal": 0,
+            "proteinG": 0,
+            "carbsG": 0,
+            "fatG": 0,
+            "fibreG": 0,
+            "sugarG": 0,
+            "sodiumMg": 4
+          }
+        },
+        {
+          "grams": 3,
+          "per100g": {
+            "kcal": 0,
+            "proteinG": 0,
+            "carbsG": 0,
+            "fatG": 0,
+            "fibreG": 0,
+            "sugarG": 0,
+            "sodiumMg": 38758
+          }
+        }
+      ],
+      "expect": {
+        "rawG": 400,
+        "yieldG": 400,
+        "per100g": {
+          "kcal": 183,
+          "proteinG": 2.98,
+          "carbsG": 38.87,
+          "fatG": 0.71,
+          "fibreG": 1.2,
+          "sugarG": 0.06,
+          "sodiumMg": 292.7
+        }
+      }
+    },
+    {
+      "name": "cooked yield concentrates nutrients (water loss)",
+      "ingredients": [
+        { "grams": 500, "per100g": { "kcal": 100, "proteinG": 20, "carbsG": 0, "fatG": 2.5 } },
+        { "grams": 20, "per100g": { "kcal": 900, "proteinG": 0, "carbsG": 0, "fatG": 100 } }
+      ],
+      "cookedYieldG": 390,
+      "expect": {
+        "rawG": 520,
+        "yieldG": 390,
+        "per100g": { "kcal": 174.4, "proteinG": 25.64, "carbsG": 0, "fatG": 8.33 }
+      }
+    },
+    {
+      "name": "optional nutrient missing on any ingredient is omitted, not zero",
+      "ingredients": [
+        {
+          "grams": 100,
+          "per100g": {
+            "kcal": 50,
+            "proteinG": 1,
+            "carbsG": 10,
+            "fatG": 0.5,
+            "fibreG": 2,
+            "sodiumMg": 10
+          }
+        },
+        {
+          "grams": 100,
+          "per100g": {
+            "kcal": 30,
+            "proteinG": 2,
+            "carbsG": 4,
+            "fatG": 0.1,
+            "sugarG": 3,
+            "sodiumMg": 20
+          }
+        }
+      ],
+      "expect": {
+        "rawG": 200,
+        "yieldG": 200,
+        "per100g": { "kcal": 40, "proteinG": 1.5, "carbsG": 7, "fatG": 0.3, "sodiumMg": 15 }
+      }
+    },
+    {
+      "name": "decimal weights and rounding",
+      "ingredients": [
+        {
+          "grams": 33.3,
+          "per100g": { "kcal": 123.4, "proteinG": 7.77, "carbsG": 12.345, "fatG": 3.333 }
+        },
+        {
+          "grams": 66.7,
+          "per100g": { "kcal": 45.6, "proteinG": 1.11, "carbsG": 9.876, "fatG": 0.001 }
+        }
+      ],
+      "cookedYieldG": 99.9,
+      "expect": {
+        "rawG": 100,
+        "yieldG": 99.9,
+        "per100g": { "kcal": 71.6, "proteinG": 3.33, "carbsG": 10.71, "fatG": 1.11 }
+      }
+    },
+    { "name": "no ingredients", "ingredients": [], "error": "no-ingredients" },
+    {
+      "name": "zero grams",
+      "ingredients": [
+        { "grams": 0, "per100g": { "kcal": 1, "proteinG": 0, "carbsG": 0, "fatG": 0 } }
+      ],
+      "error": "invalid-grams"
+    },
+    {
+      "name": "negative grams",
+      "ingredients": [
+        { "grams": -5, "per100g": { "kcal": 1, "proteinG": 0, "carbsG": 0, "fatG": 0 } }
+      ],
+      "error": "invalid-grams"
+    },
+    {
+      "name": "negative nutrient",
+      "ingredients": [
+        { "grams": 5, "per100g": { "kcal": 1, "proteinG": -1, "carbsG": 0, "fatG": 0 } }
+      ],
+      "error": "invalid-nutrients"
+    },
+    {
+      "name": "negative optional nutrient",
+      "ingredients": [
+        {
+          "grams": 5,
+          "per100g": { "kcal": 1, "proteinG": 0, "carbsG": 0, "fatG": 0, "sodiumMg": -2 }
+        }
+      ],
+      "error": "invalid-nutrients"
+    },
+    {
+      "name": "zero yield",
+      "ingredients": [
+        { "grams": 5, "per100g": { "kcal": 1, "proteinG": 0, "carbsG": 0, "fatG": 0 } }
+      ],
+      "cookedYieldG": 0,
+      "error": "invalid-yield"
+    },
+    {
+      "name": "yield heavier than ingredients",
+      "ingredients": [
+        { "grams": 100, "per100g": { "kcal": 1, "proteinG": 0, "carbsG": 0, "fatG": 0 } }
+      ],
+      "cookedYieldG": 150,
+      "error": "yield-exceeds-raw"
+    }
+  ]
+}

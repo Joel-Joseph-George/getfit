@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sampleCatalog } from "./fixtures.ts";
-import type { CatalogInput } from "./schema.ts";
+import { Catalog, type CatalogInput } from "./schema.ts";
 import { formatPath, validateCatalog, type ValidationResult } from "./validate.ts";
 
 const errorsOf = (r: ValidationResult) => (r.ok ? [] : r.errors);
@@ -63,7 +63,7 @@ describe("validateCatalog — schema errors", () => {
     ["badly formed food id", (c: CatalogInput) => void (c.foods[0]!.id = "rice")],
     ["negative kcal", (c: CatalogInput) => void (c.foods[0]!.per100g.kcal = -1)],
     ["NaN protein", (c: CatalogInput) => void (c.foods[0]!.per100g.proteinG = Number.NaN)],
-    ["zero-gram portion", (c: CatalogInput) => void (c.foods[2]!.portions![0]!.grams = 0)],
+    ["zero-gram portion", (c: CatalogInput) => void (c.foods[3]!.portions![0]!.grams = 0)],
     ["empty name", (c: CatalogInput) => void (c.foods[0]!.name = "   ")],
     [
       "exercise with no primary muscles",
@@ -123,7 +123,7 @@ describe("validateCatalog — integrity errors", () => {
 
   it("rejects duplicate portions and multiple defaults", () => {
     const r = validateWith((c) => {
-      c.foods[2]!.portions = [
+      c.foods[3]!.portions = [
         { id: "piece", label: "piece", grams: 90, isDefault: true },
         { id: "piece", label: "big piece", grams: 120, isDefault: true },
       ];
@@ -134,7 +134,7 @@ describe("validateCatalog — integrity errors", () => {
   });
 
   it("rejects food → recipe links that are missing or point elsewhere", () => {
-    expect(messages(validateWith((c) => void (c.foods[2]!.recipe = "recipe:nope"))).join()).toMatch(
+    expect(messages(validateWith((c) => void (c.foods[3]!.recipe = "recipe:nope"))).join()).toMatch(
       /unknown recipe "recipe:nope"/,
     );
     const r = validateWith((c) => void (c.foods[0]!.recipe = "recipe:puttu"));
@@ -146,10 +146,10 @@ describe("validateCatalog — integrity errors", () => {
       messages(validateWith((c) => void (c.recipes[0]!.food = "food:test:nope"))).join(),
     ).toMatch(/unknown food "food:test:nope"/);
     const nonDish = validateWith((c) => {
-      c.foods[2]!.kind = "ingredient";
+      c.foods[3]!.kind = "ingredient";
     });
     expect(messages(nonDish).join()).toMatch(/is a ingredient, not a dish/);
-    const noBackLink = validateWith((c) => void delete c.foods[2]!.recipe);
+    const noBackLink = validateWith((c) => void delete c.foods[3]!.recipe);
     expect(messages(noBackLink).join()).toMatch(/does not point back/);
   });
 
@@ -157,7 +157,7 @@ describe("validateCatalog — integrity errors", () => {
     const r = validateWith((c) =>
       c.recipes[0]!.ingredients.push({ food: "food:test:ghee", grams: 5 }),
     );
-    expect(messages(r).join()).toMatch(/ingredients\[2\]\.food: unknown food "food:test:ghee"/);
+    expect(messages(r).join()).toMatch(/ingredients\[3\]\.food: unknown food "food:test:ghee"/);
   });
 
   it("rejects a dish that uses itself", () => {
@@ -197,7 +197,7 @@ describe("validateCatalog — integrity errors", () => {
         name: "Puttu plate",
         kind: "dish",
         category: "Meals",
-        per100g: { kcal: 222, proteinG: 4, carbsG: 38, fatG: 6 },
+        per100g: { kcal: 245.2, proteinG: 3.57, carbsG: 42.55, fatG: 6.55, fibreG: 2.79 },
         portions: [{ id: "plate", label: "plate", grams: 250 }],
         recipe: "recipe:puttu-plate",
         source: { source: "test-data", id: "plate" },
@@ -218,14 +218,23 @@ describe("validateCatalog — integrity errors", () => {
 
 describe("validateCatalog — warnings", () => {
   it("warns (but passes) when kcal is far from macros", () => {
-    const r = validateWith((c) => void (c.foods[0]!.per100g.kcal = 100));
+    const r = validateWith((c) => {
+      c.foods.push({
+        id: "food:test:odd",
+        name: "Odd",
+        kind: "ingredient",
+        category: "Test",
+        per100g: { kcal: 100, proteinG: 6, carbsG: 80, fatG: 1.4 },
+        source: { source: "test-data", id: "odd" },
+      });
+    });
     expect(r.ok).toBe(true);
     expect(r.warnings[0]!.message).toMatch(/differs >15% from macros/);
   });
 
   it("warns about dishes without portions and exercises without images", () => {
     const r = validateWith((c) => {
-      c.foods[2]!.portions = [];
+      c.foods[3]!.portions = [];
       c.exercises[0]!.images = [];
     });
     expect(r.ok).toBe(true);
@@ -240,5 +249,92 @@ describe("formatPath", () => {
     expect(formatPath(["foods", 3, "per100g", "kcal"])).toBe("foods[3].per100g.kcal");
     expect(formatPath([])).toBe("(root)");
     expect(formatPath([0, "a"])).toBe("[0].a");
+  });
+});
+
+describe("validateCatalog — recipe nutrition", () => {
+  it("rejects a dish whose stated nutrition doesn't match its recipe", () => {
+    const r = validateWith((c) => void (c.foods[3]!.per100g.kcal = 222));
+    expect(messages(r)).toContain(
+      "foods[food:test:puttu].per100g: kcal is 222 but the recipe gives 239.2",
+    );
+  });
+
+  it("rejects missing or invented optional nutrients", () => {
+    const missing = validateWith((c) => void delete c.foods[3]!.per100g.fibreG);
+    expect(messages(missing).join()).toMatch(/fibreG is missing but the recipe gives 2.45/);
+    const invented = validateWith((c) => void (c.foods[3]!.per100g.sodiumMg = 5));
+    expect(messages(invented).join()).toMatch(/sodiumMg is 5 but the recipe gives unknown/);
+  });
+
+  it("reports a recipe the calculator can't compute", () => {
+    const r = validateWith((c) => void (c.recipes[0]!.cookedYieldG = 9999));
+    expect(messages(r).join()).toMatch(
+      /recipes\[recipe:puttu\]: cooked yield 9999 g is more than the 400 g/,
+    );
+  });
+});
+
+describe("validateCatalog — dependencies", () => {
+  /** Splits the sample into an ingredient part and a recipe part that depends on it. */
+  function split() {
+    const full = sampleCatalog();
+    const ingredients = Catalog.parse({
+      ...full,
+      foods: full.foods.slice(0, 3),
+      recipes: [],
+      exercises: [],
+      muscles: [],
+    });
+    const own = { source: "test-recipes", id: "puttu" };
+    const recipePart = {
+      ...full,
+      sources: [
+        {
+          id: "test-recipes",
+          name: "Test recipes",
+          url: "https://example.org",
+          licence: "CC0-1.0",
+        },
+      ],
+      foods: full.foods.slice(3).map((f) => ({ ...f, source: own })),
+      recipes: full.recipes.map((r) => ({ ...r, source: own })),
+      exercises: [],
+      muscles: [],
+    };
+    return { ingredients, recipePart };
+  }
+
+  it("lets a part reference foods and sources from its dependencies", () => {
+    const { ingredients, recipePart } = split();
+    expect(validateCatalog(recipePart).ok).toBe(false);
+    const r = validateCatalog(recipePart, { dependencies: [ingredients] });
+    expect(r.ok ? [] : r.errors).toEqual([]);
+  });
+
+  it("still recomputes recipes against dependency foods", () => {
+    const { ingredients, recipePart } = split();
+    ingredients.foods[0]!.per100g.kcal = 400;
+    const r = validateCatalog(recipePart, { dependencies: [ingredients] });
+    expect(messages(r).join()).toMatch(/kcal is 239.2 but the recipe gives/);
+  });
+
+  it("rejects ids that redefine a dependency's", () => {
+    const { ingredients } = split();
+    const r = validateCatalog(sampleCatalog(), { dependencies: [ingredients] });
+    const m = messages(r);
+    expect(m).toContain(
+      'foods[food:test:rice-flour]: id "food:test:rice-flour" is already defined in a dependency',
+    );
+    expect(m).toContain('sources[test-data]: id "test-data" is already defined in a dependency');
+  });
+
+  it("only allows recipes for the part's own dishes", () => {
+    const { ingredients, recipePart } = split();
+    recipePart.recipes[0]!.food = "food:test:rice-flour";
+    const r = validateCatalog(recipePart, { dependencies: [ingredients] });
+    expect(messages(r).join()).toMatch(
+      /recipes\[recipe:puttu\]\.food: unknown food "food:test:rice-flour"/,
+    );
   });
 });

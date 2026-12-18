@@ -1,0 +1,7 @@
+source:
+  id: test-recipes
+  name: Test recipes
+  url: https://example.org/recipes
+  licence: CC0-1.0
+foodPrefix: test
+cuisine: kerala

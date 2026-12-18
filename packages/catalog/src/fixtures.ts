@@ -55,13 +55,22 @@ export function sampleCatalog(): CatalogInput {
         source: { source: "test-data", id: "coconut" },
       },
       {
+        id: "food:test:water",
+        name: "Water",
+        kind: "ingredient",
+        category: "Beverages",
+        per100g: { kcal: 0, proteinG: 0, carbsG: 0, fatG: 0, fibreG: 0 },
+        source: { source: "test-data", id: "water" },
+      },
+      {
         id: "food:test:puttu",
         name: "Puttu",
         nameMl: "പുട്ട്",
         kind: "dish",
         cuisine: "kerala",
         category: "Breakfast",
-        per100g: { kcal: 222, proteinG: 4, carbsG: 38, fatG: 6 },
+        // Computed from recipe:puttu (validation recomputes and compares).
+        per100g: { kcal: 239.2, proteinG: 3.59, carbsG: 44.08, fatG: 5.08, fibreG: 2.45 },
         portions: [
           { id: "piece", label: "piece", grams: 90, isDefault: true },
           { id: "cup", label: "cup", grams: 120 },
@@ -77,6 +86,7 @@ export function sampleCatalog(): CatalogInput {
         ingredients: [
           { food: "food:test:rice-flour", grams: 200 },
           { food: "food:test:coconut-grated", grams: 50 },
+          { food: "food:test:water", grams: 150 },
         ],
         cookedYieldG: 380,
         source: { source: "test-data", id: "puttu-recipe" },

@@ -57,7 +57,7 @@ describe("createBundle", () => {
       version: 1,
       file: "catalog-v1.json",
       createdAt: "2026-12-18T00:00:00.000Z",
-      counts: { sources: 1, muscles: 3, exercises: 1, foods: 3, recipes: 1 },
+      counts: { sources: 1, muscles: 3, exercises: 1, foods: 4, recipes: 1 },
     });
     expect(manifest.bytes).toBe(new TextEncoder().encode(body).byteLength);
     expect(manifest.checksum).toBe(`sha256-${await sha256Hex(body)}`);

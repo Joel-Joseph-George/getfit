@@ -8,7 +8,8 @@
  */
 import type { z } from "zod";
 import { kcalIsConsistent } from "./nutrition.ts";
-import { Catalog, type Food } from "./schema.ts";
+import { computeRecipe, RecipeError } from "./recipe.ts";
+import { Catalog, type Food, type Nutrients, type Recipe } from "./schema.ts";
 
 export interface Issue {
   /** Location, e.g. `foods[3].per100g.kcal` or `recipes[recipe:puttu].ingredients[0].food`. */
@@ -80,7 +81,81 @@ function findCycle(
   return visit(start);
 }
 
-export function validateCatalog(input: unknown): ValidationResult {
+export interface ValidateOptions {
+  /**
+   * Other, already-valid catalog parts this one may reference (e.g. a recipe
+   * part using IFCT and USDA ingredients). Their ids must not be redefined.
+   */
+  dependencies?: readonly Catalog[];
+}
+
+/** Adds a dependency's items to an index, reporting ids this part redefines. */
+function addDependencyIds<T extends { id: string }>(
+  own: Map<string, T>,
+  items: readonly T[],
+  collection: string,
+  errors: Issue[],
+): Map<string, T> {
+  const all = new Map(own);
+  for (const item of items) {
+    if (own.has(item.id)) {
+      errors.push({
+        path: `${collection}[${item.id}]`,
+        message: `id "${item.id}" is already defined in a dependency`,
+      });
+    } else {
+      all.set(item.id, item);
+    }
+  }
+  return all;
+}
+
+const NUTRIENT_KEYS = [
+  "kcal",
+  "proteinG",
+  "carbsG",
+  "fatG",
+  "fibreG",
+  "sugarG",
+  "sodiumMg",
+] as const;
+
+/** Differences between stated and recipe-computed nutrition, as readable strings. */
+function nutrientMismatches(stated: Nutrients, computed: Nutrients): string[] {
+  return NUTRIENT_KEYS.filter((k) => stated[k] !== computed[k]).map(
+    (k) => `${k} is ${stated[k] ?? "missing"} but the recipe gives ${computed[k] ?? "unknown"}`,
+  );
+}
+
+/** Recomputes a dish from its recipe; reports errors instead of throwing. */
+function checkRecipeNutrition(
+  recipe: Recipe,
+  dish: Food,
+  foods: ReadonlyMap<string, Food>,
+  errors: Issue[],
+) {
+  const at = `recipes[${recipe.id}]`;
+  const lines = recipe.ingredients.map((ing) => ({
+    per100g: foods.get(ing.food)?.per100g,
+    grams: ing.grams,
+  }));
+  // Unknown ingredients are reported separately.
+  if (lines.some((l) => l.per100g === undefined)) return;
+  try {
+    const result = computeRecipe(
+      lines as { per100g: Nutrients; grams: number }[],
+      recipe.cookedYieldG,
+    );
+    for (const message of nutrientMismatches(dish.per100g, result.per100g)) {
+      errors.push({ path: `foods[${dish.id}].per100g`, message });
+    }
+  } catch (err) {
+    if (!(err instanceof RecipeError)) throw err;
+    errors.push({ path: at, message: err.message });
+  }
+}
+
+export function validateCatalog(input: unknown, options: ValidateOptions = {}): ValidationResult {
   const parsed = Catalog.safeParse(input);
   if (!parsed.success) {
     return { ok: false, errors: schemaIssues(parsed.error), warnings: [] };
@@ -88,11 +163,30 @@ export function validateCatalog(input: unknown): ValidationResult {
   const catalog = parsed.data;
   const errors: Issue[] = [];
   const warnings: Issue[] = [];
+  const deps = options.dependencies ?? [];
 
-  const sources = indexById(catalog.sources, "sources", errors);
-  const muscles = indexById(catalog.muscles, "muscles", errors);
+  const ownSources = indexById(catalog.sources, "sources", errors);
+  const sources = addDependencyIds(
+    ownSources,
+    deps.flatMap((d) => d.sources),
+    "sources",
+    errors,
+  );
+  const ownMuscles = indexById(catalog.muscles, "muscles", errors);
+  const muscles = addDependencyIds(
+    ownMuscles,
+    deps.flatMap((d) => d.muscles),
+    "muscles",
+    errors,
+  );
   indexById(catalog.exercises, "exercises", errors);
-  const foods = indexById(catalog.foods, "foods", errors);
+  const ownFoods = indexById(catalog.foods, "foods", errors);
+  const foods = addDependencyIds(
+    ownFoods,
+    deps.flatMap((d) => d.foods),
+    "foods",
+    errors,
+  );
   const recipes = indexById(catalog.recipes, "recipes", errors);
 
   const checkSource = (path: string, source: string) => {
@@ -188,7 +282,7 @@ export function validateCatalog(input: unknown): ValidationResult {
   catalog.recipes.forEach((recipe) => {
     const at = `recipes[${recipe.id}]`;
     checkSource(`${at}.source.source`, recipe.source.source);
-    const dish = foods.get(recipe.food);
+    const dish = ownFoods.get(recipe.food);
     if (!dish) {
       errors.push({ path: `${at}.food`, message: `unknown food "${recipe.food}"` });
     } else {
@@ -209,6 +303,7 @@ export function validateCatalog(input: unknown): ValidationResult {
         });
       }
     });
+    if (dish) checkRecipeNutrition(recipe, dish, foods, errors);
     recipeOfFood.set(
       recipe.food,
       recipe.ingredients.map((i) => i.food),
