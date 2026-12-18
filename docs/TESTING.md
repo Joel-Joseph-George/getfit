@@ -9,6 +9,7 @@ Every PR must keep CI green. CI is the source of truth for "the code isn't broke
 | **TypeScript** | Prettier, ESLint, `tsc` for every package, Vitest with coverage                                                                      | Coverage ≥ 90% lines/functions/statements, ≥ 85% branches (every TS package) |
 | **Rust**       | `cargo fmt`, Clippy (warnings are errors; api checked for `wasm32`), tests with coverage via `cargo-llvm-cov`                        | Coverage ≥ 90% lines/functions (`getfit-core`)                               |
 | **Worker**     | Builds the real Worker, checks bundle size, then runs HTTP tests against it in `wrangler dev` (workerd — same runtime as production) | Bundle < 3 MB compressed; all Worker tests pass                              |
+| **Security**   | CodeQL, `pnpm audit`, `cargo-deny`, dependency review, gitleaks — see `SECURITY.md`                                                  | No findings / high advisories / secrets                                      |
 | **CI passed**  | Summary of the above                                                                                                                 | **Required to merge into `main`**                                            |
 
 ## Run locally
@@ -56,7 +57,7 @@ Every PR gets its own Cloudflare preview (web + Worker + throwaway D1). Playwrig
 
 ## Dependency updates
 
-Dependabot opens grouped weekly PRs; they run the full gate like any other PR. Optional (owner's call): auto-merge Dependabot PRs once **CI passed** is green — needs "Allow auto-merge" turned on in the repo settings.
+Dependabot opens grouped weekly PRs (GitHub Actions, npm, cargo). They run the full gate like any other PR, and `.github/workflows/dependabot-auto-merge.yml` queues them for **squash auto-merge**: GitHub merges only once **CI passed** is green. Major bumps get a `major-update` label so they're easy to spot in history. If a Dependabot PR fails CI it stays open for a fix.
 
 ## Where tests live
 
