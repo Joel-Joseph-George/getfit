@@ -1,0 +1,9 @@
+packages:
+  - apps/*
+  - data/pipeline
+  - crates/api
+
+# Packages allowed to run install scripts (native binaries for wrangler/vitest).
+onlyBuiltDependencies:
+  - esbuild
+  - workerd

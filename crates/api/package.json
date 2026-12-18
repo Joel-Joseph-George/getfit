@@ -1,0 +1,16 @@
+{
+  "name": "@getfit/api",
+  "private": true,
+  "type": "module",
+  "description": "JS-side tooling for the Rust Worker: wrangler scripts and tests that run the built bundle in Miniflare.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "build": "wrangler deploy --dry-run --outdir dist",
+    "typecheck": "tsc -p .",
+    "test:worker": "vitest run"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2",
+    "wrangler": "^4.176.0"
+  }
+}

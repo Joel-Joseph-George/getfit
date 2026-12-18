@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  typescript:
+    name: TypeScript (format, lint, typecheck, test + coverage)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test:coverage
+
+  rust:
+    name: Rust (fmt, clippy, test + coverage)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt, llvm-tools-preview
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-llvm-cov
+      - run: cargo fmt --all --check
+      - run: cargo clippy -p getfit-core --all-targets -- -D warnings
+      - run: cargo clippy -p getfit-api --target wasm32-unknown-unknown -- -D warnings
+      - name: Tests with coverage gate
+        run: cargo cov --summary-only
+      - run: cargo test -p getfit-core --doc
+
+  worker-build:
+    name: Worker (build, size, HTTP tests)
+    runs-on: ubuntu-latest
+    needs: rust
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm api:build
+      - name: Enforce 3 MB compressed limit (Workers free plan)
+        run: |
+          size=$(tar -czf - -C crates/api/dist . | wc -c)
+          echo "Compressed Worker size: $((size / 1024)) KiB"
+          test "$size" -lt 3000000
+      - name: HTTP tests against the running Worker
+        run: pnpm test:worker
+
+  # Single stable check name to require in branch protection.
+  ci-ok:
+    name: CI passed
+    if: always()
+    needs: [typescript, rust, worker-build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail if any required job failed or was cancelled
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
+      - run: echo "All checks passed"
