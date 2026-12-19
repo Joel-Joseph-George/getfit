@@ -1,0 +1,37 @@
+{
+  "name": "@getfit/muscle-map",
+  "private": true,
+  "type": "module",
+  "description": "Front/back body diagram with each catalog muscle as a named path: exercise diagrams and the weekly muscle heat map.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "vendor:body": "tsx scripts/vendor-body.ts",
+    "demo": "vite",
+    "demo:build": "vite build",
+    "e2e": "playwright test",
+    "e2e:update": "playwright test --update-snapshots"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "jsdom": "^31.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsx": "^4.23.16",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}

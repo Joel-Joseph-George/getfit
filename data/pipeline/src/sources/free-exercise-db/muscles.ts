@@ -4,7 +4,7 @@ import type { UpstreamMuscle } from "./upstream.ts";
 /** Our muscle list (matches free-exercise-db's 17 groups; drawn by the muscle map in #11). */
 export const MUSCLES: readonly Muscle[] = [
   { id: "muscle:abdominals", name: "Abdominals", group: "core", views: ["front"] },
-  { id: "muscle:abductors", name: "Abductors", group: "legs", views: ["front", "back"] },
+  { id: "muscle:abductors", name: "Abductors", group: "legs", views: ["back"] },
   { id: "muscle:adductors", name: "Adductors", group: "legs", views: ["front", "back"] },
   { id: "muscle:biceps", name: "Biceps", group: "arms", views: ["front"] },
   { id: "muscle:calves", name: "Calves", group: "legs", views: ["back", "front"] },
@@ -19,7 +19,7 @@ export const MUSCLES: readonly Muscle[] = [
   { id: "muscle:quadriceps", name: "Quadriceps", group: "legs", views: ["front"] },
   { id: "muscle:shoulders", name: "Shoulders", group: "shoulders", views: ["front", "back"] },
   { id: "muscle:traps", name: "Traps", group: "back", views: ["back", "front"] },
-  { id: "muscle:triceps", name: "Triceps", group: "arms", views: ["back"] },
+  { id: "muscle:triceps", name: "Triceps", group: "arms", views: ["back", "front"] },
 ];
 
 export const muscleId = (m: UpstreamMuscle): string => `muscle:${m.replace(/\s+/g, "-")}`;

@@ -5,6 +5,9 @@ export default tseslint.config(
   {
     ignores: [
       "**/dist/**",
+      "**/dist-demo/**",
+      "**/playwright-report/**",
+      "**/test-results/**",
       "**/node_modules/**",
       "**/target/**",
       "crates/api/build/**",
