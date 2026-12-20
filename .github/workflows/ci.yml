@@ -57,8 +57,12 @@ jobs:
           pnpm catalog:import:indb
           pnpm catalog:import:usda
           pnpm catalog:build:recipes
+      - name: Build catalog bundle (validate, spot-check report, size budget)
+        run: pnpm catalog:build
       - name: Committed data must match a fresh import
-        # git status (not git diff) so new, uncommitted parts also fail
+        # git status (not git diff) so new, uncommitted parts also fail.
+        # Covers parts/, manifest.json (bundle version + checksums) and REPORT.md;
+        # dist/ (the bundle bodies) is gitignored.
         run: |
           git status --porcelain -- data/catalog
           test -z "$(git status --porcelain -- data/catalog)"

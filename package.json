@@ -22,7 +22,8 @@
     "catalog:import:ifct": "pnpm --filter @getfit/pipeline catalog:import:ifct",
     "catalog:import:indb": "pnpm --filter @getfit/pipeline catalog:import:indb",
     "catalog:import:usda": "pnpm --filter @getfit/pipeline catalog:import:usda",
-    "catalog:build:recipes": "pnpm --filter @getfit/pipeline catalog:build:recipes"
+    "catalog:build:recipes": "pnpm --filter @getfit/pipeline catalog:build:recipes",
+    "catalog:build": "pnpm --filter @getfit/pipeline catalog:build"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
