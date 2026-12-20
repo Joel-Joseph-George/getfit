@@ -62,7 +62,11 @@ for (const theme of ["light", "dark"] as const) {
     if (theme === "dark") await page.getByRole("button", { name: "Dark theme" }).click();
     const { violations } = await new AxeBuilder({ page }).analyze();
     const serious = violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-    expect(serious.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+    expect(
+      serious.map(
+        (v) => `${v.id}: ${v.help} — ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`,
+      ),
+    ).toEqual([]);
   });
 
   test(`looks right (${theme})`, async ({ page }) => {
