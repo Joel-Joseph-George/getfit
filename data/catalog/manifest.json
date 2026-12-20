@@ -1,27 +1,27 @@
 {
   "format": "getfit-catalog-chunks",
   "schemaVersion": 1,
-  "version": 1,
-  "createdAt": "2026-12-20T07:28:06.957Z",
-  "checksum": "sha256-cde0a6ee436ce354b663ec98b1d0cff0b316bdc9bfd9edf71615acd222c3a6d3",
+  "version": 2,
+  "createdAt": "2026-12-20T08:07:02.157Z",
+  "checksum": "sha256-da907c207f1eb2ff147bce846a5b4b50bbdae4600aa9539653dcaa7414f2d5f0",
   "chunks": [
     {
       "name": "core",
-      "file": "catalog-v1-core.json",
+      "file": "catalog-v2-core.json",
       "lazy": false,
-      "checksum": "sha256-70328e000571142e7c10394f3d644bdffcd0f8227b2744001b3a90586632226b",
-      "bytes": 1593183,
+      "checksum": "sha256-fc276f5081a1a33227c88893cf51ce8dd7cd5c87d5c932713e22184d75a09448",
+      "bytes": 1549368,
       "counts": {
         "sources": 5,
         "muscles": 17,
         "exercises": 887,
-        "foods": 1561,
+        "foods": 1435,
         "recipes": 19
       }
     },
     {
       "name": "world",
-      "file": "catalog-v1-world.json",
+      "file": "catalog-v2-world.json",
       "lazy": true,
       "checksum": "sha256-a532782c771729f03e4c3bb48dbfa0cc23a219fe79dab254f8a2f87d6df72019",
       "bytes": 7351148,

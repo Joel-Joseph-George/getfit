@@ -83,6 +83,44 @@ export function servingGrams(row: IndbRow): number | undefined {
   return Number.isFinite(g) && g >= 1 ? round(g, 0) : undefined;
 }
 
+/**
+ * Deep-fried recipes whose energy counts the whole pan of frying oil.
+ *
+ * The cookbooks list frying fat with no amount ("Fat — for frying",
+ * "Oil — to fry"). INDB filled in a full pan (usually 240–480 ml), and
+ * INDB.do adds every ingredient gram to the recipe with no oil-absorption
+ * step, so per 100 g and per serving both count all of that oil as eaten
+ * (for example, Potato pakora is 72 g fat per 100 g). We can't know how
+ * much oil the food really absorbs, so these recipes are excluded.
+ * A small guess (2 tbsp, as for masala dosa) is a shallow fry that is
+ * plausibly eaten, so only full-pan guesses of DEEP_FRY_MIN_ML or more count.
+ *
+ * Input: the recipes.xlsx sheet. Returns recipe code → the oil INDB assumed.
+ */
+export const DEEP_FRY_MIN_ML = 240;
+
+/** Millilitres for INDB's oil units (1 cup = 240 ml, as in INDB.do). Unknown → 0. */
+function oilMl(amount: unknown, unit: unknown): number {
+  const n = typeof amount === "number" ? amount : Number(amount);
+  const perUnit: Record<string, number> = { ml: 1, C: 240, tbsp: 15, tsp: 5 };
+  return Number.isFinite(n) ? n * (perUnit[String(unit)] ?? 0) : 0;
+}
+
+export function fryingOilGuesses(sheet: readonly (readonly unknown[])[]): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const r of rowsToObjects(sheet)) {
+    const code = String(r["recipe_code"] ?? "");
+    const text = `${String(r["ingredient_name_org"] ?? "")} ${String(r["amount_org"] ?? "")}`;
+    const fat = String(r["food_code"] ?? "").startsWith("T"); // INDB's oils/fats group
+    const noAmountInSource = !/\d/.test(String(r["amount_org"] ?? ""));
+    const fullPan = oilMl(r["amount"], r["unit"]) >= DEEP_FRY_MIN_ML;
+    if (fat && noAmountInSource && fullPan && /\bfry(ing|ng)?\b/i.test(text)) {
+      out.set(code, `${String(r["amount"])} ${String(r["unit"])} ${String(r["food_name"])}`);
+    }
+  }
+  return out;
+}
+
 /** Relative gap between stated kcal and kcal implied by macros (0 = consistent). */
 export function energyGap(row: IndbRow): number {
   const implied = energyFromMacros(row.protein_g, row.carb_g, row.fat_g);
@@ -116,13 +154,17 @@ export function toFood(row: IndbRow): FoodInput {
   };
 }
 
-export function importIndb(sheet: readonly (readonly unknown[])[]): {
+export function importIndb(
+  sheet: readonly (readonly unknown[])[],
+  recipesSheet: readonly (readonly unknown[])[],
+): {
   catalog: CatalogInput;
   skipped: Issue[];
 } {
   const skipped: Issue[] = [];
   const foods: FoodInput[] = [];
   const seen = new Set<string>();
+  const fryingOil = fryingOilGuesses(recipesSheet);
   rowsToObjects(sheet).forEach((raw, i) => {
     const parsed = IndbRow.safeParse(raw);
     if (!parsed.success) {
@@ -139,6 +181,14 @@ export function importIndb(sheet: readonly (readonly unknown[])[]): {
       skipped.push({
         path: `[${i}]`,
         message: `${row.food_code} "${row.food_name}": unreliable — ${row.energy_kcal.toFixed(0)} kcal vs ${energyFromMacros(row.protein_g, row.carb_g, row.fat_g).toFixed(0)} kcal from macros`,
+      });
+      return;
+    }
+    const oil = fryingOil.get(row.food_code);
+    if (oil) {
+      skipped.push({
+        path: `[${i}]`,
+        message: `${row.food_code} "${row.food_name}": deep-fried — counts all frying oil (${oil}, no amount in source recipe)`,
       });
       return;
     }

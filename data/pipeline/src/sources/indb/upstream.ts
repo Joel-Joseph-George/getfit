@@ -19,3 +19,11 @@ export const XLSX_SHA256 = "65f91911de09ebdb4b80c4a3dc3ff372a35420e05444239d8df8
  * for the dry ingredients). Smaller gaps are kept and flagged as warnings.
  */
 export const MAX_ENERGY_MACRO_GAP = 0.4;
+
+/**
+ * Ingredient list for every recipe (same commit). Used only to find
+ * deep-fried recipes: see `fryingOilGuesses` in transform.ts.
+ */
+export const RECIPES_XLSX_URL = `https://raw.githubusercontent.com/${REPO}/${COMMIT}/recipes.xlsx`;
+export const RECIPES_XLSX_SHA256 =
+  "5cc0e914c2660b165f25b539e12e7cfba092379a76504d8f068c0f23f7b64aff";

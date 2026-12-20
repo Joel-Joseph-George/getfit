@@ -25,7 +25,14 @@ Remaining `kcal differs >15% from macros` warnings (9 foods) are left as publish
 
 ## INDB exclusions
 
-27 INDB recipes (mostly soups and consommés) are **not imported**: their stated energy differs from what their own protein, carbs and fat give by more than 40%. The macros appear to describe the dry ingredients. The importer prints each skipped recipe. Smaller gaps (≤ 40%) are kept and flagged as validator warnings. 96 recipes have no serving unit in the source, so only grams can be logged for them.
+153 INDB recipes are **not imported**. The importer prints each one with its reason.
+
+- **27 unreliable recipes** (mostly soups and consommés): their stated energy differs from what their own protein, carbs and fat give by more than 40%. The macros appear to describe the dry ingredients. Smaller gaps (≤ 40%) are kept and flagged as validator warnings.
+- **126 deep-fried recipes** (pakoras, kofta curries, cutlets, vadas, pooris, samosas and similar): the cookbook lists the frying fat with no amount ("Fat — for frying"). INDB filled in a full pan of oil, usually 240–480 ml, and its `INDB.do` script adds every ingredient gram to the recipe with no oil-absorption step. So both the per-100 g and the per-serving values count all of that oil as eaten. For example, Potato pakora comes out at 72 g fat per 100 g and 4,568 kcal per plate. We can't know how much oil the food really absorbs, so these recipes are left out. They are found from the pinned `recipes.xlsx`: an oil or fat ingredient (INDB food group `T`) whose source amount mentions frying and has no number, where INDB filled in at least 1 cup (240 ml). Six recipes where INDB filled in only 2 tbsp (masala dosa and five cream soups) are kept, because that small amount of oil is plausibly eaten. One more recipe matches but was already excluded as unreliable.
+
+Known gap: `OSR063` Fish orly has the same problem, but its web recipe states an amount ("Oil 500 ml"), so the rule doesn't catch it. It is kept as published.
+
+96 recipes have no serving unit in the source, so only grams can be logged for them. Two servings are real whole items and are allowed above the 2,000 kcal check: a whole tandoori chicken and a whole tutti frutti cake.
 
 ## USDA notes
 

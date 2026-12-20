@@ -5,6 +5,7 @@ import {
   aliasesFromName,
   energyGap,
   expandSlashes,
+  fryingOilGuesses,
   importIndb,
   IndbRow,
   rowsToObjects,
@@ -15,6 +16,10 @@ import {
 /** Real rows from the pinned INDB.xlsx (subset of columns). */
 const sheet = JSON.parse(
   readFileSync(new URL("../../../test/fixtures/indb-sample.json", import.meta.url), "utf8"),
+) as unknown[][];
+/** Real rows from the pinned recipes.xlsx (ingredient lists). */
+const recipes = JSON.parse(
+  readFileSync(new URL("../../../test/fixtures/indb-recipes-sample.json", import.meta.url), "utf8"),
 ) as unknown[][];
 const objects = rowsToObjects(sheet);
 const row = (code: string) => IndbRow.parse(objects.find((o) => o["food_code"] === code));
@@ -77,6 +82,53 @@ describe("energyGap", () => {
   });
 });
 
+describe("fryingOilGuesses", () => {
+  it("finds frying fat that the source recipe gave no amount for", () => {
+    expect(fryingOilGuesses(recipes)).toEqual(
+      new Map([
+        ["ASC198", "2 C Oil, sunflower"],
+        ["ASC351", "480 ml Oil, sunflower"],
+        ["BFP203", "240 ml Oil, sunflower"],
+      ]),
+    );
+  });
+
+  it("ignores measured oil and non-fat ingredients that mention frying", () => {
+    const [header] = recipes;
+    const col = (name: string) => header!.indexOf(name);
+    const make = (fields: Record<string, unknown>) => {
+      const r: unknown[] = header!.map(() => null);
+      for (const [k, v] of Object.entries(fields)) r[col(k)] = v;
+      return r;
+    };
+    // Each row fails exactly one condition unless it is expected to match.
+    const pan = { food_code: "T508", amount: 2, unit: "C", food_name: "Oil" };
+    const rows = [
+      header!,
+      // Measured frying oil: the recipe says how much.
+      make({ ...pan, recipe_code: "X1", ingredient_name_org: "Oil for frying", amount_org: "2" }),
+      // Not a fat, even though the name mentions frying.
+      make({ ...pan, recipe_code: "X2", ingredient_name_org: "Onion to fry", food_code: "D001" }),
+      // A fat with no amount, but not for frying.
+      make({ ...pan, recipe_code: "X3", ingredient_name_org: "Ghee", amount_org: "to taste" }),
+      // Typos and amount-less names, as in the real sheet.
+      make({ ...pan, recipe_code: "X4", ingredient_name_org: "Fat", amount_org: "for fryng" }),
+      make({
+        ...pan,
+        recipe_code: "X5",
+        ingredient_name_org: "Oil (for frying)",
+        amount: 240,
+        unit: "ml",
+      }),
+      // A small shallow-fry guess (masala dosa: 2 tbsp) is plausibly eaten.
+      make({ ...pan, recipe_code: "X6", ingredient_name_org: "Oil for frying", unit: "tbsp" }),
+      // A unit we can't convert is never treated as a full pan.
+      make({ ...pan, recipe_code: "X7", ingredient_name_org: "Fat for frying", unit: "pinch" }),
+    ];
+    expect([...fryingOilGuesses(rows).keys()]).toEqual(["X4", "X5"]);
+  });
+});
+
 describe("toFood", () => {
   it("maps a dish with a default serving portion", () => {
     const food = toFood(row("ASC144"));
@@ -117,8 +169,8 @@ describe("IndbRow", () => {
 });
 
 describe("importIndb", () => {
-  it("imports real rows, skipping unreliable ones, as a valid attributed part", () => {
-    const { catalog, skipped } = importIndb(sheet);
+  it("imports real rows, skipping unreliable and deep-fried ones, as a valid attributed part", () => {
+    const { catalog, skipped } = importIndb(sheet, recipes);
     expect(catalog.foods.map((f) => f.source.id).sort()).toEqual(
       ["ASC001", "ASC144", "ASC167", "ASC219", "ASC492", "BFP153", "OSR105"].sort(),
     );
@@ -126,6 +178,11 @@ describe("importIndb", () => {
       {
         path: expect.any(String),
         message: expect.stringMatching(/ASC080 "Lentil soup": unreliable/),
+      },
+      {
+        path: expect.any(String),
+        message:
+          'ASC351 "Potato pakora/pakoda (Aloo pakoda)": deep-fried — counts all frying oil (480 ml Oil, sunflower, no amount in source recipe)',
       },
     ]);
     expect(catalog.sources[0]).toMatchObject({
@@ -141,7 +198,7 @@ describe("importIndb", () => {
     const [header, first] = sheet;
     const bad = [...first!];
     bad[0] = "nope";
-    const { catalog, skipped } = importIndb([header!, first!, first!, bad]);
+    const { catalog, skipped } = importIndb([header!, first!, first!, bad], recipes);
     expect(catalog.foods).toHaveLength(1);
     expect(skipped.map((s) => s.message)).toEqual([
       expect.stringMatching(/duplicate food code/),

@@ -162,12 +162,12 @@ describe("spotCheck", () => {
     per100g: { kcal: 950, proteinG: 0, carbsG: 0, fatG: 100 },
   });
   const salty = food({ id: "food:test:salty", per100g: { kcal: 118, sodiumMg: 50_000 } });
-  const portion = (source: string, id: string) =>
+  const portion = (source: string, id: string, label = "bowl") =>
     food({
       id,
       source: { source, id },
       per100g: { kcal: 500, proteinG: 10, carbsG: 50, fatG: 28 },
-      portions: [{ id: "bowl", label: "bowl", grams: 800, isDefault: true }],
+      portions: [{ id: label, label, grams: 800, isDefault: true }],
     });
   const report = spotCheck(
     catalogOf([
@@ -180,6 +180,7 @@ describe("spotCheck", () => {
       salty,
       portion("usda-x", "food:usda:p"),
       portion("indb", "food:indb:p"),
+      portion("indb", "food:indb:cake", "cake"),
       portion("local", "food:test:p"),
     ]),
   );
@@ -208,7 +209,8 @@ describe("spotCheck", () => {
       ["food:test:fat", undefined],
       ["food:test:salty", undefined],
       ["food:usda:p", OUTLIER_REASONS.usdaPortion],
-      ["food:indb:p", OUTLIER_REASONS.indbPortion],
+      ["food:indb:p", undefined],
+      ["food:indb:cake", OUTLIER_REASONS.indbWholeItem],
       ["food:test:p", undefined],
     ]);
     expect(report.outliers[0]!.problem).toBe("950 kcal per 100 g is more than pure fat");
@@ -229,11 +231,12 @@ describe("spotCheck", () => {
 
   it("fails the build only for unexplained rows", () => {
     const problems = reportProblems(report);
-    expect(problems).toHaveLength(5);
+    expect(problems).toHaveLength(6);
     expect(problems.join("\n")).toMatch(/food:test:mystery.*unexplained/);
     expect(problems.join("\n")).toMatch(/food:test:empty.*no macros/);
     expect(problems.join("\n")).toMatch(/food:test:salty.*more than table salt/);
-    expect(problems.join("\n")).not.toMatch(/food:usda:p|food:indb:p|vinegar/);
+    expect(problems.join("\n")).not.toMatch(/food:usda:p|food:indb:cake|vinegar/);
+    expect(problems.join("\n")).toMatch(/food:indb:p .*default portion "bowl"/);
   });
 
   it("renders a deterministic Markdown report", () => {
