@@ -1,0 +1,68 @@
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --fg: #18181b;
+  --muted: #52525b;
+  --control-bg: #f4f4f5;
+  --control-border: #71717a;
+  --mm-base: #d4d4d8;
+  --mm-primary: #e11d48;
+  --mm-secondary: #fda4af;
+  font-family: system-ui, sans-serif;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #09090b;
+  --fg: #fafafa;
+  --muted: #a1a1aa;
+  --control-bg: #27272a;
+  --control-border: #a1a1aa;
+  --mm-base: #3f3f46;
+  --mm-primary: #fb7185;
+  --mm-secondary: #9f1239;
+  --mm-heat-1: #4c0519;
+  --mm-heat-2: #9f1239;
+  --mm-heat-3: #e11d48;
+  --mm-heat-4: #fda4af;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+}
+main {
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+.controls select,
+.controls button {
+  font: inherit;
+  padding: 0.5rem 0.75rem;
+  min-height: 2.75rem;
+  /* Explicit colours: WebKit's native controls don't follow color-scheme reliably. */
+  color: var(--fg);
+  background: var(--control-bg);
+  border: 1px solid var(--control-border);
+  border-radius: 0.375rem;
+}
+.maps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.maps svg {
+  width: 100%;
+  height: auto;
+  max-height: 70vh;
+}
+p {
+  color: var(--muted);
+}

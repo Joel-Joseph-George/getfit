@@ -29156,7 +29156,6 @@
       "id": "muscle:abductors",
       "name": "Abductors",
       "views": [
-        "front",
         "back"
       ]
     },
@@ -29283,7 +29282,8 @@
       "id": "muscle:triceps",
       "name": "Triceps",
       "views": [
-        "back"
+        "back",
+        "front"
       ]
     }
   ],

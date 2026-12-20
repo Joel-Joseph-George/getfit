@@ -10,3 +10,6 @@ coverage/
 # Generated catalog data (pnpm catalog:import:*)
 data/catalog/parts/
 data/pipeline/test/fixtures/
+**/dist-demo/
+**/playwright-report/
+**/test-results/
