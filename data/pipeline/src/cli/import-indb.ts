@@ -1,13 +1,13 @@
 // Usage: pnpm catalog:import:indb
-// Downloads the pinned INDB.xlsx, verifies it and writes data/catalog/parts/indb.json.
+// Downloads the pinned INDB.xlsx and recipes.xlsx, verifies them and writes data/catalog/parts/indb.json.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { renderPart } from "../lib/part.ts";
-import { fetchIndbSheet } from "../sources/indb/fetch.ts";
+import { fetchIndbRecipesSheet, fetchIndbSheet } from "../sources/indb/fetch.ts";
 import { importIndb } from "../sources/indb/transform.ts";
 
 const out = new URL("../../../catalog/parts/indb.json", import.meta.url);
 try {
-  const { catalog, skipped } = importIndb(await fetchIndbSheet());
+  const { catalog, skipped } = importIndb(await fetchIndbSheet(), await fetchIndbRecipesSheet());
   const { text, warnings } = renderPart(catalog);
   mkdirSync(new URL(".", out), { recursive: true });
   writeFileSync(out, text);

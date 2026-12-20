@@ -116,9 +116,11 @@ const MAX_DEFAULT_PORTION_KCAL = 2000;
 
 export const OUTLIER_REASONS = {
   usdaPortion: "USDA portion is a real measure: a whole cake or a cup of oil.",
-  indbPortion:
-    "Kept as published, needs review: INDB energy for fried dishes appears to count all the frying oil.",
+  indbWholeItem: "INDB serving unit is a whole item: a whole tandoori chicken or a whole cake.",
 } as const;
+
+/** INDB serving units that are one whole item, so a large serving is expected. */
+const INDB_WHOLE_ITEM_UNITS = new Set(["chicken", "cake"]);
 
 /** Problems with a food's values. `accepted` = why it is kept anyway; undefined fails the build. */
 function findOutliers(food: Food): { problem: string; accepted: string | undefined }[] {
@@ -142,8 +144,8 @@ function findOutliers(food: Food): { problem: string; accepted: string | undefin
       problem: `default portion "${portion.label}" (${portion.grams} g) is ${portionKcal} kcal`,
       accepted: source.startsWith("usda-")
         ? OUTLIER_REASONS.usdaPortion
-        : source === "indb"
-          ? OUTLIER_REASONS.indbPortion
+        : source === "indb" && INDB_WHOLE_ITEM_UNITS.has(portion.label)
+          ? OUTLIER_REASONS.indbWholeItem
           : undefined,
     });
   }

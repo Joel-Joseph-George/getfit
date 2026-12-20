@@ -139,7 +139,7 @@ describe("indb part", () => {
   const byCode = new Map(catalog.foods.map((f) => [f.source.id, f]));
 
   it("has the reliable INDB recipes, pinned to a commit", () => {
-    expect(catalog.foods.length).toBe(987);
+    expect(catalog.foods.length).toBe(860);
     expect(catalog.sources[0]).toMatchObject({
       id: "indb",
       version: expect.stringMatching(/^[0-9a-f]{40}$/),
@@ -152,6 +152,14 @@ describe("indb part", () => {
       return implied > 0 && Math.abs(f.per100g.kcal - implied) / implied > 0.4;
     });
     expect(bad.map((f) => f.name)).toEqual([]);
+  });
+
+  it("leaves out deep-fried recipes that count the whole pan of frying oil", () => {
+    // Pea kofta curry, Potato pakora, Masala vada, Poori, and Boiled egg (drained
+    // water): see data/catalog/README.md.
+    for (const code of ["ASC198", "ASC351", "ASC378", "ASC107", "ASC056"]) {
+      expect(byCode.has(code), code).toBe(false);
+    }
   });
 
   // [code, name fragment, kcal per 100 g, default portion label, grams]
