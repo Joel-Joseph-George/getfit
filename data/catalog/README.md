@@ -51,3 +51,20 @@ Rules the recipes follow (each dish's `notes` repeat the ones that apply):
   - Payasams and plain matta rice: milk is reduced or water drained, so the cooked weight is unknown.
 
   INDB already has several of these, such as Appam and Rice puttu.
+
+## Bundle (`pnpm catalog:build`)
+
+`pnpm catalog:build` merges every part, validates the whole catalog together and writes the bundle the app downloads and caches offline:
+
+| File                     | Committed | What                                                                                     |
+| ------------------------ | --------- | ---------------------------------------------------------------------------------------- |
+| `manifest.json`          | yes       | Bundle version, content checksum, and each chunk's file, size, checksum and row counts   |
+| `REPORT.md`              | yes       | Spot-check report: kcal vs macros, missing macros, outliers, nutrient coverage by source |
+| `dist/catalog-vN-*.json` | no        | Chunk bodies (canonical JSON), uploaded to R2 in #37                                     |
+
+- **Chunks.** `core` (exercises, muscles, Kerala and Indian foods, recipes, plus the USDA ingredients those recipes use) is downloaded first. `world` (the other USDA foods) is fetched lazily in the background. Each chunk is a complete, valid catalog, verified on its own with `readChunk`; `mergeCatalogs` joins them.
+- **Version.** If the content checksum matches the committed `manifest.json`, the version and date stay the same, so the build is reproducible. If the content changed, the version goes up by one. CI rebuilds the bundle and fails if `manifest.json` or `REPORT.md` differ from the committed files.
+- **Bodies aren't committed.** They are ~9 MB per version and are a pure function of the committed parts. The checksums in `manifest.json` pin them.
+- **Size budget** (`data/pipeline/src/bundle/budget.ts`, enforced by the build and a test): core ≤ 400 KB gzip / 300 KB brotli / 2.5 MB raw; world ≤ 1 MB gzip / 700 KB brotli / 8 MB raw.
+- **Report.** Every flagged food needs a reason from the rules in `data/pipeline/src/bundle/report.ts`. An unexplained row, or a physically impossible value, fails the build.
+- **Search.** `CatalogSearch` in `@getfit/catalog` (MiniSearch) indexes names, Malayalam names and aliases of foods and exercises on the device. It ranks Kerala first, then Indian, then world.

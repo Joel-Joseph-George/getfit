@@ -30,3 +30,9 @@ Every device needs the same read-only reference data (exercises, muscles, foods,
 
 - Any data import must map to this schema and pass `pnpm catalog:validate` in CI.
 - Schema changes that break old clients bump `CATALOG_SCHEMA_VERSION`; clients reject unsupported versions instead of mis-reading them.
+
+## Update (2026-12-20, step 11 / #17): chunked bundle and search
+
+- The shipped bundle is **chunked**: `catalog-v<N>-core.json` (eager) and `catalog-v<N>-world.json` (lazy, USDA). The `ChunkedManifest` lists each chunk's checksum and size, and `readChunk` verifies one chunk at a time. Every chunk is a complete, valid catalog: world ingredients used by core recipes live in core. The single-file `createBundle`/`readBundle` format stays for small catalogs and tests.
+- **Why chunked:** USDA makes up about 70% of the bytes but is the least-used tier. The core chunk (about 280 KB gzip) makes the app usable offline after a small download.
+- **Search:** MiniSearch (MIT, about 7 KB gzip, no dependencies) builds the index on the device. Indexing about 16k rows takes about 65 ms on a laptop. No prebuilt index is shipped because it would add MB to the download. Each document's BM25 score is boosted by tier (Kerala ×4, Indian ×2, world ×1).

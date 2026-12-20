@@ -5,6 +5,7 @@
  */
 import { z } from "zod";
 import { Manifest } from "./bundle.ts";
+import { ChunkedManifest } from "./chunks.ts";
 import { Catalog } from "./schema.ts";
 
 const BASE = "https://github.com/Joel-Joseph-George/getfit/blob/main/packages/catalog/schema";
@@ -26,6 +27,11 @@ export function jsonSchemas(): Record<string, string> {
       Manifest,
       "manifest.schema.json",
       "GetFit catalog bundle manifest",
+    ),
+    "chunked-manifest.schema.json": render(
+      ChunkedManifest,
+      "chunked-manifest.schema.json",
+      "GetFit chunked catalog bundle manifest",
     ),
   };
 }

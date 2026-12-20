@@ -1,0 +1,37 @@
+{
+  "format": "getfit-catalog-chunks",
+  "schemaVersion": 1,
+  "version": 1,
+  "createdAt": "2026-12-20T07:28:06.957Z",
+  "checksum": "sha256-cde0a6ee436ce354b663ec98b1d0cff0b316bdc9bfd9edf71615acd222c3a6d3",
+  "chunks": [
+    {
+      "name": "core",
+      "file": "catalog-v1-core.json",
+      "lazy": false,
+      "checksum": "sha256-70328e000571142e7c10394f3d644bdffcd0f8227b2744001b3a90586632226b",
+      "bytes": 1593183,
+      "counts": {
+        "sources": 5,
+        "muscles": 17,
+        "exercises": 887,
+        "foods": 1561,
+        "recipes": 19
+      }
+    },
+    {
+      "name": "world",
+      "file": "catalog-v1-world.json",
+      "lazy": true,
+      "checksum": "sha256-a532782c771729f03e4c3bb48dbfa0cc23a219fe79dab254f8a2f87d6df72019",
+      "bytes": 7351148,
+      "counts": {
+        "sources": 3,
+        "muscles": 0,
+        "exercises": 0,
+        "foods": 13630,
+        "recipes": 0
+      }
+    }
+  ]
+}

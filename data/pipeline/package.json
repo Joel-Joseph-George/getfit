@@ -12,7 +12,8 @@
     "catalog:import:ifct": "tsx src/cli/import-ifct.ts",
     "catalog:import:indb": "tsx src/cli/import-indb.ts",
     "catalog:import:usda": "tsx src/cli/import-usda.ts",
-    "catalog:build:recipes": "tsx src/cli/build-recipes.ts"
+    "catalog:build:recipes": "tsx src/cli/build-recipes.ts",
+    "catalog:build": "tsx src/cli/build-catalog.ts"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^5.1.2",
