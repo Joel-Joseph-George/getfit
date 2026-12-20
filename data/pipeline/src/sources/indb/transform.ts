@@ -2,7 +2,7 @@ import { CATALOG_SCHEMA_VERSION, formatPath, type CatalogInput, type Issue } fro
 import { z } from "zod";
 import { energyFromMacros } from "../ifct/corrections.ts";
 import { slugify } from "../free-exercise-db/transform.ts";
-import { COMMIT, MAX_ENERGY_MACRO_GAP, REPO, SOURCE_ID } from "./upstream.ts";
+import { COMMIT, DRAINED_WATER, MAX_ENERGY_MACRO_GAP, REPO, SOURCE_ID } from "./upstream.ts";
 
 type FoodInput = CatalogInput["foods"][number];
 
@@ -181,6 +181,14 @@ export function importIndb(
       skipped.push({
         path: `[${i}]`,
         message: `${row.food_code} "${row.food_name}": unreliable — ${row.energy_kcal.toFixed(0)} kcal vs ${energyFromMacros(row.protein_g, row.carb_g, row.fat_g).toFixed(0)} kcal from macros`,
+      });
+      return;
+    }
+    const water = DRAINED_WATER[row.food_code];
+    if (water) {
+      skipped.push({
+        path: `[${i}]`,
+        message: `${row.food_code} "${row.food_name}": drained water — ${water}`,
       });
       return;
     }

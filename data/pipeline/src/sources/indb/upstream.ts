@@ -21,6 +21,18 @@ export const XLSX_SHA256 = "65f91911de09ebdb4b80c4a3dc3ff372a35420e05444239d8df8
 export const MAX_ENERGY_MACRO_GAP = 0.4;
 
 /**
+ * Hand-reviewed recipes whose weight counts cooking water that is drained,
+ * not eaten. recipes.xlsx gives the source amount; INDB filled in a guess.
+ * (Water kept in the food, such as dough water or rice that absorbs its
+ * water, is fine and stays.)
+ */
+export const DRAINED_WATER: Readonly<Record<string, string>> = {
+  // Source: "enough to immerse egg". INDB: 100 ml water + 50 g egg, so
+  // 45 kcal per 100 g and a 151 g "egg".
+  ASC056: "100 ml boiling water is counted as eaten",
+};
+
+/**
  * Ingredient list for every recipe (same commit). Used only to find
  * deep-fried recipes: see `fryingOilGuesses` in transform.ts.
  */

@@ -194,6 +194,27 @@ describe("importIndb", () => {
     expect(result.ok ? [] : result.errors).toEqual([]);
   });
 
+  it("skips hand-reviewed recipes whose drained cooking water is counted", () => {
+    const [header] = sheet;
+    const egg: unknown[] = header!.map((h) => (h === "food_code" ? "ASC056" : null));
+    const fields: Record<string, unknown> = {
+      food_name: "Boiled egg (Ubla anda)",
+      energy_kj: 189.8,
+      energy_kcal: 45.4,
+      carb_g: 0.3,
+      protein_g: 4.4,
+      fat_g: 3.0,
+    };
+    header!.forEach((h, i) => {
+      if (String(h) in fields) egg[i] = fields[String(h)];
+    });
+    const { catalog, skipped } = importIndb([header!, egg], recipes);
+    expect(catalog.foods).toEqual([]);
+    expect(skipped.map((s) => s.message)).toEqual([
+      'ASC056 "Boiled egg (Ubla anda)": drained water — 100 ml boiling water is counted as eaten',
+    ]);
+  });
+
   it("reports invalid and duplicate rows", () => {
     const [header, first] = sheet;
     const bad = [...first!];

@@ -1519,36 +1519,6 @@
       }
     },
     {
-      "aliases": [
-        "Ubla anda"
-      ],
-      "category": "Recipes",
-      "id": "food:indb:asc056",
-      "kind": "dish",
-      "name": "Boiled egg (Ubla anda)",
-      "per100g": {
-        "carbsG": 0.12,
-        "fatG": 3.04,
-        "fibreG": 0.11,
-        "kcal": 45.4,
-        "proteinG": 4.43,
-        "sodiumMg": 170.9,
-        "sugarG": 0
-      },
-      "portions": [
-        {
-          "grams": 151,
-          "id": "egg",
-          "isDefault": true,
-          "label": "egg"
-        }
-      ],
-      "source": {
-        "id": "ASC056",
-        "source": "indb"
-      }
-    },
-    {
       "aliases": [],
       "category": "Recipes",
       "id": "food:indb:asc057",
