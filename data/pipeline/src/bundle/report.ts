@@ -224,7 +224,8 @@ export function reportProblems(report: SpotCheckReport): string[] {
   ];
 }
 
-const escape = (s: string) => s.replace(/\|/g, "\\|");
+/** Escapes text for a Markdown table cell (backslashes first, then pipes). */
+const escape = (s: string) => s.replace(/\\/g, "\\\\").replace(/\|/g, "\\|");
 
 /** Markdown version of the report, committed as data/catalog/REPORT.md. Deterministic. */
 export function renderReport(report: SpotCheckReport, header: { version: number }): string {

@@ -4,7 +4,6 @@
 //   data/catalog/REPORT.md      (committed: spot-check report)
 //   data/catalog/dist/          (not committed: chunk bodies, uploaded to R2 in #37)
 // Fails on invalid data, unexplained report rows or a blown size budget.
-import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { CatalogSearch, mergeCatalogs, type Catalog } from "@getfit/catalog";
@@ -24,9 +23,14 @@ try {
       json: JSON.parse(await readFile(`${partsDir}${f}`, "utf8")) as unknown,
     })),
   );
-  const previousManifest: unknown = existsSync(manifestPath)
-    ? JSON.parse(await readFile(manifestPath, "utf8"))
-    : undefined;
+  // Read directly (no exists-check first): a missing manifest means "first release".
+  const previousManifest: unknown = await readFile(manifestPath, "utf8").then(
+    (text) => JSON.parse(text) as unknown,
+    (err: NodeJS.ErrnoException) => {
+      if (err.code === "ENOENT") return undefined;
+      throw err;
+    },
+  );
 
   const result = await buildCatalogBundle({ parts, previousManifest, now: new Date() });
   if (!result.ok) {

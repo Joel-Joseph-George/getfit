@@ -252,3 +252,17 @@ describe("spotCheck", () => {
     expect(md.match(/^None\.$/gm)).toHaveLength(3);
   });
 });
+
+describe("renderReport escaping", () => {
+  it("escapes backslashes and pipes in table cells", () => {
+    const odd = food({
+      id: "food:test:odd",
+      name: "A | B \\ C",
+      per100g: { kcal: 300 },
+      source: { source: "local", id: "o" },
+    });
+    expect(renderReport(spotCheck(catalogOf([odd])), { version: 1 })).toContain(
+      "| `food:test:odd` A \\| B \\\\ C | local | 300 |",
+    );
+  });
+});
