@@ -58,7 +58,8 @@ async function renderAt(path: string, options: { fetch?: typeof fetch; fresh?: b
 const h1 = (name: string | RegExp) => screen.findByRole("heading", { level: 1, name });
 
 async function addBench(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(screen.getByRole("button", { name: "+ Exercise" }));
+  // findBy: the "Workout" heading also shows while the session is loading.
+  await user.click(await screen.findByRole("button", { name: "+ Exercise" }));
   await user.type(await screen.findByLabelText("Search exercises"), "bench");
   const list = await screen.findByRole("list", { name: "Exercises to add" });
   await user.click(within(list).getByRole("button", { name: BENCH }));
