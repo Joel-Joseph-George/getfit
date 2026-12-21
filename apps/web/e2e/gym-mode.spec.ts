@@ -1,0 +1,76 @@
+import type { Page } from "@playwright/test";
+import { expect, expectNoSeriousA11yViolations, test, waitForServiceWorker } from "./fixtures.ts";
+
+// Screenshot baselines are Linux renders (CI); see shell.spec.ts.
+const visual = process.platform === "linux";
+
+const BENCH = "Barbell Bench Press";
+
+/** From the Gym page with "Start in Gym mode" on: start, add the bench press, open Gym mode. */
+async function startInGymMode(page: Page) {
+  await page.getByRole("checkbox", { name: "Start in Gym mode" }).check();
+  await page.getByRole("button", { name: "Start workout" }).click();
+  await expect(page.getByText("Add an exercise to your workout first.")).toBeVisible();
+  await page.getByRole("link", { name: "Add exercises" }).click();
+  await page.getByRole("button", { name: "+ Exercise" }).click();
+  await page.getByLabel("Search exercises").fill("bench");
+  await page
+    .getByRole("list", { name: "Exercises to add" })
+    .getByRole("button", { name: BENCH })
+    .click();
+  await expect(page.getByRole("heading", { level: 2, name: BENCH })).toBeVisible();
+  await page.getByRole("link", { name: "Gym mode" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: BENCH })).toBeVisible();
+}
+
+/** 0 kg / 0 reps with no history: step up to 5 kg × 3 and tap DONE. */
+async function logSet(page: Page) {
+  await page.getByRole("button", { name: "More kg" }).click();
+  await page.getByRole("button", { name: "More kg" }).click();
+  for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "More reps" }).click();
+  await page.getByRole("button", { name: /^Done · set 1/ }).click();
+  await expect(page.getByRole("timer", { name: "Rest timer" })).toBeVisible();
+}
+
+test("a set logged in Gym mode offline survives a reload", async ({ page, context }) => {
+  await page.goto("/gym");
+  await waitForServiceWorker(page);
+  await startInGymMode(page);
+  await expect(page.locator('[data-theme="gym"]')).toBeVisible();
+
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1, name: BENCH })).toBeVisible();
+  await logSet(page);
+
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1, name: BENCH })).toBeVisible();
+  await expect(page.getByRole("list", { name: `${BENCH} sets` })).toContainText("5×3");
+  // The next set is prefilled from the one just logged.
+  await expect(page.getByRole("group", { name: "kg" })).toContainText("5");
+  await expect(page.getByRole("button", { name: /^Done · set 2/ })).toBeEnabled();
+
+  await page.getByRole("link", { name: "List" }).click();
+  await expect(page.getByRole("button", { name: "Edit set 1" })).toBeVisible();
+});
+
+test("Gym mode has no serious accessibility violations", async ({ page }) => {
+  await page.goto("/gym");
+  await startInGymMode(page);
+  await expectNoSeriousA11yViolations(page);
+  await logSet(page);
+  await expectNoSeriousA11yViolations(page);
+});
+
+test("Gym mode looks right", async ({ page }) => {
+  test.skip(!visual, "screenshot baselines are Linux renders");
+  // A frozen clock keeps the session, exercise and rest timers still.
+  await page.clock.setFixedTime(new Date("2026-12-21T07:00:00Z"));
+  await page.goto("/gym");
+  await startInGymMode(page);
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page).toHaveScreenshot("gym-mode.png", { fullPage: true });
+  await logSet(page);
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page).toHaveScreenshot("gym-mode-rest.png", { fullPage: true });
+});

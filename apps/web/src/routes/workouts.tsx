@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ComponentProps } from "react";
+import { useEffect, useState, type ComponentProps } from "react";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { Button } from "../components/ui/button.tsx";
 import { Input, Label } from "../components/ui/input.tsx";
@@ -6,8 +6,7 @@ import { Segmented, SegmentedItem } from "../components/ui/segmented.tsx";
 import { Sheet, SheetContent } from "../components/ui/sheet.tsx";
 import { cn } from "../lib/utils.ts";
 import { type GritleafDB, type SetType, type WorkoutSession, type WorkoutSet } from "../data/db.ts";
-import { filterExercises, fromCustom, type LibraryExercise } from "../data/exercises.ts";
-import { createRepo } from "../data/repo.ts";
+import { filterExercises, type LibraryExercise } from "../data/exercises.ts";
 import { useCatalog } from "../data/use-catalog.ts";
 import type { CatalogState } from "../data/catalog-loader.ts";
 import {
@@ -34,6 +33,13 @@ import {
   useWorkouts,
   type WorkoutPageProps,
 } from "./workout-common.tsx";
+import {
+  useActiveSession,
+  useClock,
+  useExerciseNames,
+  type Loaded,
+  type LoggerData,
+} from "./workout-hooks.ts";
 
 /**
  * Workout logging (#25): start a session, add exercises, log sets (prefilled from
@@ -41,68 +47,14 @@ import {
  * the history list. Everything is on-device (Dexie + outbox).
  */
 
-/** The time now; re-renders every second. */
-function useClock(now?: () => Date): number {
-  const [, setTick] = useState(0);
-  useEffect(() => {
-    const timer = setInterval(() => setTick((n) => n + 1), 1000);
-    return () => clearInterval(timer);
-  }, []);
-  // Read at render, so a change made between ticks (a new rest) shows at once.
-  return (now?.() ?? new Date()).getTime();
-}
-
-/** Names for exercise ids (catalog + the user's own); the id until the catalog is ready. */
-function useExerciseNames(db: GritleafDB, state: CatalogState) {
-  const [custom, setCustom] = useState<LibraryExercise[]>([]);
-  useEffect(() => {
-    let live = true;
-    void createRepo(db, "custom_exercise")
-      .list()
-      .then((rows) => live && setCustom(rows.map(fromCustom)));
-    return () => {
-      live = false;
-    };
-  }, [db]);
-  const name = useCallback(
-    (id: string) =>
-      custom.find((e) => e.id === id)?.name ??
-      (state.status === "ready" ? state.library.get(id)?.name : undefined) ??
-      id,
-    [custom, state],
-  );
-  return { name, custom };
-}
-
 // ---------------------------------------------------------------------------
 // Logger
 // ---------------------------------------------------------------------------
 
-interface LoggerData {
-  session: WorkoutSession;
-  sets: WorkoutSet[];
-  /** Last time's sets by exercise id. */
-  previous: Record<string, WorkoutSet[]>;
-}
-
-type Loaded<T> = { status: "loading" } | { status: "done"; value?: T };
-
 export function WorkoutPage(props: WorkoutPageProps) {
   const { db, workouts } = useWorkouts(props);
   const navigate = useNavigate();
-  const [data, setData] = useState<Loaded<LoggerData>>({ status: "loading" });
-
-  const load = useCallback(async () => {
-    const session = await workouts.active();
-    if (!session) return setData({ status: "done" });
-    const sets = await workouts.setsOf(session.id);
-    const ids = session.exercise_ids ?? [];
-    const previous = Object.fromEntries(
-      await Promise.all(ids.map(async (id) => [id, await workouts.previous(id, session.id)])),
-    ) as Record<string, WorkoutSet[]>;
-    setData({ status: "done", value: { session, sets, previous } });
-  }, [workouts]);
-  useEffect(() => void load(), [load]);
+  const { data, load } = useActiveSession(workouts);
 
   if (data.status === "loading") {
     return (
@@ -170,7 +122,7 @@ function Logger({
   return (
     <Page title="Workout">
       <div className="flex flex-col gap-4.5">
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="m-0 text-secondary text-muted">{summaryLine(summary)}</p>
             <p className="m-0 text-label uppercase text-muted">warm-ups not counted</p>
@@ -185,6 +137,9 @@ function Logger({
                 {formatDuration(t - Date.parse(session.started_at))}
               </span>
             </p>
+            <Button asChild variant="secondary">
+              <Link to="/gym/mode">Gym mode</Link>
+            </Button>
             <Button
               onClick={() =>
                 void workouts

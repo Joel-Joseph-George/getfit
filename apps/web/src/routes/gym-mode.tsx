@@ -1,0 +1,336 @@
+import { useState, type ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
+import { Button } from "../components/ui/button.tsx";
+import { Stepper } from "../components/ui/stepper.tsx";
+import { ThemeScope } from "../theme/ThemeProvider.tsx";
+import { cn } from "../lib/utils.ts";
+import type { GritleafDB, SetType, WorkoutSet } from "../data/db.ts";
+import { useCatalog } from "../data/use-catalog.ts";
+import {
+  badges,
+  DEFAULT_REST_S,
+  draftFor,
+  formatDuration,
+  formatKg,
+  formatSet,
+  SET_TYPE_NAMES,
+  setTypeOf,
+  type Workouts,
+} from "../data/workouts.ts";
+import { currentExerciseIndex, exerciseStartedAt, KG_STEP } from "../lib/gym-mode.ts";
+import { useWakeLock, type WakeLockState } from "../lib/wake-lock.ts";
+import { LINK, useWorkouts, type WorkoutPageProps } from "./workout-common.tsx";
+import { useActiveSession, useClock, useExerciseNames, type LoggerData } from "./workout-hooks.ts";
+
+/**
+ * Gym mode (#26): the current exercise only, in the high-contrast Gym theme, for
+ * one-handed use mid-set. Exercise and session clocks, last time's set, up next,
+ * big kg / reps steppers, the rest timer front and centre, and one DONE button
+ * in the thumb zone. The screen is kept awake while it's open.
+ */
+
+const LABEL = "m-0 text-label uppercase text-muted";
+
+function Shell({ wake, children }: { wake: WakeLockState; children: ReactNode }) {
+  return (
+    <ThemeScope theme="gym" className="-mx-4 min-h-dvh px-4 pt-3 pb-6">
+      <section className="mx-auto flex max-w-xl flex-col gap-4" aria-labelledby="page-title">
+        {children}
+        <p className={cn(LABEL, "text-center")} data-testid="wake-lock">
+          {wake === "on"
+            ? "Screen stays on"
+            : wake === "off"
+              ? "Screen may sleep"
+              : "This browser can't keep the screen on"}
+        </p>
+      </section>
+    </ThemeScope>
+  );
+}
+
+export function GymModePage(props: WorkoutPageProps & { wakeLock?: WakeLockState }) {
+  const { db, workouts } = useWorkouts(props);
+  const { data, load } = useActiveSession(workouts);
+  const realWake = useWakeLock();
+  const wake = props.wakeLock ?? realWake;
+
+  if (data.status === "loading" || !data.value) {
+    return (
+      <Shell wake={wake}>
+        <h1 id="page-title" className="page-title">
+          Gym mode
+        </h1>
+        {data.status === "loading" ? (
+          <p className="m-0" role="status">
+            Loading workout…
+          </p>
+        ) : (
+          <>
+            <p className="m-0">No workout in progress.</p>
+            <Button size="lg" onClick={() => void workouts.start().then(load)}>
+              Start workout
+            </Button>
+          </>
+        )}
+      </Shell>
+    );
+  }
+  if ((data.value.session.exercise_ids ?? []).length === 0) {
+    return (
+      <Shell wake={wake}>
+        <h1 id="page-title" className="page-title">
+          Gym mode
+        </h1>
+        <p className="m-0">Add an exercise to your workout first.</p>
+        <Button asChild size="lg">
+          <Link to="/gym/workout">Add exercises</Link>
+        </Button>
+      </Shell>
+    );
+  }
+  return (
+    <Shell wake={wake}>
+      <GymMode {...props} db={db} workouts={workouts} data={data.value} reload={load} />
+    </Shell>
+  );
+}
+
+function GymMode({
+  db,
+  workouts,
+  data,
+  reload,
+  baseUrl,
+  fetch,
+  now,
+}: WorkoutPageProps & {
+  db: GritleafDB;
+  workouts: Workouts;
+  data: LoggerData;
+  reload: () => Promise<void>;
+}) {
+  const { session, sets, previous } = data;
+  const ids = session.exercise_ids ?? [];
+  const catalog = useCatalog({ db, ...(baseUrl ? { baseUrl } : {}), ...(fetch ? { fetch } : {}) });
+  const { name } = useExerciseNames(db, catalog);
+  const t = useClock(now);
+  const [picked, setPicked] = useState(() => currentExerciseIndex(ids, sets));
+  const [restEndsAt, setRestEndsAt] = useState<number>();
+  const index = Math.min(picked, ids.length - 1);
+  const id = ids[index]!;
+  const own = sets.filter((s) => s.exercise_id === id);
+  const prev = previous[id] ?? [];
+  const nextId = ids[index + 1];
+  const draft = draftFor(own, prev);
+  const label = badges([
+    ...own,
+    { set_type: draft.set_type, is_warmup: draft.set_type === "W" },
+  ]).at(-1)!;
+  const rest = restEndsAt !== undefined ? Math.ceil((restEndsAt - t) / 1000) : 0;
+
+  async function log(input: { weight_kg: number; reps: number; set_type: SetType }) {
+    await workouts.logSet(session.id, { exercise_id: id, ...input });
+    setRestEndsAt((now?.() ?? new Date()).getTime() + DEFAULT_REST_S * 1000);
+    await reload();
+  }
+
+  return (
+    <>
+      <div className="flex items-start justify-between gap-4">
+        <p className="m-0 text-secondary text-muted">
+          Exercise {index + 1} of {ids.length}
+        </p>
+        <div className="flex gap-4 text-right">
+          <Clock label="This exercise" ms={t - exerciseStartedAt(session, sets, id)} />
+          <Clock label="Session" ms={t - Date.parse(session.started_at)} />
+        </div>
+      </div>
+
+      <div>
+        <h1
+          id="page-title"
+          className="m-0 font-head text-title-lg leading-none font-bold uppercase"
+        >
+          {name(id)}
+        </h1>
+        {prev[own.length] && (
+          <p className="m-0 mt-2 text-body-lg text-muted">
+            Last time set {own.length + 1}{" "}
+            <strong className="tabular text-text">{formatSet(prev[own.length]!)}</strong>
+          </p>
+        )}
+      </div>
+
+      <SetTiles name={name(id)} sets={own} nowLabel={label} />
+
+      {rest > 0 ? (
+        <div className="flex flex-col items-center gap-3 border-[1.5px] border-signal bg-surface p-4">
+          <p className={LABEL}>Rest</p>
+          <span
+            role="timer"
+            aria-label="Rest timer"
+            className="tabular font-head text-hero-lg font-bold"
+          >
+            {formatDuration(rest * 1000)}
+          </span>
+          <div className="flex w-full gap-3">
+            <Button
+              variant="secondary"
+              className="flex-1"
+              onClick={() => setRestEndsAt((r) => (r ?? 0) + 15_000)}
+            >
+              +15 s
+            </Button>
+            <Button variant="secondary" className="flex-1" onClick={() => setRestEndsAt(undefined)}>
+              Skip rest
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div className="border-t border-line pt-3">
+          <p className={LABEL}>Up next</p>
+          <p className="m-0 mt-1 flex justify-between gap-3 text-body-lg" data-testid="up-next">
+            {nextId ? (
+              <>
+                <span>{name(nextId)}</span>
+                <UpNextSet
+                  sets={sets.filter((s) => s.exercise_id === nextId)}
+                  previous={previous[nextId] ?? []}
+                />
+              </>
+            ) : (
+              <span className="text-muted">Last exercise. Finish from the list.</span>
+            )}
+          </p>
+        </div>
+      )}
+
+      {/* Keyed by exercise and set, so the steppers refill from last time after each set. */}
+      <SetEntry key={`${id}-${own.length}`} label={label} draft={draft} onDone={log} />
+
+      <nav className="flex items-center justify-between gap-2" aria-label="Exercises">
+        <Button variant="tertiary" disabled={index === 0} onClick={() => setPicked(index - 1)}>
+          <span aria-hidden="true">‹</span> Previous
+        </Button>
+        <Link to="/gym/workout" className={cn(LINK, "inline-flex min-h-tap items-center px-2")}>
+          List
+        </Link>
+        <Button variant="tertiary" disabled={!nextId} onClick={() => setPicked(index + 1)}>
+          Next <span aria-hidden="true">›</span>
+        </Button>
+      </nav>
+    </>
+  );
+}
+
+function Clock({ label, ms }: { label: string; ms: number }) {
+  return (
+    <p className="m-0">
+      <span className="block text-label text-muted">{label}</span>
+      <span
+        role="timer"
+        aria-label={`${label} time`}
+        className="tabular font-head text-row-lg font-bold"
+      >
+        {formatDuration(ms)}
+      </span>
+    </p>
+  );
+}
+
+/** Logged sets as tiles, then a NOW tile for the set being done. */
+function SetTiles({
+  name,
+  sets,
+  nowLabel,
+}: {
+  name: string;
+  sets: WorkoutSet[];
+  nowLabel: string;
+}) {
+  const labels = badges(sets);
+  return (
+    <ol className="m-0 grid list-none grid-cols-3 gap-2 p-0" aria-label={`${name} sets`}>
+      {sets.map((s, i) => (
+        <li
+          key={s.id}
+          className={cn(
+            "flex flex-col items-center justify-center bg-surface p-2 text-center",
+            setTypeOf(s) === "W" && "text-muted",
+          )}
+        >
+          <span className="text-label">{labels[i]}</span>
+          <span className="tabular font-head text-row font-bold">
+            {formatKg(s.weight_kg)}×{s.reps}
+          </span>
+        </li>
+      ))}
+      <li className="flex flex-col items-center justify-center border-[1.5px] border-signal p-2 text-center">
+        <span className="text-label">{nowLabel}</span>
+        <span className="font-head text-row font-bold uppercase">Now</span>
+      </li>
+    </ol>
+  );
+}
+
+function UpNextSet({ sets, previous }: { sets: WorkoutSet[]; previous: WorkoutSet[] }) {
+  const draft = draftFor(sets, previous);
+  return (
+    <span className="tabular font-head font-bold">
+      {draft.reps !== undefined ? formatSet({ weight_kg: draft.weight_kg, reps: draft.reps }) : ""}
+    </span>
+  );
+}
+
+function SetEntry({
+  label,
+  draft,
+  onDone,
+}: {
+  label: string;
+  draft: ReturnType<typeof draftFor>;
+  onDone: (input: { weight_kg: number; reps: number; set_type: SetType }) => Promise<void>;
+}) {
+  const [kg, setKg] = useState(draft.weight_kg);
+  const [reps, setReps] = useState(draft.reps ?? 0);
+  const [busy, setBusy] = useState(false);
+
+  return (
+    <div className="mt-auto flex flex-col gap-3">
+      <p className="m-0 text-secondary text-muted">
+        Set type: <strong className="text-text">{SET_TYPE_NAMES[draft.set_type]}</strong>
+      </p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="bg-surface p-3">
+          <p className={cn(LABEL, "text-center")}>kg</p>
+          <Stepper
+            label="kg"
+            value={kg}
+            onChange={setKg}
+            step={KG_STEP}
+            max={500}
+            format={formatKg}
+          />
+        </div>
+        <div className="bg-surface p-3">
+          <p className={cn(LABEL, "text-center")}>reps</p>
+          <Stepper label="reps" value={reps} onChange={setReps} max={100} />
+        </div>
+      </div>
+      <Button
+        size="lg"
+        className="flex min-h-24 w-full flex-col gap-0 text-title"
+        disabled={reps <= 0 || busy}
+        onClick={() => {
+          setBusy(true);
+          void onDone({ weight_kg: kg, reps, set_type: draft.set_type });
+        }}
+      >
+        <span>Done · set {label}</span>
+        <span className="font-body text-body font-semibold normal-case">
+          then rest {formatDuration(DEFAULT_REST_S * 1000)}
+        </span>
+      </Button>
+    </div>
+  );
+}
