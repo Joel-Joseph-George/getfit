@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
 import { useAuth } from "../auth/auth.tsx";
+import { ThemeSwitcher } from "../theme/ThemeSwitcher.tsx";
 
 function Page({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -43,6 +45,15 @@ export function FriendsPage() {
       <p>Your friend group will live here.</p>
       <p className="muted" data-testid="signed-in-as">
         {user ? `Signed in as ${user.name}` : "Not signed in"}
+      </p>
+      {/* Settings get their own screen later; the theme choice lives here until then. */}
+      <div className="mt-4.5">
+        <ThemeSwitcher />
+      </div>
+      <p className="mt-4.5">
+        <Link to="/design" className="underline underline-offset-4">
+          Component gallery
+        </Link>
       </p>
     </Page>
   );

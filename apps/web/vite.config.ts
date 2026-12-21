@@ -1,9 +1,10 @@
+import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 import { testAuthEnabled } from "./scripts/test-auth-mode.ts";
 
-// Brand colours (full design tokens arrive with #21).
+// Brand colours for the manifest (the full tokens are in src/styles.css).
 const INK = "#111113";
 const SIGNAL_YELLOW = "#ffd400";
 
@@ -18,6 +19,7 @@ export default defineConfig(({ mode }) => {
     define: { __TEST_AUTH_BYPASS__: JSON.stringify(testAuth) },
     plugins: [
       react(),
+      tailwindcss(),
       VitePWA({
         // A new service worker takes over on the next load; no prompt yet.
         registerType: "autoUpdate",

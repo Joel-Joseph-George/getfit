@@ -6,6 +6,13 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { registerSW } from "virtual:pwa-register";
 import { App } from "./App.tsx";
+import { applyTheme, readPreference, resolveTheme, systemPrefersDark } from "./theme/theme.ts";
+
+// Apply the saved theme before the first render, so a dark choice never flashes light.
+applyTheme(
+  document.documentElement,
+  resolveTheme(readPreference(window.localStorage), systemPrefersDark(window)),
+);
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

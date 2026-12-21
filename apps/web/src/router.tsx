@@ -2,6 +2,7 @@ import {
   createRootRoute,
   createRoute,
   createRouter,
+  lazyRouteComponent,
   redirect,
   type RouterHistory,
 } from "@tanstack/react-router";
@@ -37,12 +38,21 @@ const friendsRoute = createRoute({
   component: FriendsPage,
 });
 
+// Component gallery (#21): every component in every theme. Not in the nav, and
+// loaded on demand so it doesn't add to the app's first download.
+const designRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/design",
+  component: lazyRouteComponent(() => import("./routes/gallery.tsx"), "GalleryPage"),
+});
+
 const routeTree = rootRoute.addChildren([
   indexRoute,
   foodRoute,
   gymRoute,
   progressRoute,
   friendsRoute,
+  designRoute,
 ]);
 
 export function createAppRouter(history?: RouterHistory) {
