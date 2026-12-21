@@ -1,0 +1,523 @@
+import { useEffect, useMemo, useState, type ComponentProps, type FormEvent } from "react";
+import { Link, useNavigate, useParams } from "@tanstack/react-router";
+import { MuscleMap } from "@getfit/muscle-map";
+import { Button } from "../components/ui/button.tsx";
+import { Chip } from "../components/ui/chip.tsx";
+import { Input, Label, SectionLabel } from "../components/ui/input.tsx";
+import { cn } from "../lib/utils.ts";
+import { getDb, type CustomExercise, type GritleafDB } from "../data/db.ts";
+import {
+  EQUIPMENT,
+  LEVELS,
+  MUSCLE_GROUPS,
+  filterExercises,
+  fromCustom,
+  label,
+  type Equipment,
+  type ExerciseFilter,
+  type ExerciseLibrary,
+  type Level,
+  type LibraryExercise,
+  type MuscleGroup,
+} from "../data/exercises.ts";
+import { createRepo } from "../data/repo.ts";
+import { useCatalog, type CatalogSource } from "../data/use-catalog.ts";
+import type { CatalogState } from "../data/catalog-loader.ts";
+
+/**
+ * Exercise library (#24): search and filter every catalog exercise offline, open
+ * one for its images, steps and muscle map, and add your own.
+ */
+
+export interface ExercisePageProps {
+  db?: GritleafDB;
+  baseUrl?: string;
+  fetch?: typeof fetch;
+}
+
+function useSource({ db, baseUrl, fetch }: ExercisePageProps): CatalogSource {
+  const resolved = db ?? getDb();
+  return { db: resolved, ...(baseUrl ? { baseUrl } : {}), ...(fetch ? { fetch } : {}) };
+}
+
+/** The user's own exercises; undefined while loading. */
+function useCustomExercises(db: GritleafDB): LibraryExercise[] | undefined {
+  const [rows, setRows] = useState<LibraryExercise[]>();
+  useEffect(() => {
+    let live = true;
+    void createRepo(db, "custom_exercise")
+      .list()
+      .then((list) => live && setRows(list.map(fromCustom)));
+    return () => {
+      live = false;
+    };
+  }, [db]);
+  return rows;
+}
+
+function Page({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="page" aria-labelledby="page-title">
+      <h1 id="page-title" className="page-title">
+        {title}
+      </h1>
+      {children}
+    </section>
+  );
+}
+
+/** Loading / error line while the catalog isn't ready. */
+function CatalogStatus({ state }: { state: CatalogState }) {
+  return (
+    <p className="m-0" role="status">
+      {state.status === "error" ? state.message : "Loading exercises…"}
+    </p>
+  );
+}
+
+function Select({ className, ...props }: ComponentProps<"select">) {
+  return (
+    <select
+      className={cn(
+        "block min-h-tap w-full border-[1.5px] border-text bg-surface px-3 text-body-lg text-text",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+const BACK_LINK = "text-secondary text-muted underline underline-offset-4";
+
+/** "Chest · Barbell · Beginner" */
+function summary(e: LibraryExercise, library: ExerciseLibrary): string {
+  const groups = [
+    ...new Set(e.primaryMuscles.map((m) => library.muscle(m)?.group).filter(Boolean)),
+  ] as string[];
+  return [...groups.map(label), ...e.equipment.map(label), ...(e.level ? [label(e.level)] : [])]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+// ---------------------------------------------------------------------------
+// List
+// ---------------------------------------------------------------------------
+
+export function ExerciseLibraryPage(props: ExercisePageProps) {
+  const source = useSource(props);
+  const state = useCatalog(source);
+  const custom = useCustomExercises(source.db);
+  const [filter, setFilter] = useState<Required<ExerciseFilter>>({
+    query: "",
+    group: "",
+    equipment: "",
+    level: "",
+  });
+  const results = useMemo(
+    () =>
+      state.status === "ready" && custom
+        ? filterExercises(state.library, custom, filter, state.search)
+        : [],
+    [state, custom, filter],
+  );
+
+  return (
+    <Page title="Exercises">
+      <p className="m-0 mb-4">
+        <Link to="/gym" className={BACK_LINK}>
+          Gym
+        </Link>
+      </p>
+      {state.status !== "ready" ? (
+        <CatalogStatus state={state} />
+      ) : (
+        <div className="flex max-w-2xl flex-col gap-4">
+          <div>
+            <Button asChild variant="secondary">
+              <Link to="/gym/exercises/new">New exercise</Link>
+            </Button>
+          </div>
+          <div>
+            <Label htmlFor="exercise-search">Search exercises</Label>
+            <Input
+              id="exercise-search"
+              type="search"
+              value={filter.query}
+              onChange={(e) => setFilter({ ...filter, query: e.target.value })}
+            />
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div>
+              <Label htmlFor="filter-muscle">Muscle</Label>
+              <Select
+                id="filter-muscle"
+                value={filter.group}
+                onChange={(e) => setFilter({ ...filter, group: e.target.value as MuscleGroup })}
+              >
+                <option value="">Any muscle</option>
+                {MUSCLE_GROUPS.map((g) => (
+                  <option key={g} value={g}>
+                    {label(g)}
+                  </option>
+                ))}
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="filter-equipment">Equipment</Label>
+              <Select
+                id="filter-equipment"
+                value={filter.equipment}
+                onChange={(e) => setFilter({ ...filter, equipment: e.target.value as Equipment })}
+              >
+                <option value="">Any equipment</option>
+                {EQUIPMENT.map((q) => (
+                  <option key={q} value={q}>
+                    {label(q)}
+                  </option>
+                ))}
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="filter-level">Level</Label>
+              <Select
+                id="filter-level"
+                value={filter.level}
+                onChange={(e) => setFilter({ ...filter, level: e.target.value as Level })}
+              >
+                <option value="">Any level</option>
+                {LEVELS.map((l) => (
+                  <option key={l} value={l}>
+                    {label(l)}
+                  </option>
+                ))}
+              </Select>
+            </div>
+          </div>
+          <p className="m-0 text-secondary text-muted" role="status" data-testid="exercise-count">
+            {results.length === 1 ? "1 exercise" : `${results.length} exercises`}
+          </p>
+          <ul className="m-0 list-none p-0" aria-label="Exercises">
+            {results.map((e) => (
+              <li key={e.id} className="border-b border-line">
+                <Link
+                  to="/gym/exercises/$exerciseId"
+                  params={{ exerciseId: e.id }}
+                  className="flex min-h-tap flex-col justify-center py-2"
+                >
+                  <span className="text-row font-semibold">
+                    {e.name} {e.custom && <Chip>custom</Chip>}
+                  </span>
+                  <span className="text-secondary text-muted">{summary(e, state.library)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </Page>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Detail
+// ---------------------------------------------------------------------------
+
+function MuscleNames({
+  title,
+  ids,
+  library,
+}: {
+  title: string;
+  ids: string[];
+  library: ExerciseLibrary;
+}) {
+  if (ids.length === 0) return null;
+  return (
+    <div>
+      <SectionLabel>{title}</SectionLabel>
+      <ul className="m-0 mt-1 list-none p-0" aria-label={title}>
+        {ids.map((id) => (
+          <li key={id}>{library.muscle(id)?.name ?? id}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function ExerciseDetail({
+  exercise,
+  library,
+  onDelete,
+}: {
+  exercise: LibraryExercise;
+  library: ExerciseLibrary;
+  onDelete?: () => void;
+}) {
+  const names = library.muscleNames();
+  const secondary = exercise.secondaryMuscles.filter((m) => !exercise.primaryMuscles.includes(m));
+  const subtitle = [
+    ...exercise.equipment.map(label),
+    ...(exercise.mechanic ? [exercise.mechanic] : []),
+    ...(exercise.level ? [exercise.level] : []),
+  ].join(" · ");
+  return (
+    <div className="flex max-w-2xl flex-col gap-5">
+      <p className="m-0 text-muted" data-testid="exercise-subtitle">
+        {subtitle} {exercise.custom && <Chip>custom</Chip>}
+      </p>
+      <div className="flex flex-wrap items-start gap-4">
+        <div className="grid w-full max-w-sm grid-cols-2 gap-2">
+          {(["front", "back"] as const).map((view) => (
+            <figure key={view} className="m-0">
+              <figcaption className="text-center text-label uppercase text-muted">
+                {view}
+              </figcaption>
+              <MuscleMap
+                view={view}
+                names={names}
+                primary={exercise.primaryMuscles}
+                secondary={secondary}
+              />
+            </figure>
+          ))}
+        </div>
+        <div className="flex flex-col gap-3">
+          <MuscleNames title="Works" ids={exercise.primaryMuscles} library={library} />
+          <MuscleNames title="Helpers" ids={secondary} library={library} />
+        </div>
+      </div>
+      {exercise.images.length > 0 && (
+        <div className="grid grid-cols-2 gap-2">
+          {exercise.images.map((src, i) => (
+            <img
+              key={src}
+              src={src}
+              alt={`${exercise.name}, position ${i + 1}`}
+              loading="lazy"
+              className="w-full border border-line"
+            />
+          ))}
+        </div>
+      )}
+      <div>
+        <h2 className="m-0 mb-2 font-head text-row-lg font-bold uppercase">How to</h2>
+        {exercise.instructions.length > 0 ? (
+          <ol className="m-0 flex flex-col gap-2 pl-5" aria-label="Steps">
+            {exercise.instructions.map((step, i) => (
+              <li key={i}>{step}</li>
+            ))}
+          </ol>
+        ) : (
+          <p className="m-0 text-muted">No steps yet.</p>
+        )}
+      </div>
+      {onDelete && (
+        <div>
+          <Button variant="secondary" onClick={onDelete}>
+            Delete exercise
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+type CustomLookup = { status: "loading" } | { status: "done"; row?: CustomExercise };
+
+export function ExerciseDetailPage(props: ExercisePageProps & { exerciseId: string }) {
+  const { exerciseId } = props;
+  const source = useSource(props);
+  const state = useCatalog(source);
+  const navigate = useNavigate();
+  const repo = useMemo(() => createRepo(source.db, "custom_exercise"), [source.db]);
+  const [own, setOwn] = useState<CustomLookup>({ status: "loading" });
+  useEffect(() => {
+    let live = true;
+    void repo
+      .get(exerciseId)
+      .then((row) => live && setOwn({ status: "done", ...(row ? { row } : {}) }));
+    return () => {
+      live = false;
+    };
+  }, [repo, exerciseId]);
+
+  const exercise =
+    state.status === "ready"
+      ? (state.library.get(exerciseId) ??
+        (own.status === "done" && own.row ? fromCustom(own.row) : undefined))
+      : undefined;
+
+  return (
+    <Page title={exercise?.name ?? "Exercise"}>
+      <p className="m-0 mb-4">
+        <Link to="/gym/exercises" className={BACK_LINK}>
+          Exercises
+        </Link>
+      </p>
+      {state.status !== "ready" ? (
+        <CatalogStatus state={state} />
+      ) : exercise ? (
+        <ExerciseDetail
+          exercise={exercise}
+          library={state.library}
+          {...(exercise.custom
+            ? {
+                onDelete: () =>
+                  void repo.remove(exercise.id).then(() => navigate({ to: "/gym/exercises" })),
+              }
+            : {})}
+        />
+      ) : own.status === "loading" ? (
+        <p className="m-0" role="status">
+          Loading exercise…
+        </p>
+      ) : (
+        <p className="m-0">That exercise isn't in the library.</p>
+      )}
+    </Page>
+  );
+}
+
+/** Route wrapper: reads the id from the URL. */
+export function ExerciseDetailRoute() {
+  const { exerciseId = "" } = useParams({ strict: false });
+  return <ExerciseDetailPage exerciseId={exerciseId} />;
+}
+
+// ---------------------------------------------------------------------------
+// New custom exercise
+// ---------------------------------------------------------------------------
+
+export function NewExercisePage(props: ExercisePageProps) {
+  const source = useSource(props);
+  const state = useCatalog(source);
+  const navigate = useNavigate();
+  const [name, setName] = useState("");
+  const [equipment, setEquipment] = useState<Equipment>("bodyweight");
+  const [level, setLevel] = useState<Level | "">("");
+  const [primary, setPrimary] = useState("");
+  const [helpers, setHelpers] = useState<string[]>([]);
+  const [steps, setSteps] = useState("");
+  const [error, setError] = useState("");
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!name.trim()) return setError("Give it a name.");
+    if (!primary) return setError("Choose the main muscle.");
+    const row = await createRepo(source.db, "custom_exercise").add({
+      name: name.trim(),
+      equipment: [equipment],
+      ...(level ? { level } : {}),
+      primary_muscles: [primary],
+      secondary_muscles: helpers.filter((m) => m !== primary),
+      instructions: steps
+        .split("\n")
+        .map((s) => s.trim())
+        .filter(Boolean),
+    });
+    await navigate({ to: "/gym/exercises/$exerciseId", params: { exerciseId: row.id } });
+  }
+
+  return (
+    <Page title="New exercise">
+      <p className="m-0 mb-4">
+        <Link to="/gym/exercises" className={BACK_LINK}>
+          Exercises
+        </Link>
+      </p>
+      {state.status !== "ready" ? (
+        <CatalogStatus state={state} />
+      ) : (
+        <form onSubmit={(e) => void submit(e)} className="flex max-w-xl flex-col gap-4" noValidate>
+          <div>
+            <Label htmlFor="ex-name">Name</Label>
+            <Input id="ex-name" value={name} onChange={(e) => setName(e.target.value)} />
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <Label htmlFor="ex-equipment">Equipment</Label>
+              <Select
+                id="ex-equipment"
+                value={equipment}
+                onChange={(e) => setEquipment(e.target.value as Equipment)}
+              >
+                {EQUIPMENT.map((q) => (
+                  <option key={q} value={q}>
+                    {label(q)}
+                  </option>
+                ))}
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="ex-level">Level</Label>
+              <Select
+                id="ex-level"
+                value={level}
+                onChange={(e) => setLevel(e.target.value as Level | "")}
+              >
+                <option value="">Not set</option>
+                {LEVELS.map((l) => (
+                  <option key={l} value={l}>
+                    {label(l)}
+                  </option>
+                ))}
+              </Select>
+            </div>
+          </div>
+          <div>
+            <Label htmlFor="ex-primary">Main muscle</Label>
+            <Select id="ex-primary" value={primary} onChange={(e) => setPrimary(e.target.value)}>
+              <option value="">Choose…</option>
+              {state.library.muscles().map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name}
+                </option>
+              ))}
+            </Select>
+          </div>
+          <fieldset className="m-0 border-0 p-0">
+            <legend className="mb-1.5 text-secondary text-muted">Helper muscles (optional)</legend>
+            <div className="grid grid-cols-2 gap-x-3 sm:grid-cols-3">
+              {state.library
+                .muscles()
+                .filter((m) => m.id !== primary)
+                .map((m) => (
+                  <label key={m.id} className="flex min-h-tap items-center gap-2">
+                    <input
+                      type="checkbox"
+                      className="size-5 accent-[var(--gl-text)]"
+                      checked={helpers.includes(m.id)}
+                      onChange={(e) =>
+                        setHelpers(
+                          e.target.checked ? [...helpers, m.id] : helpers.filter((h) => h !== m.id),
+                        )
+                      }
+                    />
+                    {m.name}
+                  </label>
+                ))}
+            </div>
+          </fieldset>
+          <div>
+            <Label htmlFor="ex-steps">Steps (one per line, optional)</Label>
+            <textarea
+              id="ex-steps"
+              rows={4}
+              value={steps}
+              onChange={(e) => setSteps(e.target.value)}
+              className="block w-full border-[1.5px] border-text bg-surface p-3 text-body-lg text-text"
+            />
+          </div>
+          {error && (
+            <p className="m-0 font-semibold" role="alert">
+              {error}
+            </p>
+          )}
+          <div>
+            <Button type="submit">Save exercise</Button>
+          </div>
+        </form>
+      )}
+    </Page>
+  );
+}

@@ -31,6 +31,11 @@ export function GymPage() {
   return (
     <Page title="Gym">
       <p>Workouts, sets and Gym mode will live here.</p>
+      <p className="mt-4.5">
+        <Link to="/gym/exercises" className="underline underline-offset-4">
+          Exercise library
+        </Link>
+      </p>
     </Page>
   );
 }

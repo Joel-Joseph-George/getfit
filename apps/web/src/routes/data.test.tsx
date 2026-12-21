@@ -57,7 +57,8 @@ describe("DataPage", () => {
     await user.type(screen.getByLabelText("Weight (kg)"), "72.5");
     await user.click(screen.getByRole("button", { name: "Add" }));
     expect(await within(list).findByText("2026-12-21 · 72.5 kg")).toBeInTheDocument();
-    expect(outbox).toHaveTextContent("Changes waiting to sync: 1");
+    // The count refreshes just after the list does.
+    await waitFor(() => expect(outbox).toHaveTextContent("Changes waiting to sync: 1"));
 
     await user.click(screen.getByRole("button", { name: "Edit 2026-12-21" }));
     expect(screen.getByLabelText("Weight (kg)")).toHaveValue(72.5);
@@ -65,10 +66,10 @@ describe("DataPage", () => {
     await user.type(screen.getByLabelText("Weight (kg)"), "72");
     await user.click(screen.getByRole("button", { name: "Save" }));
     expect(await within(list).findByText("2026-12-21 · 72 kg")).toBeInTheDocument();
-    expect(outbox).toHaveTextContent("Changes waiting to sync: 2");
+    await waitFor(() => expect(outbox).toHaveTextContent("Changes waiting to sync: 2"));
 
     await user.click(screen.getByRole("button", { name: "Delete 2026-12-21" }));
     await waitFor(() => expect(within(list).queryByText(/2026-12-21/)).toBeNull());
-    expect(outbox).toHaveTextContent("Changes waiting to sync: 3");
+    await waitFor(() => expect(outbox).toHaveTextContent("Changes waiting to sync: 3"));
   });
 });

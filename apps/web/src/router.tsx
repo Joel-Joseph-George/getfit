@@ -60,6 +60,24 @@ const profileRoute = createRoute({
   component: lazyRouteComponent(() => import("./routes/profile.tsx"), "ProfilePage"),
 });
 
+// Exercise library (#24): list, detail and new custom exercise, loaded on demand
+// (muscle map + catalog). One module serves all three.
+const exercisesRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/gym/exercises",
+  component: lazyRouteComponent(() => import("./routes/exercises.tsx"), "ExerciseLibraryPage"),
+});
+const newExerciseRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/gym/exercises/new",
+  component: lazyRouteComponent(() => import("./routes/exercises.tsx"), "NewExercisePage"),
+});
+const exerciseRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/gym/exercises/$exerciseId",
+  component: lazyRouteComponent(() => import("./routes/exercises.tsx"), "ExerciseDetailRoute"),
+});
+
 const routeTree = rootRoute.addChildren([
   indexRoute,
   foodRoute,
@@ -69,6 +87,9 @@ const routeTree = rootRoute.addChildren([
   designRoute,
   dataRoute,
   profileRoute,
+  exercisesRoute,
+  newExerciseRoute,
+  exerciseRoute,
 ]);
 
 export function createAppRouter(history?: RouterHistory) {
