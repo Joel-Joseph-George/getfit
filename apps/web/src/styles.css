@@ -1,53 +1,224 @@
-/* Shell styles. Only the basic brand colours and fonts; full design tokens and
-   components arrive with #21. Light/dark follows the system setting. */
+@import "tailwindcss";
 
-:root {
-  --bg: #f6f5f0;
-  --panel: #ffffff;
-  --ink: #111113;
-  --muted: #6b6b66;
-  --line: #e2e1d9;
-  --rail: #111113;
-  --rail-ink: #c9c9c4;
-  --yellow: #ffd400;
-  --font-body: "Barlow", system-ui, sans-serif;
-  --font-head: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
-  --rail-width: 200px;
-  --tabs-height: 56px;
+/* =====================================================================
+   Gritleaf design tokens (issue #21). Every value comes from
+   docs/design/README.md; don't add colours that aren't listed there.
+
+   Themes are set with a data-theme attribute:
+   - <html data-theme="light|dark">: the user's choice (light, dark or
+     system, resolved by src/theme). Without it, the system setting wins.
+   - data-theme="gym" on any element: Gym mode for that part of the page
+     (the dark palette, stronger lines and 56 px tap targets).
+   Because themes are plain CSS custom properties, a theme can be nested:
+   a dark panel inside a light page is just data-theme="dark" on a div.
+   ===================================================================== */
+
+/* `dark:` utilities apply inside the dark and Gym themes. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, [data-theme="gym"], [data-theme="gym"] *));
+/* `gym:` utilities apply only inside Gym mode. */
+@custom-variant gym (&:where([data-theme="gym"], [data-theme="gym"] *));
+
+/* ---------- Light (food, progress, everyday). The default. ---------- */
+:root,
+[data-theme="light"] {
+  --gl-bg: #f6f5f0; /* paper */
+  --gl-surface: #ffffff;
+  --gl-raised: #ffffff;
+  --gl-raised-2: #f6f5f0;
+  --gl-text: #111113; /* ink */
+  --gl-text-muted: #6b6b66; /* 4.9:1 on paper */
+  --gl-line: #e2e1d9;
+  --gl-line-strong: #c9c8c0;
+  --gl-track: #e2e1d9; /* bar track is `line` in light */
+  --gl-fill: #111113; /* bar fill is ink */
+  /* Yellow never sits on paper: focus is ink in light. */
+  --gl-focus: #111113;
+  --gl-tap: 44px;
+  /* Muscle map (packages/muscle-map reads these). */
+  --mm-base: #e2e1d9;
+  --mm-primary: #111113;
+  --mm-secondary: #8f8f89;
+  --mm-heat-1: #c9c8c0;
+  --mm-heat-2: #8f8f89;
+  --mm-heat-3: #4a4a47;
+  --mm-heat-4: #111113;
   color-scheme: light;
 }
 
+/* ---------- Dark (gym, and food in dark mode). ---------- */
+/* The dark block is repeated for the system setting below: CSS has no mixins. */
+[data-theme="dark"],
+[data-theme="gym"] {
+  --gl-bg: #0b0b0c;
+  --gl-surface: #161618;
+  --gl-raised: #1d1d20;
+  --gl-raised-2: #2a2a2e;
+  --gl-text: #f5f5f2;
+  --gl-text-muted: #a3a39d;
+  --gl-line: #2c2c30;
+  --gl-line-strong: #38383c;
+  --gl-track: #38383c;
+  --gl-fill: #f5f5f2;
+  --gl-focus: #ffd400;
+  --mm-base: #2c2c30;
+  --mm-primary: #ffd400;
+  --mm-secondary: #a3a39d;
+  color-scheme: dark;
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0b0b0c;
-    --panel: #1d1d20;
-    --ink: #f5f5f2;
-    --muted: #a3a39c;
-    --line: #2c2c30;
+  :root:not([data-theme]) {
+    --gl-bg: #0b0b0c;
+    --gl-surface: #161618;
+    --gl-raised: #1d1d20;
+    --gl-raised-2: #2a2a2e;
+    --gl-text: #f5f5f2;
+    --gl-text-muted: #a3a39d;
+    --gl-line: #2c2c30;
+    --gl-line-strong: #38383c;
+    --gl-track: #38383c;
+    --gl-fill: #f5f5f2;
+    --gl-focus: #ffd400;
+    --mm-base: #2c2c30;
+    --mm-primary: #ffd400;
+    --mm-secondary: #a3a39d;
     color-scheme: dark;
   }
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+/* ---------- Gym mode: the dark palette with more contrast and big targets. ----------
+   Secondary text uses text-muted (7.8:1) rather than anything fainter, card borders
+   use the brighter `track` grey, and primary actions are at least 56 px. */
+[data-theme="gym"] {
+  --gl-bg: #0b0b0c;
+  --gl-surface: #1d1d20; /* raised: steppers and tiles stand off the background */
+  --gl-line: #38383c;
+  --gl-line-strong: #a3a39d;
+  --gl-tap: 56px;
 }
 
-html,
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--ink);
-  font-family: var(--font-body);
-  font-size: 16px;
-  line-height: 1.45;
-  -webkit-font-smoothing: antialiased;
+/* ---------- Tailwind theme: utilities like bg-surface, text-muted, h-tap. ---------- */
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-bg: var(--gl-bg);
+  --color-surface: var(--gl-surface);
+  --color-raised: var(--gl-raised);
+  --color-raised-2: var(--gl-raised-2);
+  --color-text: var(--gl-text);
+  --color-muted: var(--gl-text-muted);
+  --color-line: var(--gl-line);
+  --color-line-strong: var(--gl-line-strong);
+  --color-track: var(--gl-track);
+  --color-fill: var(--gl-fill);
+  --color-focus: var(--gl-focus);
+  /* Fixed brand colours, the same in every theme. */
+  --color-ink: #111113;
+  --color-paper: #f6f5f0;
+  --color-signal: #ffd400;
+  --color-on-signal: #111113;
+  /* Dark-only label grey (6.1:1 on bg). Too faint for text on paper. */
+  --color-faint: #8f8f89;
+
+  /* shadcn/ui names, mapped onto the tokens above. */
+  --color-background: var(--gl-bg);
+  --color-foreground: var(--gl-text);
+  --color-card: var(--gl-surface);
+  --color-card-foreground: var(--gl-text);
+  --color-primary: #ffd400;
+  --color-primary-foreground: #111113;
+  --color-muted-foreground: var(--gl-text-muted);
+  --color-border: var(--gl-line);
+  --color-input: var(--gl-text);
+  --color-ring: var(--gl-focus);
+
+  --font-*: initial;
+  --font-body: "Barlow", system-ui, sans-serif;
+  --font-head: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-ml: "Anek Malayalam", "Barlow", system-ui, sans-serif;
+
+  /* Type scale (phone / tablet+desktop). Pairs are [size, line-height]. */
+  --text-label: 12px;
+  --text-label--line-height: 1.3;
+  --text-label--letter-spacing: 0.1em;
+  --text-secondary: 13px;
+  --text-secondary--line-height: 1.4;
+  --text-body: 15px;
+  --text-body--line-height: 1.45;
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 1.45;
+  --text-row: 18px;
+  --text-row--line-height: 1.2;
+  --text-row-lg: 22px;
+  --text-row-lg--line-height: 1.1;
+  --text-card-title: 21px;
+  --text-card-title--line-height: 1.1;
+  --text-card-title-lg: 24px;
+  --text-card-title-lg--line-height: 1.1;
+  --text-title: 32px;
+  --text-title--line-height: 1;
+  --text-title-lg: 44px;
+  --text-title-lg--line-height: 1;
+  --text-ring: 32px;
+  --text-ring--line-height: 1;
+  --text-hero: 56px;
+  --text-hero--line-height: 1;
+  --text-hero-lg: 72px;
+  --text-hero-lg--line-height: 1;
+
+  /* 4 px base, so p-3 = 12 px, gap-4.5 = 18 px. Named gutters on top. */
+  --spacing: 4px;
+  --spacing-gutter: 12px; /* phone cards */
+  --spacing-gutter-text: 18px; /* phone headers and text */
+  --spacing-tap: var(--gl-tap); /* 44 px, 56 px in Gym mode */
+  --spacing-tap-gym: 56px;
+
+  /* Corners are square. Only the toggle and its knob are round. */
+  --radius-*: initial;
+  --radius-none: 0;
+  --radius-full: 9999px;
+
+  /* No shadows: surfaces are separated by 1 px lines. */
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
 }
 
-:focus-visible {
-  outline: 3px solid var(--yellow);
-  outline-offset: 2px;
+@layer base {
+  html,
+  body {
+    margin: 0;
+    background: var(--gl-bg);
+    color: var(--gl-text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--gl-focus);
+    outline-offset: 2px;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Over-goal hatching: ink and grey stripes at 135°, 3 px each. Never red. */
+@utility hatch {
+  background-image: repeating-linear-gradient(135deg, #111113 0 3px, #8f8f89 3px 6px);
+}
+
+/* =====================================================================
+   App shell (#20). Plain CSS on top of the tokens.
+   ===================================================================== */
+
+:root {
+  --rail-width: 200px;
+  --tabs-height: 56px;
 }
 
 .skip-link {
@@ -56,8 +227,8 @@ body {
   top: -48px;
   z-index: 10;
   padding: 8px 12px;
-  background: var(--yellow);
-  color: #111113;
+  background: var(--color-signal);
+  color: var(--color-on-signal);
   font-weight: 600;
 }
 
@@ -105,8 +276,8 @@ body {
   position: fixed;
   inset: auto 0 0;
   z-index: 5;
-  background: var(--bg);
-  border-top: 1px solid var(--line);
+  background: var(--gl-bg);
+  border-top: 1px solid var(--gl-line);
   padding-bottom: env(safe-area-inset-bottom);
 }
 
@@ -123,13 +294,13 @@ body {
   align-items: center;
   justify-content: center;
   height: var(--tabs-height);
-  color: var(--muted);
+  color: var(--gl-text-muted);
   font-size: 15px;
   text-decoration: none;
 }
 
 .tab-link[aria-current="page"] {
-  color: var(--ink);
+  color: var(--gl-text);
   font-weight: 600;
   text-decoration: underline;
   text-decoration-thickness: 2px;
@@ -164,8 +335,8 @@ body {
 
 .placeholder {
   padding: 20px;
-  background: var(--panel);
-  border: 1px dashed var(--line);
+  background: var(--gl-surface);
+  border: 1px dashed var(--gl-line-strong);
 }
 
 .placeholder p {
@@ -177,7 +348,7 @@ body {
 }
 
 .muted {
-  color: var(--muted);
+  color: var(--gl-text-muted);
 }
 
 /* ---------- Tablet and laptop: dark left rail ---------- */
@@ -195,8 +366,8 @@ body {
     flex-direction: column;
     width: var(--rail-width);
     padding: 24px 16px;
-    background: var(--rail);
-    color: var(--rail-ink);
+    background: #111113;
+    color: #c9c8c0;
   }
 
   .rail-lockup {
@@ -215,7 +386,7 @@ body {
   .rail-link {
     display: block;
     padding: 10px 12px;
-    color: var(--rail-ink);
+    color: #c9c8c0;
     font-size: 17px;
     text-decoration: none;
   }
@@ -225,15 +396,19 @@ body {
   }
 
   .rail-link[aria-current="page"] {
-    background: var(--yellow);
-    color: #111113;
+    background: var(--color-signal);
+    color: var(--color-on-signal);
     font-weight: 600;
+  }
+
+  .rail-link:focus-visible {
+    outline-color: var(--color-signal);
   }
 
   .rail-footer {
     margin-top: auto;
     padding: 0 12px;
-    color: var(--yellow);
+    color: var(--color-signal);
   }
 
   .main {

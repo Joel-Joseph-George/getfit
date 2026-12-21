@@ -59,6 +59,16 @@ describe("App shell", () => {
     expect(screen.getByAltText("Gritleaf")).toHaveAttribute("src");
   });
 
+  it("has the theme switcher on Friends and links to the component gallery", async () => {
+    const user = userEvent.setup();
+    const history = renderAt("/friends");
+    await heading("Friends");
+    expect(screen.getByRole("radiogroup", { name: "Theme" })).toBeInTheDocument();
+    await user.click(screen.getByRole("link", { name: "Component gallery" }));
+    expect(await heading("Components")).toBeInTheDocument();
+    expect(history.location.pathname).toBe("/design");
+  });
+
   it("shows a not-found page for unknown paths", async () => {
     renderAt("/nope");
     expect(await heading("Not found")).toBeInTheDocument();
