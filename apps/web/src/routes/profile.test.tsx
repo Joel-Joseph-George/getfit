@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { cleanup, configure, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 import { openDb, type GritleafDB } from "../data/db.ts";
@@ -7,7 +7,10 @@ import { ProfilePage } from "./profile.tsx";
 
 let db: GritleafDB;
 let n = 0;
+// CI runners are slower than laptops.
+configure({ asyncUtilTimeout: 4000 });
 afterEach(async () => {
+  cleanup();
   await db.delete();
 });
 
@@ -24,6 +27,8 @@ const pick = (user: UserEvent, name: string) => user.click(screen.getByRole("rad
 const submit = (user: UserEvent) =>
   user.click(screen.getByRole("button", { name: "Get my targets" }));
 const targetRows = () => within(screen.getByRole("list", { name: "Daily targets" }));
+const findTarget = async (text: string) =>
+  within(await screen.findByRole("list", { name: "Daily targets" })).findByText(text);
 
 async function fillMan(user: UserEvent) {
   await pick(user, "Male");
@@ -142,7 +147,9 @@ describe("ProfilePage", () => {
     await user.type(fat, "60");
     await user.click(screen.getByRole("button", { name: "Save targets" }));
 
-    expect(await screen.findByTestId("targets-source")).toHaveTextContent("Your own targets");
+    await waitFor(() =>
+      expect(screen.getByTestId("targets-source")).toHaveTextContent("Your own targets"),
+    );
     expect(targetRows().getByText("2,000 kcal")).toBeInTheDocument();
     expect(targetRows().getByText("60 g")).toBeInTheDocument();
     // Slots re-split so they add up to the new day goal.
@@ -154,12 +161,12 @@ describe("ProfilePage", () => {
     await user.click(screen.getByRole("button", { name: "Edit basics" }));
     await pick(user, "Lose weight");
     await user.click(screen.getByRole("button", { name: "Save" }));
-    expect(await targetRows().findByText("2,000 kcal")).toBeInTheDocument();
+    expect(await findTarget("2,000 kcal")).toBeInTheDocument();
     // The weight didn't change, so no new weight entry.
     expect(await createRepo(db, "weight_entry").list()).toHaveLength(1);
 
     await user.click(screen.getByRole("button", { name: "Use suggested" }));
-    expect(await targetRows().findByText("2,400 kcal")).toBeInTheDocument();
+    expect(await findTarget("2,400 kcal")).toBeInTheDocument();
     expect(screen.getByTestId("targets-source")).toHaveTextContent("Suggested from your basics");
   });
 
@@ -185,7 +192,7 @@ describe("ProfilePage", () => {
     await user.clear(screen.getByLabelText("Weight (kg)"));
     await user.type(screen.getByLabelText("Weight (kg)"), "80");
     await user.click(screen.getByRole("button", { name: "Save" }));
-    expect(await targetRows().findByText("128 g")).toBeInTheDocument();
+    expect(await findTarget("128 g")).toBeInTheDocument();
     expect(await createRepo(db, "weight_entry").list()).toHaveLength(2);
   });
 });
