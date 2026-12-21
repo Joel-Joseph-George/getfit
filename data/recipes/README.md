@@ -39,9 +39,11 @@ portions:
     label: 1 piece (cylinder)
     count: 4 # the recipe makes 4 → grams = yield ÷ 4
     default: true
+    note: "The recipe makes 4 (Servings 4 puttu); weight = recipe yield ÷ 4."
   - id: cup
     label: 1 cup, crumbled
     grams: 120 # or a weight stated by the reference
+    note: weight of 1 cup stated by the reference # required on every non-default portion
 notes: Optional remarks shown with the dish.
 ```
 
@@ -56,5 +58,11 @@ notes: Optional remarks shown with the dish.
   the reference states the final weight or volume. Otherwise leave it out.
 - **Unknown stays unknown.** If any ingredient lacks fibre, sugar or sodium, the dish
   shows that nutrient as unknown, not 0.
+- **Logging units come from the reference.** A count unit ("1 appam", "1 dosa") needs the
+  recipe to say how many it makes; a "1 cup" unit needs a stated finished volume. The
+  portion's `note` quotes it. Every portion except the default needs a `note`, or the build
+  fails. Put the count unit first (as the default) when that is how people log the food, and
+  keep "1 serving". There is no published volume for a serving ladle (ICMR–NIN 2024
+  standardises only katoris and spoons), so there are no ladle units.
 - The validator recomputes every dish from its recipe, so a hand-edited number in the
   generated part fails CI.

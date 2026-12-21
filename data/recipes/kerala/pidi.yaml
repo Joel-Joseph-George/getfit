@@ -1,0 +1,46 @@
+# Pidi (Rice dumplings in coconut gravy): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Pidi (Rice dumplings in coconut gravy)"
+nameMl: "പിടി"
+aliases: ["Kozhukatta pidi", "Rice dumplings"]
+category: "Breakfast"
+reference:
+  title: "Pidi recipe (Onmanorama, 28 Dec 2020)"
+  url: https://www.onmanorama.com/food/recipe/2020/12/28/pidi-recipe.html
+ingredients:
+  - food: food:ifct:a015 # raw-rice
+    grams: 185
+    note: "1 cup; 185 g per cup (usda:169756, raw long-grain rice)"
+  - food: food:ifct:h007 # coconut
+    grams: 40
+    note: "1/2 cup; 80 g per cup (usda:170169, shredded)"
+  - food: food:ifct:g025 # cumin
+    grams: 1.1
+    note: "1/2 tsp; 2.1 g per tsp (usda:170923)"
+  - food: food:ifct:g011 # garlic
+    grams: 9
+    note: "3 clove; 3 g per clove (usda:169230, 1 clove)"
+  - food: food:usda:173647 # water
+    grams: 296.2
+    note: "1 1/4 cup; 237 g per cup (usda:173647)"
+  - food: food:ifct:t013 # ghee
+    grams: 4.3
+    note: "1 tsp; 4.3 g per tsp (usda:173412 tbsp ÷ 3)"
+  - food: food:usda:173647 # water
+    grams: 948
+    note: "4 cup; 237 g per cup (usda:173647)"
+  - food: food:usda:170172 # coconut-milk
+    grams: 180
+    note: "3/4 cup; 240 g per cup (usda:170172)"
+  - food: food:ifct:t001 # coconut-oil
+    grams: 27.2
+    note: "2 tbsp; 13.6 g per tbsp (usda:171412)"
+  - food: food:ifct:h013 # mustard
+    grams: 2
+    note: "1 tsp; 2 g per tsp (usda:170929)"
+portions:
+  - id: 100g
+    label: "100 g"
+    grams: 100
+    default: true
+    note: "The reference states no servings or piece count, so only weight can be logged."
+notes: "Not counted (no stated amount or no sourced weight; trace or to-taste amounts): curry leaves, dry red chillies, salt, shallots (5 piece). Salt 'to taste' is not counted, so sodium excludes added salt."

@@ -1,0 +1,59 @@
+# Kerala plum cake: amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Kerala plum cake"
+nameMl: "പ്ലം കേക്ക്"
+aliases: ["Christmas cake", "Plum cake", "Christmas fruit cake"]
+category: "Sweet"
+reference:
+  title: "Kerala Plum Cake, Christmas Fruit Cake Recipe (Cooking and Me)"
+  url: https://www.cookingandme.com/kerala-plum-cake-christmas-fruit-cake
+ingredients:
+  - food: food:usda:168894 # maida
+    grams: 125
+    note: "1 cup; 125 g per cup (usda:168894)"
+  - food: food:ifct:h005 # cashew
+    grams: 68.5
+    note: "1/2 cup; 137 g per cup (usda:169421, halves and whole)"
+  - food: food:usda:168165 # raisins
+    grams: 36.2
+    note: "1/4 cup; 145 g per cup (usda:168165, not packed)"
+  - food: food:usda:168165 # raisins
+    grams: 72.5
+    note: "1/2 cup; 145 g per cup (usda:168165, not packed)"
+  - food: food:usda:169655 # sugar
+    grams: 100
+    note: "1/2 cup; 200 g per cup (usda:169655)"
+  - food: food:usda:169655 # sugar
+    grams: 150
+    note: "3/4 cup; 200 g per cup (usda:169655)"
+  - food: food:usda:173430 # butter
+    grams: 151.3
+    note: "2/3 cup; 227 g per cup (usda:173430)"
+  - food: food:ifct:m001 # egg
+    grams: 150
+    note: "3; 50 g per piece (usda:171287, large egg)"
+  - food: food:usda:171320 # cinnamon
+    grams: 1.3
+    note: "1/2 tsp; 2.6 g per tsp (usda:171320)"
+  - food: food:usda:171321 # clove-spice
+    grams: 0.5
+    note: "1/4 tsp; 2.1 g per tsp (usda:171321)"
+  - food: food:usda:172804 # baking-powder
+    grams: 4.6
+    note: "1 tsp; 4.6 g per tsp (usda:172804)"
+  - food: food:usda:173471 # vanilla
+    grams: 4.2
+    note: "1 tsp; 4.2 g per tsp (usda:173471)"
+  - food: food:usda:173468 # salt
+    grams: 1.5
+    note: "1/4 tsp; 6 g per tsp (usda:173468)"
+portions:
+  - id: slice
+    label: "1 slice"
+    count: 12
+    default: true
+    note: "The recipe makes 12 (12 Slices); weight = recipe yield ÷ 12."
+  - id: serving
+    label: "1 serving"
+    count: 12
+    note: "The reference serves 12 (Servings: 12 Slices); weight = recipe yield ÷ 12."
+notes: "Mixed dried fruit (dates, cherries, peel) is modelled as raisins. Water lost while baking is not deducted."

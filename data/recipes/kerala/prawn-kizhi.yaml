@@ -1,0 +1,77 @@
+# Chemmeen Kizhi (Prawn Kizhi): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Chemmeen Kizhi (Prawn Kizhi)"
+nameMl: "ചെമ്മീൻ കിഴി"
+aliases: ["chemmeen kizhi", "konju kizhi", "prawns parcel"]
+category: "Side dish"
+reference:
+  title: "Prawns (Konchu) Kizhi | Prawns Parcel (Erivum Puliyumm)"
+  url: https://erivumpuliyumm.com/2023/04/prawns-konchu-kizhi-prawns-parcel-intro.html
+ingredients:
+  - food: food:ifct:s008 # prawns
+    grams: 250
+    note: "250 g as stated"
+  - food: food:usda:173468 # salt
+    grams: 2
+    note: "1/3 tsp; 6 g per tsp (usda:173468)"
+  - food: food:ifct:g033 # turmeric
+    grams: 0.8
+    note: "1/4 tsp; 3 g per tsp (usda:172231)"
+  - food: food:ifct:g031 # pepper
+    grams: 1.1
+    note: "1/2 tsp; 2.3 g per tsp (usda:170931, ground)"
+  - food: food:ifct:g022 # chilli-powder
+    grams: 2.7
+    note: "1 tsp; 2.7 g per tsp (usda:171319)"
+  - food: food:ifct:g014 # ginger
+    grams: 3
+    note: "1/2 tbsp; 6 g per tbsp (usda:169231 tsp × 3); half of the ginger-garlic amount (assumed 1:1)"
+  - food: food:ifct:g011 # garlic
+    grams: 4.2
+    note: "1/2 tbsp; 8.4 g per tbsp (usda:169230 tsp × 3); half of the ginger-garlic amount (assumed 1:1)"
+  - food: food:ifct:e064 # tamarind
+    grams: 5
+    note: "2 tsp; 2.5 g per tsp (usda:167763, pulp cup ÷ 48)"
+  - food: food:ifct:g017 # onion
+    grams: 220
+    note: "2; 110 g per piece (medium) (usda:170000, medium)"
+  - food: food:ifct:d076 # tomato
+    grams: 246
+    note: "2; 123 g per piece (medium) (usda:170457, medium)"
+  - food: food:ifct:g011 # garlic
+    grams: 5.6
+    note: "2 tsp; 2.8 g per tsp (usda:169230)"
+  - food: food:ifct:g014 # ginger
+    grams: 4
+    note: "2 tsp; 2 g per tsp (usda:169231)"
+  - food: food:ifct:g008 # green-chilli
+    grams: 12.2
+    note: "2; 6.1 g per piece (usda:169395 serrano, 1 pepper)"
+  - food: food:ifct:g024 # coriander-powder
+    grams: 1.8
+    note: "1 tsp; 1.8 g per tsp (usda:170922)"
+  - food: food:ifct:g022 # chilli-powder
+    grams: 2.7
+    note: "1 tsp; 2.7 g per tsp (usda:171319)"
+  - food: food:ifct:g033 # turmeric
+    grams: 0.8
+    note: "1/4 tsp; 3 g per tsp (usda:172231)"
+  - food: food:usda:171323 # fennel
+    grams: 1
+    note: "1/2 tsp; 2 g per tsp (usda:171323)"
+  - food: food:ifct:g026 # fenugreek
+    grams: 0.9
+    note: "1/4 tsp; 3.7 g per tsp (usda:171324)"
+  - food: food:ifct:t001 # coconut-oil
+    grams: 40.8
+    note: "3 tbsp; 13.6 g per tbsp (usda:171412)"
+portions:
+  - id: kizhi
+    label: "1 kizhi"
+    count: 2
+    default: true
+    note: "The recipe makes 2 (Serves ~ 2 prawns kizhi (parcels)); weight = recipe yield ÷ 2."
+  - id: serving
+    label: "1 serving"
+    count: 2
+    note: "The reference serves 2 (Serves ~ 2 prawns kizhi (parcels)); weight = recipe yield ÷ 2."
+notes: "Not counted (no stated amount or no sourced weight; trace or to-taste amounts): curry leaves."

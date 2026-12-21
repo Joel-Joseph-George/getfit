@@ -1,0 +1,100 @@
+# Pidiyum Kozhiyum (Kozhi Pidi, rice dumplings with chicken curry): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Pidiyum Kozhiyum (Kozhi Pidi, rice dumplings with chicken curry)"
+nameMl: "പിടിയും കോഴിയും"
+aliases: ["Kozhi pidi", "Pidi and chicken curry", "Kunji pathal", "Kakka roti"]
+category: "Main"
+reference:
+  title: "Kozhi Pidi (Recipes are Simple, Shana Shameer)"
+  url: https://recipesaresimple.com/recipe/kozhi-pidi/
+ingredients:
+  - food: food:usda:171447 # chicken
+    grams: 500
+    note: "0.5 kg as stated"
+  - food: food:usda:173468 # salt
+    grams: 3
+    note: "1/2 tsp; 6 g per tsp (usda:173468)"
+  - food: food:ifct:g011 # garlic
+    grams: 21
+    note: "2 1/2 tbsp; 8.4 g per tbsp (usda:169230 tsp × 3)"
+  - food: food:ifct:g014 # ginger
+    grams: 9
+    note: "1 1/2 tbsp; 6 g per tbsp (usda:169231 tsp × 3)"
+  - food: food:ifct:g017 # onion
+    grams: 140
+    note: "2; 70 g per piece (small) (usda:170000, small)"
+  - food: food:ifct:g009 # coriander-leaves
+    grams: 3
+    note: "3 tbsp; 1 g per tbsp (usda:169997, 0.25 cup = 4 g cup ÷ 16)"
+  - food: food:ifct:g008 # green-chilli
+    grams: 18.3
+    note: "3; 6.1 g per piece (USDA gives one size; stated small) (usda:169395 serrano, 1 pepper)"
+  - food: food:ifct:d076 # tomato
+    grams: 91
+    note: "1; 91 g per piece (small) (usda:170457, small)"
+  - food: food:ifct:t001 # coconut-oil
+    grams: 54.4
+    note: "4 tbsp; 13.6 g per tbsp (usda:171412)"
+  - food: food:ifct:g033 # turmeric
+    grams: 1.5
+    note: "1/2 tsp; 3 g per tsp (usda:172231)"
+  - food: food:usda:171323 # fennel
+    grams: 5.8
+    note: "1 tbsp; 5.8 g per tbsp (usda:171323)"
+  - food: food:ifct:g024 # coriander-powder
+    grams: 3.6
+    note: "2 tsp; 1.8 g per tsp (usda:170922)"
+  - food: food:ifct:g022 # chilli-powder
+    grams: 2
+    note: "3/4 tsp; 2.7 g per tsp (usda:171319)"
+  - food: food:usda:170924 # garam-masala
+    grams: 2
+    note: "1 tsp; 2 g per tsp (usda:170924); garam masala modelled as curry powder (USDA)"
+  - food: food:usda:173647 # water
+    grams: 266.6
+    note: "1–1 1/4 cup, midpoint; 237 g per cup (usda:173647)"
+  - food: food:usda:169714 # rice-flour
+    grams: 197.5
+    note: "1 1/4 cup; 158 g per cup (usda:169714)"
+  - food: food:ifct:h007 # coconut
+    grams: 40
+    note: "1/2 cup; 80 g per cup (usda:170169, shredded)"
+  - food: food:usda:173468 # salt
+    grams: 3
+    note: "1/2 tsp; 6 g per tsp (usda:173468)"
+  - food: food:ifct:g033 # turmeric
+    grams: 0.4
+    note: "1/8 tsp; 3 g per tsp (usda:172231)"
+  - food: food:ifct:h007 # coconut
+    grams: 50
+    note: "1/2–3/4 cup, midpoint; 80 g per cup (usda:170169, shredded)"
+  - food: food:usda:171323 # fennel
+    grams: 2
+    note: "1 tsp; 2 g per tsp (usda:171323)"
+  - food: food:ifct:g033 # turmeric
+    grams: 0.4
+    note: "1/8 tsp; 3 g per tsp (usda:172231)"
+  - food: food:ifct:g022 # chilli-powder
+    grams: 2
+    note: "3/4 tsp; 2.7 g per tsp (usda:171319)"
+  - food: food:ifct:g024 # coriander-powder
+    grams: 1.8
+    note: "1 tsp; 1.8 g per tsp (usda:170922)"
+  - food: food:usda:171323 # fennel
+    grams: 0.5
+    note: "1/4 tsp; 2 g per tsp (usda:171323)"
+  - food: food:ifct:t001 # coconut-oil
+    grams: 27.2
+    note: "2 tbsp; 13.6 g per tbsp (usda:171412)"
+  - food: food:ifct:g014 # ginger
+    grams: 2
+    note: "1 tsp; 2 g per tsp (usda:169231)"
+  - food: food:usda:173647 # water
+    grams: 592.5
+    note: "1 cup water for the chicken curry + 1½ cups for the coconut gravy (method); 237 g per cup (usda:173647)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 6
+    default: true
+    note: "The reference serves 6 (Servings: 6); weight = recipe yield ÷ 6."
+notes: "The dumplings are boiled in water that is then discarded; that water is not counted. Meat may be weighed with bone; it is counted as meat, so values may run high. Not counted (no stated amount or no sourced weight; trace or to-taste amounts): cinnamon, cloves, curry leaves, green cardamom, shallots (10 piece), shallots (2 piece), shallots (6 piece)."

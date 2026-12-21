@@ -1,0 +1,49 @@
+# Pazham pulissery (ripe banana pulissery): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Pazham pulissery (ripe banana pulissery)"
+nameMl: "പഴം പുളിശ്ശേരി"
+aliases: ["banana pulissery", "Nendhra pazham pulissery", "Nendrapazham pulissery"]
+category: "Curry"
+reference:
+  title: "Nendhra Pazham Pulissery (Essence of Life)"
+  url: https://www.essenceoflife-food.com/2021/08/nendhra-pazham-pulissery.html
+ingredients:
+  - food: food:usda:169130 # ripe-plantain
+    grams: 148
+    note: "1 cup; 148 g per cup (usda:169130, sliced)"
+  - food: food:ifct:g033 # turmeric
+    grams: 1.5
+    note: "1/2 tsp; 3 g per tsp (usda:172231)"
+  - food: food:ifct:g022 # chilli-powder
+    grams: 1.4
+    note: "1/2 tsp; 2.7 g per tsp (usda:171319)"
+  - food: food:ifct:h007 # coconut
+    grams: 40
+    note: "1/2 cup; 80 g per cup (usda:170169, shredded)"
+  - food: food:ifct:g008 # green-chilli
+    grams: 12.2
+    note: "2; 6.1 g per piece (usda:169395 serrano, 1 pepper)"
+  - food: food:ifct:g025 # cumin
+    grams: 1.1
+    note: "1/2 tsp; 2.1 g per tsp (usda:170923)"
+  - food: food:ifct:t001 # coconut-oil
+    grams: 13.6
+    note: "1 tbsp; 13.6 g per tbsp (usda:171412)"
+  - food: food:ifct:h013 # mustard
+    grams: 1
+    note: "1/2 tsp; 2 g per tsp (usda:170929)"
+  - food: food:usda:171284 # curd
+    grams: 306.2
+    note: "1–1 1/2 cup, midpoint; 245 g per cup (usda:171284)"
+  - food: food:ifct:g026 # fenugreek
+    grams: 0.9
+    note: "1/4 tsp; 3.7 g per tsp (usda:171324)"
+  - food: food:usda:173647 # water
+    grams: 118.5
+    note: "½ cup water to cook the banana (method); 237 g per cup (usda:173647)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 4
+    default: true
+    note: "The reference serves 4 (Serves - 4); weight = recipe yield ÷ 4."
+notes: "Not counted (no stated amount or no sourced weight; trace or to-taste amounts): curry leaves, dry red chilli, jaggery, salt. Salt 'to taste' is not counted, so sodium excludes added salt."

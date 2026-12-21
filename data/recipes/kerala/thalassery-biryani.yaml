@@ -1,0 +1,79 @@
+# Thalassery Biryani (Malabar chicken biryani): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Thalassery Biryani (Malabar chicken biryani)"
+nameMl: "തലശ്ശേരി ബിരിയാണി"
+aliases: ["Thalassery chicken biryani", "Malabar biryani", "Thalassery biriyani"]
+category: "Rice"
+reference:
+  title: "Thalassery biryani (Swasthi's Recipes)"
+  url: https://www.indianhealthyrecipes.com/thalassery-chicken-biryani-recipe/
+ingredients:
+  - food: food:usda:171326 # nutmeg
+    grams: 0.6
+    note: "1/4 tsp; 2.2 g per tsp (usda:171326)"
+  - food: food:ifct:g025 # cumin
+    grams: 1.1
+    note: "1/2 tsp; 2.1 g per tsp (usda:170923)"
+  - food: food:usda:171323 # fennel
+    grams: 2
+    note: "1 tsp; 2 g per tsp (usda:171323)"
+  - food: food:ifct:t013 # ghee
+    grams: 44.8
+    note: "3–4 tbsp, midpoint; 12.8 g per tbsp (usda:173412)"
+  - food: food:ifct:h005 # cashew
+    grams: 34.2
+    note: "1/4 cup; 137 g per cup (usda:169421, halves and whole)"
+  - food: food:usda:168165 # raisins
+    grams: 18.1
+    note: "2 tbsp; 9.1 g per tbsp (usda:168165, not packed cup ÷ 16)"
+  - food: food:ifct:g017 # onion
+    grams: 100
+    note: "1/2–3/4 cup, midpoint; 160 g per cup (usda:170000, chopped)"
+  - food: food:ifct:g017 # onion
+    grams: 80
+    note: "1/2 cup; 160 g per cup (usda:170000, chopped)"
+  - food: food:ifct:g014 # ginger
+    grams: 6
+    note: "1 tbsp; 6 g per tbsp (usda:169231 tsp × 3); half of the ginger-garlic amount (assumed 1:1)"
+  - food: food:ifct:g011 # garlic
+    grams: 8.4
+    note: "1 tbsp; 8.4 g per tbsp (usda:169230 tsp × 3); half of the ginger-garlic amount (assumed 1:1)"
+  - food: food:usda:171447 # chicken
+    grams: 500
+    note: "0.5 kg as stated"
+  - food: food:ifct:g033 # turmeric
+    grams: 0.8
+    note: "1/4 tsp; 3 g per tsp (usda:172231)"
+  - food: food:ifct:d076 # tomato
+    grams: 90
+    note: "1/2 cup; 180 g per cup (usda:170457, chopped)"
+  - food: food:usda:171284 # curd
+    grams: 30.6
+    note: "2 tbsp; 15.3 g per tbsp (usda:171284 cup ÷ 16)"
+  - food: food:ifct:g009 # coriander-leaves
+    grams: 4
+    note: "1/4 cup; 16 g per cup (usda:169997, 0.25 cup = 4 g)"
+  - food: food:ifct:a015 # short-rice
+    grams: 400
+    note: "2 cup; 200 g per cup (usda:168931, raw short-grain rice)"
+  - food: food:ifct:t013 # ghee
+    grams: 19.2
+    note: "1–2 tbsp, midpoint; 12.8 g per tbsp (usda:173412)"
+  - food: food:usda:171323 # fennel
+    grams: 0.8
+    note: "1/4–1/2 tsp, midpoint; 2 g per tsp (usda:171323)"
+  - food: food:usda:173647 # water
+    grams: 829.5
+    note: "3 1/2 cup; 237 g per cup (usda:173647)"
+  - food: food:usda:170924 # garam-masala
+    grams: 0.8
+    note: "1/4–1/2 tsp, midpoint; 2 g per tsp (usda:170924); garam masala modelled as curry powder (USDA)"
+  - food: food:ifct:t013 # ghee
+    grams: 12.8
+    note: "1 tbsp; 12.8 g per tbsp (usda:173412)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 3
+    default: true
+    note: "The reference serves 3 (Servings: 3); weight = recipe yield ÷ 3."
+notes: "Meat may be weighed with bone; it is counted as meat, so values may run high. Not counted (no stated amount or no sourced weight; trace or to-taste amounts): bay leaf, black peppercorns, cinnamon, cloves, coriander leaves (1/2 piece), dried red chili, green cardamom, mace, mint leaves, rose water (optional), salt, star anise. Salt 'to taste' is not counted, so sodium excludes added salt."

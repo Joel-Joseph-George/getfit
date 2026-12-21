@@ -96,6 +96,14 @@ export function buildCollection(input: {
         path: at(["portions"]),
         message: `${defaults} default portions; at most 1 allowed`,
       });
+    // A logging unit other than the default must say where its weight comes from.
+    r.portions.forEach((p, j) => {
+      if (!p.default && !p.note)
+        errors.push({
+          path: at(["portions", j, "note"]),
+          message: `portion "${p.id}" needs a note saying where its weight comes from`,
+        });
+    });
     const foodId = `food:${foodPrefix}:${file.name}`;
     const recipeId = `recipe:${foodPrefix}-${file.name}`;
     const ref = `Amounts from "${r.reference.title}" (${r.reference.url})`;
@@ -113,6 +121,7 @@ export function buildCollection(input: {
         label: p.label,
         grams: p.grams ?? roundTo(result.yieldG / p.count!, 1),
         isDefault: p.default,
+        ...(p.note ? { note: p.note } : {}),
       })),
       recipe: recipeId,
       notes: `Nutrition computed from the recipe's ingredients. ${ref}.${r.notes ? ` ${r.notes}` : ""}`,

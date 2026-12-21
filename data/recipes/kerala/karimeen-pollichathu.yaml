@@ -1,0 +1,83 @@
+# Karimeen pollichathu (Pearl spot in banana leaf): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Karimeen pollichathu (Pearl spot in banana leaf)"
+nameMl: "കരിമീൻ പൊള്ളിച്ചത്"
+aliases: ["Pearl spot in banana leaf", "Meen pollichathu", "Fish pollichathu"]
+category: "Side dish"
+reference:
+  title: "Meen Pollichathu | Karimeen Pollichathu Recipe | Fish in Banana Leaf (Yummy Tummy Aarthi)"
+  url: https://www.yummytummyaarthi.com/wprm_print/173510
+ingredients:
+  - food: food:ifct:p026 # karimeen
+    grams: 405
+    note: "3; 135 g per piece (TNAU Agritech pearlspot page: marketable size 120–150 g, midpoint; whole-fish weight); whole-fish weight counted as edible, so values may run high"
+  - food: food:ifct:g022 # chilli-powder
+    grams: 2.7
+    note: "1 tsp; 2.7 g per tsp (usda:171319)"
+  - food: food:usda:170924 # garam-masala
+    grams: 2
+    note: "1 tsp; 2 g per tsp (usda:170924); garam masala modelled as curry powder (USDA)"
+  - food: food:ifct:g014 # ginger
+    grams: 3
+    note: "1/2 tbsp; 6 g per tbsp (usda:169231 tsp × 3); half of the ginger-garlic amount (assumed 1:1)"
+  - food: food:ifct:g011 # garlic
+    grams: 4.2
+    note: "1/2 tbsp; 8.4 g per tbsp (usda:169230 tsp × 3); half of the ginger-garlic amount (assumed 1:1)"
+  - food: food:ifct:g033 # turmeric
+    grams: 3
+    note: "1 tsp; 3 g per tsp (usda:172231)"
+  - food: food:ifct:g031 # pepper
+    grams: 2.3
+    note: "1 tsp; 2.3 g per tsp (usda:170931, ground)"
+  - food: food:usda:167747 # lemon-juice
+    grams: 30.5
+    note: "2 tbsp; 15.2 g per tbsp (usda:167747 cup ÷ 16)"
+  - food: food:ifct:t001 # coconut-oil
+    grams: 54.4
+    note: "4 tbsp; 13.6 g per tbsp (usda:171412)"
+  - food: food:ifct:t001 # coconut-oil
+    grams: 27.2
+    note: "2 tbsp; 13.6 g per tbsp (usda:171412)"
+  - food: food:ifct:g017 # onion
+    grams: 150
+    note: "1; 150 g per piece (large) (usda:170000, large)"
+  - food: food:ifct:g008 # green-chilli
+    grams: 6.1
+    note: "1; 6.1 g per piece (usda:169395 serrano, 1 pepper)"
+  - food: food:ifct:g014 # ginger
+    grams: 3
+    note: "1/2 tbsp; 6 g per tbsp (usda:169231 tsp × 3); half of the ginger-garlic amount (assumed 1:1)"
+  - food: food:ifct:g011 # garlic
+    grams: 4.2
+    note: "1/2 tbsp; 8.4 g per tbsp (usda:169230 tsp × 3); half of the ginger-garlic amount (assumed 1:1)"
+  - food: food:ifct:d076 # tomato
+    grams: 182
+    note: "1; 182 g per piece (large) (usda:170457, large)"
+  - food: food:ifct:g022 # chilli-powder
+    grams: 8
+    note: "1 tbsp; 8 g per tbsp (usda:171319)"
+  - food: food:ifct:g033 # turmeric
+    grams: 3
+    note: "1 tsp; 3 g per tsp (usda:172231)"
+  - food: food:ifct:g024 # coriander-powder
+    grams: 5
+    note: "1 tbsp; 5 g per tbsp (usda:170922)"
+  - food: food:ifct:g031 # pepper
+    grams: 2.3
+    note: "1 tsp; 2.3 g per tsp (usda:170931, ground)"
+  - food: food:usda:170172 # coconut-milk
+    grams: 60
+    note: "1/4 cup; 240 g per cup (usda:170172)"
+  - food: food:ifct:e064 # tamarind
+    grams: 5
+    note: "2 tsp; 2.5 g per tsp (usda:167763, pulp cup ÷ 48)"
+portions:
+  - id: fish
+    label: "1 fish"
+    count: 3
+    default: true
+    note: "The recipe makes 3 (3 no Karimeen or Pearlspot Fish ... 3 servings); weight = recipe yield ÷ 3."
+  - id: serving
+    label: "1 serving"
+    count: 3
+    note: "The reference serves 3 (3 servings); weight = recipe yield ÷ 3."
+notes: "Not counted (no stated amount or no sourced weight; trace or to-taste amounts): coriander leaves (optional), curry leaves, lemon juice (optional), salt. Salt 'to taste' is not counted, so sodium excludes added salt."

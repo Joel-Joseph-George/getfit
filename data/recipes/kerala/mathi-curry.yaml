@@ -1,0 +1,43 @@
+# Mathi curry (Kerala sardine curry): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Mathi curry (Kerala sardine curry)"
+nameMl: "മത്തി കറി"
+aliases: ["Malabar matthi curry", "Sardine curry", "Chaala curry", "Mathi vattichathu"]
+category: "Curry"
+reference:
+  title: "Video recipe for Mathi Vattichathu or sardine curry (Gulf News, Sobha Varghese)"
+  url: https://gulfnews.com/food/guide-cooking/video-recipe-for-mathi-vattichathu-or-sardine-curry-1.1672210188164
+ingredients:
+  - food: food:ifct:p071 # sardine
+    grams: 500
+    note: "500 g as stated"
+  - food: food:ifct:g018 # shallot
+    grams: 275
+    note: "250–300 g, midpoint as stated"
+  - food: food:ifct:g008 # green-chilli
+    grams: 39.6
+    note: "6–7, midpoint; 6.1 g per piece (usda:169395 serrano, 1 pepper)"
+  - food: food:ifct:g022 # chilli-powder
+    grams: 8
+    note: "1 tbsp; 8 g per tbsp (usda:171319)"
+  - food: food:ifct:t001 # coconut-oil
+    grams: 63.6
+    note: "70 ml; 0.908 g per ml (usda:171412 cup of 240 ml)"
+  - food: food:ifct:g033 # turmeric
+    grams: 3
+    note: "1 tsp; 3 g per tsp (usda:172231)"
+  - food: food:ifct:g026 # fenugreek
+    grams: 1.9
+    note: "1/2 tsp; 3.7 g per tsp (usda:171324)"
+  - food: food:usda:173647 # water
+    grams: 355.5
+    note: "1 1/2 cup; 237 g per cup (usda:173647)"
+  - food: food:usda:173647 # water
+    grams: 49.4
+    note: "50 ml water to soak the kudampuli (method); 0.988 g per ml (usda:173647 cup of 240 ml)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 5
+    default: true
+    note: "The reference serves 5 (Serves: 5); weight = recipe yield ÷ 5."
+notes: "'2 pods of garlic' and 2 inches of ginger have no sourced weight and are not counted. Not counted (no stated amount or no sourced weight; trace or to-taste amounts): curry leaves, garlic (2 piece), ginger (2 inch), kudampuli (Malabar tamarind), salt. Salt 'to taste' is not counted, so sodium excludes added salt."

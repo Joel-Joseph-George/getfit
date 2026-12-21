@@ -1,0 +1,27 @@
+# Avalose Podi: amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Avalose Podi"
+nameMl: "അവലോസ് പൊടി"
+aliases: ["Poorappodi", "Avalose powder", "Roasted rice coconut powder"]
+category: "Snack"
+reference:
+  title: "Avalose Podi (Traditional) (Maria's Menu)"
+  url: https://mariasmenu.com/snacks-starters/avalose-podi
+ingredients:
+  - food: food:ifct:a015 # raw-rice
+    grams: 500
+    note: "0.5 kg as stated"
+  - food: food:ifct:h007 # coconut
+    grams: 320
+    note: "4 cup; 80 g per cup (usda:170169, shredded)"
+  - food: food:ifct:g025 # cumin
+    grams: 0.5
+    note: "1/4 tsp; 2.1 g per tsp (usda:170923)"
+  - food: food:usda:173468 # salt
+    grams: 7.5
+    note: "1 1/4 tsp; 6 g per tsp (usda:173468)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 4.5
+    default: true
+    note: "The reference serves 4.5 (Servings: 4 -5); weight = recipe yield ÷ 4.5."

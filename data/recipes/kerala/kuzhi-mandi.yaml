@@ -1,0 +1,55 @@
+# Kuzhi Mandi (Chicken mandhi): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Kuzhi Mandi (Chicken mandhi)"
+nameMl: "കുഴിമന്തി"
+aliases: ["Mandi", "Mandhi", "Chicken mandi", "Malappuram chicken mandhi"]
+category: "Rice"
+reference:
+  title: "Malappuram Chicken Mandhi | Kerala Chicken Mandhi (Pachakam)"
+  url: https://www.pachakam.com/recipes/malappuram-chicken-mandhi-kerala-chicken-mandhi
+ingredients:
+  - food: food:usda:171447 # chicken
+    grams: 1500
+    note: "1.5 kg as stated"
+  - food: food:ifct:g025 # cumin
+    grams: 1.6
+    note: "3/4 tsp; 2.1 g per tsp (usda:170923)"
+  - food: food:ifct:g031 # pepper
+    grams: 6.9
+    note: "1 tbsp; 6.9 g per tbsp (usda:170931, ground)"
+  - food: food:usda:171563 # stock-cube
+    grams: 19.2
+    note: "4; 4.8 g per piece (usda:171563, 1 cube)"
+  - food: food:ifct:g022 # chilli-powder
+    grams: 8
+    note: "1 tbsp; 8 g per tbsp (usda:171319)"
+  - food: food:ifct:g033 # turmeric
+    grams: 0.8
+    note: "1/4 tsp; 3 g per tsp (usda:172231)"
+  - food: food:ifct:t001 # oil-unspecified
+    grams: 54.5
+    note: "1/4 cup; 218 g per cup (usda:171412); oil type not stated; coconut oil used"
+  - food: food:usda:168156 # lime-juice
+    grams: 15.1
+    note: "1 tbsp; 15.1 g per tbsp (usda:168156 cup ÷ 16)"
+  - food: food:ifct:a015 # basmati-raw
+    grams: 740
+    note: "4 cup; 185 g per cup (usda:169756, raw long-grain rice); basmati modelled as raw milled rice"
+  - food: food:ifct:t001 # oil-unspecified
+    grams: 54.5
+    note: "1/4 cup; 218 g per cup (usda:171412); oil type not stated; coconut oil used"
+  - food: food:ifct:g017 # onion
+    grams: 70
+    note: "1; 70 g per piece (small) (usda:170000, small)"
+  - food: food:usda:170427 # capsicum
+    grams: 164
+    note: "1; 164 g per piece (large) (usda:170427, large)"
+  - food: food:usda:173647 # water
+    grams: 1422
+    note: "6 cup; 237 g per cup (usda:173647)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 7
+    default: true
+    note: "The reference serves 7 (Servings 7 people); weight = recipe yield ÷ 7."
+notes: "Meat may be weighed with bone; it is counted as meat, so values may run high. Not counted (no stated amount or no sourced weight; trace or to-taste amounts): cardamom, cinnamon, cloves, salt. Salt 'to taste' is not counted, so sodium excludes added salt."

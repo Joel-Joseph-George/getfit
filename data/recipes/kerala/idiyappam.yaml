@@ -4,24 +4,29 @@ nameMl: "ഇടിയപ്പം"
 aliases: ["String hoppers", "Noolappam", "Nool puttu"]
 category: "Breakfast"
 reference:
-  title: "Idiyappam recipe | string hopper recipe (Hebbar's Kitchen)"
-  url: https://hebbarskitchen.com/idiyappam-recipe-string-hopper-recipe/
+  title: "Rice Idiyappam (My Food Story)"
+  url: https://myfoodstory.com/rice-idiyappam/
 ingredients:
   - food: food:usda:169714 # rice-flour
     grams: 316
-    note: "2 cups; 158 g per cup (usda:169714)"
-  - food: food:usda:173468 # salt
-    grams: 3
-    note: "1/2 tsp; 6 g per tsp (usda:173468)"
+    note: "2 cup; 158 g per cup (usda:169714)"
   - food: food:usda:173647 # water
     grams: 711
-    note: "3 cups, as required; 237 g per cup (usda:173647)"
-  - food: food:ifct:t001 # coconut-oil
-    grams: 4.5
-    note: "1 tsp; 4.5 g per tsp (usda:171412)"
+    note: "3 cup; 237 g per cup (usda:173647); the method uses 3 cups"
+  - food: food:usda:173468 # salt
+    grams: 9
+    note: "1 1/2 tsp; 6 g per tsp (usda:173468)"
+  - food: food:ifct:t001 # oil-unspecified
+    grams: 9
+    note: "2 tsp; 4.5 g per tsp (usda:171412); oil type not stated; coconut oil used; only the 2 tsp in the dough; the 2 tbsp greases the press and hands"
 portions:
+  - id: idiyappam
+    label: "1 idiyappam"
+    count: 24
+    default: true
+    note: "The recipe makes 24 (Servings: 24 idiyappams); weight = recipe yield ÷ 24."
   - id: serving
     label: "1 serving"
-    count: 3
-    default: true
-notes: "Oil type not stated; coconut oil used. Water used as listed ('as required')."
+    count: 24
+    note: "The reference serves 24 (Servings: 24 idiyappams); weight = recipe yield ÷ 24."
+notes: "Switched to a reference that states how many idiyappams it makes (24). Not counted (no stated amount or no sourced weight; trace or to-taste amounts): banana leaf or baking paper, banana leaves or baking paper."

@@ -1,0 +1,55 @@
+# Rasam (Kerala style): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Rasam (Kerala style)"
+nameMl: "രസം"
+aliases: ["saaru", "Kerala rasam"]
+category: "Curry"
+reference:
+  title: "Kerala Style Rasam | Instant Rasam without Rasam Powder (Vidhya's Home Cooking)"
+  url: https://www.vidhyashomecooking.com/wprm_print/kerala-style-rasam-instant-rasam-without-rasam-powder
+ingredients:
+  - food: food:ifct:t013 # ghee
+    grams: 6.4
+    note: "1/2 tbsp; 12.8 g per tbsp (usda:173412)"
+  - food: food:ifct:h013 # mustard
+    grams: 1
+    note: "1/2 tsp; 2 g per tsp (usda:170929)"
+  - food: food:ifct:g025 # cumin
+    grams: 2.1
+    note: "1 tsp; 2.1 g per tsp (usda:170923)"
+  - food: food:ifct:d076 # tomato
+    grams: 246
+    note: "2; 123 g per piece (usda:170457, medium)"
+  - food: food:ifct:g011 # garlic
+    grams: 9
+    note: "3 clove; 3 g per clove (usda:169230, 1 clove)"
+  - food: food:usda:173468 # salt
+    grams: 12
+    note: "2 tsp; 6 g per tsp (usda:173468)"
+  - food: food:ifct:g033 # turmeric
+    grams: 1.5
+    note: "1/2 tsp; 3 g per tsp (usda:172231)"
+  - food: food:ifct:g022 # chilli-powder
+    grams: 2.7
+    note: "1 tsp; 2.7 g per tsp (usda:171319)"
+  - food: food:ifct:g024 # coriander-powder
+    grams: 1.8
+    note: "1 tsp; 1.8 g per tsp (usda:170922)"
+  - food: food:ifct:g031 # pepper
+    grams: 2.3
+    note: "1 tsp; 2.3 g per tsp (usda:170931, ground)"
+  - food: food:ifct:e064 # tamarind
+    grams: 5
+    note: "2 tsp; 2.5 g per tsp (usda:167763, pulp cup ÷ 48)"
+  - food: food:usda:173647 # water
+    grams: 711
+    note: "3 cup; 237 g per cup (usda:173647)"
+  - food: food:ifct:g009 # coriander-leaves
+    grams: 2
+    note: "2 tbsp; 1 g per tbsp (usda:169997, 0.25 cup = 4 g cup ÷ 16)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 5
+    default: true
+    note: "The reference serves 5 (Servings: 5); weight = recipe yield ÷ 5."
+notes: "Not counted (no stated amount or no sourced weight; trace or to-taste amounts): asafoetida (1/4 tsp), curry leaves."

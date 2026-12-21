@@ -1,0 +1,61 @@
+# Kappa Biryani (Ellum Kappayum, tapioca with beef): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Kappa Biryani (Ellum Kappayum, tapioca with beef)"
+nameMl: "കപ്പ ബിരിയാണി"
+aliases: ["Ellum kappayum", "Tapioca biryani", "Kappa erachi", "Kappa biriyani"]
+category: "Main"
+reference:
+  title: "Video guide to making Kerala special Ellum Kappayum (Gulf News, Sobha Varghese)"
+  url: https://gulfnews.com/food/guide-cooking/video-guide-to-making-kerala-special-ellum-kappayum-1.1701857831746
+ingredients:
+  - food: food:ifct:o027 # beef
+    grams: 1000
+    note: "1 kg as stated"
+  - food: food:ifct:f015 # tapioca
+    grams: 1500
+    note: "1.5 kg as stated"
+  - food: food:ifct:g033 # turmeric
+    grams: 3
+    note: "1 tsp; 3 g per tsp (usda:172231)"
+  - food: food:ifct:g024 # coriander-powder
+    grams: 12.5
+    note: "2 1/2 tbsp; 5 g per tbsp (usda:170922)"
+  - food: food:ifct:g022 # chilli-powder
+    grams: 12
+    note: "1 1/2 tbsp; 8 g per tbsp (usda:171319)"
+  - food: food:ifct:t001 # coconut-oil
+    grams: 40.8
+    note: "3 tbsp; 13.6 g per tbsp (usda:171412)"
+  - food: food:ifct:g018 # shallot
+    grams: 160
+    note: "1 cup; 160 g per cup (usda:170499, chopped tbsp × 16)"
+  - food: food:ifct:g017 # onion
+    grams: 110
+    note: "1; 110 g per piece (usda:170000, medium)"
+  - food: food:ifct:g008 # green-chilli
+    grams: 18.3
+    note: "3; 6.1 g per piece (usda:169395 serrano, 1 pepper)"
+  - food: food:ifct:d076 # tomato
+    grams: 123
+    note: "1; 123 g per piece (usda:170457, medium)"
+  - food: food:usda:170924 # garam-masala
+    grams: 2
+    note: "1 tsp; 2 g per tsp (usda:170924); garam masala modelled as curry powder (USDA)"
+  - food: food:ifct:g031 # pepper
+    grams: 2.3
+    note: "1 tsp; 2.3 g per tsp (usda:170931, ground)"
+  - food: food:ifct:h013 # mustard
+    grams: 1
+    note: "1/2 tsp; 2 g per tsp (usda:170929)"
+  - food: food:ifct:h007 # coconut
+    grams: 40
+    note: "1/2 cup; 80 g per cup (usda:170169, shredded)"
+  - food: food:usda:173647 # water
+    grams: 59.2
+    note: "1/4 cup; 237 g per cup (usda:173647)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 8
+    default: true
+    note: "The reference serves 8 (Servings: 8); weight = recipe yield ÷ 8."
+notes: "The tapioca boiling water is drained and not counted (as in kappa puzhukku). Beef weight includes bone, so values may run high. Meat may be weighed with bone; it is counted as meat, so values may run high. Not counted (no stated amount or no sourced weight; trace or to-taste amounts): curry leaves, garlic (1 piece), ginger (1 1/2 inch), salt. Salt 'to taste' is not counted, so sodium excludes added salt."

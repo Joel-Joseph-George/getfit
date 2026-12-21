@@ -1,0 +1,34 @@
+# Mutta Thoran (Egg Thoran): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Mutta Thoran (Egg Thoran)"
+nameMl: "മുട്ട തോരൻ"
+aliases: ["Egg thoran", "Egg burji Kerala style", "Motta thoran"]
+category: "Side dish"
+reference:
+  title: "Mutta Thoran | Scrambled Eggs With Coconut (pachakam.com)"
+  url: https://www.pachakam.com/wprm_print/135591
+ingredients:
+  - food: food:ifct:g017 # onion
+    grams: 110
+    note: "1; 110 g per piece (usda:170000, medium)"
+  - food: food:ifct:g008 # green-chilli
+    grams: 6.1
+    note: "1; 6.1 g per piece (usda:169395 serrano, 1 pepper)"
+  - food: food:ifct:m001 # egg
+    grams: 100
+    note: "2; 50 g per piece (usda:171287, large egg)"
+  - food: food:ifct:g033 # turmeric
+    grams: 0.8
+    note: "1/4 tsp; 3 g per tsp (usda:172231)"
+  - food: food:ifct:h007 # coconut
+    grams: 80
+    note: "1 cup; 80 g per cup (usda:170169, shredded)"
+  - food: food:ifct:t001 # coconut-oil
+    grams: 13.6
+    note: "1 tbsp; 13.6 g per tbsp (usda:171412)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 2
+    default: true
+    note: "The reference serves 2 (Servings 2 People); weight = recipe yield ÷ 2."
+notes: "Not counted (no stated amount or no sourced weight; trace or to-taste amounts): curry leaves, salt. Salt 'to taste' is not counted, so sodium excludes added salt."

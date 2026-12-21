@@ -1,0 +1,58 @@
+# Tharavu Roast (Duck Roast): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Tharavu Roast (Duck Roast)"
+nameMl: "താറാവ് റോസ്റ്റ്"
+aliases: ["Kuttanadan duck roast", "tharavu roast", "nadan tharavu roast"]
+category: "Side dish"
+reference:
+  title: "Kerala Duck Roast | Nadan Tharavu Roast (Pachakam)"
+  url: https://pachakam.com/wprm_print/kerala-duck-roast-nadan-tharavu-roast
+ingredients:
+  - food: food:ifct:n011 # duck
+    grams: 500
+    note: "0.5 kg as stated"
+  - food: food:ifct:g033 # turmeric
+    grams: 3
+    note: "1 tsp; 3 g per tsp (usda:172231)"
+  - food: food:ifct:g011 # garlic
+    grams: 30
+    note: "10 clove; 3 g per clove (usda:169230, 1 clove)"
+  - food: food:ifct:g031 # pepper
+    grams: 6.9
+    note: "3 tsp; 2.3 g per tsp (usda:170931, ground)"
+  - food: food:ifct:g008 # green-chilli
+    grams: 36.6
+    note: "6; 6.1 g per piece (usda:169395 serrano, 1 pepper)"
+  - food: food:ifct:g018 # shallot
+    grams: 100
+    note: "100 g as stated"
+  - food: food:usda:171323 # fennel
+    grams: 0.5
+    note: "1/4 tsp; 2 g per tsp (usda:171323)"
+  - food: food:ifct:g025 # cumin
+    grams: 1.1
+    note: "1/2 tsp; 2.1 g per tsp (usda:170923)"
+  - food: food:usda:172237 # vinegar
+    grams: 29.8
+    note: "2 tbsp; 14.9 g per tbsp (usda:172237)"
+  - food: food:ifct:t001 # oil-unspecified
+    grams: 109
+    note: "1/2 cup; 218 g per cup (usda:171412); oil type not stated; coconut oil used"
+  - food: food:ifct:d076 # tomato
+    grams: 182
+    note: "1; 182 g per piece (large) (usda:170457, large)"
+  - food: food:ifct:f006 # potato
+    grams: 426
+    note: "2; 213 g per piece (usda:170026, medium)"
+  - food: food:usda:170427 # capsicum
+    grams: 119
+    note: "1; 119 g per piece (usda:170427, medium)"
+  - food: food:ifct:g009 # coriander-leaves
+    grams: 0.7
+    note: "2 tsp; 0.333 g per tsp (usda:169997, 0.25 cup = 4 g cup ÷ 48)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 4
+    default: true
+    note: "The reference serves 4 (Servings 4 people); weight = recipe yield ÷ 4."
+notes: "Meat may be weighed with bone; it is counted as meat, so values may run high. Not counted (no stated amount or no sourced weight; trace or to-taste amounts): cinnamon, cloves, curry leaves, ginger (1 inch), green cardamom, salt. Salt 'to taste' is not counted, so sodium excludes added salt."

@@ -1,0 +1,37 @@
+# Pavakka thoran (Bitter gourd thoran): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Pavakka thoran (Bitter gourd thoran)"
+nameMl: "പാവയ്ക്ക തോരൻ"
+aliases: ["bitter gourd thoran", "kaipakka thoran"]
+category: "Side dish"
+reference:
+  title: "Pavakka Thoran Easy (Pachakam)"
+  url: https://pachakam.com/wprm_print/pavakka-thoran-easy
+ingredients:
+  - food: food:ifct:d004 # bitter-gourd
+    grams: 250
+    note: "250 g as stated"
+  - food: food:ifct:g018 # shallot
+    grams: 200
+    note: "200 g as stated"
+  - food: food:ifct:h007 # coconut
+    grams: 198.5
+    note: "1/2; 397 g per piece (usda:170169, 1 medium coconut)"
+  - food: food:ifct:g008 # green-chilli
+    grams: 30.5
+    note: "5; 6.1 g per piece (usda:169395 serrano, 1 pepper)"
+  - food: food:ifct:t001 # coconut-oil
+    grams: 40.8
+    note: "3 tbsp; 13.6 g per tbsp (usda:171412)"
+  - food: food:ifct:g033 # turmeric
+    grams: 0.8
+    note: "1/4 tsp; 3 g per tsp (usda:172231)"
+  - food: food:ifct:h013 # mustard
+    grams: 2
+    note: "1 tsp; 2 g per tsp (usda:170929)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 3
+    default: true
+    note: "The reference serves 3 (3 people); weight = recipe yield ÷ 3."
+notes: "Not counted (no stated amount or no sourced weight; trace or to-taste amounts): curry leaves, dried red chilli, onion (optional), salt. Salt 'to taste' is not counted, so sodium excludes added salt."

@@ -1,0 +1,61 @@
+# Chatti pathiri (chicken): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Chatti pathiri (chicken)"
+nameMl: "ചട്ടിപ്പത്തിരി"
+aliases: ["Chatti pathil", "Chatti pathiri", "Layered pathiri"]
+category: "Snack"
+reference:
+  title: "Chatti Pathiri or Layered Crepes and Chicken made in a pan - Malabar Speciality (Thasneen)"
+  url: https://thasneen.com/cooking/easyrecipe-print/11301-0
+ingredients:
+  - food: food:usda:171077 # chicken-breast
+    grams: 544
+    note: "2; 272 g per piece (usda:171077, 1 piece)"
+  - food: food:ifct:g022 # chilli-powder
+    grams: 2.7
+    note: "1 tsp; 2.7 g per tsp (usda:171319)"
+  - food: food:ifct:g033 # turmeric
+    grams: 0.4
+    note: "1/8 tsp; 3 g per tsp (usda:172231)"
+  - food: food:usda:170924 # garam-masala
+    grams: 1.5
+    note: "3/4 tsp; 2 g per tsp (usda:170924); garam masala modelled as curry powder (USDA)"
+  - food: food:usda:171323 # fennel
+    grams: 3
+    note: "1 1/2 tsp; 2 g per tsp (usda:171323)"
+  - food: food:ifct:g024 # coriander-powder
+    grams: 1.8
+    note: "1 tsp; 1.8 g per tsp (usda:170922)"
+  - food: food:ifct:g011 # garlic
+    grams: 9
+    note: "3 clove; 3 g per clove (usda:169230, 1 clove)"
+  - food: food:ifct:g008 # green-chilli
+    grams: 15.2
+    note: "2–3, midpoint; 6.1 g per piece (usda:169395 serrano, 1 pepper)"
+  - food: food:ifct:t001 # oil-unspecified
+    grams: 40.8
+    note: "3 tbsp; 13.6 g per tbsp (usda:171412); oil type not stated; coconut oil used"
+  - food: food:ifct:g017 # onion
+    grams: 300
+    note: "2; 150 g per piece (large) (usda:170000, large)"
+  - food: food:usda:168894 # maida
+    grams: 187.5
+    note: "1 1/2 cup; 125 g per cup (usda:168894)"
+  - food: food:ifct:m001 # egg
+    grams: 50
+    note: "1; 50 g per piece (usda:171287, large egg)"
+  - food: food:ifct:m001 # egg
+    grams: 100
+    note: "2; 50 g per piece (usda:171287, large egg)"
+  - food: food:ifct:g031 # pepper
+    grams: 0.6
+    note: "1/4 tsp; 2.3 g per tsp (usda:170931, ground)"
+  - food: food:ifct:t013 # ghee
+    grams: 57.6
+    note: "4–5 tbsp, midpoint; 12.8 g per tbsp (usda:173412)"
+portions:
+  - id: 100g
+    label: "100 g"
+    grams: 100
+    default: true
+    note: "The reference states no servings or piece count, so only weight can be logged."
+notes: "Not counted (no stated amount or no sourced weight; trace or to-taste amounts): cashew nuts, coriander leaves, curry leaves (optional), ginger (1 inch), salt, salt (2 pinch), turmeric powder (optional), water. Salt 'to taste' is not counted, so sodium excludes added salt."

@@ -1,0 +1,52 @@
+# Sambar (Varutharacha sambar): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Sambar (Varutharacha sambar)"
+nameMl: "സാമ്പാർ"
+aliases: ["Sambar", "Sambhar", "Sambaar", "Varutharacha sambar", "Kerala sambar"]
+category: "Curry"
+reference:
+  title: "Varutharacha Sambar (Maria's Menu)"
+  url: https://mariasmenu.com/spicy/varutharacha-sambar/2
+ingredients:
+  - food: food:ifct:b021 # toor-dal
+    grams: 205
+    note: "1 cup; 205 g per cup (usda:172436, pigeon peas)"
+  - food: food:ifct:f002 # carrot
+    grams: 72
+    note: "1; 72 g per piece (large) (usda:170393, large)"
+  - food: food:ifct:f006 # potato
+    grams: 213
+    note: "1; 213 g per piece (medium) (usda:170026, medium)"
+  - food: food:ifct:d046 # drumstick
+    grams: 16.5
+    note: "1–2, midpoint; 11 g per piece (USDA gives one size; stated large) (usda:170483, 1 pod)"
+  - food: food:ifct:d076 # tomato
+    grams: 182
+    note: "1; 182 g per piece (large) (usda:170457, large)"
+  - food: food:ifct:h007 # coconut
+    grams: 80
+    note: "1 cup; 80 g per cup (usda:170169, shredded)"
+  - food: food:ifct:g022 # chilli-powder
+    grams: 7.4
+    note: "2 1/2–3 tsp, midpoint; 2.7 g per tsp (usda:171319)"
+  - food: food:ifct:g024 # coriander-powder
+    grams: 4.5
+    note: "2 1/2 tsp; 1.8 g per tsp (usda:170922)"
+  - food: food:ifct:g026 # fenugreek
+    grams: 0.9
+    note: "1/4 tsp; 3.7 g per tsp (usda:171324)"
+  - food: food:ifct:b001 # chana-dal
+    grams: 8.3
+    note: "2 tsp; 4.2 g per tsp (usda:173756, chickpeas tbsp ÷ 3)"
+  - food: food:ifct:h013 # mustard
+    grams: 0.8
+    note: "1/4–1/2 tsp, midpoint; 2 g per tsp (usda:170929)"
+  - food: food:usda:173647 # water
+    grams: 1066.5
+    note: "2½ cups water to cook the dal + 2 cups with the vegetables (method); 237 g per cup (usda:173647)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 7
+    default: true
+    note: "The reference serves 7 (Servings: 6 -8); weight = recipe yield ÷ 7."
+notes: "Tempering oil has no amount and is not counted, so fat runs slightly low. Not counted (no stated amount or no sourced weight; trace or to-taste amounts): asafoetida (1/4 tsp), coconut oil, curry leaves, dry red chilli, salt, shallot (3 piece), shallot (5 piece), tamarind. Salt 'to taste' is not counted, so sodium excludes added salt."

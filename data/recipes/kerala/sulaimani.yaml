@@ -1,0 +1,23 @@
+# Sulaimani (without sugar): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Sulaimani (without sugar)"
+nameMl: "സുലൈമാനി"
+aliases: ["Sulaimani chai", "Malabar black tea"]
+category: "Drink"
+reference:
+  title: "Sulaimani – Spiced black tea from Malabar (Mildly Indian)"
+  url: https://mildlyindian.com/wprm_print/12789
+ingredients:
+  - food: food:usda:173647 # water
+    grams: 1185
+    note: "5 cup; 237 g per cup (usda:173647)"
+portions:
+  - id: cup
+    label: "1 cup"
+    count: 4
+    default: true
+    note: "The recipe yields 4 cups (Servings: 4 cups); weight = recipe yield ÷ 4."
+  - id: serving
+    label: "1 serving"
+    count: 4
+    note: "The reference serves 4 (Servings: 4 cups); weight = recipe yield ÷ 4."
+notes: "Sugar is 'to taste' on the reference and is not counted: add sugar separately. Tea leaves are strained out; the tea is modelled as brewed black tea. Not counted (no stated amount or no sourced weight; trace or to-taste amounts): black peppercorns, black tea leaves, cinnamon, cloves (spice), green cardamom, unrefined sugar."

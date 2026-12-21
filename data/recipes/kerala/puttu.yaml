@@ -4,24 +4,29 @@ nameMl: "പുട്ട്"
 aliases: ["Rice puttu", "Ari puttu"]
 category: "Breakfast"
 reference:
-  title: "Puttu Recipe - Kerala Puttu Breakfast Recipe (Kothiyavunu)"
-  url: https://www.kothiyavunu.com/wprm_print/puttu-recipe-kerala-puttu-breakfast-recipe
+  title: "puttu recipe | puttu with puttu maker | how to make kerala puttu recipe (Hebbar's Kitchen)"
+  url: https://hebbarskitchen.com/kerala-puttu-recipe-puttu-maker/
 ingredients:
   - food: food:usda:169714 # rice-flour
     grams: 316
-    note: "2 cups; 158 g per cup (usda:169714)"
+    note: "2 cup; 158 g per cup (usda:169714)"
+  - food: food:usda:173468 # salt
+    grams: 1.5
+    note: "1/4 tsp; 6 g per tsp (usda:173468)"
+  - food: food:usda:173647 # water
+    grams: 207.4
+    note: "3/4–1 cup, midpoint; 237 g per cup (usda:173647)"
   - food: food:ifct:h007 # coconut
     grams: 80
-    note: "1 cup grated; 80 g per cup (usda:170169, shredded)"
-  - food: food:usda:173468 # salt
-    grams: 3
-    note: "1/2 tsp; 6 g per tsp (usda:173468)"
-  - food: food:usda:173647 # water
-    grams: 237
-    note: "1 cup; 237 g per cup (usda:173647)"
+    note: "1 cup; 80 g per cup (usda:170169, shredded)"
 portions:
+  - id: puttu
+    label: "1 puttu"
+    count: 4
+    default: true
+    note: "The recipe makes 4 (Servings 4 puttu); weight = recipe yield ÷ 4."
   - id: serving
     label: "1 serving"
-    count: 5
-    default: true
-notes: "Serves 4–6 per the reference; 5 used."
+    count: 4
+    note: "The reference serves 4 (Servings 4 puttu); weight = recipe yield ÷ 4."
+notes: "Switched to a reference that states how many puttu it makes (4)."

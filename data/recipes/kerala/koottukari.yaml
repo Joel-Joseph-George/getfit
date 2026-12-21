@@ -1,0 +1,52 @@
+# Koottukari: amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Koottukari"
+nameMl: "കൂട്ടുകറി"
+aliases: ["koottu curry", "kootu curry"]
+category: "Curry"
+reference:
+  title: "Kootu Curry Recipe (Sharmis Passions)"
+  url: https://www.sharmispassions.com/kootu-curry-recipe-kerala-onam-sadya/
+ingredients:
+  - food: food:ifct:f017 # yam
+    grams: 75
+    note: "1/2 cup; 150 g per cup (usda:170071, cubes)"
+  - food: food:ifct:d063 # raw-banana
+    grams: 74
+    note: "1/2 cup; 148 g per cup (usda:169130, sliced)"
+  - food: food:ifct:b002 # black-chickpea
+    grams: 100
+    note: "1/2 cup; 200 g per cup (usda:173756, chickpeas)"
+  - food: food:ifct:g033 # turmeric
+    grams: 0.8
+    note: "1/4 tsp; 3 g per tsp (usda:172231)"
+  - food: food:ifct:h007 # coconut
+    grams: 40
+    note: "1/2 cup; 80 g per cup (usda:170169, shredded)"
+  - food: food:ifct:g011 # garlic
+    grams: 6
+    note: "2 clove; 3 g per clove (usda:169230, 1 clove)"
+  - food: food:ifct:g008 # green-chilli
+    grams: 6.1
+    note: "1; 6.1 g per piece (usda:169395 serrano, 1 pepper)"
+  - food: food:ifct:g031 # pepper
+    grams: 0.6
+    note: "1/4 tsp; 2.3 g per tsp (usda:170931, ground)"
+  - food: food:ifct:g025 # cumin
+    grams: 1.1
+    note: "1/2 tsp; 2.1 g per tsp (usda:170923)"
+  - food: food:ifct:t001 # coconut-oil
+    grams: 9
+    note: "2 tsp; 4.5 g per tsp (usda:171412)"
+  - food: food:ifct:h013 # mustard
+    grams: 1
+    note: "1/2 tsp; 2 g per tsp (usda:170929)"
+  - food: food:ifct:h007 # coconut
+    grams: 20
+    note: "1/4 cup; 80 g per cup (usda:170169, shredded)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 4
+    default: true
+    note: "The reference serves 4 (Servings4); weight = recipe yield ÷ 4."
+notes: "Not counted (no stated amount or no sourced weight; trace or to-taste amounts): curry leaves, dry red chilli, salt, water. Salt 'to taste' is not counted, so sodium excludes added salt."

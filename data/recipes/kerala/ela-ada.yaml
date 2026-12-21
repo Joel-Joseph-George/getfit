@@ -1,0 +1,39 @@
+# Ela Ada (Elayappam): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Ela Ada (Elayappam)"
+nameMl: "ഇലയട"
+aliases: ["Ila ada", "Elayada", "Elayappam", "Ada"]
+category: "Snack"
+reference:
+  title: "Elayappam Recipe | Ela Ada Recipe | Ila Ada (Hebbar's Kitchen)"
+  url: https://hebbarskitchen.com/elayappam-recipe-ela-ada-recipe-ila-ada/
+ingredients:
+  - food: food:ifct:t013 # ghee
+    grams: 4.3
+    note: "1 tsp; 4.3 g per tsp (usda:173412 tbsp ÷ 3)"
+  - food: food:ifct:i001 # jaggery
+    grams: 165
+    note: "3/4 cup; 220 g per cup (usda:168833, brown sugar, packed); volume weight of packed brown sugar used for grated jaggery"
+  - food: food:ifct:h007 # coconut
+    grams: 80
+    note: "1 cup; 80 g per cup (usda:170169, shredded)"
+  - food: food:usda:170919 # cardamom
+    grams: 0.5
+    note: "1/4 tsp; 2 g per tsp (usda:170919, ground)"
+  - food: food:usda:169714 # rice-flour
+    grams: 158
+    note: "1 cup; 158 g per cup (usda:169714)"
+  - food: food:usda:173647 # water
+    grams: 355.5
+    note: "1 1/2 cup; 237 g per cup (usda:173647)"
+  - food: food:ifct:t013 # ghee
+    grams: 4.3
+    note: "1 tsp; 4.3 g per tsp (usda:173412 tbsp ÷ 3)"
+  - food: food:usda:173468 # salt
+    grams: 3
+    note: "1/2 tsp; 6 g per tsp (usda:173468)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 6
+    default: true
+    note: "The reference serves 6 (6 Servings); weight = recipe yield ÷ 6."

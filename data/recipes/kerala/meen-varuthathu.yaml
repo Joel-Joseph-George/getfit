@@ -1,0 +1,34 @@
+# Meen varuthathu (Kerala fish fry): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Meen varuthathu (Kerala fish fry)"
+nameMl: "മീൻ വറുത്തത്"
+aliases: ["Kerala fish fry", "Meen fry", "Meen porichathu"]
+category: "Side dish"
+reference:
+  title: "Kerala Fish Fry Recipe | How to make Meen varuthathu at Home (My Cooking Canvas)"
+  url: https://mycookingcanvas.com/recipe/kerala-fish-fry-recipe-make-at-home/
+ingredients:
+  - food: food:usda:175122 # kingfish
+    grams: 400
+    note: "400 g as stated"
+  - food: food:ifct:g031 # pepper
+    grams: 13.8
+    note: "2 tbsp; 6.9 g per tbsp (usda:170931, ground)"
+  - food: food:ifct:g033 # turmeric
+    grams: 3
+    note: "1 tsp; 3 g per tsp (usda:172231)"
+  - food: food:usda:167747 # lemon-juice
+    grams: 15.2
+    note: "1 tbsp; 15.2 g per tbsp (usda:167747 cup ÷ 16)"
+  - food: food:ifct:g022 # chilli-powder
+    grams: 5.4
+    note: "2 tsp; 2.7 g per tsp (usda:171319)"
+  - food: food:ifct:t001 # coconut-oil
+    grams: 40.8
+    note: "3 tbsp; 13.6 g per tbsp (usda:171412)"
+portions:
+  - id: 100g
+    label: "100 g"
+    grams: 100
+    default: true
+    note: "The reference states no servings or piece count, so only weight can be logged."
+notes: "Not counted (no stated amount or no sourced weight; trace or to-taste amounts): curry leaves, salt. Salt 'to taste' is not counted, so sodium excludes added salt."

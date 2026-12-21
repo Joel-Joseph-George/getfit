@@ -1,0 +1,38 @@
+# Idli: amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Idli"
+nameMl: "ഇഡ്ഡലി"
+aliases: ["Iddali", "Idly"]
+category: "Breakfast"
+reference:
+  title: "Idli Recipe (Idli Batter Recipe with Pro Tips) (Swasthi's Recipes)"
+  url: https://www.indianhealthyrecipes.com/soft-idli-recipe-using-idli-rava/
+ingredients:
+  - food: food:ifct:b003 # urad-dal
+    grams: 103.5
+    note: "1/2 cup; 207 g per cup (usda:174259, mungo beans)"
+  - food: food:ifct:a014 # parboiled-rice
+    grams: 185
+    note: "1 cup; 185 g per cup (usda:169756, raw long-grain rice)"
+  - food: food:usda:173468 # salt
+    grams: 3
+    note: "1/2 tsp; 6 g per tsp (usda:173468)"
+  - food: food:usda:173647 # water
+    grams: 118.5
+    note: "1/2 cup; 237 g per cup (usda:173647)"
+  - food: food:usda:173647 # water
+    grams: 118.5
+    note: "1/2 cup; 237 g per cup (usda:173647)"
+  - food: food:usda:173647 # water
+    grams: 59.2
+    note: "¼ cup water to soak the poha (method); 237 g per cup (usda:173647)"
+portions:
+  - id: idli
+    label: "1 idli"
+    count: 16
+    default: true
+    note: "The recipe makes 16 (16 idlis); weight = recipe yield ÷ 16."
+  - id: serving
+    label: "1 serving"
+    count: 16
+    note: "The reference serves 16 (16 idlis); weight = recipe yield ÷ 16."
+notes: "Not counted (no stated amount or no sourced weight; trace or to-taste amounts): thick poha (2 tbsp)."

@@ -1,0 +1,28 @@
+# Pathiri (Ari pathiri): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Pathiri (Ari pathiri)"
+nameMl: "പത്തിരി"
+aliases: ["Ari pathiri", "Nice pathiri", "Oroti", "Rice pathiri"]
+category: "Breakfast"
+reference:
+  title: "Pathiri | Nice Pathiri | Malabar Rice Flatbread (The Big Sweet Tooth)"
+  url: https://www.thebigsweettooth.com/wprm_print/pathiri-nice-pathiri-malabar-rice-flatbread
+ingredients:
+  - food: food:usda:169714 # rice-flour
+    grams: 474
+    note: "3 cup; 158 g per cup (usda:169714)"
+  - food: food:usda:173468 # salt
+    grams: 6
+    note: "1 tsp; 6 g per tsp (usda:173468)"
+  - food: food:usda:173647 # water
+    grams: 711
+    note: "3 cup; 237 g per cup (usda:173647)"
+portions:
+  - id: pathiri
+    label: "1 pathiri"
+    count: 12
+    default: true
+    note: "The recipe makes 12 (This quantity makes 12 large pathiris or around 18-20 smaller ones.); weight = recipe yield ÷ 12."
+  - id: serving
+    label: "1 serving"
+    count: 5
+    note: "The reference serves 5 (4 -6); weight = recipe yield ÷ 5."

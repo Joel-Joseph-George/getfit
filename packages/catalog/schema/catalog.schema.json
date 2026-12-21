@@ -357,6 +357,10 @@
                 "isDefault": {
                   "default": false,
                   "type": "boolean"
+                },
+                "note": {
+                  "type": "string",
+                  "minLength": 1
                 }
               },
               "required": [

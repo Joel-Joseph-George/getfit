@@ -1,0 +1,58 @@
+# Malabar fish curry: amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Malabar fish curry"
+nameMl: "മലബാർ മീൻ കറി"
+aliases: ["Malabar meen curry", "Malabar style fish curry"]
+category: "Curry"
+reference:
+  title: "Malabar fish curry: A traditional preparation enriched with coconut milk (Onmanorama, Chef Arun Vijayan)"
+  url: https://www.onmanorama.com/food/recipe/2023/12/06/malabar-fish-curry-coconut-milk-recipe.html
+ingredients:
+  - food: food:usda:175122 # kingfish
+    grams: 300
+    note: "300 g as stated"
+  - food: food:ifct:g014 # ginger
+    grams: 10
+    note: "10 g as stated"
+  - food: food:ifct:g011 # garlic
+    grams: 10
+    note: "10 g as stated"
+  - food: food:ifct:g026 # fenugreek
+    grams: 3
+    note: "3 g as stated"
+  - food: food:ifct:g018 # shallot
+    grams: 50
+    note: "50 g as stated"
+  - food: food:ifct:g008 # green-chilli
+    grams: 18.3
+    note: "3; 6.1 g per piece (usda:169395 serrano, 1 pepper)"
+  - food: food:ifct:t001 # coconut-oil
+    grams: 72.7
+    note: "80 ml; 0.908 g per ml (usda:171412 cup of 240 ml)"
+  - food: food:ifct:h013 # mustard
+    grams: 4
+    note: "4 g as stated"
+  - food: food:ifct:h007 # coconut
+    grams: 40
+    note: "40 g as stated"
+  - food: food:ifct:g033 # turmeric
+    grams: 4
+    note: "4 g as stated"
+  - food: food:ifct:g022 # chilli-powder
+    grams: 2
+    note: "2 g as stated"
+  - food: food:usda:172237 # vinegar
+    grams: 9.9
+    note: "10 ml; 0.992 g per ml (usda:172237 cup of 240 ml)"
+  - food: food:usda:169655 # sugar
+    grams: 2
+    note: "2 g as stated"
+  - food: food:ifct:d076 # tomato
+    grams: 20
+    note: "20 g as stated"
+portions:
+  - id: 100g
+    label: "100 g"
+    grams: 100
+    default: true
+    note: "The reference states no servings or piece count, so only weight can be logged."
+notes: "Not counted (no stated amount or no sourced weight; trace or to-taste amounts): curry leaves, dried red chilli, kokum water, salt. Salt 'to taste' is not counted, so sodium excludes added salt."
