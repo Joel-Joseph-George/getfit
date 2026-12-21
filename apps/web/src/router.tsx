@@ -46,6 +46,13 @@ const designRoute = createRoute({
   component: lazyRouteComponent(() => import("./routes/gallery.tsx"), "GalleryPage"),
 });
 
+// Data on this device (#22): linked from Friends, loaded on demand (Dexie + catalog).
+const dataRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/data",
+  component: lazyRouteComponent(() => import("./routes/data.tsx"), "DataPage"),
+});
+
 const routeTree = rootRoute.addChildren([
   indexRoute,
   foodRoute,
@@ -53,6 +60,7 @@ const routeTree = rootRoute.addChildren([
   progressRoute,
   friendsRoute,
   designRoute,
+  dataRoute,
 ]);
 
 export function createAppRouter(history?: RouterHistory) {

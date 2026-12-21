@@ -51,6 +51,11 @@ export function FriendsPage() {
         <ThemeSwitcher />
       </div>
       <p className="mt-4.5">
+        <Link to="/data" className="underline underline-offset-4">
+          Data on this device
+        </Link>
+      </p>
+      <p className="mt-4.5">
         <Link to="/design" className="underline underline-offset-4">
           Component gallery
         </Link>

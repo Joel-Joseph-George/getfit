@@ -1,0 +1,173 @@
+import { Dexie, type EntityTable } from "dexie";
+
+/**
+ * On-device database (IndexedDB via Dexie). Every user table follows
+ * docs/SCOPE.md §5: rows carry `id` (UUIDv7), `user_id`, `created_at`,
+ * `updated_at` and `deleted` (soft delete, so sync can pass deletions on).
+ * Every write also appends to `outbox` (see repo.ts) for sync in M4.
+ */
+
+/** Until login arrives (M4), rows belong to this placeholder user. */
+export const LOCAL_USER_ID = "local";
+
+export interface BaseRow {
+  id: string;
+  user_id: string;
+  /** ISO 8601 timestamps. */
+  created_at: string;
+  updated_at: string;
+  deleted: boolean;
+}
+
+export type MacroTargets = { kcal: number; protein_g: number; carbs_g: number; fat_g: number };
+
+export interface Profile extends BaseRow {
+  sex?: "male" | "female" | "other";
+  birth_date?: string;
+  height_cm?: number;
+  activity_level?: string;
+  goal?: string;
+  target_weight_kg?: number;
+  units?: "metric" | "imperial";
+  macro_targets?: MacroTargets;
+}
+
+export interface WeightEntry extends BaseRow {
+  /** Local date, YYYY-MM-DD. */
+  date: string;
+  weight_kg: number;
+  note?: string;
+}
+
+export interface Measurement extends BaseRow {
+  date: string;
+  kind: string;
+  value_cm: number;
+}
+
+export interface WorkoutTemplate extends BaseRow {
+  name: string;
+  exercises: { exercise_id: string; sets: number; reps: number }[];
+}
+
+export interface WorkoutSession extends BaseRow {
+  started_at: string;
+  ended_at?: string;
+  template_id?: string;
+  notes?: string;
+}
+
+export interface WorkoutSet extends BaseRow {
+  session_id: string;
+  exercise_id: string;
+  order: number;
+  weight_kg: number;
+  reps: number;
+  rpe?: number;
+  is_warmup: boolean;
+  rest_s?: number;
+}
+
+export interface FoodLog extends BaseRow {
+  date: string;
+  meal: string;
+  food_id: string;
+  grams: number;
+  portion_name?: string;
+  portion_count?: number;
+}
+
+export interface CustomFood extends BaseRow {
+  name: string;
+  per_100g: { kcal: number; protein: number; carbs: number; fat: number; fibre?: number };
+}
+
+export interface CustomRecipe extends BaseRow {
+  name: string;
+  servings: number;
+}
+
+export interface RecipeIngredient extends BaseRow {
+  recipe_id: string;
+  food_id: string;
+  grams: number;
+}
+
+/** Row types by table name. */
+export interface UserTables {
+  profile: Profile;
+  weight_entry: WeightEntry;
+  measurement: Measurement;
+  workout_template: WorkoutTemplate;
+  workout_session: WorkoutSession;
+  workout_set: WorkoutSet;
+  food_log: FoodLog;
+  custom_food: CustomFood;
+  custom_recipe: CustomRecipe;
+  recipe_ingredient: RecipeIngredient;
+}
+export type UserTableName = keyof UserTables;
+
+export interface OutboxEntry {
+  /** UUIDv7: sorting by id = write order. */
+  id: string;
+  op: "insert" | "update" | "delete";
+  table: UserTableName;
+  row_id: string;
+  /** The whole row after the change. */
+  row: BaseRow;
+  at: string;
+}
+
+/** One verified catalog chunk, kept so search works offline. */
+export interface StoredChunk {
+  name: string;
+  version: number;
+  checksum: string;
+  lazy: boolean;
+  body: string;
+}
+
+export interface MetaRow {
+  key: string;
+  value: unknown;
+}
+
+// Dexie index strings: the first entry is the primary key, the rest are indexes.
+const BASE = "id, user_id, updated_at";
+
+export type GritleafDB = Dexie & {
+  [T in UserTableName]: EntityTable<UserTables[T], "id">;
+} & {
+  outbox: EntityTable<OutboxEntry, "id">;
+  catalog_chunks: EntityTable<StoredChunk, "name">;
+  meta: EntityTable<MetaRow, "key">;
+};
+
+export function openDb(name = "gritleaf"): GritleafDB {
+  const db = new Dexie(name) as GritleafDB;
+  db.version(1).stores({
+    profile: BASE,
+    weight_entry: `${BASE}, date`,
+    measurement: `${BASE}, date`,
+    workout_template: BASE,
+    workout_session: `${BASE}, started_at`,
+    workout_set: `${BASE}, session_id`,
+    food_log: `${BASE}, date`,
+    custom_food: BASE,
+    custom_recipe: BASE,
+    recipe_ingredient: `${BASE}, recipe_id`,
+    outbox: "id",
+    catalog_chunks: "name",
+    meta: "key",
+  });
+  return db;
+}
+
+let shared: GritleafDB | undefined;
+
+/** The app's database, opened on first use. */
+export function getDb(): GritleafDB {
+  shared ??= openDb();
+  return shared;
+}

@@ -14,7 +14,8 @@ const browsers = [
 
 // Runs against the built app (`vite build --mode e2e`) served by `vite preview`, so the
 // service worker and app-shell cache are the real ones. The e2e build includes the
-// test-only auth bypass; production builds don't (see scripts/test-auth-mode.ts).
+// test-only auth bypass and a fixture catalog at /catalog/; production builds don't
+// (see scripts/test-auth-mode.ts and scripts/e2e-catalog.ts).
 export default defineConfig({
   testDir: "e2e",
   forbidOnly: !!process.env.CI,
