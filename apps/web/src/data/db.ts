@@ -65,7 +65,12 @@ export interface WorkoutSession extends BaseRow {
   ended_at?: string;
   template_id?: string;
   notes?: string;
+  /** Exercises in the order they were added (#25), so an exercise shows before its first set. */
+  exercise_ids?: string[];
 }
+
+/** v1 set types (docs/design/README.md): working, W warm-up, F failure, R rest-pause, A AMRAP. */
+export type SetType = "working" | "W" | "F" | "R" | "A";
 
 export interface WorkoutSet extends BaseRow {
   session_id: string;
@@ -76,6 +81,8 @@ export interface WorkoutSet extends BaseRow {
   rpe?: number;
   is_warmup: boolean;
   rest_s?: number;
+  /** Missing on old rows: read as "W" when `is_warmup`, else "working". */
+  set_type?: SetType;
 }
 
 export interface FoodLog extends BaseRow {

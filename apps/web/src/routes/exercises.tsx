@@ -302,7 +302,7 @@ function ExerciseDetail({
       <div>
         <h2 className="m-0 mb-2 font-head text-row-lg font-bold uppercase">How to</h2>
         {exercise.instructions.length > 0 ? (
-          <ol className="m-0 flex flex-col gap-2 pl-5" aria-label="Steps">
+          <ol className="m-0 flex list-decimal flex-col gap-2 pl-5" aria-label="Steps">
             {exercise.instructions.map((step, i) => (
               <li key={i}>{step}</li>
             ))}

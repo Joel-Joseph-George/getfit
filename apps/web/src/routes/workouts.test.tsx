@@ -1,0 +1,247 @@
+import "fake-indexeddb/auto";
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  Outlet,
+  RouterProvider,
+  useParams,
+} from "@tanstack/react-router";
+import { configure, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it } from "vitest";
+import { openDb, type GritleafDB } from "../data/db.ts";
+import { createRepo } from "../data/repo.ts";
+import { createWorkouts } from "../data/workouts.ts";
+import { fixtureBundle, offlineFetch, serveBundle } from "../test/catalog-bundle.ts";
+import {
+  formatDate,
+  GymHomePage,
+  summaryLine,
+  WorkoutDetailPage,
+  WorkoutPage,
+  type WorkoutPageProps,
+} from "./workouts.tsx";
+
+configure({ asyncUtilTimeout: 4000 });
+let db: GritleafDB;
+let n = 0;
+afterEach(async () => {
+  await db.delete();
+});
+
+const BENCH = "Barbell Bench Press";
+
+/** Renders the gym pages in a small router at `path`, on a fresh database. */
+async function renderAt(path: string, options: { fetch?: typeof fetch; fresh?: boolean } = {}) {
+  if (options.fresh !== false) db = openDb(`workouts-route-test-${n++}`);
+  const props: WorkoutPageProps = {
+    db,
+    fetch: options.fetch ?? serveBundle(await fixtureBundle()).fetch,
+  };
+  const root = createRootRoute({ component: () => <Outlet /> });
+  const route = (p: string, component: () => React.ReactNode) =>
+    createRoute({ getParentRoute: () => root, path: p, component });
+  function Detail() {
+    const { sessionId = "" } = useParams({ strict: false });
+    return <WorkoutDetailPage {...props} sessionId={sessionId} />;
+  }
+  const router = createRouter({
+    routeTree: root.addChildren([
+      route("/gym", () => <GymHomePage {...props} />),
+      route("/gym/exercises", () => <h1>Exercises</h1>),
+      route("/gym/workout", () => <WorkoutPage {...props} />),
+      route("/gym/workouts/$sessionId", Detail),
+    ]),
+    history: createMemoryHistory({ initialEntries: [path] }),
+  });
+  const view = render(<RouterProvider router={router as never} />);
+  return { router, user: userEvent.setup(), view };
+}
+
+const h1 = (name: string | RegExp) => screen.findByRole("heading", { level: 1, name });
+
+async function addBench(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole("button", { name: "+ Exercise" }));
+  await user.type(await screen.findByLabelText("Search exercises"), "bench");
+  const list = await screen.findByRole("list", { name: "Exercises to add" });
+  await user.click(within(list).getByRole("button", { name: BENCH }));
+  await screen.findByRole("heading", { level: 2, name: BENCH });
+}
+
+describe("workout logging", () => {
+  it("starts, logs, edits, finishes and lists a workout", async () => {
+    const { user, router } = await renderAt("/gym");
+    expect(await screen.findByText("No workouts yet.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Exercise library" })).toHaveAttribute(
+      "href",
+      "/gym/exercises",
+    );
+    await user.click(screen.getByRole("button", { name: "Start workout" }));
+    await h1("Workout");
+    expect(router.state.location.pathname).toBe("/gym/workout");
+    expect(await screen.findByText("Add your first exercise.")).toBeInTheDocument();
+
+    await addBench(user);
+    const log1 = screen.getByRole("button", { name: `Log ${BENCH} set 1` });
+    expect(log1).toBeDisabled();
+    await user.type(screen.getByLabelText(`${BENCH} set 1 kg`), "60");
+    await user.type(screen.getByLabelText(`${BENCH} set 1 reps`), "8");
+    await user.click(log1);
+
+    // Rest timer starts on ✓.
+    const rest = await screen.findByRole("timer", { name: "Rest timer" });
+    expect(rest).toHaveTextContent(/1:(30|29)/);
+    await user.click(screen.getByRole("button", { name: "Add 15 seconds" }));
+    expect(rest).toHaveTextContent(/1:4[45]/);
+    await user.click(screen.getByRole("button", { name: "Skip" }));
+    expect(screen.queryByRole("timer", { name: "Rest timer" })).not.toBeInTheDocument();
+
+    // The next row is prefilled from the set just logged; make it a warm-up with RPE.
+    expect(screen.getByLabelText(`${BENCH} set 2 kg`)).toHaveValue("60");
+    expect(screen.getByLabelText(`${BENCH} set 2 reps`)).toHaveValue("8");
+    await user.click(screen.getByRole("button", { name: "Set type for set 2: Working set" }));
+    await user.click(await screen.findByRole("radio", { name: "Warm-up" }));
+    await user.selectOptions(screen.getByLabelText("RPE (optional)"), "6");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(await screen.findByRole("button", { name: `Log ${BENCH} set W` }));
+    await screen.findByRole("button", { name: "Edit set W" });
+    expect(screen.getByText("@6")).toBeInTheDocument();
+
+    // Edit set 1's reps, then delete the warm-up.
+    await user.click(screen.getByRole("button", { name: "Edit set 1" }));
+    await user.clear(await screen.findByLabelText("Reps"));
+    await user.type(screen.getByLabelText("Reps"), "10");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(screen.getByText("10")).toBeInTheDocument());
+    await user.click(screen.getByRole("button", { name: "Edit set W" }));
+    await user.click(await screen.findByRole("button", { name: "Delete set" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Edit set W" })).not.toBeInTheDocument(),
+    );
+    expect(screen.getByText(/1 exercise · 1 set · 600 kg/)).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText("Session notes"), "Good day");
+    await user.click(screen.getByRole("button", { name: "Finish" }));
+    await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/gym\/workouts\//));
+    await h1(formatDate(new Date().toISOString()));
+    expect(screen.getByTestId("workout-summary")).toHaveTextContent("1 exercise · 1 set · 600 kg");
+    expect(screen.getByText("Good day")).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("list", { name: `${BENCH} sets` })).getByText("60 × 10"),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("link", { name: "Gym" }));
+    const history = await screen.findByRole("list", { name: "Workout history" });
+    expect(within(history).getAllByRole("listitem")).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Start workout" })).toBeInTheDocument();
+  });
+
+  it("shows last time's numbers and prefills from them", async () => {
+    db = openDb(`workouts-route-test-${n++}`);
+    const w = createWorkouts(db);
+    const last = await w.start();
+    await w.logSet(last.id, {
+      exercise_id: "ex:barbell-bench-press",
+      weight_kg: 40,
+      reps: 12,
+      set_type: "W",
+    });
+    await w.logSet(last.id, {
+      exercise_id: "ex:barbell-bench-press",
+      weight_kg: 62.5,
+      reps: 6,
+      set_type: "working",
+    });
+    await w.finish(last.id);
+    await w.start();
+
+    const { user } = await renderAt("/gym", { fresh: false });
+    await user.click(await screen.findByRole("link", { name: "Resume workout" }));
+    await h1("Workout");
+    await addBench(user);
+    expect(screen.getByText("40 × 12")).toBeInTheDocument();
+    expect(screen.getByLabelText(`${BENCH} set W kg`)).toHaveValue("40");
+    await user.click(screen.getByRole("button", { name: `Log ${BENCH} set W` }));
+    await screen.findByRole("button", { name: "Edit set W" });
+    expect(screen.getByLabelText(`${BENCH} set 1 kg`)).toHaveValue("62.5");
+    expect(screen.getByLabelText(`${BENCH} set 1 reps`)).toHaveValue("6");
+  });
+
+  it("removes an exercise with no sets", async () => {
+    db = openDb(`workouts-route-test-${n++}`);
+    const w = createWorkouts(db);
+    const s = await w.start();
+    await w.addExercise(s.id, "ex:barbell-bench-press");
+    const { user } = await renderAt("/gym/workout", { fresh: false });
+    await user.click(await screen.findByRole("button", { name: `Remove ${BENCH}` }));
+    expect(await screen.findByText("Add your first exercise.")).toBeInTheDocument();
+  });
+
+  it("offers to start when nothing is going", async () => {
+    const { user } = await renderAt("/gym/workout");
+    expect(await screen.findByText("No workout in progress.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Start workout" }));
+    expect(await screen.findByText("Add your first exercise.")).toBeInTheDocument();
+  });
+
+  it("says when the catalog can't load and shows custom exercises by name", async () => {
+    db = openDb(`workouts-route-test-${n++}`);
+    const own = await createRepo(db, "custom_exercise").add({
+      name: "Bench dips",
+      equipment: ["bodyweight"],
+      primary_muscles: [],
+      secondary_muscles: [],
+      instructions: [],
+    });
+    const w = createWorkouts(db);
+    const s = await w.start();
+    await w.addExercise(s.id, own.id);
+    const { user } = await renderAt("/gym/workout", { fresh: false, fetch: offlineFetch });
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "Bench dips" }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "+ Exercise" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(await within(dialog).findByRole("status")).not.toHaveTextContent("Loading");
+  });
+
+  it("says when nothing matches the search", async () => {
+    const { user } = await renderAt("/gym/workout");
+    await user.click(await screen.findByRole("button", { name: "Start workout" }));
+    await user.click(await screen.findByRole("button", { name: "+ Exercise" }));
+    await screen.findByRole("list", { name: "Exercises to add" });
+    await user.type(screen.getByLabelText("Search exercises"), "zzzzqqq");
+    expect(await screen.findByText("No exercises match.")).toBeInTheDocument();
+  });
+
+  it("says when a workout isn't on this device", async () => {
+    await renderAt("/gym/workouts/nope");
+    expect(await screen.findByText("That workout isn't on this device.")).toBeInTheDocument();
+  });
+
+  it("shows an exercise with no sets on a finished workout", async () => {
+    db = openDb(`workouts-route-test-${n++}`);
+    const w = createWorkouts(db);
+    const s = await w.start();
+    await w.addExercise(s.id, "ex:barbell-bench-press");
+    await w.finish(s.id);
+    await renderAt(`/gym/workouts/${s.id}`, { fresh: false });
+    expect(await screen.findByText("No sets.")).toBeInTheDocument();
+  });
+});
+
+describe("summaryLine", () => {
+  it("pluralizes and adds the duration when finished", () => {
+    expect(
+      summaryLine({
+        session: {} as never,
+        exercises: 1,
+        sets: 2,
+        volume_kg: 2514.4,
+        duration_ms: 61_000,
+      }),
+    ).toBe("1 exercise · 2 sets · 2,514 kg · 1:01");
+  });
+});
