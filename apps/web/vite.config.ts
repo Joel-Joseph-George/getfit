@@ -1,0 +1,63 @@
+import react from "@vitejs/plugin-react";
+import { defineConfig, loadEnv } from "vite";
+import { VitePWA } from "vite-plugin-pwa";
+import { testAuthEnabled } from "./scripts/test-auth-mode.ts";
+
+// Brand colours (full design tokens arrive with #21).
+const INK = "#111113";
+const SIGNAL_YELLOW = "#ffd400";
+
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), "");
+  // The test-only auth bypass is compiled in for local dev, unit tests and the
+  // e2e build. A plain `vite build` (production) leaves it out entirely: the
+  // constant is `false`, so the bundler drops the bypass code.
+  const testAuth = testAuthEnabled(mode, env);
+
+  return {
+    define: { __TEST_AUTH_BYPASS__: JSON.stringify(testAuth) },
+    plugins: [
+      react(),
+      VitePWA({
+        // A new service worker takes over on the next load; no prompt yet.
+        registerType: "autoUpdate",
+        injectRegister: false,
+        includeAssets: ["favicon.ico", "favicon.svg", "apple-touch-icon.png"],
+        manifest: {
+          id: "/",
+          name: "Gritleaf",
+          short_name: "Gritleaf",
+          description: "Kerala-first food tracking and serious strength training.",
+          start_url: "/",
+          scope: "/",
+          display: "standalone",
+          orientation: "any",
+          theme_color: INK,
+          background_color: SIGNAL_YELLOW,
+          icons: [
+            { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+            { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+            {
+              src: "/icons/maskable-512.png",
+              sizes: "512x512",
+              type: "image/png",
+              purpose: "maskable",
+            },
+          ],
+        },
+        workbox: {
+          // App shell: every built asset (JS, CSS, fonts, icons) is precached, and
+          // any navigation (e.g. /gym opened offline) is answered with index.html.
+          globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2,webmanifest}"],
+          navigateFallback: "/index.html",
+          cleanupOutdatedCaches: true,
+          // Take control on first visit, so the very first load is already offline-ready.
+          clientsClaim: true,
+          skipWaiting: true,
+        },
+      }),
+    ],
+    preview: { port: 4318, strictPort: true },
+    server: { port: 5173 },
+  };
+});

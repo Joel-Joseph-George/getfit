@@ -15,3 +15,4 @@ data/pipeline/test/fixtures/
 **/dist-demo/
 **/playwright-report/
 **/test-results/
+**/.lighthouseci/
