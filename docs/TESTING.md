@@ -4,13 +4,15 @@ Every PR must keep CI green. CI is the source of truth for "the code isn't broke
 
 ## What runs in CI
 
-| Job            | What it checks                                                                                                                       | Gate                                                                         |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| **TypeScript** | Prettier, ESLint, `tsc` for every package, Vitest with coverage                                                                      | Coverage ≥ 90% lines/functions/statements, ≥ 85% branches (every TS package) |
-| **Rust**       | `cargo fmt`, Clippy (warnings are errors; api checked for `wasm32`), tests with coverage via `cargo-llvm-cov`                        | Coverage ≥ 90% lines/functions (`getfit-core`)                               |
-| **Worker**     | Builds the real Worker, checks bundle size, then runs HTTP tests against it in `wrangler dev` (workerd — same runtime as production) | Bundle < 3 MB compressed; all Worker tests pass                              |
-| **Security**   | CodeQL, `pnpm audit`, `cargo-deny`, dependency review, gitleaks — see `SECURITY.md`                                                  | No findings / high advisories / secrets                                      |
-| **CI passed**  | Summary of the above                                                                                                                 | **Required to merge into `main`**                                            |
+| Job            | What it checks                                                                                                                          | Gate                                                                               |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| **TypeScript** | Prettier, ESLint, `tsc` for every package, Vitest with coverage                                                                         | Coverage ≥ 90% lines/functions/statements, ≥ 85% branches (every TS package)       |
+| **Rust**       | `cargo fmt`, Clippy (warnings are errors; api checked for `wasm32`), tests with coverage via `cargo-llvm-cov`                           | Coverage ≥ 90% lines/functions (`getfit-core`)                                     |
+| **Worker**     | Builds the real Worker, checks bundle size, then runs HTTP tests against it in `wrangler dev` (workerd — same runtime as production)    | Bundle < 3 MB compressed; all Worker tests pass                                    |
+| **Web e2e**    | Playwright on the e2e build: Chromium + WebKit at 390×844, 820×1180, 1440×900; axe; light/dark screenshots; installable + offline shell | All pass; no serious/critical a11y violations                                      |
+| **Web perf**   | Production build has no test auth bypass; Lighthouse CI on the built shell                                                              | Perf ≥ 0.9, a11y ≥ 0.95, JS ≤ 180 kB, total ≤ 350 kB (`apps/web/lighthouserc.cjs`) |
+| **Security**   | CodeQL, `pnpm audit`, `cargo-deny`, dependency review, gitleaks — see `SECURITY.md`                                                     | No findings / high advisories / secrets                                            |
+| **CI passed**  | Summary of the above                                                                                                                    | **Required to merge into `main`**                                                  |
 
 ## Run locally
 
@@ -19,7 +21,13 @@ pnpm check              # format, lint, typecheck, TS tests
 pnpm test:coverage      # TS tests with coverage thresholds
 cargo cov               # Rust tests with coverage thresholds (needs cargo-llvm-cov)
 pnpm api:build && pnpm test:worker   # Worker HTTP tests
+pnpm --filter @getfit/web e2e        # web app in Chromium + WebKit (needs `playwright install`)
+pnpm --filter @getfit/web build && pnpm --filter @getfit/web lhci   # Lighthouse budget (needs Chrome)
 ```
+
+Web screenshot baselines (`apps/web/e2e/__screenshots__`) are Linux renders from CI, so visual checks only run on Linux. If the UI changes on purpose, download the `playwright-web` artifact from the failed CI run and commit the new images in the same PR.
+
+Lighthouse 12+ dropped its PWA category, so "installable" and "opens offline" are Playwright tests (`apps/web/e2e/shell.spec.ts › PWA`) using Chrome's own installability check.
 
 `cargo-llvm-cov`: `brew install cargo-llvm-cov` (or `cargo install cargo-llvm-cov`).
 

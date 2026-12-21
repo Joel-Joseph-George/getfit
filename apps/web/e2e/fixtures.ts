@@ -1,0 +1,50 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test as base, type Page } from "@playwright/test";
+
+export const TEST_USER = { id: "test-user", name: "Test User", email: "test@example.test" };
+
+/** localStorage key read by the test-only auth bypass (src/auth/auth.tsx). */
+const TEST_AUTH_KEY = "gritleaf-test-auth-bypass";
+
+/**
+ * `signedIn` puts the fake user in localStorage before the app loads, so pages see
+ * a signed-in user without real Google sign-in. Only e2e/dev builds honour it.
+ */
+export const test = base.extend<{ signedIn: Page }>({
+  signedIn: async ({ page }, use) => {
+    await page.addInitScript(([key, user]) => localStorage.setItem(key, JSON.stringify(user)), [
+      TEST_AUTH_KEY,
+      TEST_USER,
+    ] as const);
+    await use(page);
+  },
+});
+
+export { expect };
+
+/** Fails with a readable list if axe finds any serious or critical violation. */
+export async function expectNoSeriousA11yViolations(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  const serious = violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+  expect(
+    serious.map((v) => `${v.id}: ${v.help} — ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`),
+  ).toEqual([]);
+}
+
+/** The nav visible at this screen size: bottom tabs on phone, the rail otherwise. */
+export const mainNav = (page: Page) =>
+  page.getByRole("navigation", { name: "Main" }).filter({ visible: true });
+
+/** Waits until the service worker has installed and controls the page. */
+export async function waitForServiceWorker(page: Page) {
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) {
+      await new Promise<void>((resolve) =>
+        navigator.serviceWorker.addEventListener("controllerchange", () => resolve(), {
+          once: true,
+        }),
+      );
+    }
+  });
+}

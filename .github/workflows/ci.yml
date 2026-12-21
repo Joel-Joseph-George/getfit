@@ -94,6 +94,60 @@ jobs:
             packages/muscle-map/test-results
           retention-days: 7
 
+  web-e2e:
+    name: Web (Playwright, axe, screenshots, offline PWA)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install Chromium and WebKit
+        run: pnpm --filter @getfit/web exec playwright install --with-deps chromium webkit
+      - name: App shell (phone, tablet, desktop × Chromium, WebKit)
+        run: pnpm --filter @getfit/web e2e
+      - name: Upload report and new screenshots on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-web
+          path: |
+            apps/web/playwright-report
+            apps/web/test-results
+          retention-days: 7
+
+  web-lighthouse:
+    name: Web (production build, Lighthouse CI)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Production build
+        run: pnpm --filter @getfit/web build
+      - name: Production build has no test auth bypass
+        run: pnpm --filter @getfit/web check:no-test-auth
+      - name: Lighthouse CI (performance budget, accessibility, best practices)
+        run: pnpm --filter @getfit/web lhci
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse-web
+          path: apps/web/.lighthouseci/reports
+          retention-days: 7
+
   rust:
     name: Rust (fmt, clippy, test + coverage)
     runs-on: ubuntu-latest
@@ -233,6 +287,8 @@ jobs:
         typescript,
         data,
         browser,
+        web-e2e,
+        web-lighthouse,
         rust,
         worker-build,
         dependency-audit,

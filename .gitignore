@@ -43,3 +43,10 @@ crates/api/dist/
 
 # Test coverage output
 coverage/
+
+# Lighthouse CI output
+.lighthouseci/
+
+# Playwright output
+**/playwright-report/
+**/test-results/
