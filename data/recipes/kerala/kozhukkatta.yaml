@@ -1,0 +1,41 @@
+# Kozhukkatta (Sweet Rice Dumplings): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Kozhukkatta (Sweet Rice Dumplings)"
+nameMl: "കൊഴുക്കട്ട"
+aliases: ["Kozhukatta", "Kozhukattai", "Sweet rice dumplings"]
+category: "Snack"
+reference:
+  title: "Kozhukkatta | Kerala Rice Dumplings (Nish Kitchen)"
+  url: https://nishkitchen.com/wprm_print/kozhukkatta-kerala-rice-dumplings
+ingredients:
+  - food: food:ifct:i001 # jaggery
+    grams: 330
+    note: "1 1/2 cup; 220 g per cup (usda:168833, brown sugar, packed); volume weight of packed brown sugar used for grated jaggery"
+  - food: food:usda:173647 # water
+    grams: 59.2
+    note: "1/4 cup; 237 g per cup (usda:173647)"
+  - food: food:ifct:h007 # coconut
+    grams: 160
+    note: "2 cup; 80 g per cup (usda:170169, shredded)"
+  - food: food:usda:170919 # cardamom
+    grams: 1
+    note: "1/2 tsp; 2 g per tsp (usda:170919, ground)"
+  - food: food:ifct:g025 # cumin
+    grams: 1.1
+    note: "1/2 tsp; 2.1 g per tsp (usda:170923)"
+  - food: food:usda:169714 # rice-flour
+    grams: 395
+    note: "2 1/2 cup; 158 g per cup (usda:169714)"
+  - food: food:usda:173647 # water
+    grams: 355.5
+    note: "1 1/2 cup; 237 g per cup (usda:173647)"
+portions:
+  - id: kozhukkatta
+    label: "1 kozhukkatta"
+    count: 10
+    default: true
+    note: "The recipe makes 10 (Servings 10; method: divide the dough into 10 small balls); weight = recipe yield ÷ 10."
+  - id: serving
+    label: "1 serving"
+    count: 10
+    note: "The reference serves 10 (Servings 10); weight = recipe yield ÷ 10."
+notes: "Not counted (no stated amount or no sourced weight; trace or to-taste amounts): salt. Salt 'to taste' is not counted, so sodium excludes added salt."

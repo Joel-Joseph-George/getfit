@@ -1,0 +1,40 @@
+# Kallappam: amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Kallappam"
+nameMl: "കള്ളപ്പം"
+aliases: ["Toddy appam", "Kallu appam", "Vellayappam"]
+category: "Breakfast"
+reference:
+  title: "Kallappam Recipe (Kerala Style Rice Pancakes With Coconut) (Maria's Menu)"
+  url: https://mariasmenu.com/vegetarian/kallappam
+ingredients:
+  - food: food:usda:169714 # rice-flour
+    grams: 395
+    note: "2 1/2 cup; 158 g per cup (usda:169714)"
+  - food: food:ifct:h007 # coconut
+    grams: 160
+    note: "2 cup; 80 g per cup (usda:170169, shredded)"
+  - food: food:usda:168933 # semolina
+    grams: 26.1
+    note: "2 1/2 tbsp; 10.4 g per tbsp (usda:168933 cup ÷ 16)"
+  - food: food:usda:173647 # water
+    grams: 414.8
+    note: "1 1/2–2 cup, midpoint; 237 g per cup (usda:173647)"
+  - food: food:usda:175043 # yeast
+    grams: 2
+    note: "1/2 tsp; 4 g per tsp (usda:175043)"
+  - food: food:usda:169655 # sugar
+    grams: 2.1
+    note: "1/2 tsp; 4.2 g per tsp (usda:169655)"
+  - food: food:ifct:g025 # cumin
+    grams: 1.1
+    note: "1/2 tsp; 2.1 g per tsp (usda:170923)"
+  - food: food:usda:169655 # sugar
+    grams: 25
+    note: "2 tbsp; 12.5 g per tbsp (usda:169655 cup ÷ 16)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 3.5
+    default: true
+    note: "The reference serves 3.5 (3 -4); weight = recipe yield ÷ 3.5."
+notes: "Not counted (no stated amount or no sourced weight; trace or to-taste amounts): salt. Salt 'to taste' is not counted, so sodium excludes added salt."

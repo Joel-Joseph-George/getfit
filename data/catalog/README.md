@@ -50,15 +50,25 @@ Known gap: `OSR063` Fish orly has the same problem, but its web recipe states an
 Rules the recipes follow (each dish's `notes` repeat the ones that apply):
 
 - **Salt "to taste"** is not counted, so sodium excludes added salt. Salt with a stated amount is counted.
-- **Trace items** with no sourced weight (curry leaves, whole spices, kudampuli, garam masala) are left out and named in the notes.
+- **Trace items** with no sourced weight (curry leaves, whole spices, whole dried chillies, kudampuli, a "small piece" of ginger, small onions given only by count) are left out and named in the notes. No published per-bulb weight exists for Kerala small onions; recipes where they are the main ingredient use one that weighs them.
 - **Thin or medium coconut milk** is modelled as coconut milk and water 1:1.
 - **Ranges** ("4–6 servings", "1–2 chillies") use the midpoint.
-- **Not included yet:**
-  - Deep-fried dishes (pazham pori, vadas, unniyappam, fish fry): recipes never say how much oil is absorbed.
-  - Kerala parotta: the frying oil isn't stated.
-  - Payasams and plain matta rice: milk is reduced or water drained, so the cooked weight is unknown.
+- **Method-only amounts** (water to soak or grind, oil drizzled on each dosa) are counted when the method states them; the note says "(method)".
+- **Bone-in meat and whole fish** are counted as edible weight, so those dishes may run high (each dish's notes say so).
+- **Water boiled off is not deducted** (no reference states a finished weight), so per-100 g values of roasts and reductions run low while values per piece or serving stay right. A cup unit is dropped when the raw ingredients would weigh more than 300 g per stated cup.
 
-  INDB already has several of these, such as Appam and Rice puttu.
+### Logging units
+
+Count units come only from a yield the reference states: "makes 12 dosas" → 1 dosa = recipe yield ÷ 12. Each such portion is the default, comes first, and its `note` quotes the reference; "1 serving" is kept next to it. A "1 cup" unit needs a stated finished volume. There is **no ladle unit**: no published volume exists for a serving ladle (ICMR–NIN's _Dietary Guidelines for Indians_ 2024 standardises only katoris and spoons). Dishes whose reference gives no servings at all can only be logged by weight ("100 g").
+
+### Not included
+
+- **Deep-fried dishes** (pazham pori, vadas, unniyappam, banana chips, cutlets, achappam and the rest of the 35 fried candidates): recipes never say how much oil is absorbed.
+- **Payasams/pradhamans and Kozhikode halwa**: milk or syrup is reduced and the finished weight is unknown. **Choru** (matta rice): the cooking water is drained.
+- **Near-duplicates** of existing dishes: moru curry (pulissery), meen mulakittathu (meen curry), beef fry and beef roast (beef ularthiyathu).
+- **No usable reference:** kizhi porotta (filling amounts not stated), karimeen fry (every recipe deep-fries or says "oil for frying"), egg puffs (pastry weight and sauté oil not stated), irachi puttu and ulli chammanthi (oil not stated), mutta mala (cooked in syrup that is lifted off), kallummakkaya fry and njandu roast (weighed in the shell), meen thala curry (edible part of a fish head unknown), thal curry (no quantified stem-only recipe), nannari sarbath (no sourced composition for nannari syrup), injipuli (793 g of raw ingredients reduce to the stated 1 cup).
+
+INDB already has several of these, such as Appam and Rice puttu.
 
 ## Bundle (`pnpm catalog:build`)
 

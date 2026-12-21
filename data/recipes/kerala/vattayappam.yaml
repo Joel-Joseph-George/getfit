@@ -1,0 +1,37 @@
+# Vattayappam (Steamed Rice Cake): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Vattayappam (Steamed Rice Cake)"
+nameMl: "വട്ടയപ്പം"
+aliases: ["Vattappam", "Steamed rice cake"]
+category: "Snack"
+reference:
+  title: "Vattayappam Recipe | Steamed Rice Cake | Kerala Style (Yummy Tummy Aarthi)"
+  url: https://www.yummytummyaarthi.com/wprm_print/126958
+ingredients:
+  - food: food:usda:169714 # rice-flour
+    grams: 316
+    note: "2 cup; 158 g per cup (usda:169714)"
+  - food: food:usda:173647 # water
+    grams: 237
+    note: "1 cup; 237 g per cup (usda:173647)"
+  - food: food:ifct:h007 # coconut
+    grams: 80
+    note: "1 cup; 80 g per cup (usda:170169, shredded)"
+  - food: food:usda:169753 # cooked-rice
+    grams: 79
+    note: "1/2 cup; 158 g per cup (usda:169753)"
+  - food: food:usda:169655 # sugar
+    grams: 18.8
+    note: "1 1/2 tbsp; 12.5 g per tbsp (usda:169655 cup ÷ 16)"
+  - food: food:usda:173647 # water
+    grams: 237
+    note: "1 cup; 237 g per cup (usda:173647)"
+  - food: food:usda:175043 # yeast
+    grams: 4
+    note: "1 tsp; 4 g per tsp (usda:175043)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 6
+    default: true
+    note: "The reference serves 6 (6 servings); weight = recipe yield ÷ 6."
+notes: "Not counted (no stated amount or no sourced weight; trace or to-taste amounts): baking powder (optional), oil (for greasing), salt. Salt 'to taste' is not counted, so sodium excludes added salt."

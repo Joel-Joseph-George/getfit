@@ -1,0 +1,46 @@
+# Dosa: amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Dosa"
+nameMl: "ദോശ"
+aliases: ["Dosha", "Plain dosa"]
+category: "Breakfast"
+reference:
+  title: "Authentic Dosa Recipe with Dosa Batter (Swasthi's Recipes)"
+  url: https://www.indianhealthyrecipes.com/dosa-recipe-dosa-batter/
+ingredients:
+  - food: food:ifct:b003 # urad-dal
+    grams: 100
+    note: "100 g as stated"
+  - food: food:ifct:b001 # chana-dal
+    grams: 25
+    note: "25 g as stated"
+  - food: food:ifct:a015 # raw-rice
+    grams: 315
+    note: "315 g as stated"
+  - food: food:ifct:a011 # poha
+    grams: 15
+    note: "15 g as stated"
+  - food: food:ifct:g026 # fenugreek
+    grams: 2.5
+    note: "2.5 g as stated"
+  - food: food:usda:173647 # water
+    grams: 296.2
+    note: "300 ml; 0.988 g per ml (usda:173647 cup of 240 ml)"
+  - food: food:usda:173468 # salt
+    grams: 3
+    note: "1/2 tsp; 6 g per tsp (usda:173468)"
+  - food: food:ifct:t001 # oil-unspecified
+    grams: 54
+    note: "about 1 tsp oil drizzled over each dosa × 12 dosas (method); 4.5 g per tsp (usda:171412); oil type not stated; coconut oil used"
+  - food: food:usda:173647 # water
+    grams: 59.2
+    note: "¼ cup water to soak the poha (method); 237 g per cup (usda:173647)"
+portions:
+  - id: dosa
+    label: "1 dosa"
+    count: 12
+    default: true
+    note: "The recipe makes 12 (Servings 12 dosas); weight = recipe yield ÷ 12."
+  - id: serving
+    label: "1 serving"
+    count: 12
+    note: "The reference serves 12 (Servings 12 dosas); weight = recipe yield ÷ 12."

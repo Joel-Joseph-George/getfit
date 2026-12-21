@@ -1,0 +1,22 @@
+# Kanji (Rice porridge): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Kanji (Rice porridge)"
+nameMl: "കഞ്ഞി"
+aliases: ["Rice porridge", "Rice gruel", "Paal kanji", "Kanji vellam"]
+category: "Rice"
+reference:
+  title: "Kerala Kanji Recipe: Authentic Rice Porridge (Essence of Life - Food)"
+  url: https://www.essenceoflife-food.com/2018/06/kerala-kanji-rice-porridge.html
+ingredients:
+  - food: food:ifct:a014 # parboiled-rice
+    grams: 92.5
+    note: "1/2 cup; 185 g per cup (usda:169756, raw long-grain rice)"
+  - food: food:usda:173647 # water
+    grams: 1303.5
+    note: "5–6 cup, midpoint; 237 g per cup (usda:173647)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 3.5
+    default: true
+    note: "The reference serves 3.5 (Servings: 3–4 Portions); weight = recipe yield ÷ 3.5."
+notes: "Not counted (no stated amount or no sourced weight; trace or to-taste amounts): salt. Salt 'to taste' is not counted, so sodium excludes added salt."

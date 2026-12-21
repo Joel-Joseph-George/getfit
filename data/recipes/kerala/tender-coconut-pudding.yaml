@@ -1,0 +1,34 @@
+# Karikku pudding (Tender coconut pudding): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Karikku pudding (Tender coconut pudding)"
+nameMl: "കരിക്ക് പുഡ്ഡിംഗ്"
+aliases: ["Elaneer pudding", "Karikku pudding", "Tender coconut pudding"]
+category: "Sweet"
+reference:
+  title: "Kerala Tender Coconut Pudding Recipe (Cooking and Me)"
+  url: https://www.cookingandme.com/wprm_print/kerala-tender-coconut-pudding-recipe
+ingredients:
+  - food: food:usda:171275 # condensed-milk
+    grams: 400
+    note: "400 g as stated"
+  - food: food:usda:169655 # sugar
+    grams: 21
+    note: "5 tsp; 4.2 g per tsp (usda:169655)"
+  - food: food:usda:170090 # agar
+    grams: 10
+    note: "10 g as stated"
+  - food: food:usda:171265 # milk
+    grams: 637.9
+    note: "2 5/8 cup; 244 g per cup (usda:171265); 1 tin = the 400 g condensed-milk tin = 400 ÷ 306 g per cup (usda:171275) = 1.31 cups"
+  - food: food:usda:170174 # coconut-water
+    grams: 313.7
+    note: "1 2/7 cup; 240 g per cup (usda:170174); 1 tin = the 400 g condensed-milk tin = 400 ÷ 306 g per cup (usda:171275) = 1.31 cups"
+  - food: food:ifct:h007 # tender-coconut-flesh
+    grams: 60
+    note: "3/4 cup; 80 g per cup (usda:170169, shredded); tender coconut flesh modelled as fresh coconut"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 7
+    default: true
+    note: "The reference serves 7 (Servings: 6 -8); weight = recipe yield ÷ 7."
+notes: "Not counted (no stated amount or no sourced weight; trace or to-taste amounts): glazed cherries, tender coconut (source of water and flesh) (optional)."

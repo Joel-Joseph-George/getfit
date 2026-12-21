@@ -1,0 +1,43 @@
+# Kaalan: amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Kaalan"
+nameMl: "കാളൻ"
+aliases: ["kalan", "Kurukku kalan"]
+category: "Curry"
+reference:
+  title: "Kalan | Raw bananas & Yam in Tangy Yogurt Sauce (Nish Kitchen)"
+  url: https://nishkitchen.com/wprm_print/kalan-raw-bananas-yam-in-tangy-yogurt-sauce
+ingredients:
+  - food: food:ifct:d063 # raw-banana
+    grams: 296
+    note: "2 cup; 148 g per cup (usda:169130, sliced)"
+  - food: food:ifct:g025 # cumin
+    grams: 1.1
+    note: "1/2 tsp; 2.1 g per tsp (usda:170923)"
+  - food: food:ifct:g026 # fenugreek
+    grams: 1.9
+    note: "1/2 tsp; 3.7 g per tsp (usda:171324)"
+  - food: food:ifct:g033 # turmeric
+    grams: 1.5
+    note: "1/2 tsp; 3 g per tsp (usda:172231)"
+  - food: food:ifct:g031 # pepper
+    grams: 2.3
+    note: "1 tsp; 2.3 g per tsp (usda:170931, ground)"
+  - food: food:ifct:h007 # coconut
+    grams: 60
+    note: "3/4 cup; 80 g per cup (usda:170169, shredded)"
+  - food: food:ifct:g008 # green-chilli
+    grams: 33.5
+    note: "5–6, midpoint; 6.1 g per piece (usda:169395 serrano, 1 pepper)"
+  - food: food:usda:171284 # curd
+    grams: 490
+    note: "2 cup; 245 g per cup (usda:171284)"
+  - food: food:ifct:h013 # mustard
+    grams: 2
+    note: "1 tsp; 2 g per tsp (usda:170929)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 5
+    default: true
+    note: "The reference serves 5 (Servings 5); weight = recipe yield ÷ 5."
+notes: "Tempering oil and cooking water have no amount and are not counted, so fat runs slightly low. Not counted (no stated amount or no sourced weight; trace or to-taste amounts): curry leaves, dry red chilli, oil, salt, water. Salt 'to taste' is not counted, so sodium excludes added salt."

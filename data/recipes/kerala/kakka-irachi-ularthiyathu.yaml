@@ -1,0 +1,49 @@
+# Kakka Irachi Ularthiyathu (Clam Meat Roast): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Kakka Irachi Ularthiyathu (Clam Meat Roast)"
+nameMl: "കക്ക ഇറച്ചി ഉലർത്തിയത്"
+aliases: ["clam fry", "kakka roast", "kakka erachi ularthiyathu", "elambakka"]
+category: "Side dish"
+reference:
+  title: "Kakka Irachi Ularthiyathu (Stir Fried Clam Meat) (Malayali.me)"
+  url: https://malayali.me/non-veg/kakka-irachi-ularthiyathu-stir-fried-clams
+ingredients:
+  - food: food:ifct:r001 # clam
+    grams: 500
+    note: "0.5 kg as stated"
+  - food: food:ifct:g018 # shallot
+    grams: 240
+    note: "1 1/2 cup; 160 g per cup (usda:170499, chopped tbsp × 16)"
+  - food: food:ifct:g011 # garlic
+    grams: 12
+    note: "4 clove; 3 g per clove (usda:169230, 1 clove)"
+  - food: food:ifct:g008 # green-chilli
+    grams: 21.3
+    note: "3–4, midpoint; 6.1 g per piece (usda:169395 serrano, 1 pepper)"
+  - food: food:ifct:g033 # turmeric
+    grams: 1.5
+    note: "1/2 tsp; 3 g per tsp (usda:172231)"
+  - food: food:ifct:g022 # chilli-powder
+    grams: 1.4
+    note: "1/2 tsp; 2.7 g per tsp (usda:171319)"
+  - food: food:ifct:g024 # coriander-powder
+    grams: 3.6
+    note: "2 tsp; 1.8 g per tsp (usda:170922)"
+  - food: food:ifct:g031 # pepper
+    grams: 4.6
+    note: "2 tsp; 2.3 g per tsp (usda:170931, ground)"
+  - food: food:ifct:h007 # coconut
+    grams: 80
+    note: "1 cup; 80 g per cup (usda:170169, shredded)"
+  - food: food:ifct:t001 # coconut-oil
+    grams: 34
+    note: "2 1/2 tbsp; 13.6 g per tbsp (usda:171412)"
+  - food: food:usda:173647 # water
+    grams: 29.6
+    note: "2 tbsp; 14.8 g per tbsp (usda:173647 cup ÷ 16)"
+portions:
+  - id: 100g
+    label: "100 g"
+    grams: 100
+    default: true
+    note: "The reference states no servings or piece count, so only weight can be logged."
+notes: "Not counted (no stated amount or no sourced weight; trace or to-taste amounts): curry leaves, fennel powder (optional), garam masala (optional), ginger (1 inch), salt. Salt 'to taste' is not counted, so sodium excludes added salt."

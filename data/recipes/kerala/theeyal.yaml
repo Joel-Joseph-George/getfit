@@ -1,0 +1,52 @@
+# Theeyal (vegetable theeyal): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Theeyal (vegetable theeyal)"
+nameMl: "തീയൽ"
+aliases: ["vegetable theeyal", "mixed vegetable theeyal"]
+category: "Curry"
+reference:
+  title: "Theeyal (Pachakam)"
+  url: https://www.pachakam.com/wprm_print/theeyal
+ingredients:
+  - food: food:ifct:f017 # yam
+    grams: 300
+    note: "2 cup; 150 g per cup (usda:170071, cubes)"
+  - food: food:ifct:g017 # onion
+    grams: 150
+    note: "1; 150 g per piece (large) (usda:170000, large)"
+  - food: food:ifct:g008 # green-chilli
+    grams: 30.5
+    note: "5; 6.1 g per piece (usda:169395 serrano, 1 pepper)"
+  - food: food:ifct:h007 # coconut
+    grams: 160
+    note: "2 cup; 80 g per cup (usda:170169, shredded)"
+  - food: food:ifct:g026 # fenugreek
+    grams: 0.5
+    note: "1/8 tsp; 3.7 g per tsp (usda:171324)"
+  - food: food:ifct:g022 # chilli-powder
+    grams: 5.4
+    note: "2 tsp; 2.7 g per tsp (usda:171319)"
+  - food: food:ifct:g024 # coriander-powder
+    grams: 1.8
+    note: "1 tsp; 1.8 g per tsp (usda:170922)"
+  - food: food:ifct:e064 # tamarind
+    grams: 60
+    note: "1/2 cup; 120 g per cup (usda:167763, pulp)"
+  - food: food:ifct:g033 # turmeric
+    grams: 0.4
+    note: "1/8 tsp; 3 g per tsp (usda:172231)"
+  - food: food:ifct:t001 # oil-unspecified
+    grams: 81.6
+    note: "6 tbsp; 13.6 g per tbsp (usda:171412); oil type not stated; coconut oil used"
+  - food: food:ifct:h013 # mustard
+    grams: 2
+    note: "1 tsp; 2 g per tsp (usda:170929)"
+  - food: food:usda:173647 # water
+    grams: 237
+    note: "1 cup water to cook the vegetables (method); 237 g per cup (usda:173647)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 4
+    default: true
+    note: "The reference serves 4 (4 people); weight = recipe yield ÷ 4."
+notes: 'The 2 cups of mixed vegetables (yam, snake gourd, eggplant) are modelled as elephant yam. The onion line reads "1 onion or 1 cup shallots"; 1 large onion is used. Not counted (no stated amount or no sourced weight; trace or to-taste amounts): curry leaves, dry red chilli, salt. Salt ''to taste'' is not counted, so sodium excludes added salt.'

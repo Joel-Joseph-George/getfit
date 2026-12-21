@@ -1,0 +1,49 @@
+# Meen molee (Fish molee): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Meen molee (Fish molee)"
+nameMl: "മീൻ മോളി"
+aliases: ["Meen molly", "Fish moilee", "Fish moli", "Meen moilee"]
+category: "Curry"
+reference:
+  title: "Meen moilee (fish stew with coconut cream) (SBS Food)"
+  url: https://www.sbs.com.au/food/recipes/meen-moilee-fish-stew-coconut-cream
+ingredients:
+  - food: food:usda:173698 # snapper
+    grams: 600
+    note: "600 g as stated"
+  - food: food:ifct:t001 # coconut-oil
+    grams: 27.2
+    note: "2 tbsp; 13.6 g per tbsp (usda:171412)"
+  - food: food:ifct:h013 # mustard
+    grams: 2
+    note: "1 tsp; 2 g per tsp (usda:170929)"
+  - food: food:ifct:g017 # onion
+    grams: 150
+    note: "1; 150 g per piece (large) (usda:170000, large)"
+  - food: food:ifct:g014 # ginger
+    grams: 6
+    note: "1 tbsp; 6 g per tbsp (usda:169231 tsp × 3)"
+  - food: food:ifct:g033 # turmeric
+    grams: 3
+    note: "1 tsp; 3 g per tsp (usda:172231)"
+  - food: food:ifct:g008 # green-chilli
+    grams: 15.2
+    note: "2–3, midpoint; 6.1 g per piece (usda:169395 serrano, 1 pepper)"
+  - food: food:ifct:d076 # tomato
+    grams: 182
+    note: "1; 182 g per piece (large) (usda:170457, large)"
+  - food: food:usda:170580 # coconut-cream
+    grams: 500
+    note: "500 ml; 1 g per ml (usda:170580 cup of 240 ml)"
+  - food: food:usda:174536 # stock
+    grams: 259.4
+    note: "250 ml; 1 g per ml (usda:174536 cup of 240 ml)"
+  - food: food:usda:167747 # lemon-juice
+    grams: 5.1
+    note: "1 tsp; 5.1 g per tsp (usda:167747 cup ÷ 48)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 4
+    default: true
+    note: "The reference serves 4 (serves 4 people); weight = recipe yield ÷ 4."
+notes: "Not counted (no stated amount or no sourced weight; trace or to-taste amounts): curry leaves, salt, steamed basmati rice (optional). Salt 'to taste' is not counted, so sodium excludes added salt."

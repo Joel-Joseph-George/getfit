@@ -1,0 +1,46 @@
+# Pork Vindaloo (Kerala style): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Pork Vindaloo (Kerala style)"
+nameMl: "പോർക്ക് വിന്താലു"
+aliases: ["Pork vindaloo (Kerala)"]
+category: "Curry"
+reference:
+  title: "Pork Vindaloo (Maria's Menu)"
+  url: https://mariasmenu.com/spicy/pork-vindaloo
+ingredients:
+  - food: food:usda:167812 # pork-belly
+    grams: 1000
+    note: "1 kg as stated"
+  - food: food:ifct:g014 # ginger
+    grams: 12
+    note: "2 tbsp; 6 g per tbsp (usda:169231 tsp × 3)"
+  - food: food:ifct:g011 # garlic
+    grams: 16.8
+    note: "2 tbsp; 8.4 g per tbsp (usda:169230 tsp × 3)"
+  - food: food:ifct:h013 # mustard
+    grams: 2
+    note: "1 tsp; 2 g per tsp (usda:170929)"
+  - food: food:ifct:g026 # fenugreek
+    grams: 3.7
+    note: "1 tsp; 3.7 g per tsp (usda:171324)"
+  - food: food:usda:172237 # vinegar
+    grams: 67
+    note: "4 1/2 tbsp; 14.9 g per tbsp (usda:172237)"
+  - food: food:ifct:g017 # onion
+    grams: 300
+    note: "2; 150 g per piece (large) (usda:170000, large)"
+  - food: food:ifct:d076 # tomato
+    grams: 182
+    note: "1; 182 g per piece (large) (usda:170457, large)"
+  - food: food:usda:171025 # sunflower-oil
+    grams: 54.5
+    note: "1/4 cup; 218 g per cup (usda:171025)"
+  - food: food:usda:173647 # water
+    grams: 355.5
+    note: "1.5 cups water to simmer (method); 237 g per cup (usda:173647)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 5.5
+    default: true
+    note: "The reference serves 5.5 (Servings: 5 -6); weight = recipe yield ÷ 5.5."
+notes: "Meat may be weighed with bone; it is counted as meat, so values may run high. Not counted (no stated amount or no sourced weight; trace or to-taste amounts): cinnamon, cloves (spice), dried kashmiri chilli, salt. Salt 'to taste' is not counted, so sodium excludes added salt."

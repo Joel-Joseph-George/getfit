@@ -1,0 +1,52 @@
+# Pineapple pachadi: amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Pineapple pachadi"
+nameMl: "പൈനാപ്പിൾ പച്ചടി"
+aliases: ["madhura pachadi", "sweet pachadi", "pachadi"]
+category: "Side dish"
+reference:
+  title: "Pineapple Pachadi Recipe (Yummy Tummy Aarthi)"
+  url: https://www.yummytummyaarthi.com/wprm_print/pineapple-pachadi-recipe
+ingredients:
+  - food: food:usda:169124 # pineapple
+    grams: 330
+    note: "2 cup; 165 g per cup (usda:169124, chunks)"
+  - food: food:ifct:g033 # turmeric
+    grams: 3
+    note: "1 tsp; 3 g per tsp (usda:172231)"
+  - food: food:ifct:g022 # chilli-powder
+    grams: 2.7
+    note: "1 tsp; 2.7 g per tsp (usda:171319)"
+  - food: food:usda:173468 # salt
+    grams: 6
+    note: "1 tsp; 6 g per tsp (usda:173468)"
+  - food: food:usda:169655 # sugar
+    grams: 12.5
+    note: "1 tbsp; 12.5 g per tbsp (usda:169655 cup ÷ 16)"
+  - food: food:usda:171284 # curd
+    grams: 245
+    note: "1 cup; 245 g per cup (usda:171284)"
+  - food: food:ifct:h007 # coconut
+    grams: 60
+    note: "3/4 cup; 80 g per cup (usda:170169, shredded)"
+  - food: food:ifct:g025 # cumin
+    grams: 2.1
+    note: "1 tsp; 2.1 g per tsp (usda:170923)"
+  - food: food:ifct:g008 # green-chilli
+    grams: 6.1
+    note: "1; 6.1 g per piece (usda:169395 serrano, 1 pepper)"
+  - food: food:ifct:t001 # coconut-oil
+    grams: 13.6
+    note: "1 tbsp; 13.6 g per tbsp (usda:171412)"
+  - food: food:ifct:h013 # mustard
+    grams: 2
+    note: "1 tsp; 2 g per tsp (usda:170929)"
+  - food: food:ifct:g025 # cumin
+    grams: 1.1
+    note: "1/2 tsp; 2.1 g per tsp (usda:170923)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 6
+    default: true
+    note: "The reference serves 6 (6 servings); weight = recipe yield ÷ 6."
+notes: "Not counted (no stated amount or no sourced weight; trace or to-taste amounts): asafoetida (1/4 tsp), curry leaves."

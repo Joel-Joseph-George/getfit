@@ -1,0 +1,73 @@
+# Kozhikode Chicken Biryani (Calicut biryani): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Kozhikode Chicken Biryani (Calicut biryani)"
+nameMl: "കോഴിക്കോടൻ ബിരിയാണി"
+aliases: ["Calicut biryani", "Kozhikodan biriyani", "Malabar chicken biryani"]
+category: "Rice"
+reference:
+  title: "Kozhikode Chicken Biriyani (Pachakam)"
+  url: https://pachakam.com/recipes/kozhikode-chicken-biriyani
+ingredients:
+  - food: food:usda:171447 # chicken
+    grams: 500
+    note: "0.5 kg as stated"
+  - food: food:usda:171284 # curd
+    grams: 122.5
+    note: "1/2 cup; 245 g per cup (usda:171284)"
+  - food: food:ifct:g009 # coriander-leaves
+    grams: 16
+    note: "1 cup; 16 g per cup (usda:169997, 0.25 cup = 4 g)"
+  - food: food:ifct:g025 # cumin
+    grams: 1.1
+    note: "1/2 tsp; 2.1 g per tsp (usda:170923)"
+  - food: food:ifct:g024 # coriander-powder
+    grams: 1.8
+    note: "1 tsp; 1.8 g per tsp (usda:170922)"
+  - food: food:usda:171323 # fennel
+    grams: 1
+    note: "1/2 tsp; 2 g per tsp (usda:171323)"
+  - food: food:ifct:g008 # green-chilli
+    grams: 18.3
+    note: "3; 6.1 g per piece (usda:169395 serrano, 1 pepper)"
+  - food: food:ifct:g033 # turmeric
+    grams: 1.5
+    note: "1/2 tsp; 3 g per tsp (usda:172231)"
+  - food: food:usda:168156 # lime-juice
+    grams: 15.1
+    note: "1 tbsp; 15.1 g per tbsp (usda:168156 cup ÷ 16)"
+  - food: food:usda:171330 # poppy
+    grams: 2.8
+    note: "1 tsp; 2.8 g per tsp (usda:171330)"
+  - food: food:ifct:a015 # basmati-raw
+    grams: 370
+    note: "2 cup; 185 g per cup (usda:169756, raw long-grain rice); basmati modelled as raw milled rice"
+  - food: food:ifct:t013 # ghee
+    grams: 12.8
+    note: "1 tbsp; 12.8 g per tbsp (usda:173412)"
+  - food: food:ifct:g017 # onion
+    grams: 110
+    note: "1; 110 g per piece (usda:170000, medium)"
+  - food: food:usda:173647 # water
+    grams: 948
+    note: "4 cup; 237 g per cup (usda:173647)"
+  - food: food:ifct:t013 # ghee
+    grams: 25.6
+    note: "2 tbsp; 12.8 g per tbsp (usda:173412)"
+  - food: food:ifct:g017 # onion
+    grams: 220
+    note: "2; 110 g per piece (usda:170000, medium)"
+  - food: food:ifct:d076 # tomato
+    grams: 246
+    note: "2; 123 g per piece (usda:170457, medium)"
+  - food: food:ifct:m001 # egg
+    grams: 100
+    note: "2; 50 g per piece (usda:171287, large egg)"
+  - food: food:ifct:g017 # onion
+    grams: 220
+    note: "2; 110 g per piece (usda:170000, medium)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 4
+    default: true
+    note: "The reference serves 4 (Servings 4 people); weight = recipe yield ÷ 4."
+notes: "Meat may be weighed with bone; it is counted as meat, so values may run high. Not counted (no stated amount or no sourced weight; trace or to-taste amounts): bay leaf, cardamom, cashews and raisins, cinnamon, cloves, curry leaves, ginger (1 piece), mint leaves, nutmeg (1 piece), salt. Salt 'to taste' is not counted, so sodium excludes added salt."

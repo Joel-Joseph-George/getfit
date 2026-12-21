@@ -1,0 +1,46 @@
+# Achinga payar mezhukkupuratti (Long beans stir fry): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Achinga payar mezhukkupuratti (Long beans stir fry)"
+nameMl: "അച്ചിങ്ങ പയർ മെഴുക്കുപുരട്ടി"
+aliases: ["long beans stir fry", "payar mezhukkupuratti"]
+category: "Side dish"
+reference:
+  title: "Achinga Payar Mezhukkupuratti (Sharmis Passions)"
+  url: https://www.sharmispassions.com/achinga-payar-mezhukkupuratti-recipe
+ingredients:
+  - food: food:usda:169222 # long-beans
+    grams: 273
+    note: "3 cup; 91 g per cup (usda:169222, slices)"
+  - food: food:ifct:h007 # coconut-pieces
+    grams: 15
+    note: "3 tbsp; 5 g per tbsp (usda:170169, shredded cup ÷ 16)"
+  - food: food:ifct:g017 # onion
+    grams: 110
+    note: "1; 110 g per piece (medium) (usda:170000, medium)"
+  - food: food:ifct:g033 # turmeric
+    grams: 1.5
+    note: "1/2 tsp; 3 g per tsp (usda:172231)"
+  - food: food:ifct:g022 # chilli-powder
+    grams: 2.7
+    note: "1 tsp; 2.7 g per tsp (usda:171319)"
+  - food: food:usda:173647 # water
+    grams: 177.8
+    note: "3/4 cup; 237 g per cup (usda:173647); ¾ cup from the method, not drained"
+  - food: food:ifct:g011 # garlic
+    grams: 24
+    note: "8 clove; 3 g per clove (usda:169230, 1 clove)"
+  - food: food:ifct:g025 # cumin
+    grams: 2.1
+    note: "1 tsp; 2.1 g per tsp (usda:170923)"
+  - food: food:ifct:t001 # coconut-oil
+    grams: 27.2
+    note: "2 tbsp; 13.6 g per tbsp (usda:171412)"
+  - food: food:ifct:h013 # mustard
+    grams: 2
+    note: "1 tsp; 2 g per tsp (usda:170929)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 2
+    default: true
+    note: "The reference serves 2 (Servings 2); weight = recipe yield ÷ 2."
+notes: "Not counted (no stated amount or no sourced weight; trace or to-taste amounts): curry leaves, dried red chilli, salt. Salt 'to taste' is not counted, so sodium excludes added salt."

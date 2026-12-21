@@ -1,0 +1,49 @@
+# Kozhi Roast (Kerala Chicken Roast): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Kozhi Roast (Kerala Chicken Roast)"
+nameMl: "ചിക്കൻ റോസ്റ്റ്"
+aliases: ["kozhi roast", "nadan chicken roast", "Kottayam chicken roast"]
+category: "Side dish"
+reference:
+  title: "Quick And Easy Kerala Chicken Roast Recipe (Maria's Menu)"
+  url: https://mariasmenu.com/wprm_print/quick-and-easy-kerala-chicken-roast-recipe
+ingredients:
+  - food: food:usda:171447 # chicken
+    grams: 500
+    note: "0.5 kg as stated"
+  - food: food:ifct:g017 # onion
+    grams: 220
+    note: "2; 110 g per piece (medium) (usda:170000, medium)"
+  - food: food:ifct:d076 # tomato
+    grams: 123
+    note: "1; 123 g per piece (medium) (usda:170457, medium)"
+  - food: food:ifct:g022 # chilli-powder
+    grams: 7.4
+    note: "2 1/2–3 tsp, midpoint; 2.7 g per tsp (usda:171319)"
+  - food: food:ifct:g033 # turmeric
+    grams: 1.5
+    note: "1/2 tsp; 3 g per tsp (usda:172231)"
+  - food: food:usda:171323 # fennel
+    grams: 0.8
+    note: "1/4–1/2 tsp, midpoint; 2 g per tsp (usda:171323)"
+  - food: food:usda:170924 # garam-masala
+    grams: 1
+    note: "1/2 tsp; 2 g per tsp (usda:170924); garam masala modelled as curry powder (USDA)"
+  - food: food:ifct:g011 # garlic
+    grams: 4.2
+    note: "1/2 tbsp; 8.4 g per tbsp (usda:169230 tsp × 3)"
+  - food: food:ifct:g009 # coriander-leaves
+    grams: 1.5
+    note: "1–2 tbsp, midpoint; 1 g per tbsp (usda:169997, 0.25 cup = 4 g cup ÷ 16)"
+  - food: food:ifct:h005 # cashew
+    grams: 8.6
+    note: "1 tbsp; 8.6 g per tbsp (usda:169421, halves and whole cup ÷ 16)"
+  - food: food:ifct:t001 # coconut-oil
+    grams: 27.2
+    note: "2 tbsp; 13.6 g per tbsp (usda:171412)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 4
+    default: true
+    note: "The reference serves 4 (Servings: 4 people); weight = recipe yield ÷ 4."
+notes: "Meat may be weighed with bone; it is counted as meat, so values may run high. Not counted (no stated amount or no sourced weight; trace or to-taste amounts): curry leaves, salt. Salt 'to taste' is not counted, so sodium excludes added salt."

@@ -1,0 +1,25 @@
+# Chammanthi podi (Coconut chutney powder): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Chammanthi podi (Coconut chutney powder)"
+nameMl: "ചമ്മന്തിപ്പൊടി"
+aliases: ["coconut chutney powder", "idi chammanthi"]
+category: "Side dish"
+reference:
+  title: "chammanthi podi recipe | coconut chutney powder | kobbari chutney pudi (Hebbar's Kitchen)"
+  url: https://hebbarskitchen.com/wprm_print/55416
+ingredients:
+  - food: food:ifct:h007 # coconut
+    grams: 160
+    note: "2 cup; 80 g per cup (usda:170169, shredded)"
+  - food: food:ifct:b003 # urad-dal
+    grams: 51.8
+    note: "1/4 cup; 207 g per cup (usda:174259, mungo beans)"
+  - food: food:usda:173468 # salt
+    grams: 3
+    note: "1/2 tsp; 6 g per tsp (usda:173468)"
+portions:
+  - id: 100g
+    label: "100 g"
+    grams: 100
+    default: true
+    note: "The reference states no servings or piece count, so only weight can be logged."
+notes: "Not counted (no stated amount or no sourced weight; trace or to-taste amounts): asafoetida (1 pinch), curry leaves, dried red chilli, tamarind (1 piece)."

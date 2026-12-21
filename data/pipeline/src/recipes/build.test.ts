@@ -36,7 +36,13 @@ describe("buildCollection", () => {
         per100g: { kcal: 239.2, proteinG: 3.59, carbsG: 44.08, fatG: 5.08, fibreG: 2.45 },
         portions: [
           { id: "piece", label: "1 piece (cylinder)", grams: 95, isDefault: true },
-          { id: "cup", label: "1 cup, crumbled", grams: 120, isDefault: false },
+          {
+            id: "cup",
+            label: "1 cup, crumbled",
+            grams: 120,
+            isDefault: false,
+            note: "weight of 1 cup stated by the reference",
+          },
         ],
         recipe: "recipe:test-puttu",
         notes:
@@ -89,8 +95,22 @@ describe("buildCollection", () => {
       },
       { name: "both", data: { ...puttu, portions: [{ id: "a", label: "a", grams: 1, count: 2 }] } },
       { name: "http", data: { ...puttu, reference: { title: "x", url: "http://example.org" } } },
+      {
+        name: "no-note",
+        data: {
+          ...puttu,
+          portions: [
+            { id: "serving", label: "1 serving", count: 2, default: true },
+            { id: "cup", label: "1 cup", grams: 120 },
+          ],
+        },
+      },
     ]);
-    expect(catalog.foods.map((f) => f.id)).toEqual(["food:test:puttu", "food:test:two-defaults"]);
+    expect(catalog.foods.map((f) => f.id)).toEqual([
+      "food:test:no-note",
+      "food:test:puttu",
+      "food:test:two-defaults",
+    ]);
     const m = messages(errors).join("\n");
     expect(m).toMatch(/^Bad Name\.yaml: file name must be a lowercase slug/m);
     expect(m).toMatch(/^typo\.yaml(:ingredients)?: /m);
@@ -99,6 +119,7 @@ describe("buildCollection", () => {
     expect(m).toMatch(/^two-defaults\.yaml:portions: 2 default portions/m);
     expect(m).toMatch(/^both\.yaml:portions\[0\]: give exactly one of grams or count/m);
     expect(m).toMatch(/^http\.yaml:reference\.url: /m);
+    expect(m).toMatch(/^no-note\.yaml:portions\[1\]\.note: portion "cup" needs a note/m);
   });
 
   it("reports a broken collection.yaml", () => {

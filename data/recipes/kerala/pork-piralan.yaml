@@ -1,0 +1,55 @@
+# Pork Piralan (Pork Peralan): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Pork Piralan (Pork Peralan)"
+nameMl: "പോർക്ക് പിരളൻ"
+aliases: ["Pork peralan", "Pork roast", "Pork ularthiyathu"]
+category: "Curry"
+reference:
+  title: "Kerala Style Pork Peralan (Maria's Menu)"
+  url: https://mariasmenu.com/spicy/kerala-style-pork-peralan
+ingredients:
+  - food: food:usda:167812 # pork-belly
+    grams: 625
+    note: "600–650 g, midpoint as stated"
+  - food: food:ifct:g025 # cumin
+    grams: 1.1
+    note: "1/2 tsp; 2.1 g per tsp (usda:170923)"
+  - food: food:usda:171323 # fennel
+    grams: 1
+    note: "1/2 tsp; 2 g per tsp (usda:171323)"
+  - food: food:ifct:h013 # mustard
+    grams: 0.5
+    note: "1/4 tsp; 2 g per tsp (usda:170929)"
+  - food: food:ifct:g017 # onion
+    grams: 330
+    note: "3; 110 g per piece (medium) (usda:170000, medium)"
+  - food: food:ifct:g014 # ginger
+    grams: 4
+    note: "2 tsp; 2 g per tsp (usda:169231)"
+  - food: food:ifct:g011 # garlic
+    grams: 7
+    note: "2 1/2 tsp; 2.8 g per tsp (usda:169230)"
+  - food: food:ifct:g022 # chilli-powder
+    grams: 14
+    note: "1 1/2–2 tbsp, midpoint; 8 g per tbsp (usda:171319)"
+  - food: food:ifct:g024 # coriander-powder
+    grams: 3.6
+    note: "2 tsp; 1.8 g per tsp (usda:170922)"
+  - food: food:ifct:g033 # turmeric
+    grams: 1.5
+    note: "1/2 tsp; 3 g per tsp (usda:172231)"
+  - food: food:ifct:d076 # tomato
+    grams: 246
+    note: "2; 123 g per piece (medium) (usda:170457, medium)"
+  - food: food:usda:172237 # vinegar
+    grams: 22.4
+    note: "1 1/2 tbsp; 14.9 g per tbsp (usda:172237)"
+  - food: food:ifct:t001 # coconut-oil
+    grams: 31.5
+    note: "7 tsp; 4.5 g per tsp (usda:171412); 2 tbsp + 1 tsp"
+portions:
+  - id: 100g
+    label: "100 g"
+    grams: 100
+    default: true
+    note: "The reference states no servings or piece count, so only weight can be logged."
+notes: "Meat may be weighed with bone; it is counted as meat, so values may run high. Not counted (no stated amount or no sourced weight; trace or to-taste amounts): black peppercorns, cardamom, cinnamon, cloves (spice), salt. Salt 'to taste' is not counted, so sodium excludes added salt."

@@ -1,0 +1,34 @@
+# Kulukki Sarbath (Shaken Lime Soda): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Kulukki Sarbath (Shaken Lime Soda)"
+nameMl: "കുലുക്കി സർബത്ത്"
+aliases: ["Shaken lime soda", "Kulukki", "Kulukki sharbat"]
+category: "Drink"
+reference:
+  title: "Kulukki Sarbath Recipe (Sharmis Passions)"
+  url: https://www.sharmispassions.com/wprm_print/kulukki-sarbath-recipe
+ingredients:
+  - food: food:usda:173647 # water
+    grams: 237
+    note: "1 cup; 237 g per cup (usda:173647)"
+  - food: food:usda:167747 # lemon-juice
+    grams: 48
+    note: "1; 48 g per piece (usda:167747, 1 lemon yields)"
+  - food: food:ifct:g008 # green-chilli
+    grams: 6.1
+    note: "1; 6.1 g per piece (USDA gives one size; stated small) (usda:169395 serrano, 1 pepper)"
+  - food: food:usda:169655 # sugar
+    grams: 25
+    note: "1/8 cup; 200 g per cup (usda:169655); ¼ cup of a 1:1 sugar syrup (1 cup sugar + 1 cup water) = ⅛ cup sugar"
+  - food: food:usda:173647 # water
+    grams: 29.6
+    note: "water half of the ¼ cup 1:1 sugar syrup; 237 g per cup (usda:173647)"
+  - food: food:usda:173647 # water
+    grams: 79
+    note: "⅓ cup water to bloom the basil seeds (method); 237 g per cup (usda:173647)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 2
+    default: true
+    note: "The reference serves 2 (Servings: 2 glasses); weight = recipe yield ÷ 2."
+notes: "Not counted (no stated amount or no sourced weight; trace or to-taste amounts): basil seeds (sabja), ice, lemon slices, salt. Salt 'to taste' is not counted, so sodium excludes added salt."

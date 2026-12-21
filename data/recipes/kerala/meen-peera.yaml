@@ -1,0 +1,34 @@
+# Meen peera (Fish with coconut): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Meen peera (Fish with coconut)"
+nameMl: "മീൻ പീര"
+aliases: ["Meen peera pattichathu", "Netholi peera", "Meen pattichathu"]
+category: "Side dish"
+reference:
+  title: "Meen Peera-Meen Pattichathu-Kerala Style Fish with Coconut (Cooking and Me)"
+  url: https://www.cookingandme.com/meen-peera-meen-pattichathu-kerala-fish-recipes/
+ingredients:
+  - food: food:ifct:p003 # anchovy
+    grams: 500
+    note: "500 g as stated"
+  - food: food:ifct:g008 # green-chilli
+    grams: 30.5
+    note: "4–6, midpoint; 6.1 g per piece (usda:169395 serrano, 1 pepper)"
+  - food: food:ifct:h007 # coconut
+    grams: 80
+    note: "1 cup; 80 g per cup (usda:170169, shredded)"
+  - food: food:ifct:g011 # garlic
+    grams: 9
+    note: "3 clove; 3 g per clove (usda:169230, 1 clove)"
+  - food: food:ifct:g033 # turmeric
+    grams: 0.8
+    note: "1/4 tsp; 3 g per tsp (usda:172231)"
+  - food: food:ifct:t001 # coconut-oil
+    grams: 27.2
+    note: "2 tbsp; 13.6 g per tbsp (usda:171412)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 5
+    default: true
+    note: "The reference serves 5 (Serves 4-6); weight = recipe yield ÷ 5."
+notes: "Not counted (no stated amount or no sourced weight; trace or to-taste amounts): curry leaves, ginger (1 inch), kudampuli (Malabar tamarind), salt, shallots (6–8 piece). Salt 'to taste' is not counted, so sodium excludes added salt."

@@ -1,0 +1,43 @@
+# Neychoru (Ghee rice): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Neychoru (Ghee rice)"
+nameMl: "നെയ്ച്ചോറ്"
+aliases: ["Ney choru", "Nei choru", "Ghee rice"]
+category: "Rice"
+reference:
+  title: "Ney Choru | Nei Choru (Swasthi's Recipes)"
+  url: https://www.indianhealthyrecipes.com/ney-choru/
+ingredients:
+  - food: food:ifct:a015 # short-rice
+    grams: 300
+    note: "1 1/2 cup; 200 g per cup (usda:168931, raw short-grain rice)"
+  - food: food:usda:173647 # water
+    grams: 592.5
+    note: "2 1/2 cup; 237 g per cup (usda:173647)"
+  - food: food:ifct:t013 # ghee
+    grams: 51.2
+    note: "1/4 cup; 204.8 g per cup (usda:173412 tbsp × 16)"
+  - food: food:ifct:g017 # onion
+    grams: 80
+    note: "1/2 cup; 160 g per cup (usda:170000, chopped)"
+  - food: food:ifct:g017 # onion
+    grams: 40
+    note: "1/4 cup; 160 g per cup (usda:170000, chopped)"
+  - food: food:ifct:g014 # ginger
+    grams: 1.5
+    note: "3/4 tsp; 2 g per tsp (usda:169231)"
+  - food: food:ifct:h005 # cashew
+    grams: 51.4
+    note: "1/4–1/2 cup, midpoint; 137 g per cup (usda:169421, halves and whole)"
+  - food: food:usda:168165 # raisins
+    grams: 36.2
+    note: "1/4 cup; 145 g per cup (usda:168165, not packed)"
+  - food: food:usda:171323 # fennel
+    grams: 1
+    note: "1/2 tsp; 2 g per tsp (usda:171323)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 3
+    default: true
+    note: "The reference serves 3 (Servings: 3); weight = recipe yield ÷ 3."
+notes: "Not counted (no stated amount or no sourced weight; trace or to-taste amounts): bay leaf, cinnamon, cloves, green chilies (optional), salt, star anise. Salt 'to taste' is not counted, so sodium excludes added salt."

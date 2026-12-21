@@ -1,0 +1,28 @@
+# Kaya mezhukkupuratti (Raw banana stir fry): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Kaya mezhukkupuratti (Raw banana stir fry)"
+nameMl: "കായ മെഴുക്കുപുരട്ടി"
+aliases: ["kai mezhukkupuratti", "raw banana stir fry", "plantain mezhukkupuratti"]
+category: "Side dish"
+reference:
+  title: "Kaya Mezhukkupuratti - Stir-Fried Raw Banana or Plantain Recipe (Cooking and Me)"
+  url: https://www.cookingandme.com/kaya-mezhukkupuratti-raw-banana-fries/
+ingredients:
+  - food: food:ifct:d063 # raw-banana
+    grams: 267
+    note: "1; 267 g per piece (USDA gives one size; stated large) (usda:168215, 1 plantain)"
+  - food: food:ifct:g011 # garlic
+    grams: 8.4
+    note: "1 tbsp; 8.4 g per tbsp (usda:169230 tsp × 3)"
+  - food: food:ifct:g022 # chilli-powder
+    grams: 5.4
+    note: "2 tsp; 2.7 g per tsp (usda:171319)"
+  - food: food:ifct:t001 # oil-unspecified
+    grams: 27.2
+    note: "2 tbsp; 13.6 g per tbsp (usda:171412); oil type not stated; coconut oil used"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 2
+    default: true
+    note: "The reference serves 2 (Serves 2); weight = recipe yield ÷ 2."
+notes: "Not counted (no stated amount or no sourced weight; trace or to-taste amounts): curry leaves, salt. Salt 'to taste' is not counted, so sodium excludes added salt."

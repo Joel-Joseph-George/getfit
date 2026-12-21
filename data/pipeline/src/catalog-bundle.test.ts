@@ -97,7 +97,7 @@ describe("catalog bundle v1", () => {
   it.each([
     ["food:ifct:a015", "core", "Rice, raw, milled", 356.4, 7.94],
     ["food:ifct:l002", "core", "Milk, whole, Cow", 72.9, 3.26],
-    ["food:kerala:puttu", "core", "Puttu", 233.3, 3.44],
+    ["food:kerala:puttu", "core", "Puttu", 245.3, 3.62],
     ["food:indb:osr105", "core", "Rice puttu", 82, 1.26],
     ["food:usda:173468", "core", "Salt, table", 0, 0],
     ["food:usda:2708357", "world", "Pasta, cooked", 157, 5.76],
@@ -145,13 +145,15 @@ describe("search over the bundle", () => {
 
   it("matches an alias", () => {
     expect(top("string hoppers")[0]?.id).toBe("food:kerala:idiyappam");
-    expect(top("ishtu")[0]?.id).toBe("food:kerala:vegetable-stew");
+    expect(top("veg stew")[0]?.id).toBe("food:kerala:vegetable-stew");
     expect(top("nalla mathi")[0]?.id).toBe("food:ifct:p071");
   });
 
   it("ranks Kerala, then Indian, then world for a shared dish name", () => {
-    const tiers = top("fish curry", "food").map((h) => h.tier);
+    // Kerala now has several fish curries, so look past the first 5 hits.
+    const tiers = search.search("fish curry", { kind: "food", limit: 40 }).map((h) => h.tier);
     expect(tiers[0]).toBe("kerala");
+    expect(tiers.lastIndexOf("kerala")).toBeLessThan(tiers.indexOf("indian"));
     expect(tiers.indexOf("indian")).toBeLessThan(tiers.indexOf("world"));
   });
 

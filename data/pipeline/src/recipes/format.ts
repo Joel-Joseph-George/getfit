@@ -29,6 +29,8 @@ export const RecipePortion = z
     /** How many of these the whole recipe makes (grams = yield / count). */
     count: z.number().positive().finite().optional(),
     default: z.boolean().default(false),
+    /** Where the weight or count comes from (quote the reference). */
+    note: text.optional(),
   })
   .refine((p) => (p.grams === undefined) !== (p.count === undefined), {
     message: "give exactly one of grams or count",

@@ -1,0 +1,44 @@
+# Avalose Unda: amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Avalose Unda"
+nameMl: "അവലോസുണ്ട"
+aliases: ["Avalos unda", "Aulosunda", "Avalosunda"]
+category: "Sweet"
+reference:
+  title: "Avalose Unda (Avalosunda) (Maria's Menu)"
+  url: https://mariasmenu.com/snacks-starters/avalose-unda-avalosunda
+ingredients:
+  - food: food:ifct:a015 # raw-rice
+    grams: 151
+    note: '0.5 kg as stated in the avalose podi recipe, scaled to the 250 g of podi used ("Avalose Podi – 250 gms"); see food:kerala:avalose-podi'
+  - food: food:ifct:h007 # coconut
+    grams: 96.6
+    note: '4 cup in the avalose podi recipe, scaled to the 250 g of podi used ("Avalose Podi – 250 gms"); see food:kerala:avalose-podi'
+  - food: food:ifct:g025 # cumin
+    grams: 0.2
+    note: '1/4 tsp in the avalose podi recipe, scaled to the 250 g of podi used ("Avalose Podi – 250 gms"); see food:kerala:avalose-podi'
+  - food: food:usda:173468 # salt
+    grams: 2.3
+    note: '1 1/4 tsp in the avalose podi recipe, scaled to the 250 g of podi used ("Avalose Podi – 250 gms"); see food:kerala:avalose-podi'
+  - food: food:usda:169655 # sugar
+    grams: 100
+    note: "1/2 cup; 200 g per cup (usda:169655)"
+  - food: food:usda:173647 # water
+    grams: 118.5
+    note: "1/2 cup; 237 g per cup (usda:173647)"
+  - food: food:usda:167747 # lemon-juice
+    grams: 10.2
+    note: "2 tsp; 5.1 g per tsp (usda:167747 cup ÷ 48)"
+  - food: food:ifct:t013 # ghee
+    grams: 6.4
+    note: "1/2 tbsp; 12.8 g per tbsp (usda:173412)"
+portions:
+  - id: unda
+    label: "1 unda"
+    count: 18
+    default: true
+    note: "The recipe makes 18 (I got around 18 small size avalos unda from the above qty.); weight = recipe yield ÷ 18."
+  - id: serving
+    label: "1 serving"
+    count: 16.5
+    note: "The reference serves 16.5 (Servings: 15 -18); weight = recipe yield ÷ 16.5."
+notes: "The 250 g of avalose podi is made with the same author's avalose podi recipe (food:kerala:avalose-podi), scaled. The podi is weighed raw, but roasting dries the coconut, so values may run slightly low. Not counted (no stated amount or no sourced weight; trace or to-taste amounts): cardamom."

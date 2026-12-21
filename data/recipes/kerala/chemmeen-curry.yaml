@@ -1,0 +1,43 @@
+# Chemmeen Curry (Prawn Curry): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Chemmeen Curry (Prawn Curry)"
+nameMl: "ചെമ്മീൻ കറി"
+aliases: ["prawn curry", "konju curry", "chemmeen kari"]
+category: "Curry"
+reference:
+  title: "Chemmeen Curry (Prawns Curry) (Pachakam)"
+  url: https://pachakam.com/Recipes/Chemmeen-Curry-Prawns-Curry
+ingredients:
+  - food: food:ifct:s008 # prawns
+    grams: 500
+    note: "500 g as stated"
+  - food: food:usda:170172 # coconut-milk
+    grams: 120
+    note: "1/2 cup; 240 g per cup (usda:170172)"
+  - food: food:usda:170172 # coconut-milk
+    grams: 360
+    note: "1 1/2 cup; 240 g per cup (usda:170172); thin coconut milk modelled as coconut milk and water 1:1; half coconut milk"
+  - food: food:usda:173647 # water
+    grams: 355.5
+    note: "1 1/2 cup; 237 g per cup (usda:173647); thin coconut milk modelled as coconut milk and water 1:1; half water"
+  - food: food:ifct:g008 # green-chilli
+    grams: 30.5
+    note: "5; 6.1 g per piece (usda:169395 serrano, 1 pepper)"
+  - food: food:ifct:g022 # chilli-powder
+    grams: 13.5
+    note: "5 tsp; 2.7 g per tsp (usda:171319)"
+  - food: food:ifct:g024 # coriander-powder
+    grams: 7.2
+    note: "4 tsp; 1.8 g per tsp (usda:170922)"
+  - food: food:ifct:g033 # turmeric
+    grams: 3
+    note: "1 tsp; 3 g per tsp (usda:172231)"
+  - food: food:ifct:t001 # coconut-oil
+    grams: 54.4
+    note: "4 tbsp; 13.6 g per tbsp (usda:171412)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 6
+    default: true
+    note: "The reference serves 6 (Servings: 6 people); weight = recipe yield ÷ 6."
+notes: "Not counted (no stated amount or no sourced weight; trace or to-taste amounts): curry leaves, ginger, kudampuli (gamboge), salt, shallots (15 piece). Salt 'to taste' is not counted, so sodium excludes added salt."

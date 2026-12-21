@@ -1,0 +1,46 @@
+# Kinnathappam: amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Kinnathappam"
+nameMl: "കിണ്ണത്തപ്പം"
+aliases: ["Kinnathil appam", "Steamed rice coconut milk cake"]
+category: "Sweet"
+reference:
+  title: "Kinnathappam with Kaima or Jeerakasala Rice- Steamed Soft Rice Coconut Milk Cake (Thasneen)"
+  url: https://thasneen.com/cooking/easyrecipe-print/26493-0/
+ingredients:
+  - food: food:ifct:a015 # short-rice
+    grams: 200
+    note: "1 cup; 200 g per cup (usda:168931, raw short-grain rice)"
+  - food: food:ifct:m001 # egg
+    grams: 50
+    note: "1; 50 g per piece (usda:171287, large egg)"
+  - food: food:usda:169655 # sugar
+    grams: 200
+    note: "1 cup; 200 g per cup (usda:169655)"
+  - food: food:usda:170172 # coconut-milk
+    grams: 180
+    note: "3/4 cup; 240 g per cup (usda:170172); thin coconut milk modelled as coconut milk and water 1:1; half coconut milk"
+  - food: food:usda:173647 # water
+    grams: 177.8
+    note: "3/4 cup; 237 g per cup (usda:173647); thin coconut milk modelled as coconut milk and water 1:1; half water"
+  - food: food:usda:170172 # coconut-milk
+    grams: 120
+    note: "1/2 cup; 240 g per cup (usda:170172); thin coconut milk modelled as coconut milk and water 1:1; half coconut milk"
+  - food: food:usda:173647 # water
+    grams: 118.5
+    note: "1/2 cup; 237 g per cup (usda:173647); thin coconut milk modelled as coconut milk and water 1:1; half water"
+  - food: food:ifct:g025 # cumin
+    grams: 1.1
+    note: "1/2 tsp; 2.1 g per tsp (usda:170923)"
+  - food: food:ifct:t013 # ghee
+    grams: 25.6
+    note: "2 tbsp; 12.8 g per tbsp (usda:173412)"
+  - food: food:ifct:t013 # ghee
+    grams: 12.8
+    note: "1 tbsp ghee drizzled on top after steaming (method); 12.8 g per tbsp (usda:173412)"
+portions:
+  - id: 100g
+    label: "100 g"
+    grams: 100
+    default: true
+    note: "The reference states no servings or piece count, so only weight can be logged."
+notes: "Ghee for greasing the pan is not counted. Not counted (no stated amount or no sourced weight; trace or to-taste amounts): cardamom, salt (2 pinch). Salt 'to taste' is not counted, so sodium excludes added salt."

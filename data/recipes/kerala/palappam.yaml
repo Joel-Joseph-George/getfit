@@ -32,8 +32,13 @@ ingredients:
     grams: 474
     note: "2 cups; 237 g per cup (usda:173647)"
 portions:
+  - id: appam
+    label: "1 appam"
+    count: 22.5
+    default: true
+    note: 'The recipe''s author, replying under the cited recipe (2013-04-03): "I think you will get around 20-25 palappam with the above qty." Midpoint 22.5; weight = recipe yield ÷ 22.5.'
   - id: serving
     label: "1 serving"
     count: 4.5
-    default: true
+    note: "The reference serves 4–5; 4.5 used; weight = recipe yield ÷ 4.5."
 notes: "Serves 4–5 per the reference; 4.5 used. Medium coconut milk is modelled as coconut milk and water 1:1 (assumption). Salt 'to taste' is not counted, so sodium excludes added salt. Water lost while cooking is not deducted."

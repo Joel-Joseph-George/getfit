@@ -162,6 +162,8 @@ export const Portion = z.strictObject({
   label: nonEmpty,
   grams: z.number().finite().positive(),
   isDefault: z.boolean().default(false),
+  /** Where the weight comes from, e.g. "recipe makes 12 appams: yield ÷ 12". */
+  note: nonEmpty.optional(),
 });
 
 export const Cuisine = z.enum(["kerala", "indian", "world"]);

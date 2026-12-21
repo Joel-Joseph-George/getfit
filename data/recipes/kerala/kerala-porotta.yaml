@@ -1,0 +1,32 @@
+# Kerala porotta: amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Kerala porotta"
+nameMl: "പൊറോട്ട"
+aliases: ["Parotta", "Barotta", "Malabar parotta", "Kerala paratha"]
+category: "Main"
+reference:
+  title: "Parotta Recipe | How to make Soft Layered Parotta (Cooking From Heart)"
+  url: https://cookingfromheart.com/wprm_print/parotta-recipe-how-to-make-soft-layered-parotta
+ingredients:
+  - food: food:usda:168894 # maida
+    grams: 250
+    note: "2 cup; 125 g per cup (usda:168894)"
+  - food: food:usda:171265 # milk
+    grams: 61
+    note: "1/4 cup; 244 g per cup (usda:171265)"
+  - food: food:usda:169655 # sugar
+    grams: 4.2
+    note: "1 tsp; 4.2 g per tsp (usda:169655)"
+  - food: food:ifct:t001 # oil-unspecified
+    grams: 121.5
+    note: "27 tsp; 4.5 g per tsp (usda:171412); oil type not stated; coconut oil used; oil stated in the method: 1 tbsp + 2 tbsp on the dough, 1 tsp on each of 6 balls, 2 tsp in the pan per parotta = 3 tbsp + 18 tsp"
+portions:
+  - id: parotta
+    label: "1 parotta"
+    count: 6
+    default: true
+    note: "The recipe makes 6 (Servings 6 parotta); weight = recipe yield ÷ 6."
+  - id: serving
+    label: "1 serving"
+    count: 6
+    note: "The reference serves 6 (Servings 6 parotta); weight = recipe yield ÷ 6."
+notes: "Oil for the slab, fingers and spirals has no amount and is not counted. Dough water is not stated, so the per-piece weight runs low (nutrition per parotta is unaffected). Not counted (no stated amount or no sourced weight; trace or to-taste amounts): salt, water. Salt 'to taste' is not counted, so sodium excludes added salt."

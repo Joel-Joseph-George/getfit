@@ -1,0 +1,25 @@
+# Thenga chammanthi (Coconut chutney): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Thenga chammanthi (Coconut chutney)"
+nameMl: "ചമ്മന്തി"
+aliases: ["chammanthi", "coconut chutney", "arachu chammanthi"]
+category: "Side dish"
+reference:
+  title: "Chammanthi | Thengai Chammanthi | Kerala Coconut Chammanthi Recipe (Yummy Tummy Aarthi)"
+  url: https://www.yummytummyaarthi.com/wprm_print/chammanthi-thengai-chammanthi-kerala-coconut-chammanthi-recipe
+ingredients:
+  - food: food:ifct:h007 # coconut
+    grams: 80
+    note: "1 cup; 80 g per cup (usda:170169, shredded)"
+  - food: food:ifct:e064 # tamarind
+    grams: 2.5
+    note: "1 tsp; 2.5 g per tsp (usda:167763, pulp cup ÷ 48)"
+  - food: food:ifct:t001 # coconut-oil
+    grams: 13.6
+    note: "1 tbsp; 13.6 g per tbsp (usda:171412)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 4
+    default: true
+    note: "The reference serves 4 (4 servings); weight = recipe yield ÷ 4."
+notes: "Not counted (no stated amount or no sourced weight; trace or to-taste amounts): curry leaves, dried red chilli, ginger (2 inch), kashmiri dried red chilli, salt, shallots (4 piece). Salt 'to taste' is not counted, so sodium excludes added salt."

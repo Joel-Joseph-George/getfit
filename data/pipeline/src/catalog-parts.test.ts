@@ -296,8 +296,98 @@ describe("kerala part (dishes built from cited recipes)", () => {
 
   it("finds dishes by their everyday names", () => {
     const names = catalog.foods.flatMap((f) => [f.name, ...f.aliases]);
-    for (const n of ["Appam", "Kerala fish curry", "Prawn roast", "Moru curry", "String hoppers"]) {
+    for (const n of [
+      "Appam",
+      "Kerala fish curry",
+      "Prawn roast",
+      "Moru curry",
+      "String hoppers",
+      "Dosa",
+      "Idli",
+      "Sambar",
+      "Ghee rice",
+      "Upma",
+    ]) {
       expect(names).toContain(n);
     }
+  });
+
+  it("covers about 100 dishes across breakfasts, curries, snacks and sweets", () => {
+    expect(catalog.foods.length).toBeGreaterThanOrEqual(95);
+    const categories = new Set(catalog.foods.map((f) => f.category));
+    for (const c of ["Breakfast", "Curry", "Side dish", "Snack", "Sweet", "Rice", "Drink"]) {
+      expect(categories, c).toContain(c);
+    }
+  });
+
+  // kcal-vs-macros: 4/4/9 Atwater factors. USDA counts fibre at 2 kcal/g, so allow
+  // either convention (same rule as the validator). No exceptions are needed.
+  it("has energy consistent with its macros for every dish", () => {
+    const off = catalog.foods.filter((f) => {
+      const { kcal, proteinG, carbsG, fatG, fibreG = 0 } = f.per100g;
+      const implied = 4 * proteinG + 4 * carbsG + 9 * fatG;
+      if (implied < 5) return kcal > 5;
+      const near = (x: number) => Math.abs(kcal - x) / x <= 0.15;
+      return !near(implied) && !near(implied + 2 * fibreG);
+    });
+    expect(off.map((f) => f.id)).toEqual([]);
+  });
+
+  it("says where every logging unit other than the default comes from", () => {
+    for (const f of catalog.foods) {
+      for (const p of f.portions.filter((x) => !x.isDefault)) {
+        expect(p.note, `${f.id} ${p.id}`).toMatch(/\S/);
+      }
+    }
+  });
+
+  it("derives count units only from a yield the reference states", () => {
+    for (const f of catalog.foods) {
+      for (const p of f.portions.filter((x) => !["serving", "100g"].includes(x.id))) {
+        if (f.id === "food:kerala:palappam") continue; // author's stated yield, quoted in the note
+        expect(p.note, `${f.id} ${p.id}`).toMatch(/^The recipe (makes|yields) /);
+      }
+    }
+  });
+
+  it("logs piece foods by the piece first and keeps a serving", () => {
+    for (const [slug, unit] of [
+      ["puttu", "puttu"],
+      ["palappam", "appam"],
+      ["idiyappam", "idiyappam"],
+      ["dosa", "dosa"],
+      ["idli", "idli"],
+      ["pathiri", "pathiri"],
+      ["kozhukkatta", "kozhukkatta"],
+      ["kerala-plum-cake", "slice"],
+      ["kerala-porotta", "parotta"],
+    ]) {
+      const f = byId.get(`food:kerala:${slug}`);
+      expect(f?.portions[0], slug).toMatchObject({ id: unit, isDefault: true });
+      expect(
+        f?.portions.map((p) => p.id),
+        slug,
+      ).toContain("serving");
+    }
+  });
+
+  // Fixed values from the committed recipes: [slug, kcal per 100 g, default portion, grams].
+  // A change here means a recipe file changed; check it was intended.
+  it.each([
+    ["dosa", 238.4, "dosa", 72.5],
+    ["idli", 167.8, "idli", 36.7],
+    ["puttu", 245.3, "puttu", 151.2],
+    ["palappam", 153.4, "appam", 68.1],
+    ["idiyappam", 118.4, "idiyappam", 43.5],
+    ["kerala-plum-cake", 398.9, "slice", 72.1],
+    ["avalose-unda", 284.5, "unda", 27],
+    ["sambar", 69, "serving", 265.3],
+    ["thalassery-biryani", 165, "serving", 727.9],
+    ["fish-molee", 151.3, "serving", 437.5],
+    ["naranga-achar", 188, "cup", 218.8],
+  ] as const)("%s: %d kcal per 100 g, 1 %s = %d g", (slug, kcal, unit, grams) => {
+    const f = byId.get(`food:kerala:${slug}`);
+    expect(f?.per100g.kcal).toBeCloseTo(kcal, 0);
+    expect(f?.portions.find((p) => p.isDefault)).toMatchObject({ id: unit, grams });
   });
 });

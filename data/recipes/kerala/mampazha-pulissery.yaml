@@ -1,0 +1,61 @@
+# Mampazha pulissery (ripe mango pulissery): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Mampazha pulissery (ripe mango pulissery)"
+nameMl: "മാമ്പഴ പുളിശ്ശേരി"
+aliases: ["ripe mango pulissery", "mambazha kalan", "Mambazha pulissery", "ripe mango curry"]
+category: "Curry"
+reference:
+  title: "Ripe Mango - Mambazha Pulissery (Thasneen's Kitchen)"
+  url: https://thasneen.com/cooking/easyrecipe-print/32504-0/
+ingredients:
+  - food: food:usda:169910 # ripe-mango
+    grams: 672
+    note: "2; 336 g per piece (usda:169910, 1 fruit without refuse)"
+  - food: food:ifct:g033 # turmeric
+    grams: 1.5
+    note: "1/2 tsp; 3 g per tsp (usda:172231)"
+  - food: food:ifct:g022 # chilli-powder
+    grams: 1.4
+    note: "1/2 tsp; 2.7 g per tsp (usda:171319)"
+  - food: food:usda:173647 # water
+    grams: 118.5
+    note: "1/2 cup; 237 g per cup (usda:173647)"
+  - food: food:usda:173468 # salt
+    grams: 6
+    note: "1 tsp; 6 g per tsp (usda:173468)"
+  - food: food:ifct:h007 # coconut
+    grams: 80
+    note: "1 cup; 80 g per cup (usda:170169, shredded)"
+  - food: food:ifct:g025 # cumin
+    grams: 1.1
+    note: "1/2 tsp; 2.1 g per tsp (usda:170923)"
+  - food: food:ifct:g033 # turmeric
+    grams: 0.8
+    note: "1/4 tsp; 3 g per tsp (usda:172231)"
+  - food: food:ifct:g008 # green-chilli
+    grams: 6.1
+    note: "1; 6.1 g per piece (usda:169395 serrano, 1 pepper)"
+  - food: food:usda:173647 # water
+    grams: 118.5
+    note: "1/2 cup; 237 g per cup (usda:173647)"
+  - food: food:usda:171284 # curd
+    grams: 245
+    note: "1 cup; 245 g per cup (usda:171284)"
+  - food: food:ifct:t001 # coconut-oil
+    grams: 20.4
+    note: "1 1/2 tbsp; 13.6 g per tbsp (usda:171412)"
+  - food: food:ifct:h013 # mustard
+    grams: 2
+    note: "1 tsp; 2 g per tsp (usda:170929)"
+  - food: food:ifct:g026 # fenugreek
+    grams: 0.9
+    note: "1/4 tsp; 3.7 g per tsp (usda:171324)"
+  - food: food:usda:173647 # water
+    grams: 118.5
+    note: "½ cup water to rinse the blender jar (method); 237 g per cup (usda:173647)"
+portions:
+  - id: serving
+    label: "1 serving"
+    count: 5
+    default: true
+    note: "The reference serves 5 (Serves: 5 People); weight = recipe yield ÷ 5."
+notes: "Not counted (no stated amount or no sourced weight; trace or to-taste amounts): curry leaves, dry red chilli."

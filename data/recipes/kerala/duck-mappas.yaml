@@ -1,0 +1,58 @@
+# Tharavu Mappas (Duck Mappas): amounts from the cited recipe; cups, spoons and counts converted with USDA portion weights (see each note).
+name: "Tharavu Mappas (Duck Mappas)"
+nameMl: "താറാവ് മപ്പാസ്"
+aliases: ["Tharavu mappas", "Duck curry"]
+category: "Curry"
+reference:
+  title: "Duck mappas (Onmanorama)"
+  url: https://www.onmanorama.com/food/recipe/2018/06/30/duck-mappas.html
+ingredients:
+  - food: food:ifct:n011 # duck
+    grams: 1000
+    note: "1 kg as stated"
+  - food: food:ifct:g017 # onion
+    grams: 160
+    note: "1 cup; 160 g per cup (usda:170000, chopped)"
+  - food: food:ifct:g031 # pepper
+    grams: 0.6
+    note: "1/4 tsp; 2.3 g per tsp (usda:170931, ground)"
+  - food: food:ifct:g014 # ginger
+    grams: 4
+    note: "1 dsp; 4 g per dsp (usda:169231; 1 dessertspoon taken as 2 tsp (10 ml))"
+  - food: food:ifct:g033 # turmeric
+    grams: 6
+    note: "2 tsp; 3 g per tsp (usda:172231)"
+  - food: food:ifct:g024 # coriander-powder
+    grams: 3.6
+    note: "2 tsp; 1.8 g per tsp (usda:170922)"
+  - food: food:usda:171323 # fennel
+    grams: 1
+    note: "1/2 tsp; 2 g per tsp (usda:171323)"
+  - food: food:ifct:g008 # green-chilli
+    grams: 30.5
+    note: "5; 6.1 g per piece (usda:169395 serrano, 1 pepper)"
+  - food: food:usda:170172 # coconut-milk
+    grams: 240
+    note: "1 cup; 240 g per cup (usda:170172); thin coconut milk modelled as coconut milk and water 1:1; half coconut milk"
+  - food: food:usda:173647 # water
+    grams: 237
+    note: "1 cup; 237 g per cup (usda:173647); thin coconut milk modelled as coconut milk and water 1:1; half water"
+  - food: food:usda:170172 # coconut-milk
+    grams: 240
+    note: "1 cup; 240 g per cup (usda:170172)"
+  - food: food:ifct:t001 # coconut-oil
+    grams: 54.5
+    note: "1/4 cup; 218 g per cup (usda:171412)"
+  - food: food:ifct:t013 # ghee
+    grams: 8.5
+    note: "1 dsp; 8.5 g per dsp (usda:173412 tbsp ÷ 3; 1 dessertspoon taken as 2 tsp (10 ml))"
+  - food: food:usda:172237 # vinegar
+    grams: 5
+    note: "1 tsp; 5 g per tsp (usda:172237)"
+portions:
+  - id: 100g
+    label: "100 g"
+    grams: 100
+    default: true
+    note: "The reference states no servings or piece count, so only weight can be logged."
+notes: "Meat may be weighed with bone; it is counted as meat, so values may run high. Not counted (no stated amount or no sourced weight; trace or to-taste amounts): cinnamon, curry leaves, salt, shallot (2 piece), star anise. Salt 'to taste' is not counted, so sodium excludes added salt."
