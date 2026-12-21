@@ -1,31 +1,17 @@
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-  type ComponentProps,
-  type ReactNode,
-} from "react";
+import { useCallback, useEffect, useState, type ComponentProps } from "react";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { Button } from "../components/ui/button.tsx";
 import { Input, Label } from "../components/ui/input.tsx";
 import { Segmented, SegmentedItem } from "../components/ui/segmented.tsx";
 import { Sheet, SheetContent } from "../components/ui/sheet.tsx";
 import { cn } from "../lib/utils.ts";
-import {
-  getDb,
-  type GritleafDB,
-  type SetType,
-  type WorkoutSession,
-  type WorkoutSet,
-} from "../data/db.ts";
+import { type GritleafDB, type SetType, type WorkoutSession, type WorkoutSet } from "../data/db.ts";
 import { filterExercises, fromCustom, type LibraryExercise } from "../data/exercises.ts";
 import { createRepo } from "../data/repo.ts";
 import { useCatalog } from "../data/use-catalog.ts";
 import type { CatalogState } from "../data/catalog-loader.ts";
 import {
   badges,
-  createWorkouts,
   DEFAULT_REST_S,
   draftFor,
   formatDuration,
@@ -35,30 +21,25 @@ import {
   SET_TYPES,
   setTypeOf,
   summarize,
-  type SessionSummary,
   type LogSetInput,
   type SetChanges,
   type Workouts,
 } from "../data/workouts.ts";
+import {
+  BACK_LINK,
+  formatDate,
+  H2,
+  Page,
+  summaryLine,
+  useWorkouts,
+  type WorkoutPageProps,
+} from "./workout-common.tsx";
 
 /**
  * Workout logging (#25): start a session, add exercises, log sets (prefilled from
  * last time, one tap on ✓), rest timer, edit or delete sets, notes, finish, and
  * the history list. Everything is on-device (Dexie + outbox).
  */
-
-export interface WorkoutPageProps {
-  db?: GritleafDB;
-  baseUrl?: string;
-  fetch?: typeof fetch;
-  now?: () => Date;
-}
-
-function useWorkouts({ db, now }: WorkoutPageProps): { db: GritleafDB; workouts: Workouts } {
-  const resolved = db ?? getDb();
-  const workouts = useMemo(() => createWorkouts(resolved, now ? { now } : {}), [resolved, now]);
-  return { db: resolved, workouts };
-}
 
 /** The time now; re-renders every second. */
 function useClock(now?: () => Date): number {
@@ -69,42 +50,6 @@ function useClock(now?: () => Date): number {
   }, []);
   // Read at render, so a change made between ticks (a new rest) shows at once.
   return (now?.() ?? new Date()).getTime();
-}
-
-function Page({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="page" aria-labelledby="page-title">
-      <h1 id="page-title" className="page-title">
-        {title}
-      </h1>
-      {children}
-    </section>
-  );
-}
-
-const LINK = "underline underline-offset-4";
-const BACK_LINK = "text-secondary text-muted underline underline-offset-4";
-const H2 = "m-0 font-head text-row-lg font-bold uppercase";
-
-const dateFormat = new Intl.DateTimeFormat("en-GB", {
-  weekday: "short",
-  day: "numeric",
-  month: "short",
-});
-/** "Mon 21 Dec" */
-export function formatDate(iso: string): string {
-  return dateFormat.format(new Date(iso)).replace(",", "");
-}
-
-/** "3 exercises · 9 sets · 2,514 kg · 45:10" */
-export function summaryLine(s: SessionSummary): string {
-  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
-  return [
-    plural(s.exercises, "exercise"),
-    plural(s.sets, "set"),
-    `${Math.round(s.volume_kg).toLocaleString("en-GB")} kg`,
-    ...(s.duration_ms !== undefined ? [formatDuration(s.duration_ms)] : []),
-  ].join(" · ");
 }
 
 /** Names for exercise ids (catalog + the user's own); the id until the catalog is ready. */
@@ -127,76 +72,6 @@ function useExerciseNames(db: GritleafDB, state: CatalogState) {
     [custom, state],
   );
   return { name, custom };
-}
-
-// ---------------------------------------------------------------------------
-// Gym home: start / resume and history
-// ---------------------------------------------------------------------------
-
-export function GymHomePage(props: WorkoutPageProps) {
-  const { workouts } = useWorkouts(props);
-  const navigate = useNavigate();
-  const [data, setData] = useState<{ active?: WorkoutSession; history: SessionSummary[] }>();
-  useEffect(() => {
-    let live = true;
-    void Promise.all([workouts.active(), workouts.history()]).then(
-      ([active, history]) => live && setData({ ...(active ? { active } : {}), history }),
-    );
-    return () => {
-      live = false;
-    };
-  }, [workouts]);
-
-  return (
-    <Page title="Gym">
-      <div className="flex flex-col gap-4.5">
-        <div className="flex flex-wrap items-center gap-4">
-          {data?.active ? (
-            <Button asChild>
-              <Link to="/gym/workout">Resume workout</Link>
-            </Button>
-          ) : (
-            <Button
-              disabled={!data}
-              onClick={() => void workouts.start().then(() => navigate({ to: "/gym/workout" }))}
-            >
-              Start workout
-            </Button>
-          )}
-          <Link to="/gym/exercises" className={LINK}>
-            Exercise library
-          </Link>
-        </div>
-        <div>
-          <h2 className={cn(H2, "mb-2")}>History</h2>
-          {!data ? (
-            <p className="m-0" role="status">
-              Loading workouts…
-            </p>
-          ) : data.history.length === 0 ? (
-            <p className="m-0 text-muted">No workouts yet.</p>
-          ) : (
-            <ul className="m-0 flex list-none flex-col p-0" aria-label="Workout history">
-              {data.history.map((s) => (
-                <li key={s.session.id} className="border-b border-line py-3">
-                  <Link
-                    to="/gym/workouts/$sessionId"
-                    params={{ sessionId: s.session.id }}
-                    className="block"
-                  >
-                    <span className="block font-head text-row font-bold uppercase">
-                      {formatDate(s.session.started_at)}
-                    </span>
-                    <span className="block text-secondary text-muted">{summaryLine(s)}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </div>
-    </Page>
-  );
 }
 
 // ---------------------------------------------------------------------------

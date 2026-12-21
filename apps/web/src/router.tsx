@@ -30,7 +30,7 @@ const foodRoute = createRoute({
 const gymRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/gym",
-  component: lazyRouteComponent(() => import("./routes/workouts.tsx"), "GymHomePage"),
+  component: lazyRouteComponent(() => import("./routes/gym-home.tsx"), "GymHomePage"),
 });
 const workoutRoute = createRoute({
   getParentRoute: () => rootRoute,

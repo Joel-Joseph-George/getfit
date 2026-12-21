@@ -1,0 +1,59 @@
+import { useMemo, type ReactNode } from "react";
+import { getDb, type GritleafDB } from "../data/db.ts";
+import {
+  createWorkouts,
+  formatDuration,
+  type SessionSummary,
+  type Workouts,
+} from "../data/workouts.ts";
+
+/** Shared by the Gym home and the workout screens (#25). Kept free of the catalog so the Gym home stays small. */
+
+export interface WorkoutPageProps {
+  db?: GritleafDB;
+  baseUrl?: string;
+  fetch?: typeof fetch;
+  now?: () => Date;
+}
+
+export function useWorkouts({ db, now }: WorkoutPageProps): { db: GritleafDB; workouts: Workouts } {
+  const resolved = db ?? getDb();
+  const workouts = useMemo(() => createWorkouts(resolved, now ? { now } : {}), [resolved, now]);
+  return { db: resolved, workouts };
+}
+
+export function Page({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="page" aria-labelledby="page-title">
+      <h1 id="page-title" className="page-title">
+        {title}
+      </h1>
+      {children}
+    </section>
+  );
+}
+
+export const LINK = "underline underline-offset-4";
+export const BACK_LINK = "text-secondary text-muted underline underline-offset-4";
+export const H2 = "m-0 font-head text-row-lg font-bold uppercase";
+
+const dateFormat = new Intl.DateTimeFormat("en-GB", {
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+});
+/** "Mon 21 Dec" */
+export function formatDate(iso: string): string {
+  return dateFormat.format(new Date(iso)).replace(",", "");
+}
+
+/** "3 exercises · 9 sets · 2,514 kg · 45:10" */
+export function summaryLine(s: SessionSummary): string {
+  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+  return [
+    plural(s.exercises, "exercise"),
+    plural(s.sets, "set"),
+    `${Math.round(s.volume_kg).toLocaleString("en-GB")} kg`,
+    ...(s.duration_ms !== undefined ? [formatDuration(s.duration_ms)] : []),
+  ].join(" · ");
+}

@@ -15,14 +15,9 @@ import { openDb, type GritleafDB } from "../data/db.ts";
 import { createRepo } from "../data/repo.ts";
 import { createWorkouts } from "../data/workouts.ts";
 import { fixtureBundle, offlineFetch, serveBundle } from "../test/catalog-bundle.ts";
-import {
-  formatDate,
-  GymHomePage,
-  summaryLine,
-  WorkoutDetailPage,
-  WorkoutPage,
-  type WorkoutPageProps,
-} from "./workouts.tsx";
+import { GymHomePage } from "./gym-home.tsx";
+import { formatDate, summaryLine, type WorkoutPageProps } from "./workout-common.tsx";
+import { WorkoutDetailPage, WorkoutPage } from "./workouts.tsx";
 
 configure({ asyncUtilTimeout: 4000 });
 let db: GritleafDB;
