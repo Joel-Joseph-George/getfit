@@ -56,6 +56,19 @@ export default defineConfig(({ mode }) => {
           // Take control on first visit, so the very first load is already offline-ready.
           clientsClaim: true,
           skipWaiting: true,
+          // Exercise images (free-exercise-db, pinned commit) are kept once seen, so
+          // an exercise opened online still shows its pictures offline.
+          runtimeCaching: [
+            {
+              urlPattern: /^https:\/\/raw\.githubusercontent\.com\/yuhonas\/free-exercise-db\//,
+              handler: "CacheFirst",
+              options: {
+                cacheName: "exercise-images",
+                expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 365 },
+                cacheableResponse: { statuses: [0, 200] },
+              },
+            },
+          ],
         },
       }),
     ],

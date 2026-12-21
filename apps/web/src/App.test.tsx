@@ -100,6 +100,20 @@ describe("App shell", () => {
     await heading("Friends");
     expect(screen.getByTestId("signed-in-as")).toHaveTextContent("Not signed in");
   });
+
+  it("links Gym to the exercise library and opens exercise pages by id", async () => {
+    vi.spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("Failed to fetch"));
+    const user = userEvent.setup();
+    const history = renderAt("/gym");
+    await heading("Gym");
+    await user.click(screen.getByRole("link", { name: "Exercise library" }));
+    expect(await heading("Exercises")).toBeInTheDocument();
+    expect(history.location.pathname).toBe("/gym/exercises");
+    history.push("/gym/exercises/ex:nope");
+    expect(await heading("Exercise")).toBeInTheDocument();
+    history.push("/gym/exercises/new");
+    expect(await heading("New exercise")).toBeInTheDocument();
+  });
 });
 
 describe("createQueryClient", () => {

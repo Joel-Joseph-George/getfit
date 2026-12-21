@@ -41,6 +41,9 @@ importers:
       '@getfit/catalog':
         specifier: workspace:*
         version: link:../../packages/catalog
+      '@getfit/muscle-map':
+        specifier: workspace:*
+        version: link:../../packages/muscle-map
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))

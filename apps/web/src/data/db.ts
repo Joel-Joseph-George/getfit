@@ -92,6 +92,16 @@ export interface CustomFood extends BaseRow {
   per_100g: { kcal: number; protein: number; carbs: number; fat: number; fibre?: number };
 }
 
+/** An exercise the user made (#24). Muscles and equipment use the catalog's ids. */
+export interface CustomExercise extends BaseRow {
+  name: string;
+  equipment: string[];
+  level?: "beginner" | "intermediate" | "expert";
+  primary_muscles: string[];
+  secondary_muscles: string[];
+  instructions: string[];
+}
+
 export interface CustomRecipe extends BaseRow {
   name: string;
   servings: number;
@@ -114,6 +124,7 @@ export interface UserTables {
   food_log: FoodLog;
   custom_food: CustomFood;
   custom_recipe: CustomRecipe;
+  custom_exercise: CustomExercise;
   recipe_ingredient: RecipeIngredient;
 }
 export type UserTableName = keyof UserTables;
@@ -171,6 +182,8 @@ export function openDb(name = "gritleaf"): GritleafDB {
     catalog_chunks: "name",
     meta: "key",
   });
+  // v2 (#24): custom exercises. Dexie keeps the v1 tables and adds this one.
+  db.version(2).stores({ custom_exercise: BASE });
   return db;
 }
 
