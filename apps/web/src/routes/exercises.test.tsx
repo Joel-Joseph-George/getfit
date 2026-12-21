@@ -144,6 +144,8 @@ describe("ExerciseDetailPage", () => {
       "src",
       `${BASE}barbell-bench-press/1.jpg`,
     );
+    // Tailwind's preflight strips list markers; the steps must keep their numbers.
+    expect(screen.getByRole("list", { name: "Steps" })).toHaveClass("list-decimal");
     const steps = within(screen.getByRole("list", { name: "Steps" })).getAllByRole("listitem");
     expect(steps[1]).toHaveTextContent("Lower the bar to mid-chest.");
     expect(screen.queryByRole("button", { name: "Delete exercise" })).not.toBeInTheDocument();

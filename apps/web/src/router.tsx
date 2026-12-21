@@ -6,7 +6,7 @@ import {
   redirect,
   type RouterHistory,
 } from "@tanstack/react-router";
-import { FoodPage, FriendsPage, GymPage, NotFoundPage, ProgressPage } from "./routes/pages.tsx";
+import { FoodPage, FriendsPage, NotFoundPage, ProgressPage } from "./routes/pages.tsx";
 import { AppShell } from "./shell/AppShell.tsx";
 
 // Code-based routes: four sections under one shell. Each section grows its own
@@ -26,7 +26,22 @@ const foodRoute = createRoute({
   path: "/food",
   component: FoodPage,
 });
-const gymRoute = createRoute({ getParentRoute: () => rootRoute, path: "/gym", component: GymPage });
+// Gym home and workout logging (#25): loaded on demand (Dexie + catalog).
+const gymRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/gym",
+  component: lazyRouteComponent(() => import("./routes/gym-home.tsx"), "GymHomePage"),
+});
+const workoutRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/gym/workout",
+  component: lazyRouteComponent(() => import("./routes/workouts.tsx"), "WorkoutPage"),
+});
+const workoutDetailRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/gym/workouts/$sessionId",
+  component: lazyRouteComponent(() => import("./routes/workouts.tsx"), "WorkoutDetailRoute"),
+});
 const progressRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/progress",
@@ -90,6 +105,8 @@ const routeTree = rootRoute.addChildren([
   exercisesRoute,
   newExerciseRoute,
   exerciseRoute,
+  workoutRoute,
+  workoutDetailRoute,
 ]);
 
 export function createAppRouter(history?: RouterHistory) {

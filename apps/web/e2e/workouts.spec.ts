@@ -1,0 +1,94 @@
+import type { Page } from "@playwright/test";
+import { expect, expectNoSeriousA11yViolations, test, waitForServiceWorker } from "./fixtures.ts";
+
+// Screenshot baselines are Linux renders (CI); see shell.spec.ts.
+const visual = process.platform === "linux";
+
+const BENCH = "Barbell Bench Press";
+const heading = (page: Page, name: string | RegExp) =>
+  page.getByRole("heading", { level: 1, name });
+
+/** From the Gym page: start a workout and add the bench press. */
+async function startWithBench(page: Page) {
+  await page.getByRole("button", { name: "Start workout" }).click();
+  await expect(heading(page, "Workout")).toBeVisible();
+  await page.getByRole("button", { name: "+ Exercise" }).click();
+  await page.getByLabel("Search exercises").fill("bench");
+  await page
+    .getByRole("list", { name: "Exercises to add" })
+    .getByRole("button", { name: BENCH })
+    .click();
+  await expect(page.getByRole("heading", { level: 2, name: BENCH })).toBeVisible();
+}
+
+async function logSet(page: Page) {
+  await page.getByLabel(`${BENCH} set 1 kg`).fill("60");
+  await page.getByLabel(`${BENCH} set 1 reps`).fill("8");
+  await page.getByRole("button", { name: `Log ${BENCH} set 1` }).click();
+  await expect(page.getByRole("button", { name: "Edit set 1" })).toBeVisible();
+}
+
+test("log a workout offline; it survives a reload and lands in history", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/gym");
+  await waitForServiceWorker(page);
+  await expect(page.getByText("No workouts yet.")).toBeVisible();
+  await startWithBench(page);
+
+  await context.setOffline(true);
+  await page.reload();
+  await logSet(page);
+  await expect(page.getByRole("timer", { name: "Rest timer" })).toBeVisible();
+
+  await page.reload();
+  await expect(heading(page, "Workout")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Edit set 1" })).toBeVisible();
+  await expect(page.getByLabel(`${BENCH} set 2 kg`)).toHaveValue("60");
+
+  await page.getByLabel("Session notes").fill("Offline session");
+  await page.getByRole("button", { name: "Finish" }).click();
+  await expect(page.getByTestId("workout-summary")).toContainText("1 set · 480 kg");
+  await page.getByRole("link", { name: "Gym" }).first().click();
+  await expect(
+    page.getByRole("list", { name: "Workout history" }).getByRole("listitem"),
+  ).toHaveCount(1);
+});
+
+for (const scheme of ["light", "dark"] as const) {
+  test.describe(`${scheme} theme`, () => {
+    test.use({ colorScheme: scheme });
+
+    test("workout screens have no serious accessibility violations", async ({ page }) => {
+      await page.goto("/gym");
+      await expect(page.getByText("No workouts yet.")).toBeVisible();
+      await expectNoSeriousA11yViolations(page);
+      await startWithBench(page);
+      await logSet(page);
+      await expectNoSeriousA11yViolations(page);
+      await page.getByRole("button", { name: "Edit set 1" }).click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+      await expectNoSeriousA11yViolations(page);
+      await page.getByRole("button", { name: "Close" }).click();
+      await page.getByRole("button", { name: "Finish" }).click();
+      await expect(page.getByTestId("workout-summary")).toBeVisible();
+      await expectNoSeriousA11yViolations(page);
+    });
+
+    test("workout screens look right", async ({ page }) => {
+      test.skip(!visual, "screenshot baselines are Linux renders");
+      // A frozen clock keeps the session and rest timers still.
+      await page.clock.setFixedTime(new Date("2026-12-21T07:00:00Z"));
+      await page.goto("/gym");
+      await startWithBench(page);
+      await logSet(page);
+      await page.evaluate(() => document.fonts.ready);
+      await expect(page).toHaveScreenshot(`workout-logger-${scheme}.png`, { fullPage: true });
+      await page.getByRole("button", { name: "Finish" }).click();
+      await expect(page.getByTestId("workout-summary")).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      await expect(page).toHaveScreenshot(`workout-detail-${scheme}.png`, { fullPage: true });
+    });
+  });
+}
