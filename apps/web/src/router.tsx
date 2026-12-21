@@ -53,6 +53,13 @@ const dataRoute = createRoute({
   component: lazyRouteComponent(() => import("./routes/data.tsx"), "DataPage"),
 });
 
+// Profile and targets (#23): onboarding for new users, loaded on demand (Dexie).
+const profileRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/profile",
+  component: lazyRouteComponent(() => import("./routes/profile.tsx"), "ProfilePage"),
+});
+
 const routeTree = rootRoute.addChildren([
   indexRoute,
   foodRoute,
@@ -61,6 +68,7 @@ const routeTree = rootRoute.addChildren([
   friendsRoute,
   designRoute,
   dataRoute,
+  profileRoute,
 ]);
 
 export function createAppRouter(history?: RouterHistory) {

@@ -1,0 +1,76 @@
+import type { Page } from "@playwright/test";
+import { expect, expectNoSeriousA11yViolations, test, waitForServiceWorker } from "./fixtures.ts";
+
+// Screenshot baselines are Linux renders (CI); see shell.spec.ts.
+const visual = process.platform === "linux";
+
+const targets = (page: Page) => page.getByRole("list", { name: "Daily targets" });
+const source = (page: Page) => page.getByTestId("targets-source");
+
+async function onboard(page: Page) {
+  await page.getByRole("radio", { name: "Female" }).click();
+  await page.getByLabel("Birth date").fill("1994-03-10");
+  await page.getByLabel("Height (cm)").fill("162");
+  await page.getByLabel("Weight (kg)").fill("58");
+  await page.getByRole("radio", { name: "Active", exact: true }).click();
+  await page.getByRole("radio", { name: "Lose weight" }).click();
+  await page.getByRole("button", { name: "Get my targets" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Profile and targets" })).toBeVisible();
+}
+
+test("a new user gets targets and edits them, offline too", async ({ page, context }) => {
+  await page.goto("/food");
+  await waitForServiceWorker(page);
+  await page.getByRole("link", { name: "Your targets" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Set up your targets" })).toBeVisible();
+  await page.getByRole("button", { name: "Get my targets" }).click();
+  await expect(page.getByRole("alert")).toHaveText("Choose your sex.");
+
+  await onboard(page);
+  await expect(source(page)).toHaveText("Suggested from your basics");
+  await expect(targets(page).getByText(/kcal$/)).toBeVisible();
+  await expect(page.getByRole("list", { name: "Meal slots" }).getByRole("listitem")).toHaveCount(5);
+
+  await context.setOffline(true);
+  await page.reload();
+  await expect(source(page)).toHaveText("Suggested from your basics");
+
+  await page.getByRole("button", { name: "Edit targets" }).click();
+  await page.getByLabel("Calories (kcal)").fill("2000");
+  await page.getByRole("button", { name: "Save targets" }).click();
+  await expect(source(page)).toHaveText("Your own targets");
+  await expect(targets(page).getByText("2,000 kcal")).toBeVisible();
+  await expect(page.getByRole("list", { name: "Meal slots" }).getByText("600 kcal")).toBeVisible();
+
+  await page.reload();
+  await expect(targets(page).getByText("2,000 kcal")).toBeVisible();
+  await page.getByRole("button", { name: "Use suggested" }).click();
+  await expect(source(page)).toHaveText("Suggested from your basics");
+});
+
+for (const scheme of ["light", "dark"] as const) {
+  test.describe(`${scheme} theme`, () => {
+    test.use({ colorScheme: scheme });
+
+    test("profile screens have no serious accessibility violations", async ({ page }) => {
+      await page.goto("/profile");
+      await page.getByRole("button", { name: "Get my targets" }).click();
+      await expect(page.getByRole("alert")).toBeVisible();
+      await expectNoSeriousA11yViolations(page);
+      await onboard(page);
+      await expectNoSeriousA11yViolations(page);
+    });
+
+    test("profile screens look right", async ({ page }) => {
+      test.skip(!visual, "screenshot baselines are Linux renders");
+      await page.clock.setFixedTime(new Date("2026-12-21T09:00:00Z"));
+      await page.goto("/profile");
+      await expect(page.getByRole("button", { name: "Get my targets" })).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      await expect(page).toHaveScreenshot(`onboarding-${scheme}.png`, { fullPage: true });
+      await onboard(page);
+      await page.evaluate(() => document.fonts.ready);
+      await expect(page).toHaveScreenshot(`targets-${scheme}.png`, { fullPage: true });
+    });
+  });
+}

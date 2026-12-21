@@ -18,6 +18,11 @@ export function FoodPage() {
   return (
     <Page title="Food">
       <p>Your meals for the day, slot by slot, will live here.</p>
+      <p className="mt-4.5">
+        <Link to="/profile" className="underline underline-offset-4">
+          Your targets
+        </Link>
+      </p>
     </Page>
   );
 }
@@ -50,6 +55,11 @@ export function FriendsPage() {
       <div className="mt-4.5">
         <ThemeSwitcher />
       </div>
+      <p className="mt-4.5">
+        <Link to="/profile" className="underline underline-offset-4">
+          Profile and targets
+        </Link>
+      </p>
       <p className="mt-4.5">
         <Link to="/data" className="underline underline-offset-4">
           Data on this device

@@ -19,7 +19,13 @@ export interface BaseRow {
   deleted: boolean;
 }
 
-export type MacroTargets = { kcal: number; protein_g: number; carbs_g: number; fat_g: number };
+export type MacroTargets = {
+  kcal: number;
+  protein_g: number;
+  carbs_g: number;
+  fat_g: number;
+  fibre_g?: number;
+};
 
 export interface Profile extends BaseRow {
   sex?: "male" | "female" | "other";
@@ -30,6 +36,10 @@ export interface Profile extends BaseRow {
   target_weight_kg?: number;
   units?: "metric" | "imperial";
   macro_targets?: MacroTargets;
+  /** True once the user has typed their own targets instead of the suggested ones. */
+  targets_custom?: boolean;
+  /** Meal slots and their kcal goals (they add up to `macro_targets.kcal`). */
+  meal_slots?: { name: string; kcal: number }[];
 }
 
 export interface WeightEntry extends BaseRow {
