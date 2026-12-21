@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Button } from "../components/ui/button.tsx";
+import { readGymModePref, saveGymModePref } from "../lib/gym-mode.ts";
 import { cn } from "../lib/utils.ts";
 import type { WorkoutSession } from "../data/db.ts";
 import type { SessionSummary } from "../data/workouts.ts";
@@ -22,6 +23,9 @@ import {
 export function GymHomePage(props: WorkoutPageProps) {
   const { workouts } = useWorkouts(props);
   const navigate = useNavigate();
+  // Gym mode on session start (#26): saved on this device.
+  const [gymMode, setGymMode] = useState(() => readGymModePref(globalThis.localStorage));
+  const workoutPath = gymMode ? "/gym/mode" : "/gym/workout";
   const [data, setData] = useState<{ active?: WorkoutSession; history: SessionSummary[] }>();
   useEffect(() => {
     let live = true;
@@ -39,16 +43,28 @@ export function GymHomePage(props: WorkoutPageProps) {
         <div className="flex flex-wrap items-center gap-4">
           {data?.active ? (
             <Button asChild>
-              <Link to="/gym/workout">Resume workout</Link>
+              <Link to={workoutPath}>Resume workout</Link>
             </Button>
           ) : (
             <Button
               disabled={!data}
-              onClick={() => void workouts.start().then(() => navigate({ to: "/gym/workout" }))}
+              onClick={() => void workouts.start().then(() => navigate({ to: workoutPath }))}
             >
               Start workout
             </Button>
           )}
+          <label className="inline-flex min-h-tap cursor-pointer items-center gap-2">
+            <input
+              type="checkbox"
+              className="size-5 accent-text"
+              checked={gymMode}
+              onChange={(e) => {
+                setGymMode(e.target.checked);
+                saveGymModePref(globalThis.localStorage, e.target.checked);
+              }}
+            />
+            Start in Gym mode
+          </label>
           <Link to="/gym/exercises" className={LINK}>
             Exercise library
           </Link>

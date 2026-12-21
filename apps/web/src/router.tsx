@@ -37,6 +37,12 @@ const workoutRoute = createRoute({
   path: "/gym/workout",
   component: lazyRouteComponent(() => import("./routes/workouts.tsx"), "WorkoutPage"),
 });
+// Gym mode (#26): one exercise at a time, big steppers, wake lock. Its own chunk.
+const gymModeRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/gym/mode",
+  component: lazyRouteComponent(() => import("./routes/gym-mode.tsx"), "GymModePage"),
+});
 const workoutDetailRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/gym/workouts/$sessionId",
@@ -107,6 +113,7 @@ const routeTree = rootRoute.addChildren([
   exerciseRoute,
   workoutRoute,
   workoutDetailRoute,
+  gymModeRoute,
 ]);
 
 export function createAppRouter(history?: RouterHistory) {
