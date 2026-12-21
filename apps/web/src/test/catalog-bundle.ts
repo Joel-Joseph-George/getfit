@@ -7,7 +7,15 @@ import { sampleCatalog } from "@getfit/catalog/fixtures";
  * (Puttu and its recipe are left out: the recipe needs water from the other chunk.)
  */
 export async function fixtureBundle(version = 1): Promise<ChunkedBundle> {
-  const full = Catalog.parse(sampleCatalog());
+  // The shared fixture's muscle ids aren't ones the muscle map draws; use the
+  // real catalog's ids so exercise pages show highlighted muscles.
+  const full = Catalog.parse(
+    JSON.parse(
+      JSON.stringify(sampleCatalog())
+        .replaceAll("muscle:pectorals", "muscle:chest")
+        .replaceAll("muscle:front-deltoids", "muscle:shoulders"),
+    ),
+  );
   const water = full.foods.find((f) => f.id === "food:test:water")!;
   const core: Catalog = {
     ...full,
