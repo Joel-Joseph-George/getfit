@@ -14,14 +14,6 @@ function Page({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-export function ProgressPage() {
-  return (
-    <Page title="Progress">
-      <p>Weight, measurements and training stats will live here.</p>
-    </Page>
-  );
-}
-
 export function FriendsPage() {
   const { user } = useAuth();
   return (

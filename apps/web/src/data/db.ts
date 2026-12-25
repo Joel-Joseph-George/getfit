@@ -51,8 +51,10 @@ export interface WeightEntry extends BaseRow {
 
 export interface Measurement extends BaseRow {
   date: string;
+  /** One of MEASURES in body.ts: waist, chest… or body_fat. */
   kind: string;
-  value_cm: number;
+  /** Centimetres; percent for body_fat. */
+  value: number;
 }
 
 export interface WorkoutTemplate extends BaseRow {

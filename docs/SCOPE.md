@@ -129,7 +129,7 @@ Exercises get a `movement_pattern` (horizontal press, squat, hinge…) so variat
 
 ### Frontend
 
-- React 19 + TypeScript + Vite, `vite-plugin-pwa` (Workbox), TanStack Router + Query, Tailwind + shadcn/ui, charts via Recharts (or visx).
+- React 19 + TypeScript + Vite, `vite-plugin-pwa` (Workbox), TanStack Router + Query, Tailwind + shadcn/ui, charts drawn as SVG by our own small component.
 - Dexie (IndexedDB) for local data. Full-text food/exercise search done locally (MiniSearch / FlexSearch) so it works offline.
 
 ### Backend — Rust on Cloudflare Workers
@@ -168,7 +168,7 @@ User-owned (all have `id, user_id, created_at, updated_at, deleted`):
 
 - `profile` — sex, birth_date, height_cm, activity_level, goal, target_weight_kg, units, macro_targets
 - `weight_entry` — date, weight_kg, note
-- `measurement` — date, kind (waist/chest/…), value_cm
+- `measurement` — date, kind (waist/chest/…/body_fat), value (cm, or % for body fat)
 - `workout_template` — name, ordered exercise list with target sets/reps
 - `workout_session` — started_at, ended_at, template_id?, notes, (phase 2: kcal_burned, avg_hr, source)
 - `workout_set` — session_id, exercise_id, order, weight_kg, reps, rpe?, is_warmup, rest_s?
@@ -222,4 +222,3 @@ Data pipeline language: TypeScript or Python (whichever is quicker per source) �
 - Confirm IFCT/NIN and INDB licences before shipping the catalog publicly.
 - Pick first 100 Kerala dishes (owner + friends to sanity-check recipes/portions).
 - App name/branding (GetFit vs FitKerala).
-- Charting library final choice once UI direction is set.
