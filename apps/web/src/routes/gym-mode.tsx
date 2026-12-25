@@ -19,7 +19,8 @@ import {
 } from "../data/workouts.ts";
 import { currentExerciseIndex, exerciseStartedAt, KG_STEP } from "../lib/gym-mode.ts";
 import { useWakeLock, type WakeLockState } from "../lib/wake-lock.ts";
-import { LINK, useWorkouts, type WorkoutPageProps } from "./workout-common.tsx";
+import { ErrorText, useAction } from "../lib/use-action.tsx";
+import { LINK, targetText, useWorkouts, type WorkoutPageProps } from "./workout-common.tsx";
 import { useActiveSession, useClock, useExerciseNames, type LoggerData } from "./workout-hooks.ts";
 
 /**
@@ -109,7 +110,8 @@ function GymMode({
   data: LoggerData;
   reload: () => Promise<void>;
 }) {
-  const { session, sets, previous } = data;
+  const { session, sets, previous, targets } = data;
+  const { run, error } = useAction();
   const ids = session.exercise_ids ?? [];
   const catalog = useCatalog({ db, ...(baseUrl ? { baseUrl } : {}), ...(fetch ? { fetch } : {}) });
   const { name } = useExerciseNames(db, catalog);
@@ -121,7 +123,7 @@ function GymMode({
   const own = sets.filter((s) => s.exercise_id === id);
   const prev = previous[id] ?? [];
   const nextId = ids[index + 1];
-  const draft = draftFor(own, prev);
+  const draft = draftFor(own, prev, targets[id]?.reps);
   const label = badges([
     ...own,
     { set_type: draft.set_type, is_warmup: draft.set_type === "W" },
@@ -129,9 +131,11 @@ function GymMode({
   const rest = restEndsAt !== undefined ? Math.ceil((restEndsAt - t) / 1000) : 0;
 
   async function log(input: { weight_kg: number; reps: number; set_type: SetType }) {
-    await workouts.logSet(session.id, { exercise_id: id, ...input });
-    setRestEndsAt((now?.() ?? new Date()).getTime() + DEFAULT_REST_S * 1000);
-    await reload();
+    return run(async () => {
+      await workouts.logSet(session.id, { exercise_id: id, ...input });
+      setRestEndsAt((now?.() ?? new Date()).getTime() + DEFAULT_REST_S * 1000);
+      await reload();
+    }, "That set wasn't saved. Try again.");
   }
 
   return (
@@ -153,6 +157,9 @@ function GymMode({
         >
           {name(id)}
         </h1>
+        {targets[id] && (
+          <p className="m-0 mt-2 text-body-lg text-muted">{targetText(targets[id])}</p>
+        )}
         {prev[own.length] && (
           <p className="m-0 mt-2 text-body-lg text-muted">
             Last time set {own.length + 1}{" "}
@@ -161,6 +168,7 @@ function GymMode({
         )}
       </div>
 
+      <ErrorText>{error}</ErrorText>
       <SetTiles name={name(id)} sets={own} nowLabel={label} />
 
       {rest > 0 ? (
@@ -196,6 +204,7 @@ function GymMode({
                 <UpNextSet
                   sets={sets.filter((s) => s.exercise_id === nextId)}
                   previous={previous[nextId] ?? []}
+                  targetReps={targets[nextId]?.reps}
                 />
               </>
             ) : (
@@ -273,8 +282,16 @@ function SetTiles({
   );
 }
 
-function UpNextSet({ sets, previous }: { sets: WorkoutSet[]; previous: WorkoutSet[] }) {
-  const draft = draftFor(sets, previous);
+function UpNextSet({
+  sets,
+  previous,
+  targetReps,
+}: {
+  sets: WorkoutSet[];
+  previous: WorkoutSet[];
+  targetReps: number | undefined;
+}) {
+  const draft = draftFor(sets, previous, targetReps);
   return (
     <span className="tabular font-head font-bold">
       {draft.reps !== undefined ? formatSet({ weight_kg: draft.weight_kg, reps: draft.reps }) : ""}
@@ -289,7 +306,7 @@ function SetEntry({
 }: {
   label: string;
   draft: ReturnType<typeof draftFor>;
-  onDone: (input: { weight_kg: number; reps: number; set_type: SetType }) => Promise<void>;
+  onDone: (input: { weight_kg: number; reps: number; set_type: SetType }) => Promise<boolean>;
 }) {
   const [kg, setKg] = useState(draft.weight_kg);
   const [reps, setReps] = useState(draft.reps ?? 0);
@@ -323,7 +340,10 @@ function SetEntry({
         disabled={reps <= 0 || busy}
         onClick={() => {
           setBusy(true);
-          void onDone({ weight_kg: kg, reps, set_type: draft.set_type });
+          // Saved: this entry is replaced by the next set's. Not saved: allow another try.
+          void onDone({ weight_kg: kg, reps, set_type: draft.set_type }).then(
+            (saved) => !saved && setBusy(false),
+          );
         }}
       >
         <span>Done · set {label}</span>

@@ -4,6 +4,7 @@ import {
   createWorkouts,
   formatDuration,
   type SessionSummary,
+  type Target,
   type Workouts,
 } from "../data/workouts.ts";
 
@@ -47,9 +48,14 @@ export function formatDate(iso: string): string {
   return dateFormat.format(new Date(iso)).replace(",", "");
 }
 
+/** "3 sets" */
+export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+/** "Target: 3 sets of 8" */
+export const targetText = (t: Target) => `Target: ${plural(t.sets, "set")} of ${t.reps}`;
+
 /** "3 exercises · 9 sets · 2,514 kg · 45:10" */
 export function summaryLine(s: SessionSummary): string {
-  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
   return [
     plural(s.exercises, "exercise"),
     plural(s.sets, "set"),

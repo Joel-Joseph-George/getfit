@@ -48,6 +48,17 @@ const workoutDetailRoute = createRoute({
   path: "/gym/workouts/$sessionId",
   component: lazyRouteComponent(() => import("./routes/workouts.tsx"), "WorkoutDetailRoute"),
 });
+// Workout templates (#27): create and edit; the list is on the Gym home.
+const newTemplateRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/gym/templates/new",
+  component: lazyRouteComponent(() => import("./routes/templates.tsx"), "TemplateEditorPage"),
+});
+const templateRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/gym/templates/$templateId",
+  component: lazyRouteComponent(() => import("./routes/templates.tsx"), "TemplateRoute"),
+});
 const progressRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/progress",
@@ -114,6 +125,8 @@ const routeTree = rootRoute.addChildren([
   workoutRoute,
   workoutDetailRoute,
   gymModeRoute,
+  newTemplateRoute,
+  templateRoute,
 ]);
 
 export function createAppRouter(history?: RouterHistory) {
