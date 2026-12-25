@@ -56,6 +56,13 @@ const addFoodRoute = createRoute({
   validateSearch: addFoodSearch,
   component: lazyRouteComponent(() => import("./routes/food-add.tsx"), "AddFoodPage"),
 });
+// Week view (#30): the same diary, seven days at a time.
+const foodWeekRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/food/week",
+  validateSearch: foodSearch,
+  component: lazyRouteComponent(() => import("./routes/food-week.tsx"), "FoodWeekPage"),
+});
 // Gym home and workout logging (#25): loaded on demand (Dexie + catalog).
 const gymRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -144,6 +151,7 @@ const routeTree = rootRoute.addChildren([
   indexRoute,
   foodRoute,
   addFoodRoute,
+  foodWeekRoute,
   gymRoute,
   progressRoute,
   friendsRoute,

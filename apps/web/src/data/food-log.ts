@@ -1,8 +1,9 @@
 import type { FoodLog, GritleafDB, Profile } from "./db.ts";
-import { macrosFor, type Amount, type LoggableFood } from "./foods.ts";
+import { macrosFor, sumMacros, type Amount, type LoggableFood, type Macros } from "./foods.ts";
 import { createRepo, type RepoOptions } from "./repo.ts";
 import { STARTER_SLOTS } from "../lib/targets.ts";
-import { addDays } from "../lib/dates.ts";
+import { addDays, weekStart } from "../lib/dates.ts";
+import { round2 } from "../lib/numbers.ts";
 
 /** The food diary (#28): what was eaten, by day and meal slot. */
 
@@ -57,6 +58,44 @@ export function lastMeal(
   return day ? { date: day, items: past.filter((l) => l.date === day).sort(inOrder) } : undefined;
 }
 
+export interface DayTotal {
+  date: string;
+  /** How many foods were logged. */
+  entries: number;
+  total: Required<Macros>;
+}
+
+/**
+ * The seven days from `start`, and the average day. Only days with food logged
+ * count, and today doesn't: it isn't over, so it would pull the average down.
+ */
+export function weekSummary(
+  logs: readonly FoodLog[],
+  start: string,
+  today: string,
+): { days: DayTotal[]; average: Required<Macros> | undefined; averageDays: number } {
+  const days = Array.from({ length: 7 }, (_, i): DayTotal => {
+    const date = addDays(start, i);
+    const eaten = logs.filter((l) => l.date === date);
+    return { date, entries: eaten.length, total: sumMacros(eaten.map((l) => l.nutrition)) };
+  });
+  const full = days.filter((d) => d.entries > 0 && d.date < today);
+  if (full.length === 0) return { days, average: undefined, averageDays: 0 };
+  const sum = sumMacros(full.map((d) => d.total));
+  const mean = (n: number) => round2(n / full.length);
+  return {
+    days,
+    averageDays: full.length,
+    average: {
+      kcal: mean(sum.kcal),
+      protein_g: mean(sum.protein_g),
+      carbs_g: mean(sum.carbs_g),
+      fat_g: mean(sum.fat_g),
+      fibre_g: mean(sum.fibre_g),
+    },
+  };
+}
+
 function checkGrams(grams: number): void {
   if (!(grams > 0 && grams <= MAX_GRAMS)) throw new Error(`Bad amount: ${grams} g`);
 }
@@ -72,6 +111,9 @@ export function createFoodLog(db: GritleafDB, options: RepoOptions = {}) {
   return {
     /** One day's entries, in the order they were logged. */
     day: (date: string) => between(date, date),
+
+    /** The Monday-to-Sunday week that `date` is in. */
+    week: (date: string) => between(weekStart(date), addDays(weekStart(date), 6)),
 
     /** Entries from the look-back window up to and including `date`. */
     upTo: (date: string) => between(addDays(date, -LOOK_BACK_DAYS), date),

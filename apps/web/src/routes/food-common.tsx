@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearch } from "@tanstack/react-router";
 import { getDb, type FoodLog, type GritleafDB, type Profile } from "../data/db.ts";
+import { Bar } from "../components/ui/bar.tsx";
 import type { Macros } from "../data/foods.ts";
 import { createFoodLog, type FoodDiary } from "../data/food-log.ts";
 import { createRepo } from "../data/repo.ts";
@@ -16,6 +17,8 @@ export interface FoodPageProps {
 }
 
 export const kcal = (n: number) => Math.round(n).toLocaleString("en-GB");
+/** ‹ and › beside a day or week. */
+export const DAY_LINK = "inline-flex size-tap items-center justify-center text-row-lg";
 const grams = (n: number | undefined) => (n === undefined ? "–" : `${Math.round(n * 10) / 10} g`);
 
 /** The database, diary, today's date and the day being shown (never a future one). */
@@ -38,7 +41,7 @@ export function useDiary(
   db: GritleafDB,
   diary: FoodDiary,
   date: string,
-  read: "day" | "upTo",
+  read: "day" | "week" | "upTo",
 ): { state: DiaryState; reload: () => Promise<void> } {
   const [state, setState] = useState<DiaryState & { date?: string }>({ status: "loading" });
   const load = useCallback(async (): Promise<DiaryState> => {
@@ -72,15 +75,40 @@ const MACROS = [
   ["Fibre", "fibre_g"],
 ] as const;
 
-export function MacroRow({ macros }: { macros: Macros }) {
+/**
+ * Protein, carbs, fat and fibre. With goals, each is a tile with "of 120 g" and
+ * a thin bar that turns yellow once the goal is met (dark panels only).
+ */
+export function MacroRow({ macros, goals }: { macros: Macros; goals?: Macros | undefined }) {
   return (
     <dl className="m-0 grid grid-cols-4 gap-2">
-      {MACROS.map(([label, key]) => (
-        <div key={key}>
-          <dt className="text-secondary text-muted">{label}</dt>
-          <dd className="m-0 tabular font-head text-row font-bold">{grams(macros[key])}</dd>
-        </div>
-      ))}
+      {MACROS.map(([label, key]) => {
+        const value = macros[key];
+        const goal = goals?.[key];
+        return (
+          <div key={key}>
+            <dt className="text-secondary text-muted">{label}</dt>
+            <dd className="m-0 tabular font-head text-row font-bold">
+              {grams(value)}{" "}
+              {goal !== undefined && value !== undefined && (
+                <>
+                  <span className="block font-body text-secondary font-normal text-muted">
+                    of {grams(goal)}
+                  </span>
+                  <Bar
+                    size="sm"
+                    className="mt-1"
+                    value={Math.round(value)}
+                    goal={goal}
+                    met={value >= goal}
+                    label={`${label} goal`}
+                  />
+                </>
+              )}
+            </dd>
+          </div>
+        );
+      })}
     </dl>
   );
 }

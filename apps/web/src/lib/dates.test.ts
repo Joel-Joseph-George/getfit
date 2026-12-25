@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, dayName, isIsoDate, isoDate } from "./dates.ts";
+import { addDays, dayName, isIsoDate, isoDate, shortDay, weekName, weekStart } from "./dates.ts";
 
 describe("dates", () => {
   it("writes the local date", () => {
@@ -14,6 +14,18 @@ describe("dates", () => {
     expect(isIsoDate("2026-12-25")).toBe(true);
     for (const bad of ["2026-02-30", "2026-13-01", "25-12-2026", "", 20261225, undefined])
       expect(isIsoDate(bad)).toBe(false);
+  });
+  it("starts weeks on Monday", () => {
+    expect(weekStart("2026-12-21")).toBe("2026-12-21");
+    expect(weekStart("2026-12-27")).toBe("2026-12-21");
+    expect(weekStart("2027-01-02")).toBe("2026-12-28");
+  });
+  it("names weeks and short days", () => {
+    expect(weekName("2026-12-21", "2026-12-25")).toBe("This week");
+    expect(weekName("2026-12-14", "2026-12-25")).toBe("Last week");
+    expect(weekName("2026-12-07", "2026-12-25")).toBe("7 – 13 December");
+    expect(weekName("2026-09-28", "2026-12-25")).toBe("28 September – 4 October");
+    expect(shortDay("2026-12-21")).toBe("Mon 21");
   });
   it("names days", () => {
     expect(dayName("2026-12-25", "2026-12-25")).toBe("Today");

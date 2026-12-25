@@ -3,26 +3,32 @@ import { Link } from "@tanstack/react-router";
 import { Bar } from "../components/ui/bar.tsx";
 import { Button } from "../components/ui/button.tsx";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card.tsx";
+import { Ring } from "../components/ui/ring.tsx";
 import type { FoodLog } from "../data/db.ts";
 import { mealSlots } from "../data/food-log.ts";
-import { amountOf, foodFromLog, formatAmount, sumMacros } from "../data/foods.ts";
+import { amountOf, foodFromLog, formatAmount, sumMacros, type Macros } from "../data/foods.ts";
 import { addDays, dayName } from "../lib/dates.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
 import { cn } from "../lib/utils.ts";
-import { kcal, MacroRow, useDiary, useFoodPage, type FoodPageProps } from "./food-common.tsx";
-import { LINK, Page } from "./workout-common.tsx";
+import {
+  DAY_LINK,
+  kcal,
+  MacroRow,
+  useDiary,
+  useFoodPage,
+  type FoodPageProps,
+} from "./food-common.tsx";
+import { BACK_LINK, H2, LINK, Page } from "./workout-common.tsx";
 
 /**
  * Food diary (#28): one day, slot by slot. Opens without the catalog, since each
- * entry keeps its own name and nutrition. The ring and week view come with #30.
+ * entry keeps its own name and nutrition. The ring panel (#30) sums the day up.
  */
 
 // Only needed once a food is tapped, so it stays out of the first download.
 const ServingSheet = lazy(() =>
   import("./serving-sheet.tsx").then((m) => ({ default: m.ServingSheet })),
 );
-
-const DAY_LINK = "inline-flex size-tap items-center justify-center text-row-lg";
 
 export function FoodHomePage(props: FoodPageProps) {
   const { db, diary, today, date } = useFoodPage(props);
@@ -46,7 +52,12 @@ export function FoodHomePage(props: FoodPageProps) {
       >
         ‹
       </Link>
-      <h2 className="m-0 font-head text-row-lg font-bold uppercase">{dayName(date, today)}</h2>
+      <div className="text-center">
+        <h2 className={H2}>{dayName(date, today)}</h2>
+        <Link to="/food/week" search={date === today ? {} : { date }} className={BACK_LINK}>
+          Week view
+        </Link>
+      </div>
       {date < today ? (
         <Link
           to="/food"
@@ -86,21 +97,13 @@ export function FoodHomePage(props: FoodPageProps) {
     (m) => !slots.some((s) => s.name === m),
   );
   const total = sumMacros(logs.map((l) => l.nutrition));
-  const goal = profile?.macro_targets?.kcal;
 
   return (
     <Page title="Food">
       <div className="flex flex-col gap-3">
         {day}
         <ErrorText>{error}</ErrorText>
-        <Card data-testid="day-total">
-          <p className="m-0 mb-2">
-            <strong className="tabular font-head text-title">{kcal(total.kcal)}</strong>{" "}
-            <span className="text-muted">{goal ? `of ${kcal(goal)} kcal` : "kcal"}</span>
-          </p>
-          {goal && <Bar value={total.kcal} goal={goal} label="Calories today" className="mb-3" />}
-          <MacroRow macros={total} />
-        </Card>
+        <DayPanel total={total} goals={profile?.macro_targets} />
         {slots.map((s) => (
           <SlotCard
             key={s.name}
@@ -138,6 +141,37 @@ export function FoodHomePage(props: FoodPageProps) {
         )}
       </div>
     </Page>
+  );
+}
+
+/** The day at a glance: the calorie ring, what's left, and the macros. */
+function DayPanel({ total, goals }: { total: Required<Macros>; goals: Macros | undefined }) {
+  const eaten = kcal(total.kcal);
+  // From the rounded number on screen, so "eaten" and "left" always add up.
+  const left = goals ? goals.kcal - Math.round(total.kcal) : 0;
+  return (
+    <Card data-theme="dark" className="border-0 bg-raised" data-testid="day-total">
+      {goals ? (
+        <div className="mb-3 flex items-center gap-4.5">
+          <Ring value={total.kcal} goal={goals.kcal} label={`${eaten} of ${kcal(goals.kcal)} kcal`}>
+            <strong className="tabular font-head text-ring-value">{eaten}</strong>{" "}
+            <span className="text-secondary text-muted">of {kcal(goals.kcal)} kcal</span>
+          </Ring>
+          <p className="m-0">
+            <strong className="block tabular font-head text-hero md:text-hero-lg">
+              {kcal(Math.abs(left))}
+            </strong>{" "}
+            <span className="text-muted">kcal {left < 0 ? "over" : "left"}</span>
+          </p>
+        </div>
+      ) : (
+        <p className="m-0 mb-2">
+          <strong className="tabular font-head text-hero">{eaten}</strong>{" "}
+          <span className="text-muted">kcal</span>
+        </p>
+      )}
+      <MacroRow macros={total} goals={goals} />
+    </Card>
   );
 }
 

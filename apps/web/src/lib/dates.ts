@@ -23,6 +23,26 @@ export function isIsoDate(value: unknown): value is string {
   );
 }
 
+/** The Monday of a date's week. */
+export function weekStart(date: string): string {
+  return addDays(date, -((atNoon(date).getDay() + 6) % 7));
+}
+
+const shortFormat = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric" });
+/** "Mon 21" */
+export const shortDay = (date: string) => shortFormat.format(atNoon(date)).replace(",", "");
+
+const monthFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long" });
+/** "This week", "Last week", else "7 – 13 December" or "28 September – 4 October". */
+export function weekName(start: string, today: string): string {
+  const current = weekStart(today);
+  if (start === current) return "This week";
+  if (start === addDays(current, -7)) return "Last week";
+  const [from, to] = [start, addDays(start, 6)].map((d) => monthFormat.format(atNoon(d)));
+  const sameMonth = start.slice(0, 7) === addDays(start, 6).slice(0, 7);
+  return `${sameMonth ? from!.split(" ")[0] : from} – ${to}`;
+}
+
 const dayFormat = new Intl.DateTimeFormat("en-GB", {
   weekday: "long",
   day: "numeric",

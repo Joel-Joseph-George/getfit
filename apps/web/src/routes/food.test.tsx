@@ -17,6 +17,7 @@ import { createRepo } from "../data/repo.ts";
 import { fixtureBundle, offlineFetch, serveBundle } from "../test/catalog-bundle.ts";
 import { AddFoodPage } from "./food-add.tsx";
 import { FoodHomePage } from "./food-home.tsx";
+import { FoodWeekPage } from "./food-week.tsx";
 import { stepAmount } from "./serving-sheet.tsx";
 
 configure({ asyncUtilTimeout: 4000 });
@@ -42,6 +43,7 @@ async function renderAt(path: string, fetch?: typeof globalThis.fetch) {
     routeTree: root.addChildren([
       route("/food", () => <FoodHomePage {...props} />),
       route("/food/add", () => <AddFoodPage {...props} />),
+      route("/food/week", () => <FoodWeekPage {...props} />),
       route("/profile", () => <h1>Profile</h1>),
     ]),
     history: createMemoryHistory({ initialEntries: [path] }),
@@ -149,6 +151,99 @@ describe("food diary", () => {
     await user.click(screen.getByRole("link", { name: "Day after" }));
     await screen.findByRole("heading", { name: "Today" });
     expect(router.state.location.search).toEqual({});
+  });
+});
+
+describe("the day panel", () => {
+  /** 200 kcal, 4 g protein, 40 g carbs and 2 g fat per 100 g. */
+  const eat = (grams: number, date = TODAY) =>
+    createFoodLog(db).logPlate(date, "Lunch", [{ food: appam, grams }]);
+
+  it("shows what's left and each macro against its goal", async () => {
+    await withTargets();
+    await eat(260);
+    await renderAt("/food");
+    const panel = await screen.findByTestId("day-total");
+    expect(within(panel).getByRole("img", { name: "520 of 1,000 kcal" })).toBeInTheDocument();
+    expect(panel).toHaveTextContent("480 kcal left");
+    expect(panel).toHaveTextContent("Protein10.4 g of 100 g");
+    const carbs = within(panel).getByRole("progressbar", { name: "Carbs goal" });
+    expect(carbs).toHaveAttribute("aria-valuetext", "104 of 100");
+    expect(carbs.firstElementChild).toHaveClass("bg-signal"); // Met.
+    const fat = within(panel).getByRole("progressbar", { name: "Fat goal" });
+    expect(fat.firstElementChild).not.toHaveClass("bg-signal");
+  });
+
+  it("says how much is over", async () => {
+    await withTargets();
+    await eat(620);
+    await renderAt("/food");
+    expect(await screen.findByTestId("day-total")).toHaveTextContent("240 kcal over");
+    expect(screen.getByTestId("ring-over")).toBeInTheDocument();
+  });
+
+  it("just adds up without targets", async () => {
+    await eat(100);
+    await renderAt("/food");
+    const panel = await screen.findByTestId("day-total");
+    expect(panel).toHaveTextContent("200 kcal");
+    expect(within(panel).queryByRole("img")).not.toBeInTheDocument();
+    expect(within(panel).queryByRole("progressbar")).not.toBeInTheDocument();
+  });
+});
+
+describe("week view", () => {
+  const eat = (date: string, grams: number) =>
+    createFoodLog(db).logPlate(date, "Lunch", [{ food: appam, grams }]);
+
+  it("shows seven days against the goal and the average, and opens a day", async () => {
+    await withTargets();
+    await eat("2026-12-21", 600);
+    await eat("2026-12-23", 400);
+    await eat(TODAY, 50);
+    const { user, router } = await renderAt("/food");
+    await user.click(await screen.findByRole("link", { name: "Week view" }));
+    expect(await screen.findByRole("heading", { name: "This week" })).toBeInTheDocument();
+    const average = await screen.findByTestId("week-average");
+    expect(average).toHaveTextContent("1,000 kcal a day · goal 1,000");
+    expect(average).toHaveTextContent("Average of 2 days");
+    const days = within(screen.getByRole("list", { name: "Days" })).getAllByRole("listitem");
+    expect(days).toHaveLength(7);
+    expect(within(days[0]!).getByRole("progressbar")).toHaveAttribute(
+      "aria-valuetext",
+      "1200 of 1000",
+    );
+    expect(days[1]).toHaveTextContent("Nothing logged");
+    expect(days[4]).toHaveTextContent("Today");
+    expect(within(days[5]!).queryByRole("link")).not.toBeInTheDocument(); // Tomorrow.
+    await user.click(within(days[2]!).getByRole("link"));
+    expect(await screen.findByRole("heading", { name: /23 December/ })).toBeInTheDocument();
+    expect(router.state.location.search).toEqual({ date: "2026-12-23" });
+  });
+
+  it("moves between weeks, not into the future, and works without targets", async () => {
+    await eat("2026-12-15", 400);
+    await eat("2026-12-16", 200);
+    const { user, router } = await renderAt("/food/week");
+    expect(await screen.findByText(/after a full day of logging/)).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Week after" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("link", { name: "Week before" }));
+    expect(await screen.findByRole("heading", { name: "Last week" })).toBeInTheDocument();
+    expect(await screen.findByTestId("week-average")).toHaveTextContent("600 kcal a day");
+    // With no goal, the days are compared with the biggest one.
+    expect(screen.getAllByRole("progressbar").map((b) => b.getAttribute("aria-valuetext"))).toEqual(
+      ["800 of 800", "400 of 800"],
+    );
+    await user.click(screen.getByRole("link", { name: "Week after" }));
+    expect(await screen.findByRole("heading", { name: "This week" })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe("/food/week");
+  });
+
+  it("says when the week can't be read", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    db.close();
+    await renderAt("/food/week");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't load your food.");
   });
 });
 
