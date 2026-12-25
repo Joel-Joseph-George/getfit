@@ -96,9 +96,7 @@ export function GymHomePage(props: WorkoutPageProps) {
               New template
             </Link>
           </div>
-          {data?.templates.length === 0 && (
-            <p className="m-0 text-muted">Save a routine like Push day to start it in one tap.</p>
-          )}
+          {data?.templates.length === 0 && <p className="m-0 text-muted">No templates yet.</p>}
           {data && data.templates.length > 0 && (
             <ul className="m-0 flex list-none flex-col p-0" aria-label="Templates">
               {data.templates.map((t) => (
