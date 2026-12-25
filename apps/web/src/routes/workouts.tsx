@@ -8,12 +8,13 @@ import { cn } from "../lib/utils.ts";
 import { type GritleafDB, type SetType, type WorkoutSession, type WorkoutSet } from "../data/db.ts";
 import { useCatalog } from "../data/use-catalog.ts";
 import { createTemplates, exercisesFromWorkout, MAX_NAME } from "../data/templates.ts";
+import { nextDraft, suggestNext } from "../data/suggest.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
 import { AddExerciseSheet } from "./exercise-picker.tsx";
 import {
   badges,
+  countedSets,
   DEFAULT_REST_S,
-  draftFor,
   formatDuration,
   formatKg,
   formatSet,
@@ -36,6 +37,7 @@ import {
   useWorkouts,
   type WorkoutPageProps,
 } from "./workout-common.tsx";
+import { SuggestionLine } from "./suggestion-line.tsx";
 import {
   useActiveSession,
   useClock,
@@ -285,7 +287,8 @@ function ExerciseBlock({
   onDelete: (id: string) => void;
   onRemove: () => void;
 }) {
-  const prefill = draftFor(sets, previous, target?.reps);
+  const suggestion = suggestNext(previous, target);
+  const prefill = nextDraft(sets, previous, target?.reps, suggestion);
   const [kg, setKg] = useState(String(prefill.weight_kg ? formatKg(prefill.weight_kg) : ""));
   const [reps, setReps] = useState(prefill.reps !== undefined ? String(prefill.reps) : "");
   const [type, setType] = useState<SetType>(prefill.set_type);
@@ -307,7 +310,8 @@ function ExerciseBlock({
     });
     if (!saved) return;
     // Prefill the next row from what's next last time (or this set).
-    const next = draftFor([...sets, { weight_kg: kgN, reps: repsN } as WorkoutSet], previous);
+    const done = { weight_kg: kgN, reps: repsN, set_type: type } as WorkoutSet;
+    const next = nextDraft([...sets, done], previous, target?.reps, suggestion);
     setKg(next.weight_kg ? formatKg(next.weight_kg) : "");
     setReps(next.reps !== undefined ? String(next.reps) : "");
     setType(next.set_type);
@@ -325,6 +329,20 @@ function ExerciseBlock({
         )}
       </div>
       {target && <p className="m-0 text-secondary text-muted">{targetText(target)}</p>}
+      {/* Until the first set that counts: after that the rows follow it. */}
+      {suggestion && countedSets(sets) === 0 && (
+        <SuggestionLine
+          suggestion={suggestion}
+          onUse={
+            type === "W"
+              ? undefined
+              : () => {
+                  setKg(suggestion.weight_kg ? formatKg(suggestion.weight_kg) : "");
+                  setReps(String(suggestion.reps));
+                }
+          }
+        />
+      )}
       <table className="w-full border-collapse">
         <caption className="sr-only">{name} sets</caption>
         <thead>

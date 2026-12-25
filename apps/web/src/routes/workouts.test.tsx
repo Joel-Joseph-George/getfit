@@ -15,6 +15,7 @@ import { openDb, type GritleafDB } from "../data/db.ts";
 import { createRepo } from "../data/repo.ts";
 import { createWorkouts } from "../data/workouts.ts";
 import { fixtureBundle, offlineFetch, serveBundle } from "../test/catalog-bundle.ts";
+import { seedWorkout } from "../test/workouts.ts";
 import { GymHomePage } from "./gym-home.tsx";
 import { formatDate, summaryLine, type WorkoutPageProps } from "./workout-common.tsx";
 import { WorkoutDetailPage, WorkoutPage } from "./workouts.tsx";
@@ -132,6 +133,37 @@ describe("workout logging", () => {
     const history = await screen.findByRole("list", { name: "Workout history" });
     expect(within(history).getAllByRole("listitem")).toHaveLength(1);
     expect(screen.getByRole("button", { name: "Start workout" })).toBeInTheDocument();
+  });
+
+  it("suggests more weight when last time went well, and the next sets follow it", async () => {
+    db = openDb(`workouts-route-test-${n++}`);
+    const BENCH_ID = "ex:barbell-bench-press";
+    await seedWorkout(db, new Date(2026, 11, 1, 9), {
+      [BENCH_ID]: [
+        [40, 10, "W"],
+        [60, 12],
+        [60, 12],
+      ],
+    });
+    const w = createWorkouts(db);
+    const { id } = await w.start();
+    await w.addExercise(id, BENCH_ID);
+    const { user } = await renderAt("/gym/workout", { fresh: false });
+
+    // The warm-up comes first, so there's nothing to fill in yet.
+    const line = await screen.findByTestId("suggestion");
+    expect(line).toHaveTextContent("Try 62.5 kg × 8. You did 12 reps in every set last time.");
+    expect(screen.queryByRole("button", { name: /^Use/ })).not.toBeInTheDocument();
+    await user.click(await screen.findByRole("button", { name: `Log ${BENCH} set W` }));
+
+    // Still prefilled from last time until the suggestion is taken.
+    expect(await screen.findByLabelText(`${BENCH} set 1 kg`)).toHaveValue("60");
+    await user.click(screen.getByRole("button", { name: "Use 62.5 kg × 8" }));
+    expect(screen.getByLabelText(`${BENCH} set 1 kg`)).toHaveValue("62.5");
+    expect(screen.getByLabelText(`${BENCH} set 1 reps`)).toHaveValue("8");
+    await user.click(screen.getByRole("button", { name: `Log ${BENCH} set 1` }));
+    expect(await screen.findByLabelText(`${BENCH} set 2 kg`)).toHaveValue("62.5");
+    await waitFor(() => expect(screen.queryByTestId("suggestion")).not.toBeInTheDocument());
   });
 
   it("shows last time's numbers and prefills from them", async () => {

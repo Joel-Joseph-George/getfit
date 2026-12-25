@@ -83,13 +83,19 @@ describe("Gym mode", () => {
     expect(screen.getByRole("timer", { name: "Session time" })).toBeInTheDocument();
     expect(screen.getByRole("timer", { name: "This exercise time" })).toBeInTheDocument();
     expect(screen.getByText(/Last time set 1/)).toHaveTextContent("60 × 8");
-    expect(screen.getByTestId("up-next")).toHaveTextContent("Bench dips");
+    // The suggestion takes the place of "Up next" until the first set.
+    expect(screen.queryByTestId("up-next")).not.toBeInTheDocument();
 
     // Prefilled from last time; adjust with the steppers.
     const kg = screen.getByRole("group", { name: "kg" });
     const reps = screen.getByRole("group", { name: "reps" });
     expect(kg).toHaveTextContent("60");
     expect(reps).toHaveTextContent("8");
+    // Taking the suggestion fills both in; here it's then changed by hand.
+    expect(screen.getByTestId("suggestion")).toHaveTextContent("Try 60 kg × 9.");
+    await user.click(screen.getByRole("button", { name: "Use 60 kg × 9" }));
+    expect(reps).toHaveTextContent("9");
+    await user.click(screen.getByRole("button", { name: "Less reps" }));
     await user.click(screen.getByRole("button", { name: "More kg" }));
     await user.click(screen.getByRole("button", { name: "Less reps" }));
     expect(kg).toHaveTextContent("62.5");
@@ -104,11 +110,13 @@ describe("Gym mode", () => {
     expect(screen.queryByTestId("up-next")).not.toBeInTheDocument();
     // The set shows as a tile once it's saved.
     expect(await screen.findByText("62.5×7")).toBeInTheDocument();
+    expect(screen.queryByTestId("suggestion")).not.toBeInTheDocument();
     expect(await w.setsOf(session.id)).toMatchObject([{ weight_kg: 62.5, reps: 7 }]);
     // The next set refills from last time's set 2.
     expect(screen.getByRole("group", { name: "kg" })).toHaveTextContent("60");
     expect(screen.getByRole("button", { name: /^Done · set 2/ })).toBeEnabled();
     await user.click(screen.getByRole("button", { name: "Skip rest" }));
+    expect(screen.getByTestId("up-next")).toHaveTextContent("Bench dips");
     expect(screen.queryByRole("timer", { name: "Rest timer" })).not.toBeInTheDocument();
 
     // Next exercise: nothing to prefill, so DONE waits for reps.
