@@ -119,6 +119,7 @@ const TABLES: Record<UserTableName, Check> = {
     per_100g: macros,
     portion: maybe(shape({ label: text, grams: number })),
     per: maybe(oneOf("100g", "portion")),
+    barcode: maybe(text),
   }),
   custom_recipe: shape({ name: text, servings: number, cooked_g: maybe(number) }),
   custom_exercise: shape({

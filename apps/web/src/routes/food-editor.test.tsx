@@ -247,3 +247,83 @@ describe("when something is wrong", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't load your foods");
   });
 });
+
+describe("scanning a barcode (#49)", () => {
+  const CODE = "3017620422003";
+  const product = {
+    product_name: "Hazelnut spread",
+    nutriments: {
+      "energy-kcal_100g": 539,
+      proteins_100g: 6.3,
+      carbohydrates_100g: 57.5,
+      fat_100g: 30.9,
+    },
+  };
+  const off = vi.fn<() => Promise<Response>>();
+  beforeEach(() => {
+    off.mockReset();
+    vi.stubGlobal("fetch", off);
+    vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  const scan = async (user: UserEvent, code: string) => {
+    const button = await screen.findByRole("button", { name: "Scan" });
+    await waitFor(() => expect(button).toBeEnabled());
+    await user.click(button);
+    // jsdom has no camera, so this also covers a computer without one.
+    expect(await screen.findByText(/There's no camera here/)).toBeInTheDocument();
+    await type(user, "Or type the number", code);
+    await user.click(screen.getByRole("button", { name: "Find food" }));
+  };
+
+  it("fills in the food, saves it after a check, and knows it the next time", async () => {
+    off.mockImplementation(() => Promise.resolve(Response.json({ product })));
+    const { user } = await renderAt("/food/add");
+    await scan(user, CODE);
+    expect(await heading("New food")).toBeInTheDocument();
+    expect(await screen.findByText(/Check the numbers against the pack/)).toBeInTheDocument();
+    expect(screen.getByLabelText("Name")).toHaveValue("Hazelnut spread");
+    expect(screen.getByLabelText("Calories (kcal)")).toHaveValue("539");
+    expect(screen.getByLabelText(/^Fibre/)).toHaveValue("");
+    await type(user, "Protein (g)", "6");
+    await save(user, "food");
+    expect(await screen.findByRole("button", { name: /1 item · 539 kcal/ })).toBeInTheDocument();
+    const [row] = await db.custom_food.toArray();
+    expect(row).toMatchObject({ barcode: CODE, per_100g: { protein_g: 6 } });
+
+    // The second time it's on this device: nothing is asked.
+    await scan(user, CODE);
+    expect(await screen.findByRole("dialog", { name: "Hazelnut spread" })).toBeInTheDocument();
+    expect(off).toHaveBeenCalledOnce();
+  });
+
+  it("keeps the barcode of a food nobody knows, typed in from the pack", async () => {
+    off.mockImplementation(() => Promise.resolve(Response.json({}, { status: 404 })));
+    const { user } = await renderAt("/food/add");
+    await scan(user, "3017620422004");
+    expect(await screen.findByRole("alert")).toHaveTextContent("isn't a whole barcode");
+    expect(off).not.toHaveBeenCalled();
+    await type(user, "Or type the number", CODE);
+    await user.click(screen.getByRole("button", { name: "Find food" }));
+    expect(await screen.findByText(/doesn't know this one/)).toBeInTheDocument();
+    await type(user, "Name", "Local mixture");
+    for (const label of ["Calories (kcal)", "Protein (g)", "Carbs (g)", "Fat (g)"])
+      await type(user, label, "1");
+    await save(user, "food");
+    await waitFor(async () =>
+      expect(await db.custom_food.toArray()).toMatchObject([
+        { name: "Local mixture", barcode: CODE },
+      ]),
+    );
+  });
+
+  it("offers to type it in when Open Food Facts can't be reached", async () => {
+    off.mockRejectedValue(new TypeError("offline"));
+    const { user } = await renderAt("/food/add");
+    await scan(user, CODE);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't reach Open Food Facts");
+    await user.click(screen.getByRole("button", { name: "Fill it in myself" }));
+    expect(await screen.findByText("Fill it in from the pack.")).toBeInTheDocument();
+  });
+});

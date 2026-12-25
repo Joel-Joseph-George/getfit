@@ -62,6 +62,12 @@ export default defineConfig(({ mode }) => {
           // an exercise opened online still shows its pictures offline.
           runtimeCaching: [
             {
+              // The barcode reader (#49), 1 MB: only for people who scan, then kept.
+              urlPattern: /\/assets\/zxing_reader-[^/]+\.wasm$/,
+              handler: "CacheFirst",
+              options: { cacheName: "barcode-reader", expiration: { maxEntries: 1 } },
+            },
+            {
               urlPattern: /^https:\/\/raw\.githubusercontent\.com\/yuhonas\/free-exercise-db\//,
               handler: "CacheFirst",
               options: {

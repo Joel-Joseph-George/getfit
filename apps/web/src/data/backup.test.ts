@@ -68,6 +68,7 @@ const SAMPLES: { [T in UserTableName]: Fields<T> } = {
     per_100g: macros,
     portion: { label: "bar", grams: 40 },
     per: "portion",
+    barcode: "8901234567894",
   },
   custom_recipe: { name: "Curry", servings: 4, cooked_g: 900 },
   custom_exercise: {

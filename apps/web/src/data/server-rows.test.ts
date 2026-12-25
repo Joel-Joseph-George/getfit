@@ -81,6 +81,7 @@ const rows: { [T in keyof UserTables]: FullRow<UserTables[T]> } = {
     per_100g: macros,
     portion: { label: "bowl", grams: 45.5 },
     per: "portion",
+    barcode: "8901234567894",
   },
   custom_exercise: {
     ...base("custom_exercise"),

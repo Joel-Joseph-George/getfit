@@ -33,6 +33,7 @@ import {
   type MyFoods,
   type MyFoodStore,
 } from "../data/my-foods.ts";
+import type { FoodDraft } from "../data/open-food-facts.ts";
 import { useCatalog } from "../data/use-catalog.ts";
 import { addDays, dayName } from "../lib/dates.ts";
 import { round2 } from "../lib/numbers.ts";
@@ -60,6 +61,8 @@ const FoodEditor = lazy(() => import("./food-editor.tsx").then((m) => ({ default
 const RecipeEditor = lazy(() =>
   import("./food-editor.tsx").then((m) => ({ default: m.RecipeEditor })),
 );
+
+const ScanSheet = lazy(() => import("./scan-sheet.tsx").then((m) => ({ default: m.ScanSheet })));
 
 const LIST_LIMIT = 20;
 
@@ -175,6 +178,9 @@ function AddFood({
   const [plate, setPlate] = useState<PlateItem[]>([]);
   const [serving, setServing] = useState<PlateItem>();
   const [reviewing, setReviewing] = useState(false);
+  const [scanning, setScanning] = useState(false);
+  /** A scanned food that isn't saved yet: what the food form starts with. */
+  const [draft, setDraft] = useState<FoodDraft>();
   const { run, error, busy } = useAction();
   const store = useMemo(() => createMyFoods(db), [db]);
   const { mine, failed, reload } = useMyFoods(store);
@@ -256,6 +262,8 @@ function AddFood({
   };
 
   const here = { meal, ...(date === today ? {} : { date }) };
+  const scanned = (barcode: string) =>
+    myFoods.find((m) => mine?.foods.get(m.food.id)?.barcode === barcode)?.food;
   const back = () => navigate({ to: "/food/add", search: here, replace: true });
   const list = (label: string, items: PlateItem[], editable = false) => (
     <FoodList
@@ -320,6 +328,7 @@ function AddFood({
           <FoodEditor
             {...shared}
             editing={editId && food ? { id: editId, input: food } : undefined}
+            draft={editId ? undefined : draft}
           />
         ) : (
           <RecipeEditor
@@ -385,13 +394,20 @@ function AddFood({
             മലയാളം
           </span>
         </Label>
-        <Input
-          id="food-search"
-          type="search"
-          autoComplete="off"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
+        <div className="flex gap-2">
+          <Input
+            id="food-search"
+            type="search"
+            autoComplete="off"
+            className="min-w-0 flex-1"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          {/* Waits for the user's foods, so a saved one is recognised. */}
+          <Button variant="secondary" disabled={!mine} onClick={() => setScanning(true)}>
+            Scan
+          </Button>
+        </div>
       </div>
       {catalog.status === "error" && <ErrorText>{catalog.message}</ErrorText>}
       {failed && <ErrorText>Couldn't load your foods. Reload to try again.</ErrorText>}
@@ -455,6 +471,7 @@ function AddFood({
         <Link
           to="/food/add"
           search={{ ...here, make: "food" }}
+          onClick={() => setDraft(undefined)}
           className={cn(LINK, "inline-flex min-h-tap items-center")}
         >
           Create a food
@@ -475,6 +492,25 @@ function AddFood({
             Review plate · {plural(plate.length, "item")} · {kcal(onPlate.kcal)} kcal
           </Button>
         </div>
+      )}
+
+      {scanning && (
+        <Suspense fallback={null}>
+          <ScanSheet
+            isSaved={(barcode) => scanned(barcode) !== undefined}
+            onSaved={(barcode) => {
+              setScanning(false);
+              const food = scanned(barcode);
+              if (food) setServing(find(food.id) ?? suggest(food));
+            }}
+            onDraft={(found) => {
+              setScanning(false);
+              setDraft(found);
+              void navigate({ to: "/food/add", search: { ...here, make: "food" } });
+            }}
+            onClose={() => setScanning(false)}
+          />
+        </Suspense>
       )}
 
       <Sheet open={reviewing && !serving} onOpenChange={setReviewing}>

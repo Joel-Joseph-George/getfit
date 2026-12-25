@@ -106,6 +106,8 @@ export interface CustomFood extends BaseRow {
   portion?: { label: string; grams: number };
   /** Which way the numbers were typed, so editing shows them the same way. */
   per?: "100g" | "portion";
+  /** Of a packaged food (#49), 13 digits (8 on small packs): scanning it again finds this food. */
+  barcode?: string;
 }
 
 /** An exercise the user made (#24). Muscles and equipment use the catalog's ids. */

@@ -23,6 +23,7 @@ import {
   type MyFoodStore,
   type RecipeInput,
 } from "../data/my-foods.ts";
+import type { FoodDraft } from "../data/open-food-facts.ts";
 import { parseDecimal } from "../lib/numbers.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
 import { kcal, MacroRow } from "./food-common.tsx";
@@ -99,17 +100,30 @@ const VALUES = [
 ] as const;
 type ValueKey = (typeof VALUES)[number][0];
 
+const DRAFT_NOTES: Record<FoodDraft["from"], string> = {
+  "open-food-facts":
+    "Filled in from Open Food Facts, which anyone can edit. Check the numbers against the pack.",
+  "no-numbers": "Open Food Facts has no numbers for this one. Copy them from the pack.",
+  unknown: "Open Food Facts doesn't know this one. Fill it in from the pack.",
+  pack: "Fill it in from the pack.",
+};
+
 export function FoodEditor({
   store,
   editing,
+  draft,
   initialName,
   onSaved,
   onDeleted,
-}: EditorProps<CustomFoodInput>) {
-  const was = editing?.input;
+}: EditorProps<CustomFoodInput> & {
+  /** A scanned food, to check and fill in (#49). */
+  draft?: FoodDraft | undefined;
+}) {
+  const was = editing?.input ?? draft;
+  const barcode = was?.barcode;
   const { run, error, setError, busy } = useAction();
-  const [name, setName] = useState(was?.name ?? initialName);
-  const [per, setPer] = useState<CustomFoodInput["per"]>(was?.per ?? "100g");
+  const [name, setName] = useState(was ? was.name : initialName);
+  const [per, setPer] = useState<CustomFoodInput["per"]>(editing?.input.per ?? "100g");
   const [unit, setUnit] = useState(was?.portion?.label ?? "");
   const [weight, setWeight] = useState(was?.portion ? String(was.portion.grams) : "");
   const [texts, setTexts] = useState<Record<ValueKey, string>>(() => {
@@ -138,6 +152,7 @@ export function FoodEditor({
     ...(unit.trim() || weight.trim()
       ? { portion: { label: unit, grams: parseDecimal(weight) } }
       : {}),
+    ...(barcode ? { barcode } : {}),
   };
   const hint = energyHint(values);
 
@@ -153,6 +168,12 @@ export function FoodEditor({
 
   return (
     <form className="flex max-w-2xl flex-col gap-4.5" onSubmit={submit} noValidate>
+      {draft && (
+        <p className="m-0" role="status">
+          {DRAFT_NOTES[draft.from]}
+          {draft.liquid && " For a drink, 100 ml counts as 100 g."}
+        </p>
+      )}
       <div>
         <Label htmlFor="my-food-name">Name</Label>
         <Input
