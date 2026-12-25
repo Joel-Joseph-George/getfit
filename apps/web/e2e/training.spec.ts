@@ -36,6 +36,12 @@ async function workout(page: Page, day: number, sets: [kg: string, reps: string]
 const muscles = (page: Page) => page.getByRole("list", { name: "Sets by muscle" });
 const best = (page: Page) => page.getByRole("list", { name: "Best sets" });
 
+async function openBench(page: Page) {
+  await best(page).getByRole("link", { name: BENCH }).click();
+  // Off the chart that appears under the mouse: it would read out that point.
+  await page.mouse.move(0, 0);
+}
+
 test("offline: workouts turn into sets per muscle, best sets and a 1RM chart", async ({
   page,
   context,
@@ -56,7 +62,7 @@ test("offline: workouts turn into sets per muscle, best sets and a 1RM chart", a
   await page.getByRole("radio", { name: "Month" }).click();
   await expect(best(page)).toContainText("70 kg × 6");
 
-  await best(page).getByRole("link", { name: BENCH }).click();
+  await openBench(page);
   const progress = page.getByRole("region", { name: "Your progress" });
   await expect(progress.getByRole("definition").filter({ hasText: "84 kg" })).toBeVisible();
   await expect(progress.getByTestId("chart-readout")).toContainText("22 Dec 84 kg");
@@ -88,7 +94,7 @@ for (const scheme of ["light", "dark"] as const) {
       const list = await muscles(page).boundingBox();
       expect(back!.x + back!.width).toBeLessThanOrEqual(list!.x);
       await check("training");
-      await best(page).getByRole("link", { name: BENCH }).click();
+      await openBench(page);
       await expect(page.getByRole("region", { name: "Your progress" })).toBeVisible();
       await check("exercise-progress");
     });
