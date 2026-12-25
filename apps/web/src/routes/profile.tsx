@@ -5,6 +5,7 @@ import { Input, Label, SectionLabel } from "../components/ui/input.tsx";
 import { Segmented, SegmentedItem } from "../components/ui/segmented.tsx";
 import { getDb, type GritleafDB, type MacroTargets, type Profile } from "../data/db.ts";
 import { createRepo } from "../data/repo.ts";
+import { isoDate } from "../lib/dates.ts";
 import {
   CM_PER_INCH,
   KG_PER_LB,
@@ -53,9 +54,6 @@ const SEXES: { value: Sex; label: string }[] = [
   { value: "male", label: "Male" },
   { value: "other", label: "Other" },
 ];
-
-const isoDate = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 const oneDecimal = (n: number) => String(Math.round(n * 10) / 10);
 

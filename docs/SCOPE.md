@@ -172,7 +172,7 @@ User-owned (all have `id, user_id, created_at, updated_at, deleted`):
 - `workout_template` — name, ordered exercise list with target sets/reps
 - `workout_session` — started_at, ended_at, template_id?, notes, (phase 2: kcal_burned, avg_hr, source)
 - `workout_set` — session_id, exercise_id, order, weight_kg, reps, rpe?, is_warmup, rest_s?
-- `food_log` — date, meal, food_id, grams, portion_name?, portion_count?
+- `food_log` — date, meal, food_id, grams, portion_name?, portion_count?, plus the name and nutrition when logged (so past days don't change with the catalog)
 - `custom_food` / `custom_recipe` (+ `recipe_ingredient`)
 
 Catalog (shared, read-only, versioned):

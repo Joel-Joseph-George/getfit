@@ -1,0 +1,120 @@
+import type { FoodLog, GritleafDB, Profile } from "./db.ts";
+import { macrosFor, type Amount, type LoggableFood } from "./foods.ts";
+import { createRepo, type RepoOptions } from "./repo.ts";
+import { STARTER_SLOTS } from "../lib/targets.ts";
+import { addDays } from "../lib/dates.ts";
+
+/** The food diary (#28): what was eaten, by day and meal slot. */
+
+/** How far back Recent, Frequent and "usual" look. */
+export const LOOK_BACK_DAYS = 90;
+/** The most one entry can weigh: catches a slipped decimal, not a big meal. */
+export const MAX_GRAMS = 5000;
+
+export interface MealSlot {
+  name: string;
+  /** Undefined until the user has targets. */
+  kcal?: number;
+}
+
+/** The user's meal slots, or the starter ones (without goals) before onboarding. */
+export function mealSlots(profile: Pick<Profile, "meal_slots"> | undefined): MealSlot[] {
+  return profile?.meal_slots?.length
+    ? profile.meal_slots
+    : STARTER_SLOTS.map(({ name }) => ({ name }));
+}
+
+/** Food waiting to be logged. */
+export interface PlateItem extends Amount {
+  food: LoggableFood;
+}
+
+const inOrder = (a: FoodLog, b: FoodLog) => a.id.localeCompare(b.id);
+
+/** The newest entry for each food, most recently eaten first. */
+export function recentFoods(logs: readonly FoodLog[]): FoodLog[] {
+  const seen = new Set<string>();
+  return [...logs]
+    .sort((a, b) => b.date.localeCompare(a.date) || inOrder(b, a))
+    .filter((l) => !seen.has(l.food_id) && seen.add(l.food_id));
+}
+
+/** The newest entry for each food, most often eaten first (ties: most recent). */
+export function frequentFoods(logs: readonly FoodLog[]): FoodLog[] {
+  const count = new Map<string, number>();
+  for (const l of logs) count.set(l.food_id, (count.get(l.food_id) ?? 0) + 1);
+  return recentFoods(logs).sort((a, b) => count.get(b.food_id)! - count.get(a.food_id)!);
+}
+
+/** The last day before `date` when this meal was logged, with what was eaten. */
+export function lastMeal(
+  logs: readonly FoodLog[],
+  meal: string,
+  date: string,
+): { date: string; items: FoodLog[] } | undefined {
+  const past = logs.filter((l) => l.meal === meal && l.date < date);
+  const day = past.reduce((latest, l) => (l.date > latest ? l.date : latest), "");
+  return day ? { date: day, items: past.filter((l) => l.date === day).sort(inOrder) } : undefined;
+}
+
+function checkGrams(grams: number): void {
+  if (!(grams > 0 && grams <= MAX_GRAMS)) throw new Error(`Bad amount: ${grams} g`);
+}
+
+export function createFoodLog(db: GritleafDB, options: RepoOptions = {}) {
+  const logs = createRepo(db, "food_log", options);
+
+  async function between(from: string, to: string): Promise<FoodLog[]> {
+    const rows = await db.food_log.where("date").between(from, to, true, true).toArray();
+    return rows.filter((l) => !l.deleted).sort(inOrder);
+  }
+
+  return {
+    /** One day's entries, in the order they were logged. */
+    day: (date: string) => between(date, date),
+
+    /** Entries from the look-back window up to and including `date`. */
+    upTo: (date: string) => between(addDays(date, -LOOK_BACK_DAYS), date),
+
+    /**
+     * Logs a whole plate to a meal: all of it or, if anything fails, none. The
+     * nutrition is stored with each entry, so past days don't change when the
+     * catalog does, and the diary opens without loading the catalog.
+     */
+    logPlate(date: string, meal: string, items: readonly PlateItem[]): Promise<FoodLog[]> {
+      return db.transaction("rw", db.food_log, db.outbox, async () => {
+        const saved: FoodLog[] = [];
+        for (const { food, ...amount } of items) {
+          checkGrams(amount.grams);
+          saved.push(
+            await logs.add({
+              date,
+              meal,
+              food_id: food.id,
+              name: food.name,
+              nutrition: macrosFor(food.per100g, amount.grams),
+              ...amount,
+            }),
+          );
+        }
+        return saved;
+      });
+    },
+
+    /** Changes how much was eaten. */
+    async setAmount(id: string, food: LoggableFood, amount: Amount): Promise<FoodLog> {
+      checkGrams(amount.grams);
+      // Explicit undefineds clear the old unit when switching to grams (hence the cast).
+      return logs.update(id, {
+        grams: amount.grams,
+        portion_name: amount.portion_name,
+        portion_count: amount.portion_count,
+        nutrition: macrosFor(food.per100g, amount.grams),
+      } as Partial<FoodLog>);
+    },
+
+    remove: (id: string) => logs.remove(id),
+  };
+}
+
+export type FoodDiary = ReturnType<typeof createFoodLog>;

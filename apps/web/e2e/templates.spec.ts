@@ -1,5 +1,11 @@
 import type { Page } from "@playwright/test";
-import { expect, expectNoSeriousA11yViolations, test, waitForServiceWorker } from "./fixtures.ts";
+import {
+  expect,
+  expectNoSeriousA11yViolations,
+  fillFirst,
+  test,
+  waitForServiceWorker,
+} from "./fixtures.ts";
 
 // Screenshot baselines are Linux renders (CI); see shell.spec.ts.
 const visual = process.platform === "linux";
@@ -8,7 +14,7 @@ const BENCH = "Barbell Bench Press";
 /** From the Gym page: make "Push day" with the bench press, up to (not including) Save. */
 async function fillTemplate(page: Page) {
   await page.getByRole("link", { name: "New template" }).click();
-  await page.getByLabel("Name", { exact: true }).fill("Push day");
+  await fillFirst(page.getByLabel("Name", { exact: true }), "Push day");
   await page.getByRole("button", { name: "+ Exercise" }).click();
   await page.getByLabel("Search exercises").fill("bench");
   await page
