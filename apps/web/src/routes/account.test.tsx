@@ -1,5 +1,11 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import {
+  RouterProvider,
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+} from "@tanstack/react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AuthProvider } from "../auth/auth.tsx";
 import { USER_KEY } from "../auth/session.ts";
@@ -71,25 +77,33 @@ function googleLoads(script: HTMLScriptElement) {
   act(() => script.onload!(new Event("load")));
 }
 
-const show = () =>
-  render(
+const show = async () => {
+  // A router of one page: the page has links.
+  const router = createRouter({
+    routeTree: createRootRoute({ component: AccountPage }),
+    history: createMemoryHistory({ initialEntries: ["/"] }),
+  });
+  // Loaded first, so the page is there at once.
+  await router.load();
+  return render(
     <AuthProvider>
-      <AccountPage />
+      <RouterProvider router={router as never} />
     </AuthProvider>,
   );
+};
 const googleButton = () => screen.findByRole("button", { name: "Sign in with Google" });
 
 // In this order: once Google's script has loaded, it stays for the tests after it.
 describe("AccountPage", () => {
   it("doesn't ask Google for anything while offline", async () => {
     online = false;
-    show();
+    await show();
     expect(screen.getByRole("status")).toHaveTextContent("You're offline.");
     expect(document.querySelector("script[src*='google']")).toBeNull();
   });
 
   it("can try again when Google's button doesn't load, then signs in and out", async () => {
-    show();
+    await show();
     const script = await googleScript();
     act(() => void (script.onerror as () => void)());
     await userEvent.click(await screen.findByRole("button", { name: "Try again" }));
@@ -113,7 +127,7 @@ describe("AccountPage", () => {
     ["too_many_requests", "Wait a minute"],
     ["sign_in_failed", "Signing in didn't work."],
   ])("explains %s, and is ready for another try", async (code, text) => {
-    show();
+    await show();
     server["google"] = [403, { error: { code } }];
     await userEvent.click(await googleButton());
     expect(await screen.findByRole("alert")).toHaveTextContent(text);
@@ -127,7 +141,7 @@ describe("AccountPage", () => {
   it("goes back to the sign-in button when the session has ended", async () => {
     localStorage.setItem(USER_KEY, JSON.stringify(ASHA));
     server["refresh"] = [401, { error: { code: "signed_out" } }];
-    show();
+    await show();
     expect(screen.getByText("asha@gmail.com")).toBeInTheDocument();
     expect(await screen.findByRole("group", { name: "Sign in" })).toBeInTheDocument();
   });
@@ -135,9 +149,9 @@ describe("AccountPage", () => {
   it("keeps someone signed in when the check fails", async () => {
     localStorage.setItem(USER_KEY, JSON.stringify(ASHA));
     server["refresh"] = [500, { error: { code: "internal" } }];
-    show();
+    await show();
     await waitFor(() => expect(console.error).toHaveBeenCalled());
-    expect(screen.getByText("asha@gmail.com")).toBeInTheDocument();
+    expect(await screen.findByText("asha@gmail.com")).toBeInTheDocument();
   });
 
   it("deletes the account, and keeps this device's data for the next one", async () => {
@@ -153,7 +167,7 @@ describe("AccountPage", () => {
       { key: "sync-cursor", value: 9 },
       { key: "sync-owner", value: "u1" },
     ]);
-    show();
+    await show();
     server["me"] = [500, { error: { code: "internal" } }];
     await userEvent.click(await screen.findByRole("button", { name: "Delete my account" }));
     await userEvent.click(screen.getByRole("button", { name: "Delete account" }));

@@ -42,6 +42,11 @@ export function FriendsPage() {
         </Link>
       </p>
       <p className="mt-4.5">
+        <Link to="/privacy" className="underline underline-offset-4">
+          Privacy
+        </Link>
+      </p>
+      <p className="mt-4.5">
         <Link to="/design" className="underline underline-offset-4">
           Component gallery
         </Link>

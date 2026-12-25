@@ -130,6 +130,13 @@ const accountRoute = createRoute({
   component: lazyRouteComponent(() => import("./routes/account.tsx"), "AccountPage"),
 });
 
+// Privacy note (#43): linked from Friends and the sign-in card.
+const privacyRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/privacy",
+  component: lazyRouteComponent(() => import("./routes/privacy.tsx"), "PrivacyPage"),
+});
+
 // Profile and targets (#23): onboarding for new users, loaded on demand (Dexie).
 const profileRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -166,6 +173,7 @@ const routeTree = rootRoute.addChildren([
   designRoute,
   dataRoute,
   accountRoute,
+  privacyRoute,
   profileRoute,
   exercisesRoute,
   newExerciseRoute,
