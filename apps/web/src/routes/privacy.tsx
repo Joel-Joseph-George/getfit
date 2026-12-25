@@ -55,6 +55,10 @@ export function PrivacyPage() {
             Exercise photos come from GitHub, which can see your internet address and which photos
             you open.
           </p>
+          <p>
+            When you scan a packaged food for the first time, its barcode goes to Open Food Facts,
+            which can also see your internet address.
+          </p>
           <p>There are no ads and no tracking, and nothing is sold or shared.</p>
         </Part>
         <Part title="Server log">

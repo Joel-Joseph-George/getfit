@@ -165,6 +165,7 @@ pub const TABLES: &[Table] = &[
             must("per_100g", Json),
             may("portion", Json),
             may("per", Text),
+            may("barcode", Text),
         ],
     },
     Table {

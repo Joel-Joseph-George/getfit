@@ -121,7 +121,8 @@
       "label": "bowl",
       "grams": 45.5
     },
-    "per": "portion"
+    "per": "portion",
+    "barcode": "8901234567894"
   },
   "custom_exercise": {
     "id": "0198-custom_exercise",

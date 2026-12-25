@@ -24,6 +24,8 @@ export interface CustomFoodInput {
   portion?: { label: string; grams: number };
   /** What `values` are for. "portion" needs a portion. */
   per: "100g" | "portion";
+  /** Of a packaged food that was scanned. */
+  barcode?: string;
 }
 
 const isAmount = (n: number) => Number.isFinite(n) && n >= 0;
@@ -84,6 +86,7 @@ export function customFoodInput(row: CustomFood): CustomFoodInput {
     per,
     values: scale(row.per_100g, by, round2),
     ...(row.portion ? { portion: row.portion } : {}),
+    ...(row.barcode ? { barcode: row.barcode } : {}),
   };
 }
 
@@ -94,7 +97,9 @@ function foodFromCustom(row: CustomFood): LoggableFood {
     per100g: row.per_100g,
     portions: row.portion ? [row.portion] : [],
     tag: "My food",
-    origin: "The numbers you entered.",
+    origin: row.barcode
+      ? `Barcode ${row.barcode}. Numbers from Open Food Facts or the pack, saved by you.`
+      : "The numbers you entered.",
   };
 }
 
@@ -274,6 +279,7 @@ export function createMyFoods(db: GritleafDB, options: RepoOptions = {}) {
         // Not rounded, so per-portion numbers come back exactly as typed.
         per_100g: scale(input.values, 100 / baseGrams(input)) as MacroTargets,
         per: input.per,
+        barcode: input.barcode,
         portion: input.portion && {
           label: input.portion.label.trim(),
           grams: input.portion.grams,
