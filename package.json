@@ -14,6 +14,7 @@
     "test": "pnpm -r --if-present test",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
     "api:dev": "pnpm --filter @getfit/api dev",
+    "api:migrate": "pnpm --filter @getfit/api db:migrate",
     "api:build": "pnpm --filter @getfit/api build",
     "test:coverage": "pnpm -r --if-present test:coverage",
     "test:worker": "pnpm --filter @getfit/api test:worker",

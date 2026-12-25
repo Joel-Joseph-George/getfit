@@ -5,6 +5,8 @@
   "description": "JS-side tooling for the Rust Worker: wrangler scripts and tests that run the built bundle in Miniflare.",
   "scripts": {
     "dev": "wrangler dev",
+    "db:migrate": "wrangler d1 migrations apply DB --local",
+    "db:new": "wrangler d1 migrations create DB",
     "build": "wrangler deploy --dry-run --outdir dist",
     "typecheck": "tsc -p .",
     "test:worker": "vitest run"
