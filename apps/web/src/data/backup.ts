@@ -4,6 +4,7 @@ import { zip } from "../lib/zip.ts";
 import {
   LOCAL_USER_ID,
   SYNC_CURSOR_KEY,
+  SYNC_OWNER_KEY,
   type BaseRow,
   type GritleafDB,
   type OutboxEntry,
@@ -294,7 +295,7 @@ export function deleteUserData(db: GritleafDB): Promise<void> {
     await Promise.all([
       ...userTables(db).map((t) => t.clear()),
       db.outbox.clear(),
-      db.meta.delete(SYNC_CURSOR_KEY),
+      db.meta.bulkDelete([SYNC_CURSOR_KEY, SYNC_OWNER_KEY]),
     ]);
   });
 }

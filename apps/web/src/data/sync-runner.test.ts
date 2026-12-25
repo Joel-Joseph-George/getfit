@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SignedOutError } from "../auth/session.ts";
 import { AFTER_CHANGE_MS, createSyncRunner, EVERY_MS, retryDelay } from "./sync-runner.ts";
+import { OtherAccountError } from "./sync.ts";
 
 let online = true;
 let runner: ReturnType<typeof createSyncRunner>;
@@ -102,6 +103,15 @@ describe("createSyncRunner", () => {
     runner.start();
     await settle();
     expect(state()).toBe("signed-out");
+    await vi.advanceTimersByTimeAsync(EVERY_MS * 3);
+    expect(sync).toHaveBeenCalledTimes(1);
+  });
+
+  it("stops trying when this device has another account's data", async () => {
+    sync.mockRejectedValue(new OtherAccountError());
+    runner.start();
+    await settle();
+    expect(state()).toBe("other-account");
     await vi.advanceTimersByTimeAsync(EVERY_MS * 3);
     expect(sync).toHaveBeenCalledTimes(1);
   });

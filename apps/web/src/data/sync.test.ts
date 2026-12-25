@@ -3,7 +3,15 @@ import wire from "../../../../crates/core/fixtures/sync.json";
 import { deleteUserData } from "./backup.ts";
 import { openDb, type GritleafDB } from "./db.ts";
 import { createRepo, outboxEntries } from "./repo.ts";
-import { MAX_PUSH, syncOnce, type SendSync, type SyncAnswer, type SyncChange } from "./sync.ts";
+import { fakeSyncServer } from "../test/fake-sync-server.ts";
+import {
+  MAX_PUSH,
+  OtherAccountError,
+  syncOnce as sync,
+  type SendSync,
+  type SyncAnswer,
+  type SyncChange,
+} from "./sync.ts";
 
 const open: GritleafDB[] = [];
 let n = 0;
@@ -17,34 +25,18 @@ afterEach(async () => {
   await Promise.all(open.splice(0).map((db) => db.delete()));
 });
 
-/** The rules of crates/core/src/sync.rs in a few lines. */
-function fakeServer(pageSize = 200) {
-  const rows = new Map<string, SyncChange & { version: number }>();
-  let version = 0;
+function fakeServer(pageSize?: number) {
+  const { answer, rows } = fakeSyncServer(pageSize);
   const send: SendSync = (request) => {
+    expect(request.changes.length).toBeLessThanOrEqual(MAX_PUSH);
     // Through JSON, as over the network.
-    const { cursor, changes } = JSON.parse(JSON.stringify(request)) as typeof request;
-    expect(changes.length).toBeLessThanOrEqual(MAX_PUSH);
-    for (const change of changes) {
-      version += 1;
-      const key = `${change.table}/${change.row.id}`;
-      const stored = rows.get(key);
-      if (stored && stored.row.updated_at > change.row.updated_at) continue;
-      rows.set(key, { ...change, version });
-    }
-    const newer = [...rows.values()]
-      .filter((r) => r.version > cursor)
-      .sort((a, b) => a.version - b.version);
-    const page = newer.slice(0, pageSize);
-    return Promise.resolve({
-      cursor: page.at(-1)?.version ?? cursor,
-      changes: page.map(({ table, row }) => ({ table, row })),
-      more: newer.length > pageSize,
-      refused: [],
-    });
+    return Promise.resolve(answer(JSON.parse(JSON.stringify(request)) as typeof request));
   };
   return { send, rows };
 }
+/** Everyone here is the same person, unless the test says otherwise. */
+const syncOnce = (db: GritleafDB, send: SendSync, options = {}) =>
+  sync(db, send, { account: "asha", ...options });
 
 const at = (time: string) => ({ now: () => new Date(`2026-12-25T${time}:00.000Z`) });
 const weights = (db: GritleafDB, time = "08:00") => createRepo(db, "weight_entry", at(time));
@@ -162,7 +154,50 @@ describe("syncOnce", () => {
     const answer = { cursor: 9, changes: [change], more: false, refused: [] };
     await expect(syncOnce(phone, () => Promise.resolve(answer))).rejects.toThrow('"sleep"');
     expect(await outboxEntries(phone)).toHaveLength(1);
-    expect(await phone.meta.count()).toBe(0);
+    expect(await phone.meta.get("sync-cursor")).toBeUndefined();
+  });
+
+  it("says whether another device changed something here", async () => {
+    const [phone, laptop] = [device(), device()];
+    const { send } = fakeServer();
+    const row = await weights(phone).add(ENTRY);
+    // Its own changes are no news.
+    expect(await syncOnce(phone, send)).toBe(false);
+    expect(await syncOnce(laptop, send)).toBe(true);
+    expect(await syncOnce(laptop, send)).toBe(false);
+    await weights(laptop, "10:00").remove(row.id);
+    await syncOnce(laptop, send);
+    expect(await syncOnce(phone, send)).toBe(true);
+  });
+
+  it("never sends one account's data to another", async () => {
+    const phone = device();
+    const { send } = fakeServer();
+    await weights(phone).add(ENTRY);
+    await syncOnce(phone, send);
+    await weights(phone).add(ENTRY);
+    const biju = vi.fn(send);
+    await expect(sync(phone, biju, { account: "biju" })).rejects.toBeInstanceOf(OtherAccountError);
+    expect(biju).not.toHaveBeenCalled();
+    // The owner can go on, and a device that was cleared is anyone's.
+    await syncOnce(phone, send);
+    await deleteUserData(phone);
+    await sync(phone, fakeServer().send, { account: "biju" });
+    expect(await weights(phone).list()).toEqual([]);
+  });
+
+  it("sends large rows in smaller parts", async () => {
+    const phone = device();
+    const { send, rows } = fakeServer();
+    const lengths: number[] = [];
+    const name = "x".repeat(50_000);
+    for (let i = 0; i < 20; i++) await createRepo(phone, "custom_exercise").add({ name } as never);
+    await syncOnce(phone, (request) => {
+      lengths.push(JSON.stringify(request).length);
+      return send(request);
+    });
+    expect(Math.max(...lengths)).toBeLessThan(300_000);
+    expect(rows.size).toBe(20);
   });
 
   it("speaks the server's language: the same example as its own test", async () => {

@@ -1,4 +1,5 @@
 import { SignedOutError } from "../auth/session.ts";
+import { OtherAccountError } from "./sync.ts";
 
 /**
  * When to sync (#39): at the start, when the app comes back into view or online,
@@ -6,7 +7,7 @@ import { SignedOutError } from "../auth/session.ts";
  * each time. Knows nothing about what a sync does.
  */
 
-export type SyncState = "idle" | "syncing" | "offline" | "failed" | "signed-out";
+export type SyncState = "idle" | "syncing" | "offline" | "failed" | "signed-out" | "other-account";
 export interface SyncStatus {
   state: SyncState;
   /** When the last sync finished. */
@@ -67,9 +68,10 @@ export function createSyncRunner(sync: () => Promise<void>, now = () => new Date
       setStatus("idle", now());
       if (again) next = 0;
     } catch (cause) {
-      if (cause instanceof SignedOutError) {
+      if (cause instanceof SignedOutError || cause instanceof OtherAccountError) {
+        // Only the user can change this.
         next = undefined;
-        setStatus("signed-out");
+        setStatus(cause instanceof SignedOutError ? "signed-out" : "other-account");
       } else {
         console.error("Sync failed", cause);
         failures += 1;

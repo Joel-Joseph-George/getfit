@@ -1,7 +1,10 @@
 import type { Page } from "@playwright/test";
+import type { SyncRequest } from "../src/data/sync.ts";
+import { fakeSyncServer } from "../src/test/fake-sync-server.ts";
 import {
   expect,
   expectNoSeriousA11yViolations,
+  fillFirst,
   mainNav,
   test,
   waitForServiceWorker,
@@ -28,7 +31,7 @@ const GOOGLE = `window.google = { accounts: { id: {
 type Answer = [status: number, body: unknown];
 
 /** Stands in for Google and the API. Change `answers` to change what the API says. */
-async function standIns(page: Page) {
+async function standIns(page: Page, sync = fakeSyncServer()) {
   const answers: Record<string, Answer> = {
     nonce: [200, { client_id: "c", nonce: "n" }],
     google: [200, SIGNED_IN],
@@ -43,6 +46,10 @@ async function standIns(page: Page) {
   await page.route("**/api/**", (route) => {
     const path = new URL(route.request().url()).pathname.replace("/api/auth/", "");
     asked.push(path);
+    if (path === "/api/sync") {
+      const answer = sync.answer(route.request().postDataJSON() as SyncRequest);
+      return route.fulfill({ json: answer });
+    }
     const [status, json] = answers[path]!;
     return route.fulfill({ status, json });
   });
@@ -92,6 +99,61 @@ test.describe("with stand-ins", () => {
     await expect(page.getByTestId("signed-in-as")).toHaveText("Not signed in");
   });
 
+  test("what's logged on the phone appears on the laptop, also after being offline", async ({
+    page: phone,
+    browser,
+  }) => {
+    const sync = fakeSyncServer();
+    const context = await browser.newContext({ serviceWorkers: "block" });
+    const laptop = await context.newPage();
+    for (const page of [phone, laptop]) await standIns(page, sync);
+
+    const synced = (page: Page) =>
+      expect(page.getByTestId("sync-status")).toHaveText(/^Synced at/, { timeout: 15_000 });
+    const signIn = async (page: Page) => {
+      await page.goto("/account");
+      await signInButton(page).click();
+      await synced(page);
+    };
+    const log = async (page: Page, kg: string) => {
+      await page.getByRole("button", { name: "Log weight" }).click();
+      await fillFirst(page.getByLabel("Weight (kg)"), kg);
+      await page.getByRole("button", { name: "Save" }).click();
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+    };
+    const shows = (page: Page, kg: string) =>
+      expect(page.getByText(kg, { exact: true }).first()).toBeVisible({ timeout: 15_000 });
+
+    // Logged before there was an account.
+    await phone.goto("/progress");
+    await log(phone, "73.4");
+    await signIn(phone);
+    await expect.poll(() => sync.rows.size).toBe(1);
+    await signIn(laptop);
+    await mainNav(laptop).getByRole("link", { name: "Progress" }).click();
+    await shows(laptop, "73.4");
+
+    // Offline on the phone, then back. (No service worker here, so the page opens first.)
+    await mainNav(phone).getByRole("link", { name: "Progress" }).click();
+    await shows(phone, "73.4");
+    await phone.context().setOffline(true);
+    await log(phone, "72.9");
+    await phone.context().setOffline(false);
+    // The same day, so it's an edit of the same row.
+    await expect
+      .poll(() => [...sync.rows.values()].map(({ row }) => row), { timeout: 15_000 })
+      .toEqual([expect.objectContaining({ weight_kg: 72.9 })]);
+
+    // The laptop looks for news when it comes back online; its page is in use, so it asks.
+    await laptop.getByRole("heading", { level: 1 }).click();
+    await laptop.evaluate(() => window.dispatchEvent(new Event("online")));
+    await expect(laptop.getByRole("button", { name: "Show it" })).toBeVisible();
+    await expectNoSeriousA11yViolations(laptop);
+    await laptop.getByRole("button", { name: "Show it" }).click();
+    await shows(laptop, "72.9");
+    await context.close();
+  });
+
   test("someone who isn't invited is told so", async ({ page }) => {
     const { answers } = await standIns(page);
     answers["google"] = [403, { error: { code: "not_invited" } }];
@@ -127,7 +189,11 @@ test.describe("with stand-ins", () => {
         await expect(signInButton(page)).toBeVisible();
         await check("signed-out");
         await signInButton(page).click();
-        await expect(page.getByText(ASHA.email)).toBeVisible();
+        await expect(page.getByTestId("sync-status")).toHaveText(/^Synced at/);
+        // The time differs on every run.
+        await page
+          .getByTestId("sync-status")
+          .evaluate((line) => (line.textContent = "Synced at 12:00."));
         await check("signed-in");
       });
     });

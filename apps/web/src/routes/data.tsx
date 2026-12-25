@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import type { SearchHit } from "@getfit/catalog";
+import { useAuth } from "../auth/auth.tsx";
 import { Button } from "../components/ui/button.tsx";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card.tsx";
 import { Input, Label } from "../components/ui/input.tsx";
@@ -91,6 +92,7 @@ function BackupCard({
   now: () => Date;
   onChange: () => void;
 }) {
+  const { user } = useAuth();
   const { run, error, setError, busy } = useAction();
   const [done, setDone] = useState<string>();
   const picker = useRef<HTMLInputElement>(null);
@@ -140,7 +142,9 @@ function BackupCard({
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         <p className="m-0">
-          Everything you log is only on this device. Export it now and then to keep a copy.
+          {user
+            ? "What you log is on this device and in your account. An export is a copy to keep yourself."
+            : "Everything you log is only on this device. Export it now and then to keep a copy."}
         </p>
         <div className="flex flex-wrap gap-3">
           <Button disabled={busy} onClick={() => save("json")}>
@@ -184,6 +188,7 @@ function forget(key: string) {
 
 /** Wipe the user's data, after a clear yes. */
 function DeleteCard({ db, onDeleted }: { db: GritleafDB; onDeleted: () => void }) {
+  const { user } = useAuth();
   const { run, error, setError, busy } = useAction();
   const [asking, setAsking] = useState(false);
   const wipe = () =>
@@ -228,8 +233,10 @@ function DeleteCard({ db, onDeleted }: { db: GritleafDB; onDeleted: () => void }
         >
           <p className="m-0">
             Your profile, food diary, workouts, weight, measurements, and your own foods, recipes
-            and exercises will be gone. They're only on this device, so export a backup first if you
-            might want them again.
+            and exercises will be gone from this device.{" "}
+            {user
+              ? "Your account keeps its copy, so while you're signed in it all comes back. To keep it off this device, sign out first."
+              : "Export a backup first if you might want them again."}
           </p>
           <ErrorText>{error}</ErrorText>
         </SheetContent>

@@ -70,8 +70,8 @@ A route for signed-in people starts with `auth::signed_in_user(req, env)?`, whic
 query is limited to that user. Make a `UserId` only from a verified sign-in, and write no other SQL for these
 tables. Its one user is `/api/sync`.
 
-The app's side is `apps/web/src/data/sync.ts` (what) and `sync-runner.ts` (when); both sides test the
-same example, `crates/core/fixtures/sync.json`.
+The app's side is in `apps/web/src/data/`: `sync.ts` (what), `sync-runner.ts` (when) and `sync-engine.ts`
+(connects them). Both sides test the same example, `crates/core/fixtures/sync.json`.
 
 `crates/core/src/sync.rs` has the rules of `POST /api/sync` (#38): what to save, who wins, and what to
 send back. The route (`src/sync.rs`) gets the `UserId`, calls `plan()`, runs its statements as one D1

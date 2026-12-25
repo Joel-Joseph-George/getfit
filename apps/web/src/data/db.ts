@@ -177,6 +177,9 @@ export interface StoredChunk {
 /** In `meta`: how far this device has read the server's changes (#39). */
 export const SYNC_CURSOR_KEY = "sync-cursor";
 
+/** In `meta`: whose account this device's data belongs to, once it has synced. */
+export const SYNC_OWNER_KEY = "sync-owner";
+
 export interface MetaRow {
   key: string;
   value: unknown;
