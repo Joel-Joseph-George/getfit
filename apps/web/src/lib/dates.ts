@@ -23,6 +23,20 @@ export function isIsoDate(value: unknown): value is string {
   );
 }
 
+/** Whole days from one date to another. */
+export function daysBetween(from: string, to: string): number {
+  // Rounded: a clock change makes a day 23 or 25 hours long.
+  return Math.round((atNoon(to).getTime() - atNoon(from).getTime()) / 86_400_000);
+}
+
+const shortDateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
+/** "21 Dec", with the year when it isn't this one: "21 Dec 2025". */
+export function shortDate(date: string, today: string): string {
+  const text = shortDateFormat.format(atNoon(date));
+  const year = date.slice(0, 4);
+  return year === today.slice(0, 4) ? text : `${text} ${year}`;
+}
+
 /** The Monday of a date's week. */
 export function weekStart(date: string): string {
   return addDays(date, -((atNoon(date).getDay() + 6) % 7));

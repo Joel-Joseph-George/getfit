@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { addDays, dayName, isIsoDate, isoDate, shortDay, weekName, weekStart } from "./dates.ts";
+import {
+  addDays,
+  dayName,
+  daysBetween,
+  isIsoDate,
+  isoDate,
+  shortDate,
+  shortDay,
+  weekName,
+  weekStart,
+} from "./dates.ts";
 
 describe("dates", () => {
   it("writes the local date", () => {
@@ -14,6 +24,15 @@ describe("dates", () => {
     expect(isIsoDate("2026-12-25")).toBe(true);
     for (const bad of ["2026-02-30", "2026-13-01", "25-12-2026", "", 20261225, undefined])
       expect(isIsoDate(bad)).toBe(false);
+  });
+  it("counts days across months, clock changes and backwards", () => {
+    expect(daysBetween("2026-02-27", "2026-03-02")).toBe(3);
+    expect(daysBetween("2026-01-01", "2026-12-31")).toBe(364);
+    expect(daysBetween("2026-12-25", "2026-12-24")).toBe(-1);
+  });
+  it("adds the year to short dates only when it differs", () => {
+    expect(shortDate("2026-12-01", "2026-12-25")).toBe("1 Dec");
+    expect(shortDate("2025-12-01", "2026-12-25")).toBe("1 Dec 2025");
   });
   it("starts weeks on Monday", () => {
     expect(weekStart("2026-12-21")).toBe("2026-12-21");

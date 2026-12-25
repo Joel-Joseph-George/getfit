@@ -6,7 +6,7 @@ import {
   redirect,
   type RouterHistory,
 } from "@tanstack/react-router";
-import { FriendsPage, NotFoundPage, ProgressPage } from "./routes/pages.tsx";
+import { FriendsPage, NotFoundPage } from "./routes/pages.tsx";
 import { isIsoDate } from "./lib/dates.ts";
 import { AppShell } from "./shell/AppShell.tsx";
 
@@ -96,10 +96,11 @@ const templateRoute = createRoute({
   path: "/gym/templates/$templateId",
   component: lazyRouteComponent(() => import("./routes/templates.tsx"), "TemplateRoute"),
 });
+// Weight, measurements and charts (#31), loaded on demand (Dexie).
 const progressRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/progress",
-  component: ProgressPage,
+  component: lazyRouteComponent(() => import("./routes/progress.tsx"), "ProgressPage"),
 });
 const friendsRoute = createRoute({
   getParentRoute: () => rootRoute,

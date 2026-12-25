@@ -7,12 +7,14 @@ import { Button } from "../components/ui/button.tsx";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card.tsx";
 import { Chip } from "../components/ui/chip.tsx";
 import { Input, Label, SectionLabel } from "../components/ui/input.tsx";
+import { LineChart } from "../components/ui/line-chart.tsx";
 import { Ring } from "../components/ui/ring.tsx";
 import { Segmented, SegmentedItem } from "../components/ui/segmented.tsx";
 import { Sheet, SheetContent, SheetTrigger } from "../components/ui/sheet.tsx";
 import { Stepper } from "../components/ui/stepper.tsx";
 import { Switch } from "../components/ui/switch.tsx";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs.tsx";
+import { shortDate } from "../lib/dates.ts";
 import { ThemeScope, useTheme } from "../theme/ThemeProvider.tsx";
 import { ThemeSwitcher } from "../theme/ThemeSwitcher.tsx";
 import type { ThemeName } from "../theme/theme.ts";
@@ -22,6 +24,7 @@ import type { ThemeName } from "../theme/theme.ts";
 
 export const GALLERY_THEMES = ["light", "dark", "gym"] as const satisfies readonly ThemeName[];
 export type GalleryTheme = (typeof GALLERY_THEMES)[number];
+
 const THEME_LABELS: Record<GalleryTheme, string> = { light: "Light", dark: "Dark", gym: "Gym" };
 
 const FRACTIONS = ["¼", "½", "1", "1½", "2"] as const;
@@ -138,6 +141,30 @@ export function GalleryContent() {
             <span className="text-secondary text-muted">of 2,000 kcal</span>
           </Ring>
         </div>
+      </Section>
+
+      <Section title="Line chart">
+        <LineChart
+          label="Example chart"
+          points={[
+            { date: "2026-12-01", value: 78.4 },
+            { date: "2026-12-08", value: 77.4 },
+            { date: "2026-12-14", value: 77.8 },
+            { date: "2026-12-21", value: 77 },
+          ]}
+          trend={[
+            { date: "2026-12-01", value: 78.4 },
+            { date: "2026-12-08", value: 77.9 },
+            { date: "2026-12-14", value: 77.6 },
+            { date: "2026-12-21", value: 77.4 },
+          ]}
+          trendLabel="7-day average"
+          valueLabel="Each day"
+          from="2026-12-01"
+          to="2026-12-21"
+          format={(n) => `${n} kg`}
+          formatDate={(d) => shortDate(d, "2026-12-21")}
+        />
       </Section>
 
       <Section title="Cards">
