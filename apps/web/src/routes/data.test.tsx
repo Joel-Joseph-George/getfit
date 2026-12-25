@@ -1,21 +1,35 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { deleteUserData } from "../data/backup.ts";
 import { openDb, type GritleafDB } from "../data/db.ts";
+import { createRepo } from "../data/repo.ts";
+import * as files from "../lib/download.ts";
 import { fixtureBundle, offlineFetch, serveBundle } from "../test/catalog-bundle.ts";
 import { DataPage } from "./data.tsx";
 
 let db: GritleafDB;
 let n = 0;
+const onDeleted = vi.fn();
 afterEach(async () => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  onDeleted.mockClear();
+  localStorage.clear();
   await db.delete();
 });
 
 async function setup(fetch: typeof globalThis.fetch) {
   vi.stubGlobal("fetch", fetch);
   db = openDb(`page-test-${n++}`);
-  render(<DataPage db={db} baseUrl="/catalog/" />);
+  render(
+    <DataPage
+      db={db}
+      baseUrl="/catalog/"
+      now={() => new Date(2026, 11, 25, 9)}
+      onDeleted={onDeleted}
+    />,
+  );
   return userEvent.setup();
 }
 
@@ -44,32 +58,66 @@ describe("DataPage", () => {
     expect(screen.queryByLabelText("Search foods and exercises")).toBeNull();
   });
 
-  it("adds, edits and deletes weight entries, counting outbox changes", async () => {
+  it("exports, restores and reports what happened", async () => {
+    const save = vi.spyOn(files, "download").mockImplementation(() => {});
     const user = await setup(offlineFetch);
-    const list = screen.getByRole("list", { name: "Weight entries" });
-    const outbox = screen.getByTestId("outbox-count");
-    await waitFor(() => expect(outbox).toHaveTextContent("Changes waiting to sync: 0"));
+    const status = screen.getByTestId("backup-status");
+    await user.click(screen.getByRole("button", { name: "Export backup" }));
+    await waitFor(() => expect(status).toHaveTextContent("There's nothing to export yet."));
+    expect(save).not.toHaveBeenCalled();
 
-    await user.clear(screen.getByLabelText("Date"));
-    await user.type(screen.getByLabelText("Date"), "2026-12-21");
-    // Nothing happens without a weight.
-    await user.click(screen.getByRole("button", { name: "Add" }));
-    await user.type(screen.getByLabelText("Weight (kg)"), "72.5");
-    await user.click(screen.getByRole("button", { name: "Add" }));
-    expect(await within(list).findByText("2026-12-21 · 72.5 kg")).toBeInTheDocument();
-    // The count refreshes just after the list does.
-    await waitFor(() => expect(outbox).toHaveTextContent("Changes waiting to sync: 1"));
+    await createRepo(db, "weight_entry").add({ date: "2026-12-25", weight_kg: 77 });
+    await user.click(screen.getByRole("button", { name: "Export backup" }));
+    await waitFor(() => expect(status).toHaveTextContent("Exported 1 record."));
+    const [blob, name] = save.mock.calls[0]!;
+    expect(name).toBe("gritleaf-2026-12-25.json");
+    await user.click(screen.getByRole("button", { name: "Export for spreadsheets" }));
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(2));
+    expect(save.mock.calls[1]![1]).toBe("gritleaf-2026-12-25-csv.zip");
 
-    await user.click(screen.getByRole("button", { name: "Edit 2026-12-21" }));
-    expect(screen.getByLabelText("Weight (kg)")).toHaveValue(72.5);
-    await user.clear(screen.getByLabelText("Weight (kg)"));
-    await user.type(screen.getByLabelText("Weight (kg)"), "72");
-    await user.click(screen.getByRole("button", { name: "Save" }));
-    expect(await within(list).findByText("2026-12-21 · 72 kg")).toBeInTheDocument();
-    await waitFor(() => expect(outbox).toHaveTextContent("Changes waiting to sync: 2"));
+    const file = new File([await blob.text()], name, { type: "application/json" });
+    const input = screen.getByLabelText("Backup file");
+    await user.upload(input, file);
+    await waitFor(() => expect(status).toHaveTextContent("already here"));
+    await deleteUserData(db);
+    await user.upload(input, file);
+    await waitFor(() => expect(status).toHaveTextContent("Restored 1 record."));
+    await waitFor(() => expect(screen.getByTestId("outbox-count")).toHaveTextContent("sync: 1"));
 
-    await user.click(screen.getByRole("button", { name: "Delete 2026-12-21" }));
-    await waitFor(() => expect(within(list).queryByText(/2026-12-21/)).toBeNull());
-    await waitFor(() => expect(outbox).toHaveTextContent("Changes waiting to sync: 3"));
+    await user.upload(input, new File(["{}"], "x.json", { type: "application/json" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("isn't a Gritleaf backup");
+    expect(status).toBeEmptyDOMElement();
+  });
+
+  it("deletes only after a yes, with this device's settings", async () => {
+    const user = await setup(offlineFetch);
+    await createRepo(db, "weight_entry").add({ date: "2026-12-25", weight_kg: 77 });
+    localStorage.setItem("gritleaf-theme", "dark");
+    await user.click(screen.getByRole("button", { name: "Delete my data" }));
+    await user.click(await screen.findByRole("button", { name: "Keep my data" }));
+    expect(await db.weight_entry.count()).toBe(1);
+
+    await user.click(screen.getByRole("button", { name: "Delete my data" }));
+    await user.click(await screen.findByRole("button", { name: "Delete everything" }));
+    await waitFor(() => expect(onDeleted).toHaveBeenCalledOnce());
+    expect(await db.weight_entry.count()).toBe(0);
+    expect(localStorage.getItem("gritleaf-theme")).toBeNull();
+  });
+
+  it("says when exporting, restoring or deleting fails", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const user = await setup(offlineFetch);
+    vi.spyOn(db, "transaction").mockRejectedValue(new Error("closed"));
+    await user.click(screen.getByRole("button", { name: "Export backup" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("The export didn't work");
+    const empty = '{"app":"gritleaf","format":1,"tables":{}}';
+    await user.upload(screen.getByLabelText("Backup file"), new File([empty], "x.json"));
+    await waitFor(() =>
+      expect(screen.getByRole("alert")).toHaveTextContent("The backup wasn't restored"),
+    );
+    await user.click(screen.getByRole("button", { name: "Delete my data" }));
+    await user.click(await screen.findByRole("button", { name: "Delete everything" }));
+    expect(await screen.findByText(/Nothing was deleted/)).toBeInTheDocument();
+    expect(onDeleted).not.toHaveBeenCalled();
   });
 });
