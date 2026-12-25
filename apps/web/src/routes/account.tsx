@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { useAuth } from "../auth/auth.tsx";
 import { showGoogleButton } from "../auth/google.ts";
 import { AuthError, type Session, type User } from "../auth/session.ts";
@@ -7,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card.
 import { Sheet, SheetContent } from "../components/ui/sheet.tsx";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
 import type { SyncStatus } from "../data/sync-runner.ts";
+import { LINK } from "./workout-common.tsx";
 import { useSync } from "../shell/sync.tsx";
 import { useOnlineStatus } from "../shell/useOnlineStatus.ts";
 
@@ -72,7 +74,10 @@ function SignInCard({ session }: { session: Session }) {
         </p>
         <p className="m-0 text-secondary text-muted">
           Everything works without signing in too. Google tells Gritleaf your name and email
-          address.
+          address.{" "}
+          <Link to="/privacy" className={LINK}>
+            What Gritleaf keeps, and who can see it
+          </Link>
         </p>
         <p className="m-0" role="status">
           {!online && "You're offline. Connect to the internet to sign in."}
