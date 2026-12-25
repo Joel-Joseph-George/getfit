@@ -23,6 +23,7 @@ import {
 import { createRepo } from "../data/repo.ts";
 import { useCatalog, type CatalogSource } from "../data/use-catalog.ts";
 import type { CatalogState } from "../data/catalog-loader.ts";
+import { ExerciseProgress } from "./exercise-progress.tsx";
 
 /**
  * Exercise library (#24): search and filter every catalog exercise offline, open
@@ -245,10 +246,12 @@ function MuscleNames({
 }
 
 function ExerciseDetail({
+  db,
   exercise,
   library,
   onDelete,
 }: {
+  db: GritleafDB;
   exercise: LibraryExercise;
   library: ExerciseLibrary;
   onDelete?: () => void;
@@ -286,6 +289,7 @@ function ExerciseDetail({
           <MuscleNames title="Helpers" ids={secondary} library={library} />
         </div>
       </div>
+      <ExerciseProgress db={db} exerciseId={exercise.id} />
       {exercise.images.length > 0 && (
         <div className="grid grid-cols-2 gap-2">
           {exercise.images.map((src, i) => (
@@ -358,6 +362,7 @@ export function ExerciseDetailPage(props: ExercisePageProps & { exerciseId: stri
         <CatalogStatus state={state} />
       ) : exercise ? (
         <ExerciseDetail
+          db={source.db}
           exercise={exercise}
           library={state.library}
           {...(exercise.custom

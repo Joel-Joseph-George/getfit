@@ -90,15 +90,16 @@ Rules:
 
 `packages/muscle-map` reads CSS custom properties, so each theme sets its own:
 
-| Property                      | Gym / dark       | Light                                      |
-| ----------------------------- | ---------------- | ------------------------------------------ |
-| `--mm-base`                   | `#2C2C30`        | `#E2E1D9`                                  |
-| `--mm-primary`                | signal `#FFD400` | `#111113`                                  |
-| `--mm-secondary`              | `#A3A39D`        | `#8F8F89`                                  |
-| `--mm-heat-1` … `--mm-heat-4` | (not used yet)   | `#C9C8C0`, `#8F8F89`, `#4A4A47`, `#111113` |
+| Property                      | Gym / dark                                 | Light                                      |
+| ----------------------------- | ------------------------------------------ | ------------------------------------------ |
+| `--mm-base`                   | `#2C2C30`                                  | `#E2E1D9`                                  |
+| `--mm-primary`                | signal `#FFD400`                           | `#111113`                                  |
+| `--mm-secondary`              | `#A3A39D`                                  | `#8F8F89`                                  |
+| `--mm-heat-1` … `--mm-heat-4` | `#55555A`, `#85857F`, `#B9B9B3`, `#F5F5F2` | `#C9C8C0`, `#8F8F89`, `#4A4A47`, `#111113` |
 
 The body outline (head, hands, feet) is one step off the background: `#1D1D20` on dark and
-`#EFEEE8` on light. Heat runs from light to dark ink, so "more sets" always means "darker".
+`#EFEEE8` on light. Heat moves away from the
+background: darker on light, brighter on dark, so "more sets" always means "stands out more".
 
 ## Type
 
