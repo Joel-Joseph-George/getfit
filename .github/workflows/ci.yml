@@ -99,10 +99,16 @@ jobs:
             packages/muscle-map/test-results
           retention-days: 7
 
+  # Most of the CI time, so the tests are split across 4 machines that run at once.
   web-e2e:
-    name: Web (Playwright, axe, screenshots, offline PWA)
+    name: Web (Playwright, axe, screenshots, offline PWA) ${{ matrix.shard }} of 4
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 15
+    strategy:
+      # Let the other parts finish: each uploads its own new screenshots.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -116,12 +122,12 @@ jobs:
       - name: Install Chromium and WebKit
         run: pnpm --filter @getfit/web exec playwright install --with-deps chromium webkit
       - name: App shell (phone, tablet, desktop × Chromium, WebKit)
-        run: pnpm --filter @getfit/web e2e
+        run: pnpm --filter @getfit/web exec playwright test --shard=${{ matrix.shard }}/4
       - name: Upload report and new screenshots on failure
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-web
+          name: playwright-web-${{ matrix.shard }}
           path: |
             apps/web/playwright-report
             apps/web/test-results
