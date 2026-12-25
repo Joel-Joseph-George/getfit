@@ -23,12 +23,16 @@ pub async fn run(db: &D1Database, s: &Statement) -> Result<Vec<Row>> {
     prepare(db, s)?.all().await?.results()
 }
 
-/// Runs all of them, or none if one fails.
-pub async fn run_all(db: &D1Database, statements: &[Statement]) -> Result<()> {
+/// Runs all of them, or none if one fails, with nobody else's writes in between.
+/// Returns the rows of each.
+pub async fn run_all(db: &D1Database, statements: &[Statement]) -> Result<Vec<Vec<Row>>> {
     let prepared = statements
         .iter()
         .map(|s| prepare(db, s))
         .collect::<Result<_>>()?;
-    db.batch(prepared).await?;
-    Ok(())
+    db.batch(prepared)
+        .await?
+        .iter()
+        .map(|done| done.results())
+        .collect()
 }

@@ -68,14 +68,14 @@ A route for signed-in people starts with `auth::signed_in_user(req, env)?`, whic
 
 `crates/core/src/store.rs` holds every query on user data. Each function takes a `UserId`, and each
 query is limited to that user. Make a `UserId` only from a verified sign-in, and write no other SQL for these
-tables. No route uses it yet: that comes with sync (#38).
+tables. Its one user is `/api/sync`.
 
 The app's side is `apps/web/src/data/sync.ts` (what) and `sync-runner.ts` (when); both sides test the
 same example, `crates/core/fixtures/sync.json`.
 
-`crates/core/src/sync.rs` has the rules of `/sync` (#38): what to save, who wins, and what to send
-back. The route itself will do four things: get the `UserId`, call `plan()`, run its statements as one
-D1 batch, and pass the last results to `answer()`. A sync takes at most 23 statements, because D1's
+`crates/core/src/sync.rs` has the rules of `POST /api/sync` (#38): what to save, who wins, and what to
+send back. The route (`src/sync.rs`) gets the `UserId`, calls `plan()`, runs its statements as one D1
+batch, and passes the last results to `answer()`. A sync takes at most 23 statements, because D1's
 free plan has a limit for each request.
 
 To add a field: the app's `db.ts`, a new migration, the table in `store.rs`, and the sample row in
@@ -83,11 +83,11 @@ To add a field: the app's `db.ts`, a new migration, the table in `store.rs`, and
 
 ## Free-plan limits
 
-Measured on 25 December 2026 (Apple silicon, `wrangler dev`, 2,000 requests each):
+Measured on 25 December 2026 (Apple silicon, `wrangler dev`, 100 to 1,000 requests each):
 
-| Limit                     | Allowed | Now                                                   |
-| ------------------------- | ------- | ----------------------------------------------------- |
-| Compressed size           | 3 MB    | 68 KiB (CI fails above 3 MB)                          |
-| CPU time for each request | ~10 ms  | about 2 ms for `/health`, with the dev server counted |
+| Limit                     | Allowed | Now                                                                                                      |
+| ------------------------- | ------- | -------------------------------------------------------------------------------------------------------- |
+| Compressed size           | 3 MB    | 236 KiB (CI fails above 3 MB)                                                                            |
+| CPU time for each request | ~10 ms  | about 2 ms for `/health`; 6 ms for the largest sync (200 rows each way). Dev server and database counted |
 
 CPU time on Cloudflare's machines will differ, so check it there after the first deploy.
