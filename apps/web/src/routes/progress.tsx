@@ -22,14 +22,17 @@ import {
   type Units,
 } from "../data/body.ts";
 import { getDb, type GritleafDB } from "../data/db.ts";
+import { loadTraining, type TrainingData } from "../data/training.ts";
 import { addDays, isoDate, shortDate } from "../lib/dates.ts";
 import { parseDecimal } from "../lib/numbers.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
+import { TrainingCards } from "./training-cards.tsx";
 import { Page } from "./workout-common.tsx";
 
-/** Progress (#31): body weight with its 7-day average, and body measurements. */
+/** Progress: body weight with its 7-day average, body measurements (#31) and training (#32). */
 
 const RANGES = [
+  { value: "7", label: "Week" },
   { value: "30", label: "Month" },
   { value: "90", label: "3 mo" },
   { value: "365", label: "Year" },
@@ -38,7 +41,7 @@ const RANGES = [
 type Range = (typeof RANGES)[number]["value"];
 
 /** The first day a range shows. "All" starts at the first entry, but shows a week at least. */
-function rangeStart(range: Range, today: string, points: readonly Point[]): string {
+function rangeStart(range: Range, today: string, points: readonly { date: string }[]): string {
   if (range !== "all") return addDays(today, 1 - Number(range));
   const week = addDays(today, -6);
   const first = points[0]?.date ?? week;
@@ -50,13 +53,17 @@ const number = (n: number) => n.toLocaleString("en-GB", { maximumFractionDigits:
 export function ProgressPage({
   db = getDb(),
   now = () => new Date(),
+  baseUrl,
+  fetch,
 }: {
   db?: GritleafDB;
+  baseUrl?: string;
+  fetch?: typeof globalThis.fetch;
   now?: () => Date;
 }) {
   const store = useMemo(() => createBody(db), [db]);
   const [today] = useState(() => isoDate(now()));
-  const [data, setData] = useState<BodyData | "error">();
+  const [data, setData] = useState<{ body: BodyData; training: TrainingData } | "error">();
   const [range, setRange] = useState<Range>("90");
   const [kind, setKind] = useState<MeasureKind>();
   /** The sheet that's open, and the day it's for. */
@@ -64,12 +71,13 @@ export function ProgressPage({
 
   const reload = useCallback(async () => {
     try {
-      setData(await store.load());
+      const [body, training] = await Promise.all([store.load(), loadTraining(db)]);
+      setData({ body, training });
     } catch (cause) {
-      console.error("Loading weight and measurements failed", cause);
+      console.error("Loading progress failed", cause);
       setData("error");
     }
-  }, [store]);
+  }, [store, db]);
   useEffect(() => {
     void reload();
   }, [reload]);
@@ -87,14 +95,15 @@ export function ProgressPage({
       </Page>
     );
 
-  const { units, weight, measurements } = data;
+  const { body, training } = data;
+  const { units, weight, measurements } = body;
   const measured = MEASURES.filter((m) => measurements[m.kind].length > 0);
   const shown = measured.find((m) => m.kind === kind) ?? measured[0];
 
   return (
     <Page title="Progress">
       <div className="flex max-w-3xl flex-col gap-3">
-        {(weight.length > 0 || shown) && (
+        {(weight.length > 0 || shown || training.workouts.length > 0) && (
           <Segmented
             aria-label="Time range"
             value={range}
@@ -172,12 +181,19 @@ export function ProgressPage({
             </div>
           </CardContent>
         </Card>
+
+        <TrainingCards
+          data={training}
+          source={{ db, ...(baseUrl ? { baseUrl } : {}), ...(fetch ? { fetch } : {}) }}
+          from={rangeStart(range, today, training.workouts)}
+          to={today}
+        />
       </div>
       {logging && (
         <LogSheet
           {...logging}
           store={store}
-          data={data}
+          data={body}
           today={today}
           onClose={() => setLogging(undefined)}
           onSaved={async () => {

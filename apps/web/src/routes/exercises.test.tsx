@@ -12,10 +12,12 @@ import { Catalog, createChunkedBundle } from "@getfit/catalog";
 import { sampleCatalog } from "@getfit/catalog/fixtures";
 import { configure, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { openDb, type GritleafDB } from "../data/db.ts";
 import { createRepo } from "../data/repo.ts";
 import { offlineFetch, serveBundle } from "../test/catalog-bundle.ts";
+import { seedWorkout } from "../test/workouts.ts";
+import { ExerciseProgress } from "./exercise-progress.tsx";
 import {
   ExerciseDetailPage,
   ExerciseLibraryPage,
@@ -214,5 +216,53 @@ describe("custom exercises", () => {
       "role",
       "status",
     );
+  });
+});
+
+describe("ExerciseProgress", () => {
+  const show = () =>
+    render(<ExerciseProgress db={db} exerciseId="bench" now={() => new Date(2026, 11, 25)} />);
+
+  it("shows the best set, the estimated 1RM and a chart for each measure", async () => {
+    db = openDb(`exercises-test-${n++}`);
+    await seedWorkout(db, new Date(2026, 11, 3, 9), { bench: [[60, 10]] });
+    await seedWorkout(db, new Date(2026, 11, 10, 9), {
+      bench: [
+        [70, 5],
+        [60, 10],
+      ],
+    });
+    const user = userEvent.setup();
+    show();
+    const section = await screen.findByRole("region", { name: "Your progress" });
+    expect(within(section).getByText("Best set").parentElement).toHaveTextContent("70 kg × 5");
+    expect(within(section).getByText("Estimated 1-rep max").parentElement).toHaveTextContent(
+      "82 kg",
+    );
+    expect(within(section).getByRole("slider", { name: "1RM chart" })).toBeInTheDocument();
+    await user.click(within(section).getByRole("radio", { name: "Volume" }));
+    expect(within(section).getByTestId("chart-readout")).toHaveTextContent("10 Dec 950 kg");
+    const days = within(section).getByRole("list", { name: "Latest days" });
+    expect(within(days).getAllByRole("listitem")[0]).toHaveTextContent(
+      "10 Dec 2 sets · 950 kg 70 kg × 5",
+    );
+  });
+
+  it("shows reps for an exercise without weight", async () => {
+    db = openDb(`exercises-test-${n++}`);
+    await seedWorkout(db, new Date(2026, 11, 3, 9), { bench: [[0, 12]] });
+    show();
+    expect(await screen.findByRole("slider", { name: "Reps chart" })).toBeInTheDocument();
+    expect(screen.queryByText("Estimated 1-rep max")).not.toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Chart" })).not.toBeInTheDocument();
+  });
+
+  it("says when the workouts can't be read", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    db = openDb(`exercises-test-${n++}`);
+    db.close();
+    show();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't load your progress");
+    vi.restoreAllMocks();
   });
 });

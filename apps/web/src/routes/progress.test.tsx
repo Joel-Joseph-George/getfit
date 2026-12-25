@@ -1,10 +1,18 @@
 import "fake-indexeddb/auto";
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+  RouterProvider,
+} from "@tanstack/react-router";
 import { configure, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createBody } from "../data/body.ts";
 import { openDb, type GritleafDB } from "../data/db.ts";
 import { createRepo } from "../data/repo.ts";
+import { offlineFetch, fixtureBundle, serveBundle } from "../test/catalog-bundle.ts";
+import { seedWorkout } from "../test/workouts.ts";
 import { ProgressPage } from "./progress.tsx";
 
 configure({ asyncUtilTimeout: 4000 });
@@ -19,8 +27,14 @@ afterEach(async () => {
 });
 
 const TODAY = "2026-12-25";
-function setup() {
-  render(<ProgressPage db={db} now={() => new Date(2026, 11, 25, 9)} />);
+function setup(fetch = offlineFetch) {
+  const router = createRouter({
+    routeTree: createRootRoute({
+      component: () => <ProgressPage db={db} fetch={fetch} now={() => new Date(2026, 11, 25, 9)} />,
+    }),
+    history: createMemoryHistory({ initialEntries: ["/progress"] }),
+  });
+  render(<RouterProvider router={router as never} />);
   return userEvent.setup();
 }
 const card = (name: string) => screen.findByRole("group", { name });
@@ -144,6 +158,101 @@ describe("measurements", () => {
     expect(screen.getByLabelText("Chest (cm)")).toHaveValue("");
     await save(user);
     expect(screen.getByRole("alert")).toHaveTextContent("future");
+  });
+});
+
+describe("training", () => {
+  const BENCH = "ex:barbell-bench-press";
+  const day = (d: number) => new Date(2026, 11, d, 9);
+
+  it("points to the Gym before the first workout", async () => {
+    setup();
+    const training = await card("Training");
+    expect(within(training).getByRole("link", { name: "Gym" })).toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Best sets" })).not.toBeInTheDocument();
+  });
+
+  it("shows correct numbers for logged workouts, in the chosen range", async () => {
+    await seedWorkout(db, day(5), {
+      [BENCH]: [
+        [40, 10, "W"],
+        [60, 8],
+        [60, 8],
+        [60, 8],
+      ],
+    });
+    await seedWorkout(db, day(22), {
+      [BENCH]: [
+        [65, 8],
+        [65, 6],
+      ],
+      "ex:missing": [[10, 10]],
+    });
+    const user = setup(serveBundle(await fixtureBundle()).fetch);
+    const training = await card("Training");
+    const figure = (name: string) =>
+      within(training).getByText(name).parentElement!.querySelector("dd")!.textContent;
+    // 5–25 December is three weeks.
+    expect([figure("Workouts"), figure("A week"), figure("Exercises")]).toEqual(["2", "0.7", "2"]);
+
+    const muscles = await screen.findByRole("list", { name: "Sets by muscle" });
+    const rows = () => within(muscles).getAllByRole("listitem");
+    // 5 sets over 3 weeks; helpers count half.
+    expect(rows()[0]).toHaveTextContent("Pectorals 1.7");
+    expect(rows()[1]).toHaveTextContent("0.8");
+    expect(screen.getByRole("img", { name: /^Front view\. Pectorals: 1\.7/ })).toBeInTheDocument();
+    expect(screen.getByText(/1 set left out/)).toBeInTheDocument();
+
+    const best = screen.getByRole("list", { name: "Best sets" });
+    const [bench, missing] = within(best).getAllByRole("listitem");
+    expect(bench).toHaveTextContent("Barbell Bench Press 60 →to 65 kg × 8");
+    expect(within(bench!).getByRole("link")).toHaveAttribute(
+      "href",
+      expect.stringContaining("bench"),
+    );
+    expect(missing).toHaveTextContent("Unknown exercise 10 kg × 10");
+
+    await user.click(screen.getByRole("radio", { name: "Week" }));
+    expect(figure("Workouts")).toBe("1");
+    expect(screen.getByRole("list", { name: "Sets by muscle" })).toHaveTextContent("Pectorals 2");
+    expect(within(best).getAllByRole("listitem")[0]).toHaveTextContent(
+      "Barbell Bench Press 65 kg × 8",
+    );
+  });
+
+  it("lists muscles that got nothing, and a deleted custom exercise by name", async () => {
+    const repo = createRepo(db, "custom_exercise");
+    const row = await repo.add({
+      name: "Neck curl",
+      equipment: ["bodyweight"],
+      primary_muscles: ["muscle:neck"],
+      secondary_muscles: [],
+      instructions: [],
+    });
+    await seedWorkout(db, day(24), {
+      [row.id]: [
+        [0, 12],
+        [0, 10],
+      ],
+    });
+    await seedWorkout(db, day(25), { [row.id]: [[0, 15]] });
+    await repo.remove(row.id);
+    setup(serveBundle(await fixtureBundle()).fetch);
+    expect(await screen.findByTestId("missed-muscles")).toHaveTextContent(
+      "Not trained: Front deltoids, Pectorals, Triceps",
+    );
+    const item = within(screen.getByRole("list", { name: "Best sets" })).getByRole("listitem");
+    expect(item).toHaveTextContent("Neck curl × 12 →to 15 reps");
+    expect(within(item).queryByRole("link")).not.toBeInTheDocument();
+  });
+
+  it("still shows workouts when the library was never downloaded", async () => {
+    await seedWorkout(db, day(1), { [BENCH]: [[60, 8]] });
+    const user = setup();
+    expect(await screen.findByText(/Go online once/)).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Best sets" })).toHaveTextContent("60 kg × 8");
+    await user.click(screen.getByRole("radio", { name: "Week" }));
+    expect(screen.getByText("No workouts in this time. Try a longer one.")).toBeInTheDocument();
   });
 });
 
