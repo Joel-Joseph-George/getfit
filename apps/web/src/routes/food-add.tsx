@@ -1,5 +1,5 @@
-import { useDeferredValue, useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { lazy, Suspense, useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { Bar } from "../components/ui/bar.tsx";
 import { Button } from "../components/ui/button.tsx";
 import { Chip } from "../components/ui/chip.tsx";
@@ -24,10 +24,20 @@ import {
   macrosFor,
   sumMacros,
   type Amount,
+  type LoggableFood,
 } from "../data/foods.ts";
+import {
+  createMyFoods,
+  searchMyFoods,
+  type MyFood,
+  type MyFoods,
+  type MyFoodStore,
+} from "../data/my-foods.ts";
 import { useCatalog } from "../data/use-catalog.ts";
 import { addDays, dayName } from "../lib/dates.ts";
+import { round2 } from "../lib/numbers.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
+import { cn } from "../lib/utils.ts";
 import {
   kcal,
   MacroRow,
@@ -37,7 +47,7 @@ import {
   type FoodPageProps,
 } from "./food-common.tsx";
 import { ServingSheet } from "./serving-sheet.tsx";
-import { BACK_LINK, H2, Page, plural } from "./workout-common.tsx";
+import { BACK_LINK, H2, LINK, Page, plural } from "./workout-common.tsx";
 
 /**
  * Add food (#28), docs/design/README.md "Add-food flow": pick foods for one meal
@@ -45,17 +55,37 @@ import { BACK_LINK, H2, Page, plural } from "./workout-common.tsx";
  * review it and log it in one go.
  */
 
+// The editors (#29) are only needed now and then, so they load when opened.
+const FoodEditor = lazy(() => import("./food-editor.tsx").then((m) => ({ default: m.FoodEditor })));
+const RecipeEditor = lazy(() =>
+  import("./food-editor.tsx").then((m) => ({ default: m.RecipeEditor })),
+);
+
 const LIST_LIMIT = 20;
+
+const TITLES = {
+  food: { new: "New food", edit: "Edit food" },
+  recipe: { new: "New recipe", edit: "Edit recipe" },
+};
 
 export function AddFoodPage(props: FoodPageProps) {
   const { db, diary, today, date, meal } = useFoodPage(props);
+  const { make, id } = useSearch({ strict: false });
   const { state } = useDiary(db, diary, date, "upTo");
+  const day = date === today ? {} : { date };
   return (
-    <Page title="Add food">
+    // One page for the list and the editors: the plate stays while a food is made.
+    <Page title={make ? TITLES[make][id ? "edit" : "new"] : "Add food"}>
       <p className="m-0 mb-3">
-        <Link to="/food" search={date === today ? {} : { date }} className={BACK_LINK}>
-          Food
-        </Link>{" "}
+        {make ? (
+          <Link to="/food/add" search={{ ...day, ...(meal ? { meal } : {}) }} className={BACK_LINK}>
+            Add food
+          </Link>
+        ) : (
+          <Link to="/food" search={day} className={BACK_LINK}>
+            Food
+          </Link>
+        )}{" "}
         <span className="text-secondary text-muted">· {dayName(date, today)}</span>
       </p>
       {state.status === "ready" ? (
@@ -93,6 +123,28 @@ function useLazyFoods(catalog: CatalogState): number {
   return loads;
 }
 
+/** The user's own foods and recipes; `reload` re-reads them after a change. */
+function useMyFoods(store: MyFoodStore) {
+  const [mine, setMine] = useState<MyFoods>();
+  const [failed, setFailed] = useState(false);
+  const reload = useCallback(async () => {
+    try {
+      setMine(await store.list());
+      setFailed(false);
+    } catch (cause) {
+      console.error("Loading your foods failed", cause);
+      setFailed(true);
+    }
+  }, [store]);
+  useEffect(() => {
+    // State is only set once the read has finished.
+    void reload();
+  }, [reload]);
+  return { mine, failed, reload };
+}
+
+const NO_FOODS: MyFood[] = [];
+
 function AddFood({
   db,
   diary,
@@ -124,31 +176,60 @@ function AddFood({
   const [serving, setServing] = useState<PlateItem>();
   const [reviewing, setReviewing] = useState(false);
   const { run, error, busy } = useAction();
+  const store = useMemo(() => createMyFoods(db), [db]);
+  const { mine, failed, reload } = useMyFoods(store);
+  const myFoods = mine?.all ?? NO_FOODS;
+  const { make, id: editId } = useSearch({ strict: false });
 
   const recent = useMemo(() => recentFoods(logs), [logs]);
   const frequent = useMemo(() => frequentFoods(logs), [logs]);
   const usual = useMemo(() => frequentFoods(logs.filter((l) => l.meal === meal)), [logs, meal]);
   const past = useMemo(() => lastMeal(logs, meal, date), [logs, meal, date]);
 
-  /** A past entry as something to log again: the catalog's food if it's there. */
+  /** A past entry as something to log again: today's version of the food if it's there. */
   const again = (log: FoodLog): PlateItem => {
-    const now = catalog.status === "ready" ? catalog.foods.get(log.food_id) : undefined;
-    return { food: now ?? foodFromLog(log), ...amountOf(log) };
+    const now =
+      myFoods.find((m) => m.food.id === log.food_id)?.food ??
+      (catalog.status === "ready" ? catalog.foods.get(log.food_id) : undefined);
+    return { food: now ?? foodFromLog(log), ...amountIn(now, amountOf(log)) };
   };
+  /** The amount eaten last time, else one of the usual unit. */
+  const suggest = useCallback(
+    (food: LoggableFood): PlateItem => {
+      const last = recent.find((l) => l.food_id === food.id);
+      return { food, ...(last ? amountIn(food, amountOf(last)) : defaultAmount(food)) };
+    },
+    [recent],
+  );
+  const searchCatalog = useCallback(
+    (text: string): LoggableFood[] =>
+      catalog.status === "ready"
+        ? catalog.search
+            .search(text, { kind: "food", limit: LIST_LIMIT })
+            .flatMap(({ id }) => catalog.foods.get(id) ?? [])
+        : [],
+    // `loads` re-runs a search once the world foods are in.
+    [catalog, loads],
+  );
+  /** For recipes: the user's foods and the catalog, but not other recipes. */
+  const searchIngredients = useCallback(
+    (text: string) => [
+      ...searchMyFoods(
+        myFoods.filter((m) => m.kind === "food"),
+        text,
+      ),
+      ...searchCatalog(text),
+    ],
+    [myFoods, searchCatalog],
+  );
 
-  const results = useMemo((): PlateItem[] => {
-    if (!deferred || catalog.status !== "ready") return [];
-    return catalog.search
-      .search(deferred, { kind: "food", limit: LIST_LIMIT })
-      .flatMap(({ id }) => {
-        const food = catalog.foods.get(id);
-        if (!food) return [];
-        // The amount eaten last time, else one of the usual unit.
-        const last = recent.find((l) => l.food_id === id);
-        return [{ food, ...(last ? amountOf(last) : defaultAmount(food)) }];
-      });
-    // `loads` re-runs the search once the world foods are in.
-  }, [deferred, catalog, recent, loads]);
+  const results = useMemo(
+    () =>
+      deferred
+        ? [...searchMyFoods(myFoods, deferred), ...searchCatalog(deferred)].map(suggest)
+        : [],
+    [deferred, myFoods, searchCatalog, suggest],
+  );
 
   const slot = slots.find((s) => s.name === meal)!;
   const kcalOf = (i: PlateItem) => macrosFor(i.food.per100g, i.grams).kcal;
@@ -174,16 +255,89 @@ function AddFood({
     if (plate.length === 1) setReviewing(false);
   };
 
-  const list = (label: string, items: PlateItem[]) => (
+  const here = { meal, ...(date === today ? {} : { date }) };
+  const back = () => navigate({ to: "/food/add", search: here, replace: true });
+  const list = (label: string, items: PlateItem[], editable = false) => (
     <FoodList
       label={label}
       items={items}
+      {...(editable
+        ? {
+            edit: (food: LoggableFood) => ({
+              ...here,
+              make: mine?.recipes.has(food.id) ? ("recipe" as const) : ("food" as const),
+              id: food.id,
+            }),
+          }
+        : {})}
       find={find}
       onOpen={setServing}
       onToggle={(i) => (find(i.food.id) ? take(i.food.id) : put([i]))}
     />
   );
   const fromLogs = (rows: FoodLog[]) => rows.slice(0, LIST_LIMIT).map(again);
+
+  if (make) {
+    if (!mine)
+      return failed ? (
+        <ErrorText>Couldn't load your foods. Reload to try again.</ErrorText>
+      ) : (
+        <p className="m-0" role="status">
+          Loading your foods…
+        </p>
+      );
+    const shared = {
+      store,
+      initialName: query.trim(),
+      onSaved: (food: LoggableFood) => {
+        // A new food goes on the plate; one already there gets the new numbers.
+        const on = find(food.id);
+        if (on) put([{ food, ...amountIn(food, amountOf(on)) }]);
+        else if (!editId) put([{ food, ...defaultAmount(food) }]);
+        setQuery("");
+        void reload();
+        void back();
+      },
+      onDeleted: () => {
+        if (editId) take(editId);
+        void reload();
+        void back();
+      },
+    };
+    const food = editId ? mine.foods.get(editId) : undefined;
+    const recipe = editId ? mine.recipes.get(editId) : undefined;
+    if (editId && !(make === "food" ? food : recipe))
+      return <p className="m-0">That {make} isn't on this device.</p>;
+    return (
+      <Suspense
+        fallback={
+          <p className="m-0" role="status">
+            Loading…
+          </p>
+        }
+      >
+        {make === "food" ? (
+          <FoodEditor
+            {...shared}
+            editing={editId && food ? { id: editId, input: food } : undefined}
+          />
+        ) : (
+          <RecipeEditor
+            {...shared}
+            editing={editId && recipe ? { id: editId, input: recipe } : undefined}
+            search={searchIngredients}
+            notice={
+              catalog.status === "loading"
+                ? "Loading foods…"
+                : catalog.status === "error"
+                  ? catalog.message
+                  : undefined
+            }
+          />
+        )}
+      </Suspense>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -240,14 +394,15 @@ function AddFood({
         />
       </div>
       {catalog.status === "error" && <ErrorText>{catalog.message}</ErrorText>}
+      {failed && <ErrorText>Couldn't load your foods. Reload to try again.</ErrorText>}
 
       {deferred ? (
-        catalog.status === "loading" ? (
+        results.length > 0 ? (
+          list("Search results", results)
+        ) : catalog.status === "loading" ? (
           <p className="m-0" role="status">
             Loading foods…
           </p>
-        ) : results.length > 0 ? (
-          list("Search results", results)
         ) : (
           catalog.status === "ready" && (
             <p className="m-0 text-muted" role="status">
@@ -255,7 +410,7 @@ function AddFood({
             </p>
           )
         )
-      ) : recent.length === 0 ? (
+      ) : recent.length === 0 && myFoods.length === 0 ? (
         <p className="m-0 text-muted">Search for what you ate. It shows up here next time.</p>
       ) : (
         <>
@@ -271,18 +426,47 @@ function AddFood({
               </p>
             </div>
           )}
-          <Tabs key={meal} defaultValue={usual.length > 0 ? "usual" : "recent"}>
+          <Tabs
+            key={meal}
+            defaultValue={usual.length > 0 ? "usual" : recent.length > 0 ? "recent" : "mine"}
+          >
             <TabsList aria-label="Foods you've had">
               {usual.length > 0 && <TabsTrigger value="usual">Usual</TabsTrigger>}
-              <TabsTrigger value="recent">Recent</TabsTrigger>
-              <TabsTrigger value="frequent">Frequent</TabsTrigger>
+              {recent.length > 0 && <TabsTrigger value="recent">Recent</TabsTrigger>}
+              {recent.length > 0 && <TabsTrigger value="frequent">Frequent</TabsTrigger>}
+              {myFoods.length > 0 && <TabsTrigger value="mine">My foods</TabsTrigger>}
             </TabsList>
             <TabsContent value="usual">{list(`Usual at ${meal}`, fromLogs(usual))}</TabsContent>
             <TabsContent value="recent">{list("Recent foods", fromLogs(recent))}</TabsContent>
             <TabsContent value="frequent">{list("Frequent foods", fromLogs(frequent))}</TabsContent>
+            <TabsContent value="mine">
+              {list(
+                "My foods",
+                myFoods.map((m) => suggest(m.food)),
+                true,
+              )}
+            </TabsContent>
           </Tabs>
         </>
       )}
+
+      <p className="m-0 flex flex-wrap items-center gap-x-4">
+        <span className="text-secondary text-muted">Not in the list?</span>
+        <Link
+          to="/food/add"
+          search={{ ...here, make: "food" }}
+          className={cn(LINK, "inline-flex min-h-tap items-center")}
+        >
+          Create a food
+        </Link>
+        <Link
+          to="/food/add"
+          search={{ ...here, make: "recipe" }}
+          className={cn(LINK, "inline-flex min-h-tap items-center")}
+        >
+          Create a recipe
+        </Link>
+      </p>
 
       {plate.length > 0 && (
         // Above the phone's bottom tabs; at the page's end on larger screens.
@@ -363,6 +547,15 @@ function AddFood({
   );
 }
 
+/** An amount in this version of a food: plain grams if its unit is gone. */
+function amountIn(food: LoggableFood | undefined, amount: Amount): Amount {
+  if (!food || !amount.portion_name || !amount.portion_count) return amount;
+  const unit = food.portions.find((p) => p.label === amount.portion_name);
+  if (!unit) return { grams: amount.grams };
+  // "2 pieces" stays 2 pieces, at what a piece weighs now.
+  return { ...amount, grams: round2(unit.grams * amount.portion_count) };
+}
+
 /** Name, Malayalam name, source tag and amount; opens the serving sheet. */
 function FoodButton({ item, onClick }: { item: PlateItem; onClick: () => void }) {
   const { food } = item;
@@ -393,6 +586,7 @@ function FoodList({
   find,
   onOpen,
   onToggle,
+  edit,
 }: {
   label: string;
   items: PlateItem[];
@@ -400,6 +594,8 @@ function FoodList({
   find: (id: string) => PlateItem | undefined;
   onOpen: (item: PlateItem) => void;
   onToggle: (item: PlateItem) => void;
+  /** Where "Edit" goes, for the user's own foods. */
+  edit?: (food: LoggableFood) => { make: "food" | "recipe"; id: string };
 }) {
   return (
     <ul className="m-0 flex list-none flex-col p-0" aria-label={label}>
@@ -409,6 +605,16 @@ function FoodList({
         return (
           <li key={item.food.id} className="flex items-center gap-3 border-b border-line py-1.5">
             <FoodButton item={item} onClick={() => onOpen(item)} />
+            {edit && (
+              <Link
+                to="/food/add"
+                search={edit(item.food)}
+                aria-label={`Edit ${item.food.name}`}
+                className={cn(LINK, "inline-flex min-h-tap min-w-tap items-center justify-center")}
+              >
+                Edit
+              </Link>
+            )}
             <span className="tabular font-head text-row font-bold">
               {kcal(macrosFor(item.food.per100g, item.grams).kcal)}
               <span className="sr-only"> kcal</span>

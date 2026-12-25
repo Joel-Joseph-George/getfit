@@ -1,4 +1,5 @@
 import type { Catalog, Food, Nutrients } from "@getfit/catalog";
+import { round2 } from "../lib/numbers.ts";
 import type { FoodLog, MacroTargets } from "./db.ts";
 
 /**
@@ -65,8 +66,6 @@ export function foodFromCatalog(food: Food, sourceName?: string): LoggableFood {
     ...(origin ? { origin } : {}),
   };
 }
-
-const round2 = (n: number) => Math.round(n * 100) / 100;
 
 /** Nutrition of `grams` of a food, from its per-100 g values. */
 export function macrosFor(per100g: Macros, grams: number): Macros {

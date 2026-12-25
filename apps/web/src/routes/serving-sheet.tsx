@@ -5,6 +5,7 @@ import { Segmented, SegmentedItem } from "../components/ui/segmented.tsx";
 import { Sheet, SheetContent } from "../components/ui/sheet.tsx";
 import { MAX_GRAMS } from "../data/food-log.ts";
 import { formatCount, macrosFor, type Amount, type LoggableFood } from "../data/foods.ts";
+import { parseDecimal } from "../lib/numbers.ts";
 import { kcal, MacroRow } from "./food-common.tsx";
 
 const COUNT_CHIPS = [0.25, 0.5, 1, 1.5, 2];
@@ -44,9 +45,9 @@ export function ServingSheet({
     String(Math.round((used >= 0 ? (amount.portion_count ?? 1) : amount.grams) * 100) / 100),
   );
   const portion = unit === GRAMS ? undefined : food.portions[Number(unit)];
-  const value = Number(text.replace(",", "."));
+  const value = parseDecimal(text);
   const total = value * (portion?.grams ?? 1);
-  const valid = text.trim() !== "" && total > 0 && total <= MAX_GRAMS;
+  const valid = total > 0 && total <= MAX_GRAMS;
   const macros = macrosFor(food.per100g, valid ? total : 0);
   const step = portion ? 0.5 : 10;
 
