@@ -97,9 +97,13 @@ export interface FoodLog extends BaseRow {
   portion_count?: number;
 }
 
+/** A food with the user's own numbers (#29). */
 export interface CustomFood extends BaseRow {
   name: string;
-  per_100g: { kcal: number; protein: number; carbs: number; fat: number; fibre?: number };
+  per_100g: MacroTargets;
+  portion?: { label: string; grams: number };
+  /** Which way the numbers were typed, so editing shows them the same way. */
+  per?: "100g" | "portion";
 }
 
 /** An exercise the user made (#24). Muscles and equipment use the catalog's ids. */
@@ -115,12 +119,21 @@ export interface CustomExercise extends BaseRow {
 export interface CustomRecipe extends BaseRow {
   name: string;
   servings: number;
+  /** Weight of the finished dish; missing = the sum of its ingredients. */
+  cooked_g?: number;
 }
 
 export interface RecipeIngredient extends BaseRow {
   recipe_id: string;
+  /** A catalog food or a `custom_food`. */
   food_id: string;
+  order: number;
   grams: number;
+  portion_name?: string;
+  portion_count?: number;
+  /** The food's name and values when it was added, so a recipe never depends on the catalog. */
+  name: string;
+  per_100g: MacroTargets;
 }
 
 /** Row types by table name. */

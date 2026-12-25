@@ -27,6 +27,17 @@ export interface FoodSearch {
   date?: string;
   meal?: string;
 }
+/** Add food also opens the editors for the user's own foods (#29), so the plate survives. */
+export interface AddFoodSearch extends FoodSearch {
+  make?: "food" | "recipe";
+  /** The food or recipe to edit; left out for a new one. */
+  id?: string;
+}
+const addFoodSearch = (raw: Record<string, unknown>): AddFoodSearch => ({
+  ...foodSearch(raw),
+  ...(raw["make"] === "food" || raw["make"] === "recipe" ? { make: raw["make"] } : {}),
+  ...(typeof raw["id"] === "string" ? { id: raw["id"] } : {}),
+});
 const foodSearch = (raw: Record<string, unknown>): FoodSearch => ({
   ...(isIsoDate(raw["date"]) ? { date: raw["date"] } : {}),
   // A slot named "2" arrives as a number.
@@ -42,7 +53,7 @@ const foodRoute = createRoute({
 const addFoodRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/food/add",
-  validateSearch: foodSearch,
+  validateSearch: addFoodSearch,
   component: lazyRouteComponent(() => import("./routes/food-add.tsx"), "AddFoodPage"),
 });
 // Gym home and workout logging (#25): loaded on demand (Dexie + catalog).
