@@ -1,0 +1,430 @@
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { Bar } from "../components/ui/bar.tsx";
+import { Button } from "../components/ui/button.tsx";
+import { Chip } from "../components/ui/chip.tsx";
+import { Input, Label } from "../components/ui/input.tsx";
+import { Sheet, SheetContent } from "../components/ui/sheet.tsx";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs.tsx";
+import type { CatalogState } from "../data/catalog-loader.ts";
+import type { FoodLog } from "../data/db.ts";
+import {
+  frequentFoods,
+  lastMeal,
+  mealSlots,
+  recentFoods,
+  type FoodDiary,
+  type PlateItem,
+} from "../data/food-log.ts";
+import {
+  amountOf,
+  defaultAmount,
+  foodFromLog,
+  formatAmount,
+  macrosFor,
+  sumMacros,
+  type Amount,
+} from "../data/foods.ts";
+import { useCatalog } from "../data/use-catalog.ts";
+import { addDays, dayName } from "../lib/dates.ts";
+import { ErrorText, useAction } from "../lib/use-action.tsx";
+import {
+  kcal,
+  MacroRow,
+  ServingSheet,
+  useDiary,
+  useFoodPage,
+  type DiaryState,
+  type FoodPageProps,
+} from "./food-common.tsx";
+import { BACK_LINK, H2, Page, plural } from "./workout-common.tsx";
+
+/**
+ * Add food (#28), docs/design/README.md "Add-food flow": pick foods for one meal
+ * (search, usual, recent, frequent or a past meal), collect them on a plate,
+ * review it and log it in one go.
+ */
+
+const LIST_LIMIT = 20;
+
+export function AddFoodPage(props: FoodPageProps) {
+  const { db, diary, today, date, meal } = useFoodPage(props);
+  const { state } = useDiary(db, diary, date, "upTo");
+  return (
+    <Page title="Add food">
+      <p className="m-0 mb-3">
+        <Link to="/food" search={date === today ? {} : { date }} className={BACK_LINK}>
+          Food
+        </Link>{" "}
+        <span className="text-secondary text-muted">· {dayName(date, today)}</span>
+      </p>
+      {state.status === "ready" ? (
+        <AddFood
+          {...props}
+          db={db}
+          diary={diary}
+          data={state}
+          today={today}
+          date={date}
+          initialMeal={meal}
+        />
+      ) : state.status === "error" ? (
+        <ErrorText>Couldn't load your food. Reload to try again.</ErrorText>
+      ) : (
+        <p className="m-0" role="status">
+          Loading your food…
+        </p>
+      )}
+    </Page>
+  );
+}
+
+/** Re-renders when the catalog's later chunk (world foods) has arrived. */
+function useLazyFoods(catalog: CatalogState): number {
+  const [loads, setLoads] = useState(0);
+  useEffect(() => {
+    if (catalog.status !== "ready") return;
+    let live = true;
+    void catalog.lazy.then(() => live && setLoads((n) => n + 1));
+    return () => {
+      live = false;
+    };
+  }, [catalog]);
+  return loads;
+}
+
+function AddFood({
+  db,
+  diary,
+  data,
+  today,
+  date,
+  initialMeal,
+  baseUrl,
+  fetch,
+}: FoodPageProps & {
+  db: NonNullable<FoodPageProps["db"]>;
+  diary: FoodDiary;
+  data: Extract<DiaryState, { status: "ready" }>;
+  today: string;
+  date: string;
+  initialMeal: string | undefined;
+}) {
+  const { profile, logs } = data;
+  const navigate = useNavigate();
+  const catalog = useCatalog({ db, ...(baseUrl ? { baseUrl } : {}), ...(fetch ? { fetch } : {}) });
+  const loads = useLazyFoods(catalog);
+  const slots = mealSlots(profile);
+  const [meal, setMeal] = useState(
+    () => slots.find((s) => s.name === initialMeal)?.name ?? slots[0]!.name,
+  );
+  const [query, setQuery] = useState("");
+  const deferred = useDeferredValue(query.trim());
+  const [plate, setPlate] = useState<PlateItem[]>([]);
+  const [serving, setServing] = useState<PlateItem>();
+  const [reviewing, setReviewing] = useState(false);
+  const { run, error, busy } = useAction();
+
+  const recent = useMemo(() => recentFoods(logs), [logs]);
+  const frequent = useMemo(() => frequentFoods(logs), [logs]);
+  const usual = useMemo(() => frequentFoods(logs.filter((l) => l.meal === meal)), [logs, meal]);
+  const past = useMemo(() => lastMeal(logs, meal, date), [logs, meal, date]);
+
+  /** A past entry as something to log again: the catalog's food if it's there. */
+  const again = (log: FoodLog): PlateItem => {
+    const now = catalog.status === "ready" ? catalog.foods.get(log.food_id) : undefined;
+    return { food: now ?? foodFromLog(log), ...amountOf(log) };
+  };
+
+  const results = useMemo((): PlateItem[] => {
+    if (!deferred || catalog.status !== "ready") return [];
+    return catalog.search
+      .search(deferred, { kind: "food", limit: LIST_LIMIT })
+      .flatMap(({ id }) => {
+        const food = catalog.foods.get(id);
+        if (!food) return [];
+        // The amount eaten last time, else one of the usual unit.
+        const last = recent.find((l) => l.food_id === id);
+        return [{ food, ...(last ? amountOf(last) : defaultAmount(food)) }];
+      });
+    // `loads` re-runs the search once the world foods are in.
+  }, [deferred, catalog, recent, loads]);
+
+  const slot = slots.find((s) => s.name === meal)!;
+  const kcalOf = (i: PlateItem) => macrosFor(i.food.per100g, i.grams).kcal;
+  const onPlate = sumMacros(plate.map((i) => macrosFor(i.food.per100g, i.grams)));
+  const logged = sumMacros(
+    logs.filter((l) => l.date === date && l.meal === meal).map((l) => l.nutrition),
+  ).kcal;
+  const after = logged + onPlate.kcal;
+  const find = (id: string) => plate.find((i) => i.food.id === id);
+
+  /** Puts foods on the plate; one already there gets the new amount. */
+  const put = (items: PlateItem[]) =>
+    setPlate((all) => [
+      ...all.map((i) => items.find((n) => n.food.id === i.food.id) ?? i),
+      ...items.filter(
+        (n, at) =>
+          !all.some((i) => i.food.id === n.food.id) &&
+          items.findIndex((x) => x.food.id === n.food.id) === at,
+      ),
+    ]);
+  const take = (id: string) => {
+    setPlate((all) => all.filter((i) => i.food.id !== id));
+    if (plate.length === 1) setReviewing(false);
+  };
+
+  const list = (label: string, items: PlateItem[]) => (
+    <FoodList
+      label={label}
+      items={items}
+      find={find}
+      onOpen={setServing}
+      onToggle={(i) => (find(i.food.id) ? take(i.food.id) : put([i]))}
+    />
+  );
+  const fromLogs = (rows: FoodLog[]) => rows.slice(0, LIST_LIMIT).map(again);
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div data-theme="dark" className="flex flex-col gap-2 bg-raised p-3.5 text-text">
+        <div className="flex items-end justify-between gap-3">
+          <div className="min-w-0">
+            <Label htmlFor="add-meal" className="mb-0">
+              Adding to
+            </Label>
+            <select
+              id="add-meal"
+              value={meal}
+              onChange={(e) => setMeal(e.target.value)}
+              className="block min-h-tap w-full border-0 bg-raised font-head text-row-lg font-bold text-text uppercase"
+            >
+              {slots.map((s) => (
+                <option key={s.name}>{s.name}</option>
+              ))}
+            </select>
+          </div>
+          {slot.kcal !== undefined && (
+            <p className="m-0 text-right">
+              <strong className="block tabular font-head text-title">
+                {kcal(Math.abs(slot.kcal - after))}
+              </strong>
+              <span className="text-secondary text-muted">
+                kcal {after > slot.kcal ? "over" : "left"}
+              </span>
+            </p>
+          )}
+        </div>
+        {slot.kcal !== undefined && (
+          <Bar value={after} goal={slot.kcal} met label={`${meal} calories with this plate`} />
+        )}
+        <p className="m-0 text-secondary text-muted" data-testid="slot-effect">
+          {kcal(logged)} logged + {kcal(onPlate.kcal)} on plate
+          {slot.kcal !== undefined ? ` · goal ${kcal(slot.kcal)}` : ""}
+        </p>
+      </div>
+
+      <div>
+        <Label htmlFor="food-search">
+          Search in English or{" "}
+          <span lang="ml" className="font-ml">
+            മലയാളം
+          </span>
+        </Label>
+        <Input
+          id="food-search"
+          type="search"
+          autoComplete="off"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      </div>
+      {catalog.status === "error" && <ErrorText>{catalog.message}</ErrorText>}
+
+      {deferred ? (
+        catalog.status === "loading" ? (
+          <p className="m-0" role="status">
+            Loading foods…
+          </p>
+        ) : results.length > 0 ? (
+          list("Search results", results)
+        ) : (
+          catalog.status === "ready" && (
+            <p className="m-0 text-muted" role="status">
+              No foods match.
+            </p>
+          )
+        )
+      ) : recent.length === 0 ? (
+        <p className="m-0 text-muted">Search for what you ate. It shows up here next time.</p>
+      ) : (
+        <>
+          {past && (
+            <div>
+              <Button variant="secondary" onClick={() => put(past.items.map(again))}>
+                {past.date === addDays(date, -1) && date === today
+                  ? `Copy yesterday's ${meal}`
+                  : `Copy last ${meal}`}
+              </Button>
+              <p className="m-0 mt-1 text-secondary text-muted">
+                {past.items.map((i) => i.name).join(", ")}
+              </p>
+            </div>
+          )}
+          <Tabs key={meal} defaultValue={usual.length > 0 ? "usual" : "recent"}>
+            <TabsList aria-label="Foods you've had">
+              {usual.length > 0 && <TabsTrigger value="usual">Usual</TabsTrigger>}
+              <TabsTrigger value="recent">Recent</TabsTrigger>
+              <TabsTrigger value="frequent">Frequent</TabsTrigger>
+            </TabsList>
+            <TabsContent value="usual">{list(`Usual at ${meal}`, fromLogs(usual))}</TabsContent>
+            <TabsContent value="recent">{list("Recent foods", fromLogs(recent))}</TabsContent>
+            <TabsContent value="frequent">{list("Frequent foods", fromLogs(frequent))}</TabsContent>
+          </Tabs>
+        </>
+      )}
+
+      {plate.length > 0 && (
+        // Above the phone's bottom tabs; at the page's end on larger screens.
+        <div className="sticky bottom-[calc(var(--tabs-height)+env(safe-area-inset-bottom))] border-t border-line bg-bg py-3 md:bottom-0">
+          <Button className="w-full" size="lg" onClick={() => setReviewing(true)}>
+            Review plate · {plural(plate.length, "item")} · {kcal(onPlate.kcal)} kcal
+          </Button>
+        </div>
+      )}
+
+      <Sheet open={reviewing && !serving} onOpenChange={setReviewing}>
+        <SheetContent
+          title="Review your plate"
+          footer={
+            <Button
+              className="flex-1"
+              size="lg"
+              disabled={busy}
+              onClick={() =>
+                void run(async () => {
+                  await diary.logPlate(date, meal, plate);
+                  await navigate({ to: "/food", search: date === today ? {} : { date } });
+                }, "Your plate wasn't logged. Try again.")
+              }
+            >
+              Log to {meal}
+            </Button>
+          }
+        >
+          <div className="flex flex-col gap-3">
+            <ErrorText>{error}</ErrorText>
+            <p className="m-0">
+              <strong className="tabular font-head text-hero">{kcal(onPlate.kcal)}</strong>{" "}
+              <span className="text-muted">kcal</span>
+            </p>
+            <MacroRow macros={onPlate} />
+            <h3 className={H2}>{plural(plate.length, "item")}</h3>
+            <ul className="m-0 flex list-none flex-col p-0" aria-label="On your plate">
+              {plate.map((i) => (
+                <li key={i.food.id} className="flex items-center gap-2 border-t border-line py-1.5">
+                  <FoodButton item={i} onClick={() => setServing(i)} />
+                  <span className="tabular font-head text-row font-bold">{kcal(kcalOf(i))}</span>
+                  <Button
+                    variant="tertiary"
+                    size="icon"
+                    className="no-underline"
+                    aria-label={`Remove ${i.food.name}`}
+                    onClick={() => take(i.food.id)}
+                  >
+                    ✕
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </SheetContent>
+      </Sheet>
+
+      {serving && (
+        <ServingSheet
+          key={serving.food.id}
+          food={serving.food}
+          amount={serving}
+          saveLabel={find(serving.food.id) ? "Update plate" : "Add to plate"}
+          slot={{
+            name: meal,
+            before: after - (find(serving.food.id) ? kcalOf(find(serving.food.id)!) : 0),
+            goal: slot.kcal,
+          }}
+          onClose={() => setServing(undefined)}
+          onSave={(amount: Amount) => {
+            put([{ food: serving.food, ...amount }]);
+            setServing(undefined);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+/** Name, Malayalam name, source tag and amount; opens the serving sheet. */
+function FoodButton({ item, onClick }: { item: PlateItem; onClick: () => void }) {
+  const { food } = item;
+  return (
+    <button
+      type="button"
+      className="min-h-tap min-w-0 flex-1 cursor-pointer py-1 text-left"
+      onClick={onClick}
+    >
+      <span className="block text-body-lg break-words">
+        {food.name}{" "}
+        {food.nameMl && (
+          <span lang="ml" className="font-ml text-secondary text-muted">
+            {food.nameMl}
+          </span>
+        )}
+      </span>
+      <span className="block text-secondary text-muted">
+        {food.tag && <Chip>{food.tag}</Chip>} {formatAmount(item)}
+      </span>
+    </button>
+  );
+}
+
+function FoodList({
+  label,
+  items,
+  find,
+  onOpen,
+  onToggle,
+}: {
+  label: string;
+  items: PlateItem[];
+  /** The food's entry on the plate, if it's there. */
+  find: (id: string) => PlateItem | undefined;
+  onOpen: (item: PlateItem) => void;
+  onToggle: (item: PlateItem) => void;
+}) {
+  return (
+    <ul className="m-0 flex list-none flex-col p-0" aria-label={label}>
+      {items.map((suggested) => {
+        const on = find(suggested.food.id);
+        const item = on ?? suggested;
+        return (
+          <li key={item.food.id} className="flex items-center gap-3 border-b border-line py-1.5">
+            <FoodButton item={item} onClick={() => onOpen(item)} />
+            <span className="tabular font-head text-row font-bold">
+              {kcal(macrosFor(item.food.per100g, item.grams).kcal)}
+              <span className="sr-only"> kcal</span>
+            </span>
+            <Button
+              variant={on ? "solid" : "secondary"}
+              size="icon"
+              aria-pressed={on !== undefined}
+              aria-label={`${item.food.name} on plate`}
+              onClick={() => onToggle(item)}
+            >
+              {on ? "✓" : "+"}
+            </Button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

@@ -6,7 +6,8 @@ import {
   redirect,
   type RouterHistory,
 } from "@tanstack/react-router";
-import { FoodPage, FriendsPage, NotFoundPage, ProgressPage } from "./routes/pages.tsx";
+import { FriendsPage, NotFoundPage, ProgressPage } from "./routes/pages.tsx";
+import { isIsoDate } from "./lib/dates.ts";
 import { AppShell } from "./shell/AppShell.tsx";
 
 // Code-based routes: four sections under one shell. Each section grows its own
@@ -21,10 +22,28 @@ const indexRoute = createRoute({
   },
 });
 
+/** Which day and meal the food screens show; anything unreadable is dropped. */
+export interface FoodSearch {
+  date?: string;
+  meal?: string;
+}
+const foodSearch = (raw: Record<string, unknown>): FoodSearch => ({
+  ...(isIsoDate(raw["date"]) ? { date: raw["date"] } : {}),
+  // A slot named "2" arrives as a number.
+  ...(raw["meal"] !== undefined ? { meal: String(raw["meal"]) } : {}),
+});
+// Food diary (#28) and add food: two chunks, so the diary opens without the catalog.
 const foodRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/food",
-  component: FoodPage,
+  validateSearch: foodSearch,
+  component: lazyRouteComponent(() => import("./routes/food-home.tsx"), "FoodHomePage"),
+});
+const addFoodRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/food/add",
+  validateSearch: foodSearch,
+  component: lazyRouteComponent(() => import("./routes/food-add.tsx"), "AddFoodPage"),
 });
 // Gym home and workout logging (#25): loaded on demand (Dexie + catalog).
 const gymRoute = createRoute({
@@ -113,6 +132,7 @@ const exerciseRoute = createRoute({
 const routeTree = rootRoute.addChildren([
   indexRoute,
   foodRoute,
+  addFoodRoute,
   gymRoute,
   progressRoute,
   friendsRoute,

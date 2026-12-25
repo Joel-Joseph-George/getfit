@@ -14,19 +14,6 @@ function Page({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-export function FoodPage() {
-  return (
-    <Page title="Food">
-      <p>Your meals for the day, slot by slot, will live here.</p>
-      <p className="mt-4.5">
-        <Link to="/profile" className="underline underline-offset-4">
-          Your targets
-        </Link>
-      </p>
-    </Page>
-  );
-}
-
 export function ProgressPage() {
   return (
     <Page title="Progress">

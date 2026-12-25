@@ -16,6 +16,10 @@ export async function fixtureBundle(version = 1): Promise<ChunkedBundle> {
         .replaceAll("muscle:front-deltoids", "muscle:shoulders"),
     ),
   );
+  // Give a first-use food a Malayalam name and a counted unit, for the food screens.
+  const flour = full.foods.find((f) => f.id === "food:test:rice-flour")!;
+  flour.nameMl = "അരിപ്പൊടി";
+  flour.portions = [{ id: "cup", label: "cup", grams: 120, isDefault: true }];
   const water = full.foods.find((f) => f.id === "food:test:water")!;
   const core: Catalog = {
     ...full,

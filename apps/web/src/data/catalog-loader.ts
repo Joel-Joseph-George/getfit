@@ -9,6 +9,7 @@ import {
 } from "@getfit/catalog";
 import type { GritleafDB, StoredChunk } from "./db.ts";
 import { ExerciseLibrary } from "./exercises.ts";
+import { FoodLibrary } from "./foods.ts";
 
 /**
  * Loads the read-only catalog: downloads the chunked bundle (see
@@ -34,6 +35,8 @@ export type CatalogState =
       search: CatalogSearch;
       /** Exercises, muscles and image bases for the exercise screens. */
       library: ExerciseLibrary;
+      /** Foods for the logging screens. */
+      foods: FoodLibrary;
       /** Foods + exercises indexed so far. */
       size: number;
       /** Resolves when lazy chunks are in the index (or failed to load). */
@@ -87,14 +90,20 @@ async function loadChunk(
   return { catalog, row: { name, version: manifest.version, checksum, lazy, body } };
 }
 
-function buildIndex(catalogs: Catalog[]): { search: CatalogSearch; library: ExerciseLibrary } {
+function buildIndex(catalogs: Catalog[]): {
+  search: CatalogSearch;
+  library: ExerciseLibrary;
+  foods: FoodLibrary;
+} {
   const merged = mergeCatalogs(catalogs);
   if (!merged.ok) throw new LoadError(`catalog chunks don't merge: ${merged.errors[0]!.message}`);
   const search = new CatalogSearch();
   search.add(merged.catalog);
   const library = new ExerciseLibrary();
   library.add(merged.catalog);
-  return { search, library };
+  const foods = new FoodLibrary();
+  foods.add(merged.catalog);
+  return { search, library, foods };
 }
 
 /** Online path: fresh manifest, download what changed, store. */
@@ -113,7 +122,7 @@ async function loadFromNetwork(
   for (const chunk of manifest.chunks.filter((c) => !c.lazy)) {
     eager.push(await loadChunk(db, f, baseUrl, manifest, chunk));
   }
-  const { search, library } = buildIndex(eager.map((e) => e.catalog));
+  const { search, library, foods } = buildIndex(eager.map((e) => e.catalog));
   // Every first-use chunk is verified: store them and switch to the new version in
   // one go, so a failed download never leaves a half-updated catalog on the device.
   const names = new Set(manifest.chunks.map((c) => c.name));
@@ -130,6 +139,7 @@ async function loadFromNetwork(
         if (row) await db.catalog_chunks.put(row);
         search.add(catalog);
         library.add(catalog);
+        foods.add(catalog);
       } catch {
         // A lazy chunk is optional; it is retried on the next load.
       }
@@ -141,6 +151,7 @@ async function loadFromNetwork(
     from: "network",
     search,
     library,
+    foods,
     size: search.size,
     lazy,
   };
@@ -161,13 +172,14 @@ async function loadFromDevice(db: GritleafDB): Promise<CatalogState | undefined>
     }
     catalogs.push(await verify(manifest, chunk.name, stored.body));
   }
-  const { search, library } = buildIndex(catalogs);
+  const { search, library, foods } = buildIndex(catalogs);
   return {
     status: "ready",
     version: manifest.version,
     from: "device",
     search,
     library,
+    foods,
     size: search.size,
     lazy: Promise.resolve(),
   };

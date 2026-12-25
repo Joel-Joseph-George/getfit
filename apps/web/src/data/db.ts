@@ -89,6 +89,9 @@ export interface FoodLog extends BaseRow {
   date: string;
   meal: string;
   food_id: string;
+  /** The food's name and the amount's nutrition when it was logged (#28). */
+  name: string;
+  nutrition: MacroTargets;
   grams: number;
   portion_name?: string;
   portion_count?: number;
