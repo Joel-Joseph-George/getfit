@@ -16,4 +16,17 @@ database_name = "getfit"
 database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "migrations"
 
-# R2 bucket and secrets are added in later steps (#37, #35).
+# Sign-in (#35). The client ID is public: every website with Google sign-in shows its own.
+# Two more values are secret and never in this file: SESSION_SECRET and ALLOWED_EMAILS.
+# See .dev.vars.example.
+[vars]
+GOOGLE_CLIENT_ID = "280427308103-sgstb8g9lr6qk6kf1gukdripfj44md67.apps.googleusercontent.com"
+GOOGLE_KEYS_URL = "https://www.googleapis.com/oauth2/v3/certs"
+
+# At most 30 sign-in requests a minute from one address.
+[[ratelimits]]
+name = "AUTH_LIMIT"
+namespace_id = "35"
+simple = { limit = 30, period = 60 }
+
+# The R2 bucket is added in a later step (#37).

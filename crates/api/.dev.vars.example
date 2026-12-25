@@ -1,0 +1,6 @@
+# Copy to .dev.vars (never committed) and fill in. On Cloudflare these are secrets (#42).
+
+# Signs access tokens: at least 32 random letters. Make one with: openssl rand -base64 48
+SESSION_SECRET=
+# Who may sign in: Google emails, separated by commas.
+ALLOWED_EMAILS=

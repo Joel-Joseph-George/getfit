@@ -1,11 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  AFTER_CHANGE_MS,
-  createSyncRunner,
-  EVERY_MS,
-  retryDelay,
-  SignedOutError,
-} from "./sync-runner.ts";
+import { SignedOutError } from "../auth/session.ts";
+import { AFTER_CHANGE_MS, createSyncRunner, EVERY_MS, retryDelay } from "./sync-runner.ts";
 
 let online = true;
 let runner: ReturnType<typeof createSyncRunner>;

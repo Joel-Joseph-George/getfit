@@ -1,6 +1,8 @@
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
-import { createServer } from "node:net";
+import { generateKeyPairSync, type webcrypto } from "node:crypto";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { createServer as createHttpServer } from "node:http";
+import { createServer, type AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { TestProject } from "vitest/node";
@@ -15,6 +17,8 @@ declare module "vitest" {
     apiUrl: string;
     /** What /health said while the database had no tables. */
     beforeMigrations: Answer;
+    /** Signs ID tokens the way Google does. */
+    googleKey: webcrypto.JsonWebKey;
   }
 }
 
@@ -49,12 +53,28 @@ async function firstAnswer(url: string, proc: ChildProcess, timeoutMs: number): 
   throw new Error(`Worker did not answer within ${timeoutMs / 1000}s`);
 }
 
+/** Serves the public key that the Worker checks Google's tokens with. */
+async function startGoogle() {
+  const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+  const key = { ...publicKey.export({ format: "jwk" }), kid: "test-key", alg: "RS256", use: "sig" };
+  const server = createHttpServer((_req, res) => {
+    res.setHeader("content-type", "application/json");
+    res.end(JSON.stringify({ keys: [key] }));
+  });
+  await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+  return {
+    url: `http://127.0.0.1:${(server.address() as AddressInfo).port}/certs`,
+    privateKey: privateKey.export({ format: "jwk" }),
+    stop: () => server.close(),
+  };
+}
+
 /** Starts the Worker on its own port, keeping its database in `state`. */
-async function start(state: string) {
+async function start(state: string, settings: string) {
   const port = await freePort();
   const url = `http://127.0.0.1:${port}`;
   const args = ["exec", "wrangler", "dev", "--port", String(port), "--ip", "127.0.0.1"];
-  const proc = spawn("pnpm", [...args, "--persist-to", state], {
+  const proc = spawn("pnpm", [...args, "--persist-to", state, "--env-file", settings], {
     cwd,
     stdio: ["ignore", "pipe", "pipe"],
     env,
@@ -78,16 +98,36 @@ async function start(state: string) {
  */
 export default async function setup(project: TestProject) {
   const state = mkdtempSync(join(tmpdir(), "getfit-api-"));
-  const clean = () => rmSync(state, { recursive: true, force: true });
+  const google = await startGoogle();
+  const clean = () => {
+    google.stop();
+    rmSync(state, { recursive: true, force: true });
+  };
   try {
-    const empty = await start(state);
+    // Used in place of .dev.vars, so a developer's own settings never matter here.
+    const settings = join(state, "test.env");
+    const values = {
+      GOOGLE_CLIENT_ID: "test-client",
+      GOOGLE_KEYS_URL: google.url,
+      SESSION_SECRET: "only for tests, at least 32 letters",
+      ALLOWED_EMAILS: "asha@gmail.com,biju@gmail.com,invited@example.com",
+    };
+    writeFileSync(
+      settings,
+      Object.entries(values)
+        .map(([k, v]) => `${k}="${v}"\n`)
+        .join(""),
+    );
+    project.provide("googleKey", google.privateKey);
+
+    const empty = await start(state, settings);
     await stop(empty.proc);
     project.provide("beforeMigrations", empty.health);
 
     const migrate = ["exec", "wrangler", "d1", "migrations", "apply", "DB", "--local"];
     execFileSync("pnpm", [...migrate, "--persist-to", state], { cwd, env, stdio: "pipe" });
 
-    const ready = await start(state);
+    const ready = await start(state, settings);
     if (ready.health.status !== 200) {
       await stop(ready.proc);
       throw new Error(`Worker is unhealthy after migrating: ${ready.health.body}`);

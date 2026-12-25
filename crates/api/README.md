@@ -11,6 +11,10 @@ pnpm api:migrate   # create or update the local database
 pnpm api:dev       # http://localhost:8787/health
 ```
 
+To sign in locally, copy `.dev.vars.example` to `.dev.vars`, fill in both values, then run
+`pnpm api:dev` and `pnpm --filter @getfit/web dev` and open <http://localhost:5173/account>. The app's
+dev server passes `/api` on to the Worker, so both share one address and the cookies work.
+
 ## How a request flows
 
 `src/lib.rs` → `route()` picks the handler → the handler returns a response or an `ApiError`
@@ -36,11 +40,35 @@ The Worker tests apply every migration to a new, empty database on each run, so 
 one. `/health` reports the latest applied migration as `schema`, and answers 503 without a database.
 Applying migrations to the live database comes with deployment (#42).
 
+## Sign-in
+
+`src/auth.rs` has the routes; the rules are in `crates/core/src/google.rs` and `session.rs`.
+
+1. `POST /api/auth/nonce` puts a secret in a cookie and returns a nonce made from it, for Google's button.
+2. `POST /api/auth/google` takes Google's token. It checks the signature, that the token was made for
+   this app and this browser, and the invite list. The answer has an access token (15 minutes, for the
+   `Authorization: Bearer` header); a refresh token goes in a cookie that scripts can't read.
+3. `POST /api/auth/refresh` gives the next access token and replaces the cookie. An old cookie turning
+   up means someone copied it, and ends that session. Taking an email off the list signs the person out
+   at their next refresh, so within 15 minutes.
+4. `POST /api/auth/sign-out` ends this browser's session.
+
+A route for signed-in people starts with `auth::signed_in_user(req, env)?`, which gives the `UserId`.
+`GET /api/me` is the smallest example.
+
+- **Settings:** `GOOGLE_CLIENT_ID` is public and in `wrangler.toml`. `SESSION_SECRET` and
+  `ALLOWED_EMAILS` are secrets. There is no Google client secret: this kind of sign-in doesn't use one.
+- **Emails:** only Gmail and Google Workspace addresses, because Google can't promise that any other
+  address still belongs to the same person.
+- **For the deploy (#42):** the app and `/api` must share one address. Add that address to the client's
+  JavaScript origins at Google, and allow `https://accounts.google.com/gsi/` in the CSP
+  (`script-src`, `frame-src`, `connect-src`, `style-src`).
+
 ## User data
 
 `crates/core/src/store.rs` holds every query on user data. Each function takes a `UserId`, and each
-query is limited to that user. Make a `UserId` only from a verified sign-in (#35), and write no other
-SQL for these tables. No route uses it yet: that comes with sign-in and sync (#38).
+query is limited to that user. Make a `UserId` only from a verified sign-in, and write no other SQL for these
+tables. No route uses it yet: that comes with sync (#38).
 
 The app's side is `apps/web/src/data/sync.ts` (what) and `sync-runner.ts` (when); both sides test the
 same example, `crates/core/fixtures/sync.json`.

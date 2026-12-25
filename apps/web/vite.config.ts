@@ -54,6 +54,7 @@ export default defineConfig(({ mode }) => {
           // any navigation (e.g. /gym opened offline) is answered with index.html.
           globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2,webmanifest}"],
           navigateFallback: "/index.html",
+          navigateFallbackDenylist: [/^\/api\//],
           cleanupOutdatedCaches: true,
           // Take control on first visit, so the very first load is already offline-ready.
           clientsClaim: true,
@@ -74,6 +75,10 @@ export default defineConfig(({ mode }) => {
       }),
     ],
     preview: { port: 4318, strictPort: true },
-    server: { port: 5173 },
+    server: {
+      port: 5173,
+      // The API (`pnpm api:dev`) on the app's own address, so its cookies work. Also for `preview`.
+      proxy: { "/api": "http://127.0.0.1:8787" },
+    },
   };
 });
