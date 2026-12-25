@@ -21,11 +21,12 @@ import { download } from "../lib/download.ts";
 import { GYM_MODE_KEY } from "../lib/gym-mode.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
 import { THEME_STORAGE_KEY } from "../theme/theme.ts";
+import { InstallCard, KeepDataCard } from "./device-cards.tsx";
 import { plural } from "./workout-common.tsx";
 
 /**
  * "Data on this device": the library's status and offline search (#22), and the
- * user's own data: export, restore and delete (#33).
+ * user's own data: export, restore and delete (#33), keeping it, installing (#41).
  */
 
 function CatalogCard({ state }: { state: CatalogState }) {
@@ -273,6 +274,8 @@ export function DataPage({
       </h1>
       <div className="flex max-w-xl flex-col gap-4">
         <BackupCard db={db} now={now} onChange={countOutbox} />
+        <KeepDataCard />
+        <InstallCard />
         <DeleteCard db={db} onDeleted={onDeleted} />
         <CatalogCard state={catalog} />
         <p className="m-0" data-testid="outbox-count">
