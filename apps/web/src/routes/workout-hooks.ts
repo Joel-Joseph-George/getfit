@@ -3,7 +3,7 @@ import type { GritleafDB, WorkoutSession, WorkoutSet } from "../data/db.ts";
 import { fromCustom, type LibraryExercise } from "../data/exercises.ts";
 import { createRepo } from "../data/repo.ts";
 import type { CatalogState } from "../data/catalog-loader.ts";
-import type { Workouts } from "../data/workouts.ts";
+import type { Target, Workouts } from "../data/workouts.ts";
 
 /** Hooks shared by the logger (#25) and Gym mode (#26). */
 
@@ -45,6 +45,8 @@ export interface LoggerData {
   sets: WorkoutSet[];
   /** Last time's sets by exercise id. */
   previous: Record<string, WorkoutSet[]>;
+  /** Template targets by exercise id; empty without a template (#27). */
+  targets: Record<string, Target>;
 }
 
 export type Loaded<T> = { status: "loading" } | { status: "done"; value?: T };
@@ -56,11 +58,12 @@ export function useActiveSession(workouts: Workouts) {
     const session = await workouts.active();
     if (!session) return setData({ status: "done" });
     const sets = await workouts.setsOf(session.id);
+    const targets = await workouts.targets(session);
     const ids = session.exercise_ids ?? [];
     const previous = Object.fromEntries(
       await Promise.all(ids.map(async (id) => [id, await workouts.previous(id, session.id)])),
     ) as Record<string, WorkoutSet[]>;
-    setData({ status: "done", value: { session, sets, previous } });
+    setData({ status: "done", value: { session, sets, previous, targets } });
   }, [workouts]);
   useEffect(() => void load(), [load]);
   return { data, load };

@@ -1,4 +1,4 @@
-import type { GritleafDB, SetType, WorkoutSession, WorkoutSet } from "./db.ts";
+import type { GritleafDB, SetType, WorkoutSession, WorkoutSet, WorkoutTemplate } from "./db.ts";
 import { createRepo, type RepoOptions } from "./repo.ts";
 
 /**
@@ -61,6 +61,9 @@ export function formatDuration(ms: number): string {
   return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${s}` : `${m}:${s}`;
 }
 
+/** Planned sets and reps for one exercise, from a template (#27). */
+export type Target = Pick<WorkoutTemplate["exercises"][number], "sets" | "reps">;
+
 export interface SetDraft {
   weight_kg: number;
   /** Undefined when there's nothing to prefill from. */
@@ -70,17 +73,23 @@ export interface SetDraft {
 
 /**
  * The next row for an exercise, prefilled so it's one tap: the matching set
- * from last time, else the last set logged now, else last time's last set.
+ * from last time, else the last set logged now, else last time's last set, else
+ * the template's target reps.
  */
 export function draftFor(
   current: readonly WorkoutSet[],
   previous: readonly WorkoutSet[],
+  targetReps?: number,
 ): SetDraft {
   const match = previous[current.length];
   if (match) return { weight_kg: match.weight_kg, reps: match.reps, set_type: setTypeOf(match) };
   const last = current.at(-1) ?? previous.at(-1);
   if (last) return { weight_kg: last.weight_kg, reps: last.reps, set_type: "working" };
-  return { weight_kg: 0, set_type: "working" };
+  return {
+    weight_kg: 0,
+    ...(targetReps !== undefined ? { reps: targetReps } : {}),
+    set_type: "working",
+  };
 }
 
 export interface SessionSummary {
@@ -128,6 +137,7 @@ const newestFirst = (a: WorkoutSession, b: WorkoutSession) =>
 export function createWorkouts(db: GritleafDB, options: RepoOptions = {}) {
   const sessions = createRepo(db, "workout_session", options);
   const sets = createRepo(db, "workout_set", options);
+  const templates = createRepo(db, "workout_template", options);
   const now = options.now ?? (() => new Date());
 
   async function setsOf(sessionId: string): Promise<WorkoutSet[]> {
@@ -150,11 +160,31 @@ export function createWorkouts(db: GritleafDB, options: RepoOptions = {}) {
     /** The session in progress (newest unfinished), if any. */
     active,
 
-    /** Starts a session, or returns the one already going. */
-    async start(): Promise<WorkoutSession> {
-      const going = await active();
-      if (going) return going;
-      return sessions.add({ started_at: now().toISOString(), exercise_ids: [] });
+    /**
+     * Starts a session, with a template's exercises if given, or returns the one
+     * already going. One transaction, so a double tap can't start two.
+     */
+    start(template?: Pick<WorkoutTemplate, "id" | "exercises">): Promise<WorkoutSession> {
+      return db.transaction("rw", db.workout_session, db.outbox, async () => {
+        const going = await active();
+        if (going) return going;
+        return sessions.add({
+          started_at: now().toISOString(),
+          exercise_ids: template?.exercises.map((e) => e.exercise_id) ?? [],
+          ...(template ? { template_id: template.id } : {}),
+        });
+      });
+    },
+
+    /** Targets by exercise id, from the session's template (none if it was deleted). */
+    async targets(session: Pick<WorkoutSession, "template_id">): Promise<Record<string, Target>> {
+      const template = session.template_id ? await templates.get(session.template_id) : undefined;
+      return Object.fromEntries(
+        (template?.exercises ?? []).map(({ exercise_id, sets, reps }) => [
+          exercise_id,
+          { sets, reps },
+        ]),
+      );
     },
 
     async addExercise(sessionId: string, exerciseId: string): Promise<WorkoutSession> {

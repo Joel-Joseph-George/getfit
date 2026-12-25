@@ -3,39 +3,58 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { Button } from "../components/ui/button.tsx";
 import { readGymModePref, saveGymModePref } from "../lib/gym-mode.ts";
 import { cn } from "../lib/utils.ts";
-import type { WorkoutSession } from "../data/db.ts";
+import type { WorkoutSession, WorkoutTemplate } from "../data/db.ts";
+import { createTemplates } from "../data/templates.ts";
+import { ErrorText, useAction } from "../lib/use-action.tsx";
 import type { SessionSummary } from "../data/workouts.ts";
 import {
   formatDate,
   H2,
   LINK,
   Page,
+  plural,
   summaryLine,
   useWorkouts,
   type WorkoutPageProps,
 } from "./workout-common.tsx";
 
 /**
- * Gym home (#25): start or resume a workout, the exercise library link and the
- * history list. Its own chunk: it needs Dexie but not the catalog.
+ * Gym home (#25): start or resume a workout, templates (#27), the exercise library
+ * link and the history list. Its own chunk: it needs Dexie but not the catalog.
  */
 
 export function GymHomePage(props: WorkoutPageProps) {
-  const { workouts } = useWorkouts(props);
+  const { db, workouts } = useWorkouts(props);
   const navigate = useNavigate();
   // Gym mode on session start (#26): saved on this device.
   const [gymMode, setGymMode] = useState(() => readGymModePref(globalThis.localStorage));
   const workoutPath = gymMode ? "/gym/mode" : "/gym/workout";
-  const [data, setData] = useState<{ active?: WorkoutSession; history: SessionSummary[] }>();
+  const [data, setData] = useState<{
+    active?: WorkoutSession;
+    history: SessionSummary[];
+    templates: WorkoutTemplate[];
+  }>();
+  const { run, error, setError, busy } = useAction();
   useEffect(() => {
     let live = true;
-    void Promise.all([workouts.active(), workouts.history()]).then(
-      ([active, history]) => live && setData({ ...(active ? { active } : {}), history }),
+    Promise.all([workouts.active(), workouts.history(), createTemplates(db).list()]).then(
+      ([active, history, templates]) =>
+        live && setData({ ...(active ? { active } : {}), history, templates }),
+      (cause: unknown) => {
+        console.error("Loading workouts failed", cause);
+        if (live) setError("Couldn't load your workouts. Reload to try again.");
+      },
     );
     return () => {
       live = false;
     };
-  }, [workouts]);
+  }, [workouts, db, setError]);
+
+  const start = (template?: WorkoutTemplate) =>
+    void run(async () => {
+      await workouts.start(template);
+      await navigate({ to: workoutPath });
+    }, "Couldn't start the workout. Try again.");
 
   return (
     <Page title="Gym">
@@ -46,10 +65,7 @@ export function GymHomePage(props: WorkoutPageProps) {
               <Link to={workoutPath}>Resume workout</Link>
             </Button>
           ) : (
-            <Button
-              disabled={!data}
-              onClick={() => void workouts.start().then(() => navigate({ to: workoutPath }))}
-            >
+            <Button disabled={!data || busy} onClick={() => start()}>
               Start workout
             </Button>
           )}
@@ -69,9 +85,60 @@ export function GymHomePage(props: WorkoutPageProps) {
             Exercise library
           </Link>
         </div>
+        <ErrorText>{error}</ErrorText>
+        <div>
+          <div className="mb-2 flex items-center justify-between gap-4">
+            <h2 className={H2}>Templates</h2>
+            <Link
+              to="/gym/templates/new"
+              className={cn(LINK, "inline-flex min-h-tap items-center")}
+            >
+              New template
+            </Link>
+          </div>
+          {data?.templates.length === 0 && (
+            <p className="m-0 text-muted">Save a routine like Push day to start it in one tap.</p>
+          )}
+          {data && data.templates.length > 0 && (
+            <ul className="m-0 flex list-none flex-col p-0" aria-label="Templates">
+              {data.templates.map((t) => (
+                <li
+                  key={t.id}
+                  className="flex items-center justify-between gap-3 border-b border-line py-3"
+                >
+                  <Link
+                    to="/gym/templates/$templateId"
+                    params={{ templateId: t.id }}
+                    className="block min-w-0 flex-1"
+                  >
+                    <span className="block font-head text-row font-bold break-words uppercase">
+                      {t.name}
+                    </span>
+                    <span className="block text-secondary text-muted">
+                      {plural(t.exercises.length, "exercise")} ·{" "}
+                      {plural(
+                        t.exercises.reduce((n, e) => n + e.sets, 0),
+                        "set",
+                      )}
+                    </span>
+                  </Link>
+                  {/* One workout at a time: resume or finish it first. */}
+                  <Button
+                    variant="secondary"
+                    aria-label={`Start ${t.name}`}
+                    disabled={busy || data.active !== undefined}
+                    onClick={() => start(t)}
+                  >
+                    Start
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
         <div>
           <h2 className={cn(H2, "mb-2")}>History</h2>
-          {!data ? (
+          {!data && error ? null : !data ? (
             <p className="m-0" role="status">
               Loading workouts…
             </p>

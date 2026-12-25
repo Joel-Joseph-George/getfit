@@ -6,9 +6,10 @@ import { Segmented, SegmentedItem } from "../components/ui/segmented.tsx";
 import { Sheet, SheetContent } from "../components/ui/sheet.tsx";
 import { cn } from "../lib/utils.ts";
 import { type GritleafDB, type SetType, type WorkoutSession, type WorkoutSet } from "../data/db.ts";
-import { filterExercises, type LibraryExercise } from "../data/exercises.ts";
 import { useCatalog } from "../data/use-catalog.ts";
-import type { CatalogState } from "../data/catalog-loader.ts";
+import { createTemplates, exercisesFromWorkout, MAX_NAME } from "../data/templates.ts";
+import { ErrorText, useAction } from "../lib/use-action.tsx";
+import { AddExerciseSheet } from "./exercise-picker.tsx";
 import {
   badges,
   DEFAULT_REST_S,
@@ -22,6 +23,7 @@ import {
   summarize,
   type LogSetInput,
   type SetChanges,
+  type Target,
   type Workouts,
 } from "../data/workouts.ts";
 import {
@@ -30,6 +32,7 @@ import {
   H2,
   Page,
   summaryLine,
+  targetText,
   useWorkouts,
   type WorkoutPageProps,
 } from "./workout-common.tsx";
@@ -103,7 +106,8 @@ function Logger({
   reload: () => Promise<void>;
   onFinished: (id: string) => void;
 }) {
-  const { session, sets, previous } = data;
+  const { session, sets, previous, targets } = data;
+  const { run, error } = useAction();
   const catalog = useCatalog({ db, ...(baseUrl ? { baseUrl } : {}), ...(fetch ? { fetch } : {}) });
   const { name, custom } = useExerciseNames(db, catalog);
   const t = useClock(now);
@@ -114,10 +118,16 @@ function Logger({
   const rest = restEndsAt !== undefined ? Math.ceil((restEndsAt - t) / 1000) : 0;
 
   async function log(exerciseId: string, draft: Omit<LogSetInput, "exercise_id">) {
-    await workouts.logSet(session.id, { exercise_id: exerciseId, ...draft });
-    setRestEndsAt((now?.() ?? new Date()).getTime() + DEFAULT_REST_S * 1000);
-    await reload();
+    return run(async () => {
+      await workouts.logSet(session.id, { exercise_id: exerciseId, ...draft });
+      setRestEndsAt((now?.() ?? new Date()).getTime() + DEFAULT_REST_S * 1000);
+      await reload();
+    }, "That set wasn't saved. Try again.");
   }
+
+  /** A change to the workout, then a re-read. */
+  const change = (action: () => Promise<unknown>) =>
+    void run(() => action().then(reload), "That change wasn't saved. Try again.");
 
   return (
     <Page title="Workout">
@@ -142,16 +152,19 @@ function Logger({
             </Button>
             <Button
               onClick={() =>
-                void workouts
-                  .setNotes(session.id, notes)
-                  .then(() => workouts.finish(session.id))
-                  .then(() => onFinished(session.id))
+                void run(async () => {
+                  await workouts.setNotes(session.id, notes);
+                  await workouts.finish(session.id);
+                  onFinished(session.id);
+                }, "Couldn't finish the workout. Try again.")
               }
             >
               Finish
             </Button>
           </div>
         </div>
+
+        <ErrorText>{error}</ErrorText>
 
         {rest > 0 && (
           <div className="flex items-center gap-3 border border-line bg-surface p-3">
@@ -186,10 +199,11 @@ function Logger({
             name={name(id)}
             sets={sets.filter((s) => s.exercise_id === id)}
             previous={previous[id] ?? []}
+            target={targets[id]}
             onLog={(draft) => log(id, draft)}
-            onUpdate={(setId, changes) => void workouts.updateSet(setId, changes).then(reload)}
-            onDelete={(setId) => void workouts.deleteSet(setId).then(reload)}
-            onRemove={() => void workouts.removeExercise(session.id, id).then(reload)}
+            onUpdate={(setId, changes) => change(() => workouts.updateSet(setId, changes))}
+            onDelete={(setId) => change(() => workouts.deleteSet(setId))}
+            onRemove={() => change(() => workouts.removeExercise(session.id, id))}
           />
         ))}
 
@@ -205,7 +219,7 @@ function Logger({
           custom={custom}
           onPick={(id) => {
             setAdding(false);
-            void workouts.addExercise(session.id, id).then(reload);
+            change(() => workouts.addExercise(session.id, id));
           }}
         />
 
@@ -216,7 +230,9 @@ function Logger({
             value={notes}
             rows={3}
             onChange={(e) => setNotes(e.target.value)}
-            onBlur={() => void workouts.setNotes(session.id, notes)}
+            onBlur={() =>
+              void run(() => workouts.setNotes(session.id, notes), "Your notes weren't saved.")
+            }
             className="block w-full border-[1.5px] border-text bg-surface p-3 text-body-lg text-text"
           />
         </div>
@@ -252,6 +268,7 @@ function ExerciseBlock({
   name,
   sets,
   previous,
+  target,
   onLog,
   onUpdate,
   onDelete,
@@ -260,12 +277,15 @@ function ExerciseBlock({
   name: string;
   sets: WorkoutSet[];
   previous: WorkoutSet[];
-  onLog: (draft: Omit<LogSetInput, "exercise_id">) => Promise<void>;
+  /** From the template the workout was started from, if any. */
+  target?: Target | undefined;
+  /** Resolves to whether the set was saved. */
+  onLog: (draft: Omit<LogSetInput, "exercise_id">) => Promise<boolean>;
   onUpdate: (id: string, changes: SetChanges) => void;
   onDelete: (id: string) => void;
   onRemove: () => void;
 }) {
-  const prefill = draftFor(sets, previous);
+  const prefill = draftFor(sets, previous, target?.reps);
   const [kg, setKg] = useState(String(prefill.weight_kg ? formatKg(prefill.weight_kg) : ""));
   const [reps, setReps] = useState(prefill.reps !== undefined ? String(prefill.reps) : "");
   const [type, setType] = useState<SetType>(prefill.set_type);
@@ -279,12 +299,13 @@ function ExerciseBlock({
     reps !== "" && Number.isInteger(repsN) && repsN > 0 && Number.isFinite(kgN) && kgN >= 0;
 
   async function submit() {
-    await onLog({
+    const saved = await onLog({
       weight_kg: kgN,
       reps: repsN,
       set_type: type,
       ...(rpe !== undefined ? { rpe } : {}),
     });
+    if (!saved) return;
     // Prefill the next row from what's next last time (or this set).
     const next = draftFor([...sets, { weight_kg: kgN, reps: repsN } as WorkoutSet], previous);
     setKg(next.weight_kg ? formatKg(next.weight_kg) : "");
@@ -303,6 +324,7 @@ function ExerciseBlock({
           </Button>
         )}
       </div>
+      {target && <p className="m-0 text-secondary text-muted">{targetText(target)}</p>}
       <table className="w-full border-collapse">
         <caption className="sr-only">{name} sets</caption>
         <thead>
@@ -544,64 +566,6 @@ function SetSheet({
   );
 }
 
-function AddExerciseSheet({
-  open,
-  onOpenChange,
-  state,
-  custom,
-  onPick,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  state: CatalogState;
-  custom: LibraryExercise[];
-  onPick: (id: string) => void;
-}) {
-  const [query, setQuery] = useState("");
-  const results =
-    state.status === "ready"
-      ? filterExercises(state.library, custom, { query }, state.search).slice(0, 30)
-      : [];
-  return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent title="Add exercise">
-        <div className="flex flex-col gap-3">
-          <div>
-            <Label htmlFor="add-exercise-search">Search exercises</Label>
-            <Input
-              id="add-exercise-search"
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </div>
-          {state.status !== "ready" ? (
-            <p className="m-0" role="status">
-              {state.status === "error" ? state.message : "Loading exercises…"}
-            </p>
-          ) : results.length === 0 ? (
-            <p className="m-0 text-muted">No exercises match.</p>
-          ) : (
-            <ul className="m-0 flex list-none flex-col p-0" aria-label="Exercises to add">
-              {results.map((e) => (
-                <li key={e.id} className="border-b border-line">
-                  <button
-                    type="button"
-                    className="block min-h-tap w-full cursor-pointer py-2 text-left text-body-lg"
-                    onClick={() => onPick(e.id)}
-                  >
-                    {e.name}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </SheetContent>
-    </Sheet>
-  );
-}
-
 // ---------------------------------------------------------------------------
 // Finished session
 // ---------------------------------------------------------------------------
@@ -655,6 +619,7 @@ export function WorkoutDetailPage(props: WorkoutPageProps & { sessionId: string 
         <p className="m-0" data-testid="workout-summary">
           {summaryLine(summarize(session, sets))}
         </p>
+        <SaveAsTemplate db={db} session={session} sets={sets} />
         {session.notes && <p className="m-0 whitespace-pre-line text-muted">{session.notes}</p>}
         {ids.map((id) => {
           const own = sets.filter((s) => s.exercise_id === id);
@@ -688,6 +653,65 @@ export function WorkoutDetailPage(props: WorkoutPageProps & { sessionId: string 
         })}
       </div>
     </Page>
+  );
+}
+
+/** "Save as template" (#27): names the workout's exercises, sets and reps as a routine. */
+function SaveAsTemplate({
+  db,
+  session,
+  sets,
+}: {
+  db: GritleafDB;
+  session: WorkoutSession;
+  sets: WorkoutSet[];
+}) {
+  const navigate = useNavigate();
+  const { run, error, busy } = useAction();
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const exercises = exercisesFromWorkout(session, sets);
+  if (exercises.length === 0) return null;
+  return (
+    <div>
+      <Button variant="secondary" onClick={() => setOpen(true)}>
+        Save as template
+      </Button>
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetContent
+          title="Save as template"
+          description="Keeps the exercises, sets and reps. Warm-ups are left out."
+        >
+          <form
+            className="flex flex-col gap-4 pb-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void run(async () => {
+                const saved = await createTemplates(db).save({ name, exercises });
+                await navigate({
+                  to: "/gym/templates/$templateId",
+                  params: { templateId: saved.id },
+                });
+              }, "The template wasn't saved. Try again.");
+            }}
+          >
+            <div>
+              <Label htmlFor="template-name">Template name</Label>
+              <Input
+                id="template-name"
+                value={name}
+                maxLength={MAX_NAME}
+                onChange={(e) => setName(e.target.value)}
+              />
+            </div>
+            <ErrorText>{error}</ErrorText>
+            <Button type="submit" disabled={busy || !name.trim()}>
+              Save template
+            </Button>
+          </form>
+        </SheetContent>
+      </Sheet>
+    </div>
   );
 }
 
