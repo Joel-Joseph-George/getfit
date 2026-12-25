@@ -150,7 +150,7 @@ Exercises get a `movement_pattern` (horizontal press, squat, hinge…) so variat
 
 ### Auth & security
 
-- Google OAuth (PKCE) → server verifies ID token, checks email allow-list, issues short-lived access token (JWT, ~15 min) + rotating refresh token (httpOnly cookie).
+- Google's sign-in button (ID token with a nonce; no redirect, so no PKCE) → server verifies ID token, checks email allow-list, issues short-lived access token (JWT, ~15 min) + rotating refresh token (httpOnly cookie).
 - Every query is scoped by `user_id` from the token — no endpoint accepts a user id from the client.
 - HTTPS only, strict CSP, rate limiting on auth routes. D1 is encrypted at rest by Cloudflare.
 - Data export + hard delete. Short privacy note in-app (DPDP Act relevant if ever opened publicly).

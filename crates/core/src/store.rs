@@ -21,6 +21,10 @@ impl UserId {
     pub fn from_verified_sign_in(id: impl Into<String>) -> Self {
         Self(id.into())
     }
+
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
 }
 
 /// What a column holds.
@@ -402,7 +406,10 @@ mod tests {
     fn the_tables_here_are_the_ones_in_the_database() {
         let db = database();
         let mut query = db
-            .prepare("SELECT name FROM sqlite_schema WHERE type = 'table' AND name <> 'user'")
+            .prepare(
+                "SELECT name FROM sqlite_schema WHERE type = 'table' \
+                 AND name NOT IN ('user', 'auth_session')",
+            )
             .unwrap();
         let real: BTreeSet<String> = query
             .query_map([], |r| r.get(0))

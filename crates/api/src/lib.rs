@@ -3,7 +3,10 @@
 //! Each request goes through `fetch` below: find the handler, turn any error into
 //! JSON, add the common headers and write one log line.
 
+mod auth;
+mod db;
 mod error;
+mod google_keys;
 mod health;
 
 use error::ApiError;
@@ -11,11 +14,20 @@ use serde::Serialize;
 use worker::{Context, Date, Env, Method, Request, Response, Result, console_log, event};
 
 /// Every route of the API.
-async fn route(req: &Request, env: &Env) -> std::result::Result<Response, ApiError> {
+async fn route(req: &mut Request, env: &Env) -> std::result::Result<Response, ApiError> {
     match (req.method(), req.path().as_str()) {
         (Method::Get, "/health") => health::get(env).await,
+        (Method::Post, "/api/auth/nonce") => auth::nonce(req, env).await,
+        (Method::Post, "/api/auth/google") => auth::google(req, env).await,
+        (Method::Post, "/api/auth/refresh") => auth::refresh(req, env).await,
+        (Method::Post, "/api/auth/sign-out") => auth::sign_out(req, env).await,
+        (Method::Get, "/api/me") => auth::me(req, env).await,
         // A known path with the wrong method. Keep in step with the lines above.
-        (_, "/health") => Err(ApiError::MethodNotAllowed),
+        (
+            _,
+            "/health" | "/api/auth/nonce" | "/api/auth/google" | "/api/auth/refresh"
+            | "/api/auth/sign-out" | "/api/me",
+        ) => Err(ApiError::MethodNotAllowed),
         _ => Err(ApiError::NotFound),
     }
 }
@@ -31,9 +43,9 @@ struct LogLine {
 }
 
 #[event(fetch)]
-async fn fetch(req: Request, env: Env, _ctx: Context) -> Result<Response> {
+async fn fetch(mut req: Request, env: Env, _ctx: Context) -> Result<Response> {
     let started = Date::now().as_millis();
-    let mut res = match route(&req, &env).await {
+    let mut res = match route(&mut req, &env).await {
         Ok(res) => res,
         Err(err) => err.into_response()?,
     };

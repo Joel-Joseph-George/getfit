@@ -22,6 +22,11 @@ export function FriendsPage() {
       <p className="muted" data-testid="signed-in-as">
         {user ? `Signed in as ${user.name}` : "Not signed in"}
       </p>
+      <p className="mt-1">
+        <Link to="/account" className="underline underline-offset-4">
+          {user ? "Account" : "Sign in"}
+        </Link>
+      </p>
       {/* Settings get their own screen later; the theme choice lives here until then. */}
       <div className="mt-4.5">
         <ThemeSwitcher />

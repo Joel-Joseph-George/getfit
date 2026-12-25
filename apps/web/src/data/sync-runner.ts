@@ -1,11 +1,10 @@
+import { SignedOutError } from "../auth/session.ts";
+
 /**
  * When to sync (#39): at the start, when the app comes back into view or online,
  * shortly after a change, and every few minutes. After a failure it waits longer
  * each time. Knows nothing about what a sync does.
  */
-
-/** Throw from a sync when the user has to sign in again: trying again won't help. */
-export class SignedOutError extends Error {}
 
 export type SyncState = "idle" | "syncing" | "offline" | "failed" | "signed-out";
 export interface SyncStatus {

@@ -6,6 +6,16 @@ use worker::{Response, console_error};
 pub enum ApiError {
     NotFound,
     MethodNotAllowed,
+    BadRequest,
+    /// No sign-in, or one that has ended. The app then shows the sign-in button.
+    SignedOut,
+    /// Google's token isn't good. The reason is logged.
+    SignInFailed(&'static str),
+    NotInvited,
+    UnconfirmedEmail,
+    TooManyRequests,
+    /// Google's keys can't be fetched, so nobody can be checked.
+    GoogleUnavailable(worker::Error),
     /// The database can't be reached or has no tables yet.
     DatabaseUnavailable(worker::Error),
     /// Anything unexpected. The cause is logged, never sent to the client.
@@ -40,6 +50,23 @@ impl ApiError {
                 "method_not_allowed",
                 "This address doesn't take that method.",
             ),
+            Self::BadRequest => (400, "bad_request", "That request isn't right."),
+            Self::SignedOut => (401, "signed_out", "Sign in first."),
+            Self::SignInFailed(why) => {
+                console_error!("sign-in refused: {why}");
+                (401, "sign_in_failed", "Google sign-in didn't work.")
+            }
+            Self::NotInvited => (403, "not_invited", "This account isn't invited."),
+            Self::UnconfirmedEmail => (
+                403,
+                "unconfirmed_email",
+                "Sign in with a Gmail or Google Workspace address.",
+            ),
+            Self::TooManyRequests => (429, "too_many_requests", "Wait a minute, then try again."),
+            Self::GoogleUnavailable(cause) => {
+                console_error!("google unavailable: {cause}");
+                (503, "google_unavailable", "Google can't be reached.")
+            }
             Self::DatabaseUnavailable(cause) => {
                 console_error!("database unavailable: {cause}");
                 (503, "database_unavailable", "The database isn't ready.")

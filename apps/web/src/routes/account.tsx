@@ -1,0 +1,139 @@
+import { useEffect, useRef, useState } from "react";
+import { useAuth } from "../auth/auth.tsx";
+import { showGoogleButton } from "../auth/google.ts";
+import { AuthError, type Session, type User } from "../auth/session.ts";
+import { Button } from "../components/ui/button.tsx";
+import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card.tsx";
+import { ErrorText, useAction } from "../lib/use-action.tsx";
+import { useOnlineStatus } from "../shell/useOnlineStatus.ts";
+
+/** Account (#35): sign in with Google, see who is signed in, sign out. */
+
+const PROBLEMS: Record<string, string> = {
+  not_invited: "This Google account isn't invited. Ask the friend who runs Gritleaf to add it.",
+  unconfirmed_email: "Use a Gmail or Google Workspace account.",
+  too_many_requests: "Too many tries. Wait a minute, then try again.",
+};
+
+function SignInCard({ session }: { session: Session }) {
+  const online = useOnlineStatus();
+  const place = useRef<HTMLDivElement>(null);
+  const [error, setError] = useState<string>();
+  const [state, setState] = useState<"loading" | "ready" | "signing-in" | "failed">("loading");
+  /** Each try needs a new nonce, so a new button. */
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    if (!online) return;
+    let live = true;
+    const signIn = (credential: string) => {
+      setError(undefined);
+      setState("signing-in");
+      // On success this card goes away.
+      session.signIn(credential).catch((cause: unknown) => {
+        if (!live) return;
+        const problem = cause instanceof AuthError ? PROBLEMS[cause.code] : undefined;
+        if (!problem) console.error("Signing in failed", cause);
+        setError(problem ?? "Signing in didn't work. Try again.");
+        setState("loading");
+        setAttempt((n) => n + 1);
+      });
+    };
+    showGoogleButton(place.current!, session.start(), signIn, () => live).then(
+      () => live && setState("ready"),
+      (cause: unknown) => {
+        if (!live) return;
+        console.error("Showing Google's button failed", cause);
+        setState("failed");
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [session, online, attempt]);
+
+  const retry = () => {
+    setState("loading");
+    setAttempt((n) => n + 1);
+  };
+
+  return (
+    <Card role="group" aria-label="Sign in">
+      <CardHeader>
+        <CardTitle>Sign in</CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-3">
+        <p className="m-0">
+          Gritleaf is for invited friends. Everything works without signing in, and what you log
+          stays on this device. Syncing between devices comes later.
+        </p>
+        <p className="m-0 text-secondary text-muted">
+          Google tells Gritleaf your name and email address.
+        </p>
+        <p className="m-0" role="status">
+          {!online && "You're offline. Connect to the internet to sign in."}
+          {online && state === "loading" && "Loading Google's button…"}
+          {online && state === "signing-in" && "Signing in…"}
+          {online && state === "failed" && "Google's button didn't load."}
+        </p>
+        {/* Google draws its button in here. */}
+        <div ref={place} className="min-h-11" hidden={!online || state !== "ready"} />
+        {online && state === "failed" && (
+          <div>
+            <Button variant="secondary" onClick={retry}>
+              Try again
+            </Button>
+          </div>
+        )}
+        <ErrorText>{error}</ErrorText>
+      </CardContent>
+    </Card>
+  );
+}
+
+function SignedInCard({ user, session }: { user: User; session: Session }) {
+  const { run, error, busy } = useAction();
+  return (
+    <Card role="group" aria-label="Signed in">
+      <CardHeader>
+        <CardTitle>Signed in</CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-3">
+        <p className="m-0 break-words">
+          {user.name}
+          <br />
+          <span className="text-muted">{user.email}</span>
+        </p>
+        <p className="m-0">Signing out leaves everything you've logged on this device.</p>
+        <div>
+          <Button
+            variant="secondary"
+            disabled={busy}
+            onClick={() =>
+              void run(
+                () => session.signOut(),
+                "Signing out didn't work. Check your connection, then try again.",
+              )
+            }
+          >
+            Sign out
+          </Button>
+        </div>
+        <ErrorText>{error}</ErrorText>
+      </CardContent>
+    </Card>
+  );
+}
+
+export function AccountPage() {
+  const { user, session } = useAuth();
+  return (
+    <section className="page" aria-labelledby="page-title">
+      <h1 id="page-title" className="page-title">
+        Account
+      </h1>
+      {session &&
+        (user ? <SignedInCard user={user} session={session} /> : <SignInCard session={session} />)}
+    </section>
+  );
+}

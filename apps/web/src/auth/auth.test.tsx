@@ -28,8 +28,9 @@ function Who() {
 
 describe("AuthProvider", () => {
   it("provides the test user to the tree", () => {
+    localStorage.setItem("gritleaf-test-auth-bypass", JSON.stringify(alice));
     render(
-      <AuthProvider storage={store(JSON.stringify(alice))}>
+      <AuthProvider>
         <Who />
       </AuthProvider>,
     );
