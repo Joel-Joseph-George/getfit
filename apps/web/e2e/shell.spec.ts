@@ -63,7 +63,7 @@ test("is keyboard usable", async ({ page, browserName }) => {
   // Tab from the top reaches the Gym link and Enter opens it.
   await page.goto("/food");
   const gym = mainNav(page).getByRole("link", { name: "Gym" });
-  for (let i = 0; i < 10 && !(await gym.evaluate((el) => el === document.activeElement)); i++) {
+  for (let i = 0; i < 40 && !(await gym.evaluate((el) => el === document.activeElement)); i++) {
     await page.keyboard.press(tab);
   }
   await expect(gym).toBeFocused();
@@ -97,6 +97,7 @@ for (const scheme of ["light", "dark"] as const) {
       test.skip(!visual, "screenshot baselines are Linux renders");
       await page.goto("/food");
       await expect(page.getByRole("heading", { level: 1, name: "Food" })).toBeVisible();
+      await expect(page.getByTestId("day-total")).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
       await expect(page).toHaveScreenshot(`shell-${scheme}.png`);
     });

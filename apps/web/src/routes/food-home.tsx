@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Bar } from "../components/ui/bar.tsx";
 import { Button } from "../components/ui/button.tsx";
@@ -9,20 +9,18 @@ import { amountOf, foodFromLog, formatAmount, sumMacros } from "../data/foods.ts
 import { addDays, dayName } from "../lib/dates.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
 import { cn } from "../lib/utils.ts";
-import {
-  kcal,
-  MacroRow,
-  ServingSheet,
-  useDiary,
-  useFoodPage,
-  type FoodPageProps,
-} from "./food-common.tsx";
+import { kcal, MacroRow, useDiary, useFoodPage, type FoodPageProps } from "./food-common.tsx";
 import { LINK, Page } from "./workout-common.tsx";
 
 /**
  * Food diary (#28): one day, slot by slot. Opens without the catalog, since each
  * entry keeps its own name and nutrition. The ring and week view come with #30.
  */
+
+// Only needed once a food is tapped, so it stays out of the first download.
+const ServingSheet = lazy(() =>
+  import("./serving-sheet.tsx").then((m) => ({ default: m.ServingSheet })),
+);
 
 const DAY_LINK = "inline-flex size-tap items-center justify-center text-row-lg";
 
@@ -121,21 +119,24 @@ export function FoodHomePage(props: FoodPageProps) {
             {profile ? "Your targets" : "Set your targets"}
           </Link>
         </p>
+        {/* Inside the div, so loading → loaded updates the page instead of rebuilding it. */}
+        {editing && (
+          <Suspense fallback={null}>
+            <ServingSheet
+              key={editing.id}
+              food={foodFromLog(editing)}
+              amount={amountOf(editing)}
+              saveLabel="Save"
+              busy={busy}
+              onClose={() => setEditing(undefined)}
+              onSave={(amount) =>
+                change(() => diary.setAmount(editing.id, foodFromLog(editing), amount))
+              }
+              onRemove={() => change(() => diary.remove(editing.id))}
+            />
+          </Suspense>
+        )}
       </div>
-      {editing && (
-        <ServingSheet
-          key={editing.id}
-          food={foodFromLog(editing)}
-          amount={amountOf(editing)}
-          saveLabel="Save"
-          busy={busy}
-          onClose={() => setEditing(undefined)}
-          onSave={(amount) =>
-            change(() => diary.setAmount(editing.id, foodFromLog(editing), amount))
-          }
-          onRemove={() => change(() => diary.remove(editing.id))}
-        />
-      )}
     </Page>
   );
 }

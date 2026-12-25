@@ -31,12 +31,12 @@ import { ErrorText, useAction } from "../lib/use-action.tsx";
 import {
   kcal,
   MacroRow,
-  ServingSheet,
   useDiary,
   useFoodPage,
   type DiaryState,
   type FoodPageProps,
 } from "./food-common.tsx";
+import { ServingSheet } from "./serving-sheet.tsx";
 import { BACK_LINK, H2, Page, plural } from "./workout-common.tsx";
 
 /**
