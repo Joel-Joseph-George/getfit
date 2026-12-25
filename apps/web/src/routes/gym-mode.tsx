@@ -8,18 +8,22 @@ import type { GritleafDB, SetType, WorkoutSet } from "../data/db.ts";
 import { useCatalog } from "../data/use-catalog.ts";
 import {
   badges,
+  countedSets,
   DEFAULT_REST_S,
-  draftFor,
   formatDuration,
   formatKg,
   formatSet,
   SET_TYPE_NAMES,
   setTypeOf,
+  type SetDraft,
+  type Target,
   type Workouts,
 } from "../data/workouts.ts";
+import { nextDraft, suggestNext, type Suggestion } from "../data/suggest.ts";
 import { currentExerciseIndex, exerciseStartedAt, KG_STEP } from "../lib/gym-mode.ts";
 import { useWakeLock, type WakeLockState } from "../lib/wake-lock.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
+import { SuggestionLine } from "./suggestion-line.tsx";
 import { LINK, targetText, useWorkouts, type WorkoutPageProps } from "./workout-common.tsx";
 import { useActiveSession, useClock, useExerciseNames, type LoggerData } from "./workout-hooks.ts";
 
@@ -123,7 +127,10 @@ function GymMode({
   const own = sets.filter((s) => s.exercise_id === id);
   const prev = previous[id] ?? [];
   const nextId = ids[index + 1];
-  const draft = draftFor(own, prev, targets[id]?.reps);
+  const suggestion = suggestNext(prev, targets[id]);
+  const draft = nextDraft(own, prev, targets[id]?.reps, suggestion);
+  // Until the first set that counts: after that the sets follow it.
+  const shown = countedSets(own) === 0 ? suggestion : undefined;
   const label = badges([
     ...own,
     { set_type: draft.set_type, is_warmup: draft.set_type === "W" },
@@ -194,7 +201,8 @@ function GymMode({
             </Button>
           </div>
         </div>
-      ) : (
+      ) : shown ? null : (
+        // Makes way for a suggestion, so DONE stays on the screen of a phone.
         <div className="border-t border-line pt-3">
           <p className={LABEL}>Up next</p>
           <p className="m-0 mt-1 flex justify-between gap-3 text-body-lg" data-testid="up-next">
@@ -204,7 +212,7 @@ function GymMode({
                 <UpNextSet
                   sets={sets.filter((s) => s.exercise_id === nextId)}
                   previous={previous[nextId] ?? []}
-                  targetReps={targets[nextId]?.reps}
+                  target={targets[nextId]}
                 />
               </>
             ) : (
@@ -215,7 +223,13 @@ function GymMode({
       )}
 
       {/* Keyed by exercise and set, so the steppers refill from last time after each set. */}
-      <SetEntry key={`${id}-${own.length}`} label={label} draft={draft} onDone={log} />
+      <SetEntry
+        key={`${id}-${own.length}`}
+        label={label}
+        draft={draft}
+        suggestion={shown}
+        onDone={log}
+      />
 
       <nav className="flex items-center justify-between gap-2" aria-label="Exercises">
         <Button variant="tertiary" disabled={index === 0} onClick={() => setPicked(index - 1)}>
@@ -285,13 +299,13 @@ function SetTiles({
 function UpNextSet({
   sets,
   previous,
-  targetReps,
+  target,
 }: {
   sets: WorkoutSet[];
   previous: WorkoutSet[];
-  targetReps: number | undefined;
+  target: Target | undefined;
 }) {
-  const draft = draftFor(sets, previous, targetReps);
+  const draft = nextDraft(sets, previous, target?.reps, suggestNext(previous, target));
   return (
     <span className="tabular font-head font-bold">
       {draft.reps !== undefined ? formatSet({ weight_kg: draft.weight_kg, reps: draft.reps }) : ""}
@@ -302,10 +316,12 @@ function UpNextSet({
 function SetEntry({
   label,
   draft,
+  suggestion,
   onDone,
 }: {
   label: string;
-  draft: ReturnType<typeof draftFor>;
+  draft: SetDraft;
+  suggestion: Suggestion | undefined;
   onDone: (input: { weight_kg: number; reps: number; set_type: SetType }) => Promise<boolean>;
 }) {
   const [kg, setKg] = useState(draft.weight_kg);
@@ -314,6 +330,19 @@ function SetEntry({
 
   return (
     <div className="mt-auto flex flex-col gap-3">
+      {suggestion && (
+        <SuggestionLine
+          suggestion={suggestion}
+          onUse={
+            draft.set_type === "W"
+              ? undefined
+              : () => {
+                  setKg(suggestion.weight_kg);
+                  setReps(suggestion.reps);
+                }
+          }
+        />
+      )}
       <p className="m-0 text-secondary text-muted">
         Set type: <strong className="text-text">{SET_TYPE_NAMES[draft.set_type]}</strong>
       </p>

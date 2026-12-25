@@ -1,4 +1,5 @@
 import type { WorkoutSession, WorkoutSet } from "../data/db.ts";
+import { WEIGHT_STEP_KG } from "../data/suggest.ts";
 
 /**
  * Gym mode (#26) logic, kept pure so it's unit-testable: the "start in Gym mode"
@@ -7,8 +8,8 @@ import type { WorkoutSession, WorkoutSet } from "../data/db.ts";
 
 export const GYM_MODE_KEY = "gritleaf.gymMode";
 
-/** kg stepper step: the smallest common plate pair (2 × 1.25 kg). */
-export const KG_STEP = 2.5;
+/** kg stepper step, the same as a suggested increase. */
+export const KG_STEP = WEIGHT_STEP_KG;
 
 type ReadStorage = Pick<Storage, "getItem">;
 type WriteStorage = Pick<Storage, "setItem">;
