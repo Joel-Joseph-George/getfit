@@ -46,6 +46,8 @@ export function startSync({
 }): () => void {
   const send = sender(session, userId);
   const runner = createSyncRunner(async () => {
+    // This sync may have waited for its turn, and the user may have left meanwhile.
+    if (session.getUser()?.id !== userId) throw new SignedOutError("Nobody to sync for");
     if (await syncOnce(db, send, { account: userId })) onNews();
   });
   const stopStatus = runner.subscribe(() => onStatus(runner.getStatus()));

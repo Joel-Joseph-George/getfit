@@ -23,8 +23,8 @@ const FIRST_RETRY_MS = 5_000;
 export const retryDelay = (failures: number): number =>
   Math.min(EVERY_MS, FIRST_RETRY_MS * 2 ** (failures - 1));
 
-/** One tab at a time, where the browser can arrange that. */
-function alone(run: () => Promise<void>): Promise<void> {
+/** One tab at a time, where the browser can arrange that: waits for a running sync to end. */
+export function alone(run: () => Promise<void>): Promise<void> {
   const locks = globalThis.navigator?.locks as LockManager | undefined;
   return locks ? locks.request("gritleaf-sync", run) : run();
 }

@@ -53,6 +53,11 @@ Applying migrations to the live database comes with deployment (#42).
    at their next refresh, so within 15 minutes.
 4. `POST /api/auth/sign-out` ends this browser's session.
 
+`DELETE /api/me` deletes the account: the `user` row, and with it every row and session of that person
+(`ON DELETE CASCADE`). A new table of personal data must have the same link to `user`; a test in
+`session.rs` checks every table in `store.rs`. There's no separate export route: `POST /api/sync` with
+`cursor` 0 returns all the server has, and the app's own export makes a file of it.
+
 A route for signed-in people starts with `auth::signed_in_user(req, env)?`, which gives the `UserId`.
 `GET /api/me` is the smallest example.
 

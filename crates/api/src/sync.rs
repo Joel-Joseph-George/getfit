@@ -2,6 +2,7 @@
 //! The rules are in `crates/core/src/sync.rs`.
 
 use getfit_core::{
+    session::read_person,
     store::TABLES,
     sync::{self, SyncError},
 };
@@ -22,7 +23,20 @@ pub async fn post(req: &mut Request, env: &Env) -> Result<Response, ApiError> {
 
     let now = String::from(js_sys::Date::new_0().to_iso_string());
     let plan = sync::plan(&user, &now, &request)?;
-    let mut results = db::run_all(&env.d1("DB")?, &plan.statements).await?;
+    let database = env.d1("DB")?;
+    let mut results = match db::run_all(&database, &plan.statements).await {
+        Ok(results) => results,
+        Err(cause) => {
+            // An access token works for a few more minutes after its account was deleted,
+            // but the database takes no rows without one.
+            let person = db::run(&database, &read_person(user.as_str())).await?;
+            return Err(if person.is_empty() {
+                ApiError::SignedOut
+            } else {
+                cause.into()
+            });
+        }
+    };
     // The last ones are the reads, one for each table.
     let pulled = results.split_off(results.len() - TABLES.len());
     Ok(Response::from_json(&plan.answer(pulled)?)?)

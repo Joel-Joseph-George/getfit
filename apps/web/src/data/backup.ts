@@ -281,6 +281,27 @@ export function restoreBackup(
   });
 }
 
+/**
+ * After the account was deleted: this device's data belongs to no account any more. All
+ * of it waits to be sent again, so it joins the next account that signs in here.
+ */
+export function leaveAccount(db: GritleafDB, now = () => new Date()): Promise<void> {
+  return db.transaction("rw", [...userTables(db), db.outbox, db.meta], async () => {
+    await db.meta.bulkDelete([SYNC_CURSOR_KEY, SYNC_OWNER_KEY]);
+    await db.outbox.clear();
+    const at = now().toISOString();
+    for (const table of USER_TABLES) {
+      const rows = await db
+        .table<BaseRow, string>(table)
+        .filter((r) => !r.deleted)
+        .toArray();
+      await db.outbox.bulkAdd(
+        rows.map((row) => ({ id: uuidv7(), op: "insert", table, row_id: row.id, row, at })),
+      );
+    }
+  });
+}
+
 // ---------------------------------------------------------------------------
 // Off the device
 // ---------------------------------------------------------------------------

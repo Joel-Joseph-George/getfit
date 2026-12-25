@@ -3,6 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AuthProvider } from "../auth/auth.tsx";
 import { USER_KEY } from "../auth/session.ts";
+import { getDb } from "../data/db.ts";
+import { createRepo, outboxEntries } from "../data/repo.ts";
 import { AccountPage } from "./account.tsx";
 
 const ASHA = { id: "u1", name: "Asha", email: "asha@gmail.com" };
@@ -17,10 +19,15 @@ beforeEach(() => {
   localStorage.clear();
   online = true;
   nonces.length = 0;
-  server = { google: [200, SIGNED_IN], refresh: [200, SIGNED_IN], "sign-out": [200, {}] };
+  server = {
+    google: [200, SIGNED_IN],
+    refresh: [200, SIGNED_IN],
+    "sign-out": [200, {}],
+    me: [200, {}],
+  };
   let n = 0;
   vi.stubGlobal("fetch", (url: string) => {
-    const path = url.replace("/api/auth/", "");
+    const path = url.replace("/api/auth/", "").replace("/api/", "");
     const [status, body] =
       path === "nonce" ? [200, { client_id: "c", nonce: `n${++n}` }] : server[path]!;
     return Promise.resolve(new Response(JSON.stringify(body), { status }));
@@ -131,5 +138,35 @@ describe("AccountPage", () => {
     show();
     await waitFor(() => expect(console.error).toHaveBeenCalled());
     expect(screen.getByText("asha@gmail.com")).toBeInTheDocument();
+  });
+
+  it("deletes the account, and keeps this device's data for the next one", async () => {
+    localStorage.setItem(USER_KEY, JSON.stringify(ASHA));
+    const db = getDb();
+    const weights = createRepo(db, "weight_entry");
+    const row = await weights.add({ date: "2026-12-25", weight_kg: 73 });
+    const gone = await weights.add({ date: "2026-12-24", weight_kg: 74 });
+    await weights.remove(gone.id);
+    // As after a sync.
+    await db.outbox.clear();
+    await db.meta.bulkPut([
+      { key: "sync-cursor", value: 9 },
+      { key: "sync-owner", value: "u1" },
+    ]);
+    show();
+    server["me"] = [500, { error: { code: "internal" } }];
+    await userEvent.click(await screen.findByRole("button", { name: "Delete my account" }));
+    await userEvent.click(screen.getByRole("button", { name: "Delete account" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("wasn't deleted");
+    expect(await db.meta.get("sync-owner")).toBeDefined();
+
+    server["me"] = [200, {}];
+    await userEvent.click(screen.getByRole("button", { name: "Delete account" }));
+    expect(await screen.findByRole("group", { name: "Sign in" })).toBeInTheDocument();
+    await waitFor(async () =>
+      expect((await outboxEntries(db)).map((e) => e.row_id)).toEqual([row.id]),
+    );
+    expect(await db.meta.count()).toBe(0);
+    expect(await weights.list()).toEqual([row]);
   });
 });

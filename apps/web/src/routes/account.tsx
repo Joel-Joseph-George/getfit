@@ -4,6 +4,7 @@ import { showGoogleButton } from "../auth/google.ts";
 import { AuthError, type Session, type User } from "../auth/session.ts";
 import { Button } from "../components/ui/button.tsx";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card.tsx";
+import { Sheet, SheetContent } from "../components/ui/sheet.tsx";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
 import type { SyncStatus } from "../data/sync-runner.ts";
 import { useSync } from "../shell/sync.tsx";
@@ -151,6 +152,65 @@ function SignedInCard({ user, session }: { user: User; session: Session }) {
   );
 }
 
+function DeleteAccountCard({ session }: { session: Session }) {
+  const { run, error, setError, busy } = useAction();
+  const [asking, setAsking] = useState(false);
+  const remove = () =>
+    void run(async () => {
+      // Loaded first: once the account is gone, nothing should be able to fail.
+      const [{ leaveAccount }, { alone }, { getDb }] = await Promise.all([
+        import("../data/backup.ts"),
+        import("../data/sync-runner.ts"),
+        import("../data/db.ts"),
+      ]);
+      await session.deleteAccount();
+      await alone(() => leaveAccount(getDb()));
+    }, "Your account wasn't deleted. Check your connection, then try again.");
+  return (
+    <Card role="group" aria-label="Delete account">
+      <CardHeader>
+        <CardTitle>Delete account</CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-3">
+        <p className="m-0">Removes your account and everything Gritleaf's server has of you.</p>
+        <div>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setError(undefined);
+              setAsking(true);
+            }}
+          >
+            Delete my account
+          </Button>
+        </div>
+      </CardContent>
+      <Sheet open={asking} onOpenChange={setAsking}>
+        <SheetContent
+          title="Delete your account?"
+          description="This can't be undone."
+          footer={
+            <>
+              <Button className="flex-1" onClick={() => setAsking(false)}>
+                Keep my account
+              </Button>
+              <Button variant="secondary" className="flex-1" disabled={busy} onClick={remove}>
+                Delete account
+              </Button>
+            </>
+          }
+        >
+          <p className="m-0">
+            Your devices stop syncing and are signed out. What's already on them stays there: clear
+            it on each one under Data on this device.
+          </p>
+          <ErrorText>{error}</ErrorText>
+        </SheetContent>
+      </Sheet>
+    </Card>
+  );
+}
+
 export function AccountPage() {
   const { user, session } = useAuth();
   return (
@@ -159,7 +219,14 @@ export function AccountPage() {
         Account
       </h1>
       {session &&
-        (user ? <SignedInCard user={user} session={session} /> : <SignInCard session={session} />)}
+        (user ? (
+          <div className="flex flex-col gap-4">
+            <SignedInCard user={user} session={session} />
+            <DeleteAccountCard session={session} />
+          </div>
+        ) : (
+          <SignInCard session={session} />
+        ))}
     </section>
   );
 }

@@ -134,3 +134,40 @@ describe("POST /api/sync", () => {
     expect((await sync(auth, 0)).changes).toEqual([]);
   });
 });
+
+describe("DELETE /api/me", () => {
+  const remove = async (auth?: string) => {
+    const headers = auth === undefined ? undefined : { authorization: `Bearer ${auth}` };
+    const res = await fetch(`${api}/api/me`, { method: "DELETE", ...(headers && { headers }) });
+    return { status: res.status, cookies: res.headers.getSetCookie(), body: await res.text() };
+  };
+
+  it("deletes everything of this person, on every device, and nobody else's", async () => {
+    const sub = `sync-${++people}`;
+    const [phone, laptop] = [browser(), browser()];
+    const [auth, other] = [
+      (await signIn(phone, { sub })).body.access_token,
+      (await signIn(laptop, { sub })).body.access_token,
+    ];
+    const biju = await token();
+    for (const who of [auth, biju]) await sync(who, 0, [weight("a", 70)]);
+
+    const gone = await remove(auth);
+    expect(gone.status).toBe(200);
+    expect(gone.cookies.join()).toMatch(/gritleaf_refresh=;.*Max-Age=0/);
+
+    const out = { status: 401, body: { error: { code: "signed_out" } } };
+    for (const b of [phone, laptop]) expect(await b.post("refresh")).toMatchObject(out);
+    // The other device's token still runs, but can't bring anything back.
+    expect(await post(other, { cursor: 0, changes: [weight("b", 71)] })).toMatchObject(out);
+    expect((await sync(other, 0)).changes).toEqual([]);
+    expect((await sync(biju, 0)).changes).toEqual([weight("a", 70)]);
+
+    // Signing in again starts a new, empty account.
+    expect((await sync(await token(sub), 0)).changes).toEqual([]);
+  });
+
+  it("needs a sign-in", async () => {
+    for (const auth of [undefined, "nonsense"]) expect((await remove(auth)).status).toBe(401);
+  });
+});

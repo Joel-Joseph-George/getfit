@@ -37,6 +37,7 @@ async function standIns(page: Page, sync = fakeSyncServer()) {
     google: [200, SIGNED_IN],
     refresh: [200, SIGNED_IN],
     "sign-out": [200, {}],
+    "/api/me": [200, {}],
   };
   const asked: string[] = [];
   await page.route("https://accounts.google.com/**", (route) => {
@@ -152,6 +153,19 @@ test.describe("with stand-ins", () => {
     await laptop.getByRole("button", { name: "Show it" }).click();
     await shows(laptop, "72.9");
     await context.close();
+  });
+
+  test("delete the account, but not what's on the device", async ({ page }) => {
+    const { asked } = await standIns(page);
+    await page.goto("/account");
+    await signInButton(page).click();
+    await page.getByRole("button", { name: "Delete my account" }).click();
+    await expectNoSeriousA11yViolations(page);
+    await page.getByRole("button", { name: "Delete account" }).click();
+    await expect(signInButton(page)).toBeVisible();
+    expect(asked).toContain("/api/me");
+    await page.goto("/friends");
+    await expect(page.getByTestId("signed-in-as")).toHaveText("Not signed in");
   });
 
   test("someone who isn't invited is told so", async ({ page }) => {
