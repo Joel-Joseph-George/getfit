@@ -1,5 +1,11 @@
 import type { Page } from "@playwright/test";
-import { expect, expectNoSeriousA11yViolations, test, waitForServiceWorker } from "./fixtures.ts";
+import {
+  expect,
+  expectNoSeriousA11yViolations,
+  fillFirst,
+  test,
+  waitForServiceWorker,
+} from "./fixtures.ts";
 
 // Screenshot baselines are Linux renders (CI); see shell.spec.ts.
 const visual = process.platform === "linux";
@@ -10,7 +16,7 @@ const review = (page: Page) => page.getByRole("button", { name: /^Review plate/ 
 /** From the diary: open Add food for lunch and put rice flour (the fixture's dish) on the plate. */
 async function fillPlate(page: Page) {
   await page.getByRole("link", { name: "Add food to Lunch" }).click();
-  await page.getByLabel(/Search in English/).fill("rice");
+  await fillFirst(page.getByLabel(/Search in English/), "rice");
   await page.getByRole("button", { name: "Rice flour on plate" }).click();
   await expect(page.getByTestId("slot-effect")).toContainText("439 on plate");
 }
@@ -22,7 +28,7 @@ test("log a meal offline by count; it survives a reload and can be copied and ed
   await page.goto("/food/add");
   await waitForServiceWorker(page);
   // Search once online, so the catalog is on the device.
-  await page.getByLabel(/Search in English/).fill("rice");
+  await fillFirst(page.getByLabel(/Search in English/), "rice");
   await expect(page.getByRole("list", { name: "Search results" })).toBeVisible();
   await context.setOffline(true);
   await page.goto("/food");

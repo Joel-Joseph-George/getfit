@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test as base, type Page } from "@playwright/test";
+import { expect, test as base, type Locator, type Page } from "@playwright/test";
 
 export const TEST_USER = { id: "test-user", name: "Test User", email: "test@example.test" };
 
@@ -47,4 +47,16 @@ export async function waitForServiceWorker(page: Page) {
       );
     }
   });
+}
+
+/**
+ * Fills the first field of a page that has just opened. Playwright's WebKit can
+ * drop text sent within ~25 ms of the field appearing (its trace shows the value
+ * never changing), so this checks that the text landed.
+ */
+export async function fillFirst(field: Locator, text: string) {
+  await expect(async () => {
+    await field.fill(text);
+    await expect(field).toHaveValue(text, { timeout: 500 });
+  }).toPass({ timeout: 5000 });
 }

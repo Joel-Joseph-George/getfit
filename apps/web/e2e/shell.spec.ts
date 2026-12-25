@@ -54,7 +54,9 @@ test("navigates between the four sections", async ({ page }) => {
 test("is keyboard usable", async ({ page, browserName }) => {
   // WebKit (Safari) skips links on Tab unless the OS setting is on; Alt+Tab always works.
   const tab = browserName === "webkit" ? "Alt+Tab" : "Tab";
+  const loaded = () => expect(page.getByTestId("day-total")).toBeVisible();
   await page.goto("/food");
+  await loaded();
   await page.keyboard.press(tab);
   await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
   await page.keyboard.press("Enter");
@@ -62,6 +64,7 @@ test("is keyboard usable", async ({ page, browserName }) => {
 
   // Tab from the top reaches the Gym link and Enter opens it.
   await page.goto("/food");
+  await loaded();
   const gym = mainNav(page).getByRole("link", { name: "Gym" });
   for (let i = 0; i < 40 && !(await gym.evaluate((el) => el === document.activeElement)); i++) {
     await page.keyboard.press(tab);
