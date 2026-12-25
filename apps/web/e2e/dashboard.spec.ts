@@ -1,0 +1,91 @@
+import type { Page } from "@playwright/test";
+import {
+  expect,
+  expectNoSeriousA11yViolations,
+  fillFirst,
+  test,
+  waitForServiceWorker,
+} from "./fixtures.ts";
+
+// Screenshot baselines are Linux renders (CI); see shell.spec.ts.
+const visual = process.platform === "linux";
+
+/** Sets a 2,000 kcal goal through the profile screen. */
+async function setGoal(page: Page) {
+  await page.goto("/profile");
+  await page.getByRole("radio", { name: "Female" }).click();
+  await page.getByLabel("Birth date").fill("1994-03-10");
+  await page.getByLabel("Height (cm)").fill("162");
+  await page.getByLabel("Weight (kg)").fill("58");
+  await page.getByRole("radio", { name: "Active", exact: true }).click();
+  await page.getByRole("radio", { name: "Lose weight" }).click();
+  await page.getByRole("button", { name: "Get my targets" }).click();
+  await page.getByRole("button", { name: "Edit targets" }).click();
+  await page.getByLabel("Calories (kcal)").fill("2000");
+  await page.getByRole("button", { name: "Save targets" }).click();
+  await expect(page.getByTestId("targets-source")).toHaveText("Your own targets");
+}
+
+/** Logs cups of rice flour (439 kcal each) to a day's lunch; ends on that day's diary. */
+async function logCups(page: Page, date: string, cups: string) {
+  await page.goto(`/food/add?date=${date}&meal=Lunch`);
+  await fillFirst(page.getByLabel(/Search in English/), "rice");
+  await page.getByRole("button", { name: /^Rice flour.*g$/ }).click();
+  await page.getByLabel("How much").fill(cups);
+  await page.getByRole("button", { name: "Add to plate" }).click();
+  await page.getByRole("button", { name: /^Review plate/ }).click();
+  await page.getByRole("button", { name: "Log to Lunch" }).click();
+  await expect(page.getByRole("group", { name: "Lunch" }).getByText("Rice flour")).toBeVisible();
+}
+
+test.beforeEach(async ({ page }) => {
+  // A Friday, so the week has days before and after today.
+  await page.clock.setFixedTime(new Date("2026-12-25T09:00:00Z"));
+});
+
+test("offline: the ring counts down to the goal and the week adds up", async ({
+  page,
+  context,
+}) => {
+  await setGoal(page);
+  await waitForServiceWorker(page);
+  await logCups(page, "2026-12-23", "4"); // Online once, so the catalog is on the device.
+  await context.setOffline(true);
+  await logCups(page, "2026-12-25", "2");
+  const panel = page.getByTestId("day-total");
+  await expect(panel.getByRole("img", { name: "878 of 2,000 kcal" })).toBeVisible();
+  await expect(panel).toContainText("1,122 kcal left");
+
+  await page.getByRole("link", { name: "Week view" }).click();
+  await expect(page.getByTestId("week-average")).toContainText("1,757 kcal a day");
+  await page.reload();
+  await page
+    .getByRole("list", { name: "Days" })
+    .getByRole("link", { name: /Wed 23/ })
+    .click();
+  await expect(panel).toContainText("1,757 of 2,000 kcal");
+});
+
+for (const scheme of ["light", "dark"] as const) {
+  test.describe(`${scheme} theme`, () => {
+    test.use({ colorScheme: scheme });
+
+    test("the dashboard is accessible and looks right", async ({ page }) => {
+      const check = async (name: string) => {
+        await expectNoSeriousA11yViolations(page);
+        if (!visual) return;
+        await page.evaluate(() => document.fonts.ready);
+        await expect(page).toHaveScreenshot(`${name}-${scheme}.png`);
+      };
+      await setGoal(page);
+      await logCups(page, "2026-12-22", "4");
+      await logCups(page, "2026-12-23", "5");
+      await check("day-over");
+      await logCups(page, "2026-12-25", "2");
+      await check("day");
+      await page.getByRole("link", { name: "Week view" }).click();
+      await expect(page.getByTestId("week-average")).toContainText("kcal a day");
+      await check("week");
+    });
+  });
+}

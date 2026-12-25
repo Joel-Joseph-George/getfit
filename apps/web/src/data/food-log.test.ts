@@ -8,6 +8,7 @@ import {
   MAX_GRAMS,
   mealSlots,
   recentFoods,
+  weekSummary,
 } from "./food-log.ts";
 import type { LoggableFood } from "./foods.ts";
 import { outboxEntries } from "./repo.ts";
@@ -71,6 +72,56 @@ describe("suggestions from past logs", () => {
   });
 });
 
+describe("weekSummary", () => {
+  const ate = (date: string, kcal: number, fibre?: number) =>
+    ({
+      ...log(date + kcal, date, "rice"),
+      nutrition: {
+        kcal,
+        protein_g: kcal / 100,
+        carbs_g: 0,
+        fat_g: 0,
+        ...(fibre === undefined ? {} : { fibre_g: fibre }),
+      },
+    }) as FoodLog;
+
+  it("totals each day and averages the finished days that have food", () => {
+    const week = weekSummary(
+      [
+        ate("2026-12-20", 9999), // The week before.
+        ate("2026-12-21", 1000, 10),
+        ate("2026-12-21", 500),
+        ate("2026-12-23", 2000, 5),
+        ate("2026-12-25", 100),
+      ],
+      "2026-12-21",
+      "2026-12-25",
+    );
+    expect(week.days.map((d) => [d.date.slice(-2), d.entries, d.total.kcal])).toEqual([
+      ["21", 2, 1500],
+      ["22", 0, 0],
+      ["23", 1, 2000],
+      ["24", 0, 0],
+      ["25", 1, 100],
+      ["26", 0, 0],
+      ["27", 0, 0],
+    ]);
+    expect(week.averageDays).toBe(2);
+    expect(week.average).toEqual({
+      kcal: 1750,
+      protein_g: 17.5,
+      carbs_g: 0,
+      fat_g: 0,
+      fibre_g: 7.5,
+    });
+  });
+
+  it("has no average until a day is finished", () => {
+    const week = weekSummary([ate("2026-12-25", 100)], "2026-12-21", "2026-12-25");
+    expect(week).toMatchObject({ average: undefined, averageDays: 0 });
+  });
+});
+
 describe("createFoodLog", () => {
   it("logs a plate with its nutrition and reads it back by day", async () => {
     const diary = setup();
@@ -113,6 +164,16 @@ describe("createFoodLog", () => {
     await expect(diary.setAmount(row!.id, egg, { grams: 0 })).rejects.toThrow("Bad amount");
     await diary.remove(row!.id);
     expect(await diary.day("2026-12-25")).toEqual([]);
+  });
+
+  it("reads the week a day is in, Monday to Sunday", async () => {
+    const diary = setup();
+    for (const date of ["2026-12-20", "2026-12-21", "2026-12-27", "2026-12-28"])
+      await diary.logPlate(date, "Lunch", [{ food: food("rice"), grams: 100 }]);
+    expect((await diary.week("2026-12-25")).map((l) => l.date)).toEqual([
+      "2026-12-21",
+      "2026-12-27",
+    ]);
   });
 
   it("looks back 90 days for suggestions, not into the future", async () => {

@@ -19,7 +19,7 @@ const twMerge = extendTailwindMerge({
             "card-title-lg",
             "title",
             "title-lg",
-            "ring",
+            "ring-value",
             "hero",
             "hero-lg",
           ],

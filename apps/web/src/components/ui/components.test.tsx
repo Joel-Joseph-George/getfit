@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { cn } from "../../lib/utils.ts";
 import { Bar, barParts } from "./bar.tsx";
 import { Button } from "./button.tsx";
+import { Ring } from "./ring.tsx";
 import { Stepper, stepValue } from "./stepper.tsx";
 
 describe("cn", () => {
@@ -27,6 +28,38 @@ describe("barParts", () => {
     expect(barParts(0, 100)).toEqual({ fill: 0, over: 0 });
     expect(barParts(50, 0)).toEqual({ fill: 0, over: 0 });
     expect(barParts(Number.NaN, 100)).toEqual({ fill: 0, over: 0 });
+  });
+});
+
+describe("Ring", () => {
+  const arcs = () =>
+    [...screen.getByRole("img").querySelectorAll("circle")].map((c) =>
+      c.getAttribute("stroke-dasharray"),
+    );
+  it("draws the track, then the part eaten", () => {
+    const { rerender } = render(
+      <Ring value={0} goal={2000} label="0 of 2,000 kcal">
+        0
+      </Ring>,
+    );
+    expect(screen.getByRole("img", { name: "0 of 2,000 kcal" })).toBeInTheDocument();
+    expect(arcs()).toEqual([null]);
+    rerender(
+      <Ring value={500} goal={2000} label="500 of 2,000 kcal">
+        500
+      </Ring>,
+    );
+    expect(arcs()).toEqual([null, "0.25 1"]);
+    expect(screen.queryByTestId("ring-over")).toBeNull();
+  });
+  it("hatches the part over the goal, starting where the goal ends", () => {
+    render(
+      <Ring value={2500} goal={2000} label="Over">
+        2,500
+      </Ring>,
+    );
+    expect(arcs()).toEqual([null, "0.8 1", "0.2 1"]);
+    expect(screen.getByTestId("ring-over")).toHaveAttribute("stroke-dashoffset", "-0.8");
   });
 });
 

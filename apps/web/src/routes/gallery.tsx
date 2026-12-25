@@ -7,6 +7,7 @@ import { Button } from "../components/ui/button.tsx";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card.tsx";
 import { Chip } from "../components/ui/chip.tsx";
 import { Input, Label, SectionLabel } from "../components/ui/input.tsx";
+import { Ring } from "../components/ui/ring.tsx";
 import { Segmented, SegmentedItem } from "../components/ui/segmented.tsx";
 import { Sheet, SheetContent, SheetTrigger } from "../components/ui/sheet.tsx";
 import { Stepper } from "../components/ui/stepper.tsx";
@@ -123,6 +124,19 @@ export function GalleryContent() {
           <Bar label="Over goal" value={110} goal={100} />
           <Bar label="Tile bar, goal met" value={30} goal={30} size="sm" met />
           <Bar label="Table bar" value={70} goal={100} size="lg" />
+        </div>
+      </Section>
+
+      <Section title="Ring">
+        <div data-theme="dark" className="flex flex-wrap gap-4.5 bg-raised p-3.5 text-text">
+          <Ring value={1400} goal={2000} label="1,400 of 2,000 kcal">
+            <strong className="tabular font-head text-ring-value">1,400</strong>
+            <span className="text-secondary text-muted">of 2,000 kcal</span>
+          </Ring>
+          <Ring value={2300} goal={2000} label="2,300 of 2,000 kcal">
+            <strong className="tabular font-head text-ring-value">2,300</strong>
+            <span className="text-secondary text-muted">of 2,000 kcal</span>
+          </Ring>
         </div>
       </Section>
 
