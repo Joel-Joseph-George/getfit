@@ -8,4 +8,12 @@ send_metrics = false
 [build]
 command = "cargo install -q worker-build@^0.9 && worker-build --release"
 
-# D1 database, R2 bucket and secrets are added in later steps (#34, #37, #35).
+# Database. Migrations: crates/api/README.md. The id is a placeholder: local runs
+# don't need a real one, and the deploy step (#42) creates the database.
+[[d1_databases]]
+binding = "DB"
+database_name = "getfit"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+# R2 bucket and secrets are added in later steps (#37, #35).
