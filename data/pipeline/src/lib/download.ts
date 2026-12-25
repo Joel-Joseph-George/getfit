@@ -18,7 +18,7 @@ export interface DownloadOptions {
   sha256: string;
   fetchImpl?: typeof fetch;
   timeoutMs?: number;
-  /** Total attempts for retryable failures (default 1 = no retry). */
+  /** Total attempts for retryable failures (default 5; 1 = no retry). */
   attempts?: number;
   /** Delay before retry n is `backoffMs * 2^(n-1)`. */
   backoffMs?: number;
@@ -62,7 +62,7 @@ export async function downloadVerified(options: DownloadOptions): Promise<Uint8A
     sha256,
     fetchImpl = fetch,
     timeoutMs = 30_000,
-    attempts = 1,
+    attempts = 5,
     backoffMs = 1_000,
     sleep = (ms) => new Promise((r) => setTimeout(r, ms)),
   } = options;

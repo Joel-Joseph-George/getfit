@@ -13,12 +13,14 @@ export async function fetchUpstream(
     url?: string;
     expectedSha256?: string;
     timeoutMs?: number;
+    attempts?: number;
   } = {},
 ): Promise<unknown> {
   const bytes = await downloadVerified({
     url: options.url ?? DATA_URL,
     sha256: options.expectedSha256 ?? DATA_SHA256,
     ...(options.fetchImpl ? { fetchImpl: options.fetchImpl } : {}),
+    ...(options.attempts ? { attempts: options.attempts } : {}),
     ...(options.timeoutMs ? { timeoutMs: options.timeoutMs } : {}),
   });
   try {

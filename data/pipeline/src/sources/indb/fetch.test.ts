@@ -31,7 +31,7 @@ describe("fetchIndbSheet", () => {
   });
 
   it("refuses a file that doesn't match the pinned checksum", async () => {
-    await expect(fetchIndbSheet({ fetchImpl })).rejects.toThrow(/checksum mismatch/);
+    await expect(fetchIndbSheet({ fetchImpl, attempts: 1 })).rejects.toThrow(/checksum mismatch/);
   });
 
   it("fetches the recipes workbook from its own pinned URL", async () => {
@@ -51,6 +51,8 @@ describe("fetchIndbSheet", () => {
   });
 
   it("refuses a recipes file that doesn't match the pinned checksum", async () => {
-    await expect(fetchIndbRecipesSheet({ fetchImpl })).rejects.toThrow(/checksum mismatch/);
+    await expect(fetchIndbRecipesSheet({ fetchImpl, attempts: 1 })).rejects.toThrow(
+      /checksum mismatch/,
+    );
   });
 });
