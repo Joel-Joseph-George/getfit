@@ -153,6 +153,15 @@ pub fn read_person(user_id: &str) -> Statement {
     )
 }
 
+/// Deletes the account and, through the database's own rules (ON DELETE CASCADE), every
+/// row and session of this person.
+pub fn delete_person(user_id: &UserId) -> Statement {
+    statement(
+        "DELETE FROM user WHERE id = ?1",
+        vec![user_id.as_str().into()],
+    )
+}
+
 /// Clears out expired sessions, then starts a new one.
 pub fn start(token: &RefreshToken, user_id: &str, now: i64) -> [Statement; 2] {
     [
@@ -212,7 +221,8 @@ pub fn end_all(user_id: &str) -> Statement {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::test_db::{database, random_secret, read_raw, user, write};
+    use crate::store::{TABLES, check, save_all};
+    use crate::test_db::{database, random_secret, read_raw, sample, user, write};
     use rusqlite::Connection;
     use std::sync::LazyLock;
 
@@ -370,6 +380,29 @@ mod tests {
         assert_eq!(count(&db), 2);
         write(&db, &end_all("a"));
         assert_eq!(count(&db), 1);
+    }
+
+    #[test]
+    fn deleting_a_person_leaves_nothing_of_them_and_all_of_the_others() {
+        let db = database();
+        let mut tables: Vec<&str> = TABLES.iter().map(|t| t.name).collect();
+        for (who, session) in [("a", "s1"), ("b", "s2")] {
+            for t in TABLES {
+                let row = check(t, &sample(t)).unwrap();
+                write(&db, &save_all(&user(who), t, 1, &[(1, row)]));
+            }
+            let token = RefreshToken::new(session.into(), random_secret());
+            write(&db, &start(&token, who, NOW)[1]);
+        }
+        tables.push("auth_session");
+        write(&db, &delete_person(&user("a")));
+        for table in tables {
+            let all = statement(&format!("SELECT user_id FROM {table}"), vec![]);
+            let left = read_raw(&db, &all);
+            assert_eq!(left.len(), 1, "{table}");
+            assert_eq!(left[0]["user_id"], "b", "{table}");
+        }
+        assert!(read_raw(&db, &read_person("a")).is_empty());
     }
 
     #[test]

@@ -23,6 +23,7 @@ async fn route(req: &mut Request, env: &Env) -> std::result::Result<Response, Ap
         (Method::Post, "/api/auth/refresh") => auth::refresh(req, env).await,
         (Method::Post, "/api/auth/sign-out") => auth::sign_out(req, env).await,
         (Method::Get, "/api/me") => auth::me(req, env).await,
+        (Method::Delete, "/api/me") => auth::delete_me(req, env).await,
         (Method::Post, "/api/sync") => sync::post(req, env).await,
         // A known path with the wrong method. Keep in step with the lines above.
         (

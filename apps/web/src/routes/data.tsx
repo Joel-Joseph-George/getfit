@@ -235,7 +235,7 @@ function DeleteCard({ db, onDeleted }: { db: GritleafDB; onDeleted: () => void }
             Your profile, food diary, workouts, weight, measurements, and your own foods, recipes
             and exercises will be gone from this device.{" "}
             {user
-              ? "Your account keeps its copy, so while you're signed in it all comes back. To keep it off this device, sign out first."
+              ? "Your account keeps its copy, so while you're signed in it all comes back. To keep it off this device, sign out first. To delete the account's copy, delete your account."
               : "Export a backup first if you might want them again."}
           </p>
           <ErrorText>{error}</ErrorText>

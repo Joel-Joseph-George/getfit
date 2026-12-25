@@ -131,6 +131,15 @@ pub async fn me(req: &Request, env: &Env) -> Answer {
     Ok(Response::from_json(person)?)
 }
 
+/// Deletes the account and everything the server has of this person.
+pub async fn delete_me(req: &Request, env: &Env) -> Answer {
+    let user = signed_in_user(req, env)?;
+    db::run(&env.d1("DB")?, &session::delete_person(&user)).await?;
+    let mut res = Response::from_json(&json!({}))?;
+    set_cookie(req, &mut res, REFRESH_COOKIE, "", 0)?;
+    Ok(res)
+}
+
 /// Every route that reads or writes someone's data starts with this.
 pub fn signed_in_user(req: &Request, env: &Env) -> Result<UserId, ApiError> {
     let header = req.headers().get("authorization")?.unwrap_or_default();

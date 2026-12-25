@@ -147,6 +147,21 @@ export function createSession({
       setUser(null);
     },
 
+    /** Deletes the account and all the server has of this person. This device keeps its data. */
+    async deleteAccount(): Promise<void> {
+      const token = await this.accessToken();
+      await inTurn(async () => {
+        const res = await fetch("/api/me", {
+          method: "DELETE",
+          headers: { authorization: `Bearer ${token}` },
+          signal: AbortSignal.timeout(TIMEOUT_MS),
+        });
+        if (!res.ok) throw new Error(`The server answered ${res.status}`);
+        access = undefined;
+        setUser(null);
+      });
+    },
+
     /** The server didn't take the token, so the next request needs a new one. */
     dropAccessToken() {
       access = undefined;
