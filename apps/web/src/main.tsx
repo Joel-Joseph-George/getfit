@@ -6,6 +6,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { registerSW } from "virtual:pwa-register";
 import { App } from "./App.tsx";
+import { reloadOnNewVersion, watchUse, whenNothingIsLost } from "./lib/app-update.ts";
 import { watchInstall } from "./lib/install.ts";
 import { applyTheme, readPreference, resolveTheme, systemPrefersDark } from "./theme/theme.ts";
 
@@ -17,6 +18,7 @@ applyTheme(
 
 // Before rendering: the browser may offer installing at any moment.
 watchInstall();
+watchUse();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -25,7 +27,16 @@ createRoot(document.getElementById("root")!).render(
 );
 
 // Service worker (app-shell cache) only in built apps; dev stays cache-free.
-if (import.meta.env.PROD) registerSW({ immediate: true });
+if (import.meta.env.PROD) {
+  const switchVersion = registerSW({
+    immediate: true,
+    // A new version is downloaded and waits.
+    onNeedRefresh: () => whenNothingIsLost(() => void switchVersion()),
+    // The plugin misses this on a first visit, so app-update.ts handles it.
+    onNeedReload: () => {},
+  });
+  reloadOnNewVersion();
+}
 
 // Loaded separately, so it doesn't hold up the first screen.
 import("./data/keep-data.ts")

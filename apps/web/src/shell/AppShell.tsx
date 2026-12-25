@@ -1,4 +1,5 @@
-import { Link, Outlet } from "@tanstack/react-router";
+import { Link, Outlet, useLocation } from "@tanstack/react-router";
+import { useUpdateOnNewPage } from "../lib/app-update.ts";
 import lockupUrl from "./gritleaf-lockup-horizontal-reversed.svg";
 import symbolUrl from "./gritleaf-symbol-small.svg";
 import { NAV_ITEMS } from "./nav-items.ts";
@@ -19,6 +20,7 @@ function OfflineBadge() {
  * laptop, a slim top bar plus bottom tabs on phones (CSS decides which shows).
  */
 export function AppShell() {
+  useUpdateOnNewPage(useLocation({ select: (location) => location.pathname }));
   return (
     <div className="shell">
       <a className="skip-link" href="#main">
