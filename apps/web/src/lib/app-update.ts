@@ -25,6 +25,9 @@ export function watchUse(): () => void {
   };
 }
 
+/** Has the user touched the page on screen? Then it may hold something half typed. */
+export const isInUse = (): boolean => touched;
+
 /** Runs `reload` at the next moment when nothing is lost. The last one asked for counts. */
 export function whenNothingIsLost(reload: () => void): void {
   if (touched) waiting = reload;

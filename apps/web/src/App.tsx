@@ -3,6 +3,7 @@ import { RouterProvider, type RouterHistory } from "@tanstack/react-router";
 import { useState } from "react";
 import { AuthProvider } from "./auth/auth.tsx";
 import { createAppRouter } from "./router.tsx";
+import { SyncProvider } from "./shell/sync.tsx";
 import { ThemeProvider } from "./theme/ThemeProvider.tsx";
 
 export function createQueryClient() {
@@ -22,7 +23,9 @@ export function App({ history }: { history?: RouterHistory }) {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <AuthProvider>
-          <RouterProvider router={router} />
+          <SyncProvider>
+            <RouterProvider router={router} />
+          </SyncProvider>
         </AuthProvider>
       </ThemeProvider>
     </QueryClientProvider>

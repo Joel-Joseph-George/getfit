@@ -1,8 +1,11 @@
+import { Fragment, useEffect } from "react";
 import { Link, Outlet, useLocation } from "@tanstack/react-router";
+import { Button } from "../components/ui/button.tsx";
 import { useUpdateOnNewPage } from "../lib/app-update.ts";
 import lockupUrl from "./gritleaf-lockup-horizontal-reversed.svg";
 import symbolUrl from "./gritleaf-symbol-small.svg";
 import { NAV_ITEMS } from "./nav-items.ts";
+import { useSync } from "./sync.tsx";
 import { useOnlineStatus } from "./useOnlineStatus.ts";
 
 function OfflineBadge() {
@@ -15,12 +18,33 @@ function OfflineBadge() {
   );
 }
 
+/** Another device changed something while this page was in use. */
+function NewsNotice() {
+  const { hasNews, showNews } = useSync();
+  // Always rendered so screen readers hear the change.
+  return (
+    <div role="status" className={hasNews ? "mb-4 border border-line bg-surface p-3" : undefined}>
+      {hasNews && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="m-0">New data arrived from your other device.</p>
+          <Button variant="secondary" onClick={showNews}>
+            Show it
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /**
  * Layout for every page: a dark left rail with the Gritleaf lockup on tablet and
  * laptop, a slim top bar plus bottom tabs on phones (CSS decides which shows).
  */
 export function AppShell() {
-  useUpdateOnNewPage(useLocation({ select: (location) => location.pathname }));
+  const path = useLocation({ select: (location) => location.pathname });
+  useUpdateOnNewPage(path);
+  const { version, newsSeen } = useSync();
+  useEffect(newsSeen, [path, newsSeen]);
   return (
     <div className="shell">
       <a className="skip-link" href="#main">
@@ -54,7 +78,11 @@ export function AppShell() {
       </nav>
 
       <main id="main" className="main" tabIndex={-1}>
-        <Outlet />
+        <NewsNotice />
+        {/* A new version opens the page again, so it reads its data again. */}
+        <Fragment key={version}>
+          <Outlet />
+        </Fragment>
       </main>
 
       <nav className="tabs" aria-label="Main">

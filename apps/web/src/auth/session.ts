@@ -147,6 +147,11 @@ export function createSession({
       setUser(null);
     },
 
+    /** The server didn't take the token, so the next request needs a new one. */
+    dropAccessToken() {
+      access = undefined;
+    },
+
     /** The token for a request. Throws `SignedOutError` when the user must sign in again. */
     async accessToken(): Promise<string> {
       if (!user) throw new SignedOutError("Nobody is signed in");
