@@ -4,4 +4,5 @@
 //! if needed, in the browser via WASM.
 
 pub mod recipe;
+pub mod store;
 pub mod strength;
