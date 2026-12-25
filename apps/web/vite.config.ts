@@ -23,8 +23,8 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
       preloadChunks(["src/data/repo.ts"]),
       VitePWA({
-        // A new service worker takes over on the next load; no prompt yet.
-        registerType: "autoUpdate",
+        // A new version waits until src/lib/app-update.ts says that nothing is lost.
+        registerType: "prompt",
         injectRegister: false,
         includeAssets: ["favicon.ico", "favicon.svg", "apple-touch-icon.png"],
         manifest: {
@@ -57,7 +57,6 @@ export default defineConfig(({ mode }) => {
           cleanupOutdatedCaches: true,
           // Take control on first visit, so the very first load is already offline-ready.
           clientsClaim: true,
-          skipWaiting: true,
           // Exercise images (free-exercise-db, pinned commit) are kept once seen, so
           // an exercise opened online still shows its pictures offline.
           runtimeCaching: [
