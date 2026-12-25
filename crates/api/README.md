@@ -36,6 +36,15 @@ The Worker tests apply every migration to a new, empty database on each run, so 
 one. `/health` reports the latest applied migration as `schema`, and answers 503 without a database.
 Applying migrations to the live database comes with deployment (#42).
 
+## User data
+
+`crates/core/src/store.rs` holds every query on user data. Each function takes a `UserId`, and each
+query is limited to that user. Make a `UserId` only from a verified sign-in (#35), and write no other
+SQL for these tables. No route uses it yet: that comes with sign-in and sync (#38).
+
+To add a field: the app's `db.ts`, a new migration, the table in `store.rs`, and the sample row in
+`crates/core/fixtures/rows.json`. Tests fail until all four agree.
+
 ## Free-plan limits
 
 Measured on 25 December 2026 (Apple silicon, `wrangler dev`, 2,000 requests each):
