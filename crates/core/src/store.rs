@@ -27,6 +27,9 @@ impl UserId {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Kind {
     Text,
+    /// `2026-12-25T06:00:00.000Z`, exactly as JavaScript writes it. With one form only,
+    /// comparing the text compares the times.
+    Time,
     Real,
     /// A whole number.
     Int,
@@ -35,7 +38,7 @@ pub enum Kind {
     /// A list or object, stored as JSON text.
     Json,
 }
-use Kind::{Bool, Int, Json, Real, Text};
+use Kind::{Bool, Int, Json, Real, Text, Time};
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct Column {
@@ -62,8 +65,8 @@ const fn may(name: &'static str, kind: Kind) -> Column {
 /// The columns that every table has, next to `user_id`.
 const BASE: [Column; 4] = [
     must("id", Text),
-    must("created_at", Text),
-    must("updated_at", Text),
+    must("created_at", Time),
+    must("updated_at", Time),
     must("deleted", Bool),
 ];
 
@@ -231,58 +234,95 @@ fn names(table: &Table) -> String {
     quoted.join(", ")
 }
 
-/// All of the user's rows in one table, deleted ones too, oldest first.
-pub fn list(user: &UserId, table: &Table) -> Statement {
+/// The user's rows that changed after `version`, deleted ones too, in the order
+/// they were saved. The last column is the row's own version.
+pub fn changed_since(user: &UserId, table: &Table, version: i64, limit: usize) -> Statement {
     Statement {
         sql: format!(
-            "SELECT {} FROM {} WHERE user_id = ?1 ORDER BY id",
+            "SELECT {}, version FROM {} WHERE user_id = ?1 AND version > ?2 \
+             ORDER BY version LIMIT ?3",
             names(table),
             table.name
         ),
-        params: vec![user.0.clone().into()],
+        params: vec![user.0.clone().into(), version.into(), limit.into()],
     }
 }
 
-/// One of the user's rows. Someone else's row looks the same as no row.
-pub fn get(user: &UserId, table: &Table, id: &str) -> Statement {
-    Statement {
-        sql: format!(
-            "SELECT {} FROM {} WHERE user_id = ?1 AND id = ?2",
-            names(table),
-            table.name
-        ),
-        params: vec![user.0.clone().into(), id.into()],
-    }
-}
+/// A row from a device that passed every check, as the values of `Table::columns`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CheckedRow(Vec<Value>);
 
-/// Adds a row, or replaces the user's own row with the same id. Deleting is
-/// saving with `deleted: true`.
-pub fn save(user: &UserId, table: &Table, row: &Row) -> Result<Statement, RowError> {
-    // The device sends its own user_id along; whose row it is comes from `user`.
+pub fn check(table: &Table, row: &Row) -> Result<CheckedRow, RowError> {
+    // The device sends its own user_id along; whose row it is comes from the sign-in.
     let known = |name: &str| name == "user_id" || table.columns().any(|c| c.name == name);
     if !row.keys().all(|name| known(name)) {
         return Err(RowError::UnknownField);
     }
-    let mut params = vec![user.0.clone().into()];
-    for column in table.columns() {
-        params.push(to_sql(column, row.get(column.name))?);
+    let values: Result<_, _> = table
+        .columns()
+        .map(|column| to_sql(column, row.get(column.name)))
+        .collect();
+    values.map(CheckedRow)
+}
+
+/// Reserves the next `count` versions. Run it before the `save_all`s that use
+/// them, in the same transaction.
+pub fn reserve_versions(user: &UserId, count: usize) -> Statement {
+    Statement {
+        sql: "UPDATE user SET version = version + ?2 WHERE id = ?1".into(),
+        params: vec![user.0.clone().into(), count.into()],
     }
-    let slots: Vec<_> = (1..=params.len()).map(|n| format!("?{n}")).collect();
+}
+
+/// Saves rows of one table, each with its place (1, 2…) among the `count` versions
+/// just reserved. A row that's older than the one already stored is skipped.
+///
+/// It's one statement however many rows there are, because D1 limits how many a
+/// request may run: the rows go in as one JSON text, which SQLite unpacks.
+pub fn save_all(
+    user: &UserId,
+    table: &Table,
+    count: usize,
+    rows: &[(usize, CheckedRow)],
+) -> Statement {
+    // [[place, id, created_at, …], …]
+    let packed: Vec<Value> = rows
+        .iter()
+        .map(|(place, row)| {
+            let mut values = vec![Value::from(*place)];
+            values.extend(row.0.iter().cloned());
+            Value::from(values)
+        })
+        .collect();
+    let picks: Vec<_> = (1..=table.columns().count())
+        .map(|i| format!("r.value ->> {i}"))
+        .collect();
     let updates: Vec<_> = table
         .columns()
-        .filter(|c| c.name != "id")
-        .map(|c| format!("\"{0}\" = excluded.\"{0}\"", c.name))
+        .map(|c| c.name)
+        .filter(|name| *name != "id")
+        .chain(["version"])
+        .map(|name| format!("\"{name}\" = excluded.\"{name}\""))
         .collect();
-    Ok(Statement {
+    Statement {
+        // "WHERE true" is there for SQLite's parser: without it, ON reads as part of a join.
         sql: format!(
-            "INSERT INTO {} (user_id, {}) VALUES ({}) ON CONFLICT (user_id, id) DO UPDATE SET {}",
+            "INSERT INTO {0} (user_id, {1}, version) \
+             SELECT ?1, {2}, (SELECT version FROM user WHERE id = ?1) - ?3 + (r.value ->> 0) \
+             FROM json_each(?2) AS r WHERE true \
+             ON CONFLICT (user_id, id) DO UPDATE SET {3} \
+             WHERE excluded.updated_at >= {0}.updated_at",
             table.name,
             names(table),
-            slots.join(", "),
+            picks.join(", "),
             updates.join(", ")
         ),
-        params,
-    })
+        params: vec![
+            user.0.clone().into(),
+            Value::from(packed).to_string().into(),
+            count.into(),
+        ],
+    }
 }
 
 /// A value from a device, checked and in the form SQLite stores.
@@ -294,6 +334,7 @@ fn to_sql(column: &Column, value: Option<&Value>) -> Result<Value, RowError> {
     };
     let stored = match column.kind {
         Text => value.as_str().map(Value::from),
+        Time => value.as_str().filter(|t| is_time(t)).map(Value::from),
         Real => value.as_f64().map(Value::from),
         // JavaScript has one number type, so a whole number may arrive as 8.0.
         Int => value
@@ -306,9 +347,20 @@ fn to_sql(column: &Column, value: Option<&Value>) -> Result<Value, RowError> {
     stored.ok_or(RowError::WrongType(column.name))
 }
 
+/// Whether the text has the form of `Date.toISOString()`. The digits aren't checked
+/// further: a 99th month would sort wrongly, and only in that person's own data.
+pub fn is_time(text: &str) -> bool {
+    const FORM: &[u8] = b"0000-00-00T00:00:00.000Z";
+    text.len() == FORM.len()
+        && text.bytes().zip(FORM).all(|(c, form)| match form {
+            b'0' => c.is_ascii_digit(),
+            _ => c == *form,
+        })
+}
+
 /// A row from the database in the form the devices use: true/false and lists are
 /// back, and empty columns are left out. `None` means the database holds something
-/// that [`save`] could not have written.
+/// that [`save_all`] could not have written.
 pub fn to_device(table: &Table, mut stored: Row) -> Option<Row> {
     let mut row = Row::new();
     for column in table.columns() {
@@ -317,7 +369,7 @@ pub fn to_device(table: &Table, mut stored: Row) -> Option<Row> {
             continue;
         }
         let value = match column.kind {
-            Text | Real | Int => value,
+            Text | Time | Real | Int => value,
             // D1 hands every number to the Worker as a float.
             Bool => Value::from(value.as_f64()? != 0.0),
             Json => serde_json::from_str(value.as_str()?).ok()?,
@@ -330,79 +382,20 @@ pub fn to_device(table: &Table, mut stored: Row) -> Option<Row> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use rusqlite::{Connection, params_from_iter, types::ValueRef};
+    use crate::test_db::{database, read, sample, user, write};
+    use rusqlite::Connection;
     use serde_json::json;
     use std::collections::BTreeSet;
 
-    /// One full row for each table, the same file the app's own test checks.
-    const SAMPLES: &str = include_str!("../fixtures/rows.json");
-
-    /// A new database with every migration applied and two people in it.
-    fn database() -> Connection {
-        let db = Connection::open_in_memory().unwrap();
-        // D1 always enforces foreign keys.
-        db.pragma_update(None, "foreign_keys", true).unwrap();
-        let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../api/migrations");
-        let mut files: Vec<_> = std::fs::read_dir(folder)
-            .unwrap()
-            .map(|f| f.unwrap().path())
-            .collect();
-        files.sort();
-        for file in files {
-            db.execute_batch(&std::fs::read_to_string(file).unwrap())
-                .unwrap();
-        }
-        db.execute_batch("INSERT INTO user VALUES ('a', '2026'), ('b', '2026')")
-            .unwrap();
-        db
+    fn save(db: &Connection, who: &str, table: &Table, row: &Row) {
+        let row = check(table, row).unwrap();
+        write(db, &reserve_versions(&user(who), 1));
+        write(db, &save_all(&user(who), table, 1, &[(1, row)]));
     }
 
-    fn user(id: &str) -> UserId {
-        UserId::from_verified_sign_in(id)
-    }
-
-    fn sample(table: &Table) -> Row {
-        let mut all: Map<String, Value> = serde_json::from_str(SAMPLES).unwrap();
-        match all.remove(table.name) {
-            Some(Value::Object(row)) => row,
-            _ => panic!("fixtures/rows.json has no row for {}", table.name),
-        }
-    }
-
-    fn bind(params: &[Value]) -> impl rusqlite::Params {
-        params_from_iter(params.iter().map(|p| match p {
-            Value::Null => rusqlite::types::Value::Null,
-            Value::String(s) => s.clone().into(),
-            Value::Number(n) if n.is_i64() => n.as_i64().unwrap().into(),
-            Value::Number(n) => n.as_f64().unwrap().into(),
-            other => panic!("SQLite can't hold {other}"),
-        }))
-    }
-
-    fn write(db: &Connection, s: &Statement) {
-        db.execute(&s.sql, bind(&s.params)).unwrap();
-    }
-
-    fn read(db: &Connection, table: &Table, s: &Statement) -> Vec<Row> {
-        let mut query = db.prepare(&s.sql).unwrap();
-        let names: Vec<String> = query.column_names().map(String::from).collect();
-        let rows = query.query_map(bind(&s.params), |r| {
-            let value = |i| match r.get_ref_unwrap(i) {
-                ValueRef::Null => Value::Null,
-                ValueRef::Integer(n) => n.into(),
-                ValueRef::Real(n) => n.into(),
-                ValueRef::Text(t) => String::from_utf8_lossy(t).into(),
-                ValueRef::Blob(_) => panic!("no table has blobs"),
-            };
-            Ok(names
-                .iter()
-                .enumerate()
-                .map(|(i, n)| (n.clone(), value(i)))
-                .collect())
-        });
-        rows.unwrap()
-            .map(|r| to_device(table, r.unwrap()).unwrap())
-            .collect()
+    /// All of a person's rows in a table.
+    fn rows(db: &Connection, who: &str, table: &Table) -> Vec<Row> {
+        read(db, table, &changed_since(&user(who), table, 0, 1000))
     }
 
     #[test]
@@ -431,7 +424,7 @@ mod tests {
                 .columns()
                 .map(|c| {
                     let kind = match c.kind {
-                        Text | Json => "TEXT",
+                        Text | Time | Json => "TEXT",
                         Real => "REAL",
                         Int | Bool => "INTEGER",
                     };
@@ -439,6 +432,7 @@ mod tests {
                 })
                 .collect();
             ours.insert(("user_id".into(), "TEXT".into(), true));
+            ours.insert(("version".into(), "INTEGER".into(), true));
             assert_eq!(real, ours, "{}", table.name);
         }
     }
@@ -456,8 +450,8 @@ mod tests {
                     column.name
                 );
             }
-            write(&db, &save(&user("a"), table, &row).unwrap());
-            assert_eq!(read(&db, table, &list(&user("a"), table)), [row]);
+            save(&db, "a", table, &row);
+            assert_eq!(rows(&db, "a", table), [row]);
         }
     }
 
@@ -466,20 +460,18 @@ mod tests {
         let db = database();
         for table in TABLES {
             let row = sample(table);
-            let id = row["id"].as_str().unwrap();
-            write(&db, &save(&user("a"), table, &row).unwrap());
+            save(&db, "a", table, &row);
 
-            assert!(read(&db, table, &list(&user("b"), table)).is_empty());
-            assert!(read(&db, table, &get(&user("b"), table, id)).is_empty());
+            assert!(rows(&db, "b", table).is_empty());
 
             // B saves over the same id, and even claims to be A.
             let mut attack = row.clone();
             attack.insert("user_id".into(), json!("a"));
             attack.insert("deleted".into(), json!(true));
-            write(&db, &save(&user("b"), table, &attack).unwrap());
+            save(&db, "b", table, &attack);
 
-            assert_eq!(read(&db, table, &get(&user("a"), table, id)), [row]);
-            let theirs = read(&db, table, &list(&user("b"), table));
+            assert_eq!(rows(&db, "a", table), [row]);
+            let theirs = rows(&db, "b", table);
             assert_eq!(theirs.len(), 1);
             assert_eq!(theirs[0]["deleted"], json!(true));
         }
@@ -490,13 +482,13 @@ mod tests {
         let db = database();
         for table in TABLES {
             for who in ["a", "b"] {
-                write(&db, &save(&user(who), table, &sample(table)).unwrap());
+                save(&db, who, table, &sample(table));
             }
         }
         db.execute("DELETE FROM user WHERE id = 'a'", []).unwrap();
         for table in TABLES {
-            assert!(read(&db, table, &list(&user("a"), table)).is_empty());
-            assert_eq!(read(&db, table, &list(&user("b"), table)).len(), 1);
+            assert!(rows(&db, "a", table).is_empty());
+            assert_eq!(rows(&db, "b", table).len(), 1);
         }
     }
 
@@ -505,11 +497,11 @@ mod tests {
         let db = database();
         let weights = table("weight_entry").unwrap();
         let mut row = sample(weights);
-        write(&db, &save(&user("a"), weights, &row).unwrap());
+        save(&db, "a", weights, &row);
         row.insert("weight_kg".into(), json!(75.5));
         row.remove("note");
-        write(&db, &save(&user("a"), weights, &row).unwrap());
-        assert_eq!(read(&db, weights, &list(&user("a"), weights)), [row]);
+        save(&db, "a", weights, &row);
+        assert_eq!(rows(&db, "a", weights), [row]);
     }
 
     #[test]
@@ -518,7 +510,7 @@ mod tests {
         let with = |name: &str, value: Value| {
             let mut row = sample(sets);
             row.insert(name.into(), value);
-            save(&user("a"), sets, &row).map(|s| s.params)
+            check(sets, &row)
         };
         assert_eq!(with("admin", json!(true)), Err(RowError::UnknownField));
         assert_eq!(with("reps", json!(null)), Err(RowError::Missing("reps")));
@@ -529,17 +521,36 @@ mod tests {
             Err(RowError::WrongType("deleted"))
         );
         assert_eq!(with("id", json!(["x"])), Err(RowError::WrongType("id")));
+        let bad_time = Err(RowError::WrongType("updated_at"));
+        assert_eq!(with("updated_at", json!("2026-12-25")), bad_time);
+        assert_eq!(
+            with("updated_at", json!("2026-12-25T06:00:00.000+")),
+            bad_time
+        );
         assert_eq!(with("reps", json!(8.0)), with("reps", json!(8)));
 
         let templates = table("workout_template").unwrap();
         let mut row = sample(templates);
         row.insert("exercises".into(), json!("[]"));
-        let refused = save(&user("a"), templates, &row).unwrap_err();
+        let refused = check(templates, &row).unwrap_err();
         assert_eq!(refused.to_string(), "exercises has the wrong type");
         row.remove("exercises");
-        let refused = save(&user("a"), templates, &row).unwrap_err();
+        let refused = check(templates, &row).unwrap_err();
         assert_eq!(refused.to_string(), "exercises is missing");
         assert!(RowError::UnknownField.to_string().contains("field"));
+    }
+
+    #[test]
+    fn an_older_row_does_not_replace_a_newer_one() {
+        let db = database();
+        let weights = table("weight_entry").unwrap();
+        let new = sample(weights);
+        let mut old = new.clone();
+        old.insert("updated_at".into(), json!("2026-12-24T00:00:00.000Z"));
+        old.insert("weight_kg".into(), json!(1.5));
+        save(&db, "a", weights, &new);
+        save(&db, "a", weights, &old);
+        assert_eq!(rows(&db, "a", weights), [new]);
     }
 
     #[test]
