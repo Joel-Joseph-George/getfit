@@ -30,6 +30,6 @@ describe("fetchIfctCsv", () => {
   it("refuses a tarball that doesn't match the pinned checksum", async () => {
     const fetchImpl = (() =>
       Promise.resolve(new Response(packageTgz("x") as ResponseBody))) as typeof fetch;
-    await expect(fetchIfctCsv({ fetchImpl })).rejects.toThrow(/checksum mismatch/);
+    await expect(fetchIfctCsv({ fetchImpl, attempts: 1 })).rejects.toThrow(/checksum mismatch/);
   });
 });

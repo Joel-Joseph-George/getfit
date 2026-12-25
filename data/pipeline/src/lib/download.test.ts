@@ -23,6 +23,7 @@ describe("downloadVerified", () => {
       url: "u",
       sha256: "f".repeat(64),
       fetchImpl: respond("x"),
+      attempts: 1,
     }).catch((e) => e);
     expect(err).toBeInstanceOf(UpstreamError);
     expect((err as Error).message).toMatch(/expected f{64}, got [0-9a-f]{64}/);
@@ -30,18 +31,21 @@ describe("downloadVerified", () => {
 
   it("rejects HTTP errors", async () => {
     await expect(
-      downloadVerified({ url: "u", sha256: "", fetchImpl: respond("", 503) }),
+      downloadVerified({ url: "u", sha256: "", fetchImpl: respond("", 503), attempts: 1 }),
     ).rejects.toThrow(/HTTP 503/);
   });
 
-  it("does not retry by default", async () => {
+  it("retries by default, as CI imports run against flaky servers", async () => {
     let calls = 0;
     const fetchImpl = (() => {
       calls++;
       return Promise.resolve(new Response("", { status: 503 }));
     }) as typeof fetch;
-    await expect(downloadVerified({ url: "u", sha256: "", fetchImpl })).rejects.toThrow(/HTTP 503/);
-    expect(calls).toBe(1);
+    const sleep = () => Promise.resolve();
+    await expect(downloadVerified({ url: "u", sha256: "", fetchImpl, sleep })).rejects.toThrow(
+      /HTTP 503/,
+    );
+    expect(calls).toBe(5);
   });
 
   it("retries flaky servers with exponential backoff until the checksum matches", async () => {

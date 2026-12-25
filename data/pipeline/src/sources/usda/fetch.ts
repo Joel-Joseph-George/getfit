@@ -12,7 +12,6 @@ export async function fetchUsdaTables(
     url: dataset.url,
     sha256: options.sha256 ?? dataset.sha256,
     timeoutMs: 120_000,
-    attempts: 5,
     ...(options.fetchImpl ? { fetchImpl: options.fetchImpl } : {}),
   });
   const files = readZipTexts(zip, [

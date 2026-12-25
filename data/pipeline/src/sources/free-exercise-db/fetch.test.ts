@@ -15,7 +15,7 @@ describe("fetchUpstream", () => {
 
   it("rejects a changed or tampered file", async () => {
     await expect(
-      fetchUpstream({ fetchImpl: respond("[]"), expectedSha256: "0".repeat(64) }),
+      fetchUpstream({ fetchImpl: respond("[]"), expectedSha256: "0".repeat(64), attempts: 1 }),
     ).rejects.toThrow(/checksum mismatch/);
   });
 
@@ -25,7 +25,7 @@ describe("fetchUpstream", () => {
 
   it("wraps network failures", async () => {
     const failing = (() => Promise.reject(new Error("ECONNRESET"))) as typeof fetch;
-    const err = await fetchUpstream({ fetchImpl: failing }).catch((e: unknown) => e);
+    const err = await fetchUpstream({ fetchImpl: failing, attempts: 1 }).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(UpstreamError);
     expect((err as Error).message).toMatch(/download failed: .*ECONNRESET/);
     expect((err as Error).cause).toBeInstanceOf(Error);

@@ -7,12 +7,13 @@ import { CSV_PATH, TARBALL_SHA256, TARBALL_URL } from "./upstream.ts";
  * Options are injectable for tests.
  */
 export async function fetchIfctCsv(
-  options: { fetchImpl?: typeof fetch; sha256?: string; url?: string } = {},
+  options: { fetchImpl?: typeof fetch; sha256?: string; url?: string; attempts?: number } = {},
 ): Promise<string> {
   const tgz = await downloadVerified({
     url: options.url ?? TARBALL_URL,
     sha256: options.sha256 ?? TARBALL_SHA256,
     ...(options.fetchImpl ? { fetchImpl: options.fetchImpl } : {}),
+    ...(options.attempts ? { attempts: options.attempts } : {}),
   });
   return new TextDecoder().decode(extractFromTarGz(tgz, CSV_PATH));
 }

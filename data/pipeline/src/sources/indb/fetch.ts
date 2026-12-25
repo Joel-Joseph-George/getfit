@@ -5,7 +5,12 @@ import { RECIPES_XLSX_SHA256, RECIPES_XLSX_URL, XLSX_SHA256, XLSX_URL } from "./
 type Sheet = unknown[][];
 type ReadSheets = (bytes: Buffer) => Promise<{ sheet: string; data: Sheet }[]>;
 
-type FetchOptions = { fetchImpl?: typeof fetch; sha256?: string; read?: ReadSheets };
+type FetchOptions = {
+  fetchImpl?: typeof fetch;
+  sha256?: string;
+  read?: ReadSheets;
+  attempts?: number;
+};
 
 /** Downloads a pinned workbook, verifies it and returns its first sheet's rows. */
 async function fetchFirstSheet(url: string, sha256: string, options: FetchOptions): Promise<Sheet> {
@@ -13,6 +18,7 @@ async function fetchFirstSheet(url: string, sha256: string, options: FetchOption
     url,
     sha256: options.sha256 ?? sha256,
     ...(options.fetchImpl ? { fetchImpl: options.fetchImpl } : {}),
+    ...(options.attempts ? { attempts: options.attempts } : {}),
   });
   const read: ReadSheets =
     options.read ?? ((b) => readXlsxFile(b) as Promise<{ sheet: string; data: Sheet }[]>);
