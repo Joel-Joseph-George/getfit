@@ -83,7 +83,7 @@ const save = () => screen.getByRole("button", { name: "Save template" });
 describe("templates", () => {
   it("creates a template and starts a workout from it", async () => {
     const { user, router } = await renderAt("/gym");
-    expect(await screen.findByText(/Save a routine like/)).toBeInTheDocument();
+    expect(await screen.findByText("No templates yet.")).toBeInTheDocument();
     await user.click(screen.getByRole("link", { name: "New template" }));
 
     // Says what's missing, one thing at a time.
@@ -155,7 +155,7 @@ describe("templates", () => {
     expect(await createTemplates(db).get(t.id)).toBeDefined();
     await user.click(screen.getByRole("button", { name: "Delete template" }));
     await user.click(await screen.findByRole("button", { name: "Delete" }));
-    expect(await screen.findByText(/Save a routine like/)).toBeInTheDocument();
+    expect(await screen.findByText("No templates yet.")).toBeInTheDocument();
     expect(await createTemplates(db).get(t.id)).toBeUndefined();
   });
 

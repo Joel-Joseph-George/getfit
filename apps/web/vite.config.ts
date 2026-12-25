@@ -2,6 +2,7 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
+import { preloadChunks } from "./scripts/preload-chunks.ts";
 import { testAuthEnabled } from "./scripts/test-auth-mode.ts";
 
 // Brand colours for the manifest (the full tokens are in src/styles.css).
@@ -20,6 +21,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       tailwindcss(),
+      preloadChunks(["src/data/repo.ts"]),
       VitePWA({
         // A new service worker takes over on the next load; no prompt yet.
         registerType: "autoUpdate",
