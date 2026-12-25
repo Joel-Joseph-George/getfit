@@ -38,6 +38,12 @@ export function createRepo<T extends UserTableName>(
     return row;
   }
 
+  /** Never before the row's last change, even if the clock was set back: the later one wins (#38). */
+  function timeAfter(row: Row): string {
+    const at = now().toISOString();
+    return at > row.updated_at ? at : row.updated_at;
+  }
+
   return {
     add(fields: Fields<Row>): Promise<Row> {
       const at = now().toISOString();
@@ -53,13 +59,13 @@ export function createRepo<T extends UserTableName>(
 
     async update(id: string, changes: Partial<Fields<Row>>): Promise<Row> {
       const row = await existing(id);
-      return write("update", { ...row, ...changes, updated_at: now().toISOString() });
+      return write("update", { ...row, ...changes, updated_at: timeAfter(row) });
     },
 
     /** Soft delete: the row stays (marked deleted) so the deletion can sync. */
     async remove(id: string): Promise<Row> {
       const row = await existing(id);
-      return write("delete", { ...row, deleted: true, updated_at: now().toISOString() });
+      return write("delete", { ...row, deleted: true, updated_at: timeAfter(row) });
     },
 
     /** A live row, or undefined if missing or deleted. */

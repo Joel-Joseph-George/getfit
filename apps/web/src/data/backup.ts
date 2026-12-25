@@ -3,6 +3,7 @@ import { isIsoDate } from "../lib/dates.ts";
 import { zip } from "../lib/zip.ts";
 import {
   LOCAL_USER_ID,
+  SYNC_CURSOR_KEY,
   type BaseRow,
   type GritleafDB,
   type OutboxEntry,
@@ -286,10 +287,14 @@ export function restoreBackup(
 /**
  * Removes everything the user has logged, for good, with the changes waiting to
  * sync. The food and exercise library isn't personal, so it stays and the app
- * still works offline.
+ * still works offline. For sync, this is a new device again.
  */
 export function deleteUserData(db: GritleafDB): Promise<void> {
-  return db.transaction("rw", [...userTables(db), db.outbox], async () => {
-    await Promise.all([...userTables(db).map((t) => t.clear()), db.outbox.clear()]);
+  return db.transaction("rw", [...userTables(db), db.outbox, db.meta], async () => {
+    await Promise.all([
+      ...userTables(db).map((t) => t.clear()),
+      db.outbox.clear(),
+      db.meta.delete(SYNC_CURSOR_KEY),
+    ]);
   });
 }

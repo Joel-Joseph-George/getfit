@@ -31,6 +31,15 @@ describe("repo", () => {
     expect(await repo.list()).toEqual([row]);
   });
 
+  it("never dates a change before the row's last one, if the clock was set back", async () => {
+    fresh();
+    const at = (time: string) =>
+      createRepo(db, "weight_entry", { now: () => new Date(`2026-12-21T${time}:00.000Z`) });
+    const row = await at("09:00").add({ date: "2026-12-21", weight_kg: 72.5 });
+    expect((await at("08:00").update(row.id, { weight_kg: 72 })).updated_at).toBe(row.updated_at);
+    expect((await at("08:00").remove(row.id)).updated_at).toBe(row.updated_at);
+  });
+
   it("updates fields and updated_at, keeping created_at", async () => {
     const repo = fresh();
     const row = await repo.add({ date: "2026-12-21", weight_kg: 72.5 });
