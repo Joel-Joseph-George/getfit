@@ -174,6 +174,9 @@ export interface StoredChunk {
   body: string;
 }
 
+/** In `meta`: how far this device has read the server's changes (#39). */
+export const SYNC_CURSOR_KEY = "sync-cursor";
+
 export interface MetaRow {
   key: string;
   value: unknown;

@@ -42,6 +42,9 @@ Applying migrations to the live database comes with deployment (#42).
 query is limited to that user. Make a `UserId` only from a verified sign-in (#35), and write no other
 SQL for these tables. No route uses it yet: that comes with sign-in and sync (#38).
 
+The app's side is `apps/web/src/data/sync.ts` (what) and `sync-runner.ts` (when); both sides test the
+same example, `crates/core/fixtures/sync.json`.
+
 `crates/core/src/sync.rs` has the rules of `/sync` (#38): what to save, who wins, and what to send
 back. The route itself will do four things: get the `UserId`, call `plan()`, run its statements as one
 D1 batch, and pass the last results to `answer()`. A sync takes at most 23 statements, because D1's

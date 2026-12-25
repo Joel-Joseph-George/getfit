@@ -425,6 +425,15 @@ mod tests {
         assert_eq!(serde_json::to_value(answer.refused).unwrap(), refused);
     }
 
+    /// The app's own test uses the same example.
+    #[test]
+    fn requests_and_answers_look_the_way_the_app_expects() {
+        let example: Value = serde_json::from_str(include_str!("../fixtures/sync.json")).unwrap();
+        let request: Request = serde_json::from_value(example["request"].clone()).unwrap();
+        let answer = sync(&mut database(), "a", NOON, &request);
+        assert_eq!(serde_json::to_value(answer).unwrap(), example["answer"]);
+    }
+
     #[test]
     fn a_request_has_limits() {
         let many = |cursor, n| Request {
