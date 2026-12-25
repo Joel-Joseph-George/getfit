@@ -65,7 +65,7 @@ A personal fitness + nutrition tracker for a **small friend group**. Kerala-firs
 
 **App**
 
-- PWA: installable, offline, light/dark/system themes, responsive (phone → laptop).
+- PWA: installable (with install help, and a request to the browser to keep saved data), offline, light/dark/system themes, responsive (phone → laptop).
 - Offline-first sync (see §4).
 
 ### Phase 2

@@ -1,4 +1,6 @@
 pnpm-lock.yaml
+# Other checkouts of this repo, made by Claude Code sessions
+.claude/worktrees/
 target/
 dist/
 data/sources/
