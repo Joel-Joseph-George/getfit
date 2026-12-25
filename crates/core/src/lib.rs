@@ -6,3 +6,7 @@
 pub mod recipe;
 pub mod store;
 pub mod strength;
+pub mod sync;
+
+#[cfg(test)]
+mod test_db;

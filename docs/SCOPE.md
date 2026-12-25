@@ -144,7 +144,8 @@ Exercises get a `movement_pattern` (horizontal press, squat, hinge…) so variat
 - Each user only edits their own data → conflicts are rare (same user, two devices).
 - Every row: `id` (UUIDv7, client-generated), `user_id`, `updated_at`, `deleted` (soft delete), `version`.
 - Client writes locally + appends to an outbox. `POST /sync` pushes outbox, then pulls rows changed since the last cursor.
-- Conflict rule: last-write-wins per row by server-received order; set logs are append-only so they never conflict.
+- Conflict rule: per row, the change with the later `updated_at` wins, and a time ahead of the server's counts as the server's "now". So a late retry can't undo a newer change. A deletion is a change like any other.
+- The cursor is a per-user change counter kept by the server (`user.version`), not a time.
 - Catalog is read-only and versioned: client downloads `catalog-vN` bundle (compressed JSON/SQLite) from R2 when the version changes.
 
 ### Auth & security
