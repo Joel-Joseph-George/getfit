@@ -141,14 +141,17 @@ pub fn is_invited(list: &str, email: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::test_db::random_secret;
     use serde_json::{Value, json};
+    use std::sync::LazyLock;
 
     const NOW: i64 = 1_800_000_000;
+    static NONCE: LazyLock<String> = LazyLock::new(random_secret);
 
     fn claims() -> Value {
         json!({
             "iss": "https://accounts.google.com", "aud": "our-app", "sub": "123",
-            "exp": NOW + 3600, "iat": NOW, "nonce": "n",
+            "exp": NOW + 3600, "iat": NOW, "nonce": *NONCE,
             "email": "Asha@Gmail.com", "email_verified": true, "name": "Asha",
         })
     }
@@ -160,7 +163,9 @@ mod tests {
 
     fn check(claims: &Value) -> Result<Person, Refusal> {
         let text = token(&json!({"alg": "RS256", "kid": "k"}), claims);
-        IdToken::parse(&text).unwrap().person("our-app", "n", NOW)
+        IdToken::parse(&text)
+            .unwrap()
+            .person("our-app", &NONCE, NOW)
     }
 
     fn with(name: &str, value: Value) -> Value {

@@ -212,14 +212,15 @@ pub fn end_all(user_id: &str) -> Statement {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::test_db::{database, read_raw, user, write};
+    use crate::test_db::{database, random_secret, read_raw, user, write};
     use rusqlite::Connection;
+    use std::sync::LazyLock;
 
     const NOW: i64 = 1_800_000_000;
-    const SECRET: &str = "a test secret of at least 32 letters";
+    static SECRET: LazyLock<String> = LazyLock::new(random_secret);
 
     fn key() -> AccessKey {
-        AccessKey::new(SECRET).unwrap()
+        AccessKey::new(&SECRET).unwrap()
     }
 
     #[test]
@@ -248,14 +249,16 @@ mod tests {
         ] {
             assert_eq!(key().check(&bad, NOW), None, "{bad}");
         }
-        let other = AccessKey::new("another secret of at least 32 letters").unwrap();
+        let other = AccessKey::new(&random_secret()).unwrap();
         assert_eq!(other.check(&token, NOW), None);
     }
 
     #[test]
     fn a_short_secret_is_refused() {
-        assert!(AccessKey::new("").is_none());
-        assert!(AccessKey::new(&"x".repeat(31)).is_none());
+        for length in [0, 31] {
+            assert!(AccessKey::new(&SECRET[..length]).is_none());
+        }
+        assert!(AccessKey::new(&SECRET[..32]).is_some());
     }
 
     #[test]

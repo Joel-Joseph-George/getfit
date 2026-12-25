@@ -27,6 +27,14 @@ pub fn database() -> Connection {
     db
 }
 
+/// 64 random letters and digits, for keys and nonces: tests hold no fixed ones.
+pub fn random_secret() -> String {
+    use std::hash::{BuildHasher, RandomState};
+    (0..4)
+        .map(|i| format!("{:016x}", RandomState::new().hash_one(i)))
+        .collect()
+}
+
 pub fn user(id: &str) -> UserId {
     UserId::from_verified_sign_in(id)
 }
