@@ -83,10 +83,12 @@ async function standInForOpenFoodFacts(page: Page) {
 
 test("scan a pack, check its numbers and log it; the next scan needs no internet", async ({
   page,
+  baseURL,
 }) => {
   const outside: string[] = [];
   page.on("request", (r) => {
-    if (!/^(blob|data):|localhost/.test(r.url())) outside.push(new URL(r.url()).host);
+    const url = new URL(r.url());
+    if (url.protocol.startsWith("http") && url.origin !== baseURL) outside.push(url.host);
   });
   const asked = await standInForOpenFoodFacts(page);
   await pointCameraAt(page, CODE);
