@@ -3,6 +3,7 @@
 //! Each request goes through `fetch` below: find the handler, turn any error into
 //! JSON, add the common headers and write one log line.
 
+mod app_page;
 mod auth;
 mod db;
 mod error;
@@ -47,6 +48,9 @@ struct LogLine {
 
 #[event(fetch)]
 async fn fetch(mut req: Request, env: Env, _ctx: Context) -> Result<Response> {
+    if app_page::is_page(&req) {
+        return app_page::serve(&req, &env).await;
+    }
     let started = Date::now().as_millis();
     let mut res = match route(&mut req, &env).await {
         Ok(res) => res,

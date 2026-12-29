@@ -3,7 +3,7 @@
  * `packages/catalog/schema/` so editors and non-TS tools can validate catalog
  * files. A test fails if the committed files drift from the Zod source.
  */
-import { z } from "zod";
+import { z } from "./zod.ts";
 import { Manifest } from "./bundle.ts";
 import { ChunkedManifest } from "./chunks.ts";
 import { Catalog } from "./schema.ts";

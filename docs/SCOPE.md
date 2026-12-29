@@ -118,11 +118,11 @@ Exercises get a `movement_pattern` (horizontal press, squat, hinge…) so variat
 
 ```
 ┌──────────── Device (PWA) ────────────┐        ┌────── Cloudflare (free) ──────┐
-│ React + TS + Vite, Tailwind, shadcn  │        │ Pages: static PWA             │
+│ React + TS + Vite, Tailwind, shadcn  │        │ Static files: PWA, catalog    │
 │ Service worker (cache app + catalog) │ HTTPS  │ Worker (Rust, workers-rs):    │
-│ Local DB (IndexedDB via Dexie)       │◀──────▶│   auth, /sync, /catalog, API  │
+│ Local DB (IndexedDB via Dexie)       │◀──────▶│   auth, /sync, API            │
 │  - user data (source of truth here)  │  sync  │ D1 (SQLite): user data        │
-│  - outbox of pending changes         │        │ R2: catalog bundles, photos   │
+│  - outbox of pending changes         │        │ R2: photos (later)            │
 │  - catalog snapshot (versioned)      │        └───────────────────────────────┘
 └──────────────────────────────────────┘
 ```
@@ -146,7 +146,7 @@ Exercises get a `movement_pattern` (horizontal press, squat, hinge…) so variat
 - Client writes locally + appends to an outbox. `POST /sync` pushes outbox, then pulls rows changed since the last cursor.
 - Conflict rule: per row, the change with the later `updated_at` wins, and a time ahead of the server's counts as the server's "now". So a late retry can't undo a newer change. A deletion is a change like any other.
 - The cursor is a per-user change counter kept by the server (`user.version`), not a time.
-- Catalog is read-only and versioned: client downloads `catalog-vN` bundle (compressed JSON/SQLite) from R2 when the version changes.
+- Catalog is read-only and versioned: client downloads `catalog-vN` bundle (JSON, served with the app) when the version changes.
 
 ### Auth & security
 

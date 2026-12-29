@@ -6,7 +6,7 @@
  * Never throws for bad input: every problem is returned as a structured
  * issue so the pipeline can report all of them at once.
  */
-import type { z } from "zod";
+import type { z } from "./zod.ts";
 import { kcalIsConsistent } from "./nutrition.ts";
 import { computeRecipe, RecipeError } from "./recipe.ts";
 import { Catalog, type Food, type Nutrients, type Recipe } from "./schema.ts";

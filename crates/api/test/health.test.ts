@@ -27,7 +27,7 @@ describe("errors", () => {
     });
   });
   it("are JSON for an unknown address", async () => {
-    const res = await fetch(`${api}/does-not-exist`);
+    const res = await fetch(`${api}/api/does-not-exist`);
     expect(res.status).toBe(404);
     expect(await res.json()).toMatchObject({ error: { code: "not_found" } });
   });
@@ -39,7 +39,7 @@ describe("errors", () => {
 });
 
 it("every answer, errors too, has the common headers", async () => {
-  for (const path of ["/health", "/does-not-exist"]) {
+  for (const path of ["/health", "/api/does-not-exist", "/gone.js"]) {
     const res = await fetch(`${api}${path}`);
     expect(res.headers.get("cache-control")).toBe("no-store");
     expect(res.headers.get("x-content-type-options")).toBe("nosniff");
