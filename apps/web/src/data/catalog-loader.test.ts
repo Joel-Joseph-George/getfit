@@ -91,7 +91,9 @@ describe("loadCatalog", () => {
     const state = await loadCatalog({ db, fetch: offlineFetch });
     expect(state).toEqual({
       status: "error",
-      message: "Catalog not available offline yet (Failed to fetch)",
+      message:
+        "The library is not available offline yet. Connect to the internet and open this again.",
+      cause: "Failed to fetch",
     });
   });
 
@@ -115,13 +117,13 @@ describe("loadCatalog", () => {
     const bad = (async () => new Response("{}")) as typeof fetch;
     expect(await loadCatalog({ db, fetch: bad })).toMatchObject({
       status: "error",
-      message: expect.stringContaining("not a catalog manifest"),
+      cause: expect.stringContaining("not a catalog manifest"),
     });
     const bundle = await fixtureBundle();
     const missing = serveBundle({ ...bundle, files: {} });
     expect(await loadCatalog({ db, fetch: missing.fetch })).toMatchObject({
       status: "error",
-      message: expect.stringContaining("/catalog/catalog-v1-core.json: HTTP 404"),
+      cause: expect.stringContaining("/catalog/catalog-v1-core.json: HTTP 404"),
     });
   });
 
@@ -154,7 +156,7 @@ describe("loadCatalog", () => {
     );
     expect(await loadCatalog({ db, fetch: serveBundle(bad).fetch })).toMatchObject({
       status: "error",
-      message: expect.stringContaining("don't merge"),
+      cause: expect.stringContaining("don't merge"),
     });
   });
 });

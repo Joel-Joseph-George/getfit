@@ -203,6 +203,31 @@
     font-size: 16px;
     line-height: 1.45;
     -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    /* Pulling down past the top must not reload the app in the middle of a workout. */
+    overscroll-behavior-y: contain;
+  }
+
+  /* Pressing gives an answer at once; the browser's grey flash is off above. */
+  a,
+  button,
+  label {
+    touch-action: manipulation;
+  }
+
+  /* The app has its own steppers, and typing is quicker than these tiny arrows. */
+  input[type="number"] {
+    appearance: textfield;
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    margin: 0;
+    appearance: none;
+  }
+
+  :is(a, button):active:not(:disabled) {
+    opacity: 0.6;
   }
 
   :focus-visible {
@@ -226,7 +251,7 @@
 
 :root {
   --rail-width: 200px;
-  --tabs-height: 56px;
+  --tabs-height: 60px;
 }
 
 .skip-link {
@@ -244,19 +269,23 @@
   top: 8px;
 }
 
-/* ---------- Phone (default): top bar + bottom tabs ---------- */
+/* ---------- Phone (default): symbol + bottom tabs ---------- */
 
 .shell {
+  position: relative;
   min-height: 100dvh;
 }
 
+/* Sits beside the page title, so the page itself starts at the top. */
 .topbar {
+  position: absolute;
+  top: calc(12px + env(safe-area-inset-top));
+  right: 16px;
   display: flex;
+  flex-direction: row-reverse;
   align-items: center;
-  justify-content: space-between;
-  height: 52px;
-  padding: 0 16px;
-  padding-top: env(safe-area-inset-top);
+  gap: 12px;
+  height: 36px;
 }
 
 .topbar-symbol {
@@ -276,7 +305,8 @@
 }
 
 .main {
-  padding: 4px 16px calc(var(--tabs-height) + 24px + env(safe-area-inset-bottom));
+  padding: calc(12px + env(safe-area-inset-top)) 16px
+    calc(var(--tabs-height) + 24px + env(safe-area-inset-bottom));
   outline: none;
 }
 
@@ -301,18 +331,21 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-direction: column;
+  gap: 2px;
   height: var(--tabs-height);
+  border-top: 3px solid transparent;
   color: var(--gl-text-muted);
-  font-size: 15px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
   text-decoration: none;
 }
 
 .tab-link[aria-current="page"] {
   color: var(--gl-text);
+  border-top-color: currentColor;
   font-weight: 600;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 6px;
 }
 
 .offline-badge {
@@ -357,6 +390,49 @@
 
 .muted {
   color: var(--gl-text-muted);
+}
+
+/* Phones: leave room for the symbol, and for the offline badge beside it. */
+@media (max-width: 767.98px) {
+  .page-title {
+    padding-right: 44px;
+    font-size: 34px;
+  }
+
+  .shell:has(.topbar .offline-badge:not([hidden])) .page-title {
+    padding-right: 132px;
+  }
+
+  /* The page has its own header (the day on Food); the title is for screen readers. */
+  .page-title-quiet {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* Gym mode is dark to the very top, with its clocks where the symbol would be. */
+@media (max-width: 767.98px) {
+  .gym-page {
+    margin-top: calc(-12px - env(safe-area-inset-top));
+    padding-top: calc(12px + env(safe-area-inset-top));
+  }
+
+  .shell:has(.gym-page) .topbar {
+    color: #f5f5f2;
+  }
+
+  .shell:has(.gym-page) .topbar-symbol {
+    display: none;
+  }
+
+  .shell:has(.topbar .offline-badge:not([hidden])) .gym-page {
+    padding-top: calc(56px + env(safe-area-inset-top));
+  }
 }
 
 /* ---------- Tablet and laptop: dark left rail ---------- */

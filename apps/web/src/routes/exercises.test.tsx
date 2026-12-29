@@ -121,10 +121,7 @@ describe("ExerciseLibraryPage", () => {
 
   it("says so when the catalog isn't on the device", async () => {
     await renderAt("/gym/exercises", offlineFetch);
-    expect(await screen.findByText(/Catalog not available offline/)).toHaveAttribute(
-      "role",
-      "status",
-    );
+    expect(await screen.findByText(/not available offline yet/)).toHaveAttribute("role", "status");
   });
 });
 
@@ -212,10 +209,7 @@ describe("custom exercises", () => {
 
   it("can't be made while the catalog isn't on the device", async () => {
     await renderAt("/gym/exercises/new", offlineFetch);
-    expect(await screen.findByText(/Catalog not available offline/)).toHaveAttribute(
-      "role",
-      "status",
-    );
+    expect(await screen.findByText(/not available offline yet/)).toHaveAttribute("role", "status");
   });
 });
 

@@ -92,6 +92,14 @@ describe("amounts", () => {
     expect(formatAmount({ grams: 90, portion_name: "piece", portion_count: 1 })).toBe(
       "1 piece · 90 g",
     );
+    // Portions that already carry a count.
+    const one = { portion_name: "1 puttu", grams: 151.2 };
+    expect(formatAmount({ ...one, portion_count: 1 })).toBe("1 puttu · 151.2 g");
+    expect(formatAmount({ ...one, portion_count: 2 })).toBe("2 × puttu · 151.2 g");
+    expect(formatAmount({ ...one, portion_count: 0.5 })).toBe("½ puttu · 151.2 g");
+    const four = { portion_name: "4 pieces", grams: 60 };
+    expect(formatAmount({ ...four, portion_count: 1 })).toBe("4 pieces · 60 g");
+    expect(formatAmount({ ...four, portion_count: 2 })).toBe("2 × 4 pieces · 60 g");
     expect(formatAmount({ grams: 180, portion_name: "piece", portion_count: 2 })).toBe(
       "2 × piece · 180 g",
     );

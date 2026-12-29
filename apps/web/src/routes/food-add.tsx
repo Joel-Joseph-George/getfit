@@ -4,6 +4,7 @@ import { Bar } from "../components/ui/bar.tsx";
 import { Button } from "../components/ui/button.tsx";
 import { Chip } from "../components/ui/chip.tsx";
 import { Input, Label } from "../components/ui/input.tsx";
+import { Select } from "../components/ui/select.tsx";
 import { Sheet, SheetContent } from "../components/ui/sheet.tsx";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs.tsx";
 import type { CatalogState } from "../data/catalog-loader.ts";
@@ -356,16 +357,16 @@ function AddFood({
             <Label htmlFor="add-meal" className="mb-0">
               Adding to
             </Label>
-            <select
+            <Select
               id="add-meal"
               value={meal}
               onChange={(e) => setMeal(e.target.value)}
-              className="block min-h-tap w-full border-0 bg-raised font-head text-row-lg font-bold text-text uppercase"
+              className="border-0 bg-raised pl-0 font-head text-row-lg font-bold uppercase"
             >
               {slots.map((s) => (
                 <option key={s.name}>{s.name}</option>
               ))}
-            </select>
+            </Select>
           </div>
           {slot.kcal !== undefined && (
             <p className="m-0 text-right">

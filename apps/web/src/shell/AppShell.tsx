@@ -4,6 +4,7 @@ import { Button } from "../components/ui/button.tsx";
 import { useUpdateOnNewPage } from "../lib/app-update.ts";
 import lockupUrl from "./gritleaf-lockup-horizontal-reversed.svg";
 import symbolUrl from "./gritleaf-symbol-small.svg";
+import { NavIcon } from "./nav-icon.tsx";
 import { NAV_ITEMS } from "./nav-items.ts";
 import { useSync } from "./sync.tsx";
 import { useOnlineStatus } from "./useOnlineStatus.ts";
@@ -38,7 +39,7 @@ function NewsNotice() {
 
 /**
  * Layout for every page: a dark left rail with the Gritleaf lockup on tablet and
- * laptop, a slim top bar plus bottom tabs on phones (CSS decides which shows).
+ * laptop, the symbol beside the page title plus bottom tabs on phones (CSS decides which shows).
  */
 export function AppShell() {
   const path = useLocation({ select: (location) => location.pathname });
@@ -90,6 +91,7 @@ export function AppShell() {
           {NAV_ITEMS.map((item) => (
             <li key={item.to}>
               <Link to={item.to} className="tab-link">
+                <NavIcon to={item.to} />
                 {item.label}
               </Link>
             </li>

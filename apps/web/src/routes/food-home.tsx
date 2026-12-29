@@ -2,7 +2,8 @@ import { lazy, Suspense, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Bar } from "../components/ui/bar.tsx";
 import { Button } from "../components/ui/button.tsx";
-import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card.tsx";
+import { Card, CardContent, CardTitle } from "../components/ui/card.tsx";
+import { Chevron } from "../components/ui/chevron.tsx";
 import { Ring } from "../components/ui/ring.tsx";
 import type { FoodLog } from "../data/db.ts";
 import { mealSlots } from "../data/food-log.ts";
@@ -18,7 +19,7 @@ import {
   useFoodPage,
   type FoodPageProps,
 } from "./food-common.tsx";
-import { BACK_LINK, H2, LINK, Page } from "./workout-common.tsx";
+import { BACK_LINK, LINK, Page } from "./workout-common.tsx";
 
 /**
  * Food diary (#28): one day, slot by slot. Opens without the catalog, since each
@@ -43,39 +44,45 @@ export function FoodHomePage(props: FoodPageProps) {
     }, "That change wasn't saved. Try again.").then(() => setEditing(undefined));
 
   const day = (
-    <nav className="flex items-center justify-between" aria-label="Day">
-      <Link
-        to="/food"
-        search={{ date: addDays(date, -1) }}
-        aria-label="Day before"
-        className={DAY_LINK}
-      >
-        ‹
-      </Link>
-      <div className="text-center">
-        <h2 className={H2}>{dayName(date, today)}</h2>
+    // On phones this is the page's header, so it leaves room for the symbol on the right.
+    <nav
+      className="flex min-h-tap items-center justify-between gap-2 max-md:pr-11"
+      aria-label="Day"
+    >
+      <div className="min-w-0">
+        <h2 className="m-0 font-head text-title font-bold uppercase md:text-row-lg">
+          {dayName(date, today)}
+        </h2>
         <Link to="/food/week" search={date === today ? {} : { date }} className={BACK_LINK}>
           Week view
         </Link>
       </div>
-      {date < today ? (
+      <div className="flex shrink-0">
         <Link
           to="/food"
-          search={addDays(date, 1) === today ? {} : { date: addDays(date, 1) }}
-          aria-label="Day after"
+          search={{ date: addDays(date, -1) }}
+          aria-label="Day before"
           className={DAY_LINK}
         >
-          ›
+          <Chevron to="left" />
         </Link>
-      ) : (
-        <span className="size-tap" />
-      )}
+        {date < today && (
+          <Link
+            to="/food"
+            search={addDays(date, 1) === today ? {} : { date: addDays(date, 1) }}
+            aria-label="Day after"
+            className={DAY_LINK}
+          >
+            <Chevron />
+          </Link>
+        )}
+      </div>
     </nav>
   );
 
   if (state.status !== "ready") {
     return (
-      <Page title="Food">
+      <Page title="Food" quiet>
         <div className="flex flex-col gap-3">
           {day}
           {state.status === "error" ? (
@@ -99,7 +106,7 @@ export function FoodHomePage(props: FoodPageProps) {
   const total = sumMacros(logs.map((l) => l.nutrition));
 
   return (
-    <Page title="Food">
+    <Page title="Food" quiet>
       <div className="flex flex-col gap-3">
         {day}
         <ErrorText>{error}</ErrorText>
@@ -192,18 +199,33 @@ function SlotCard({
   const eaten = sumMacros(logs.map((l) => l.nutrition)).kcal;
   const over = goal !== undefined ? Math.round(eaten) - goal : 0;
   return (
-    <Card role="group" aria-label={name}>
-      <CardHeader>
-        <CardTitle className="min-w-0 break-words">{name}</CardTitle>
-        <span className="shrink-0 tabular">
-          <strong className="font-head text-row-lg">{kcal(eaten)}</strong>{" "}
-          <span className="text-muted">{goal !== undefined ? `/ ${kcal(goal)}` : "kcal"}</span>
-        </span>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-2">
-        {goal !== undefined && <Bar value={eaten} goal={goal} label={`${name} calories`} />}
-        {over > 0 && <p className="m-0 text-secondary font-semibold">{kcal(over)} over</p>}
-        {logs.length > 0 && (
+    <Card role="group" aria-label={name} className="py-2.5">
+      {/* One row while it's empty, so a whole day fits on a phone. */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <CardTitle className="break-words">{name}</CardTitle>
+          {logs.length === 0 && <span className="text-secondary text-muted">Nothing yet</span>}
+        </div>
+        <div className="flex shrink-0 items-center gap-3">
+          <span className="tabular">
+            <strong className="font-head text-row-lg">{kcal(eaten)}</strong>{" "}
+            <span className="text-muted">{goal !== undefined ? `/ ${kcal(goal)}` : "kcal"}</span>
+          </span>
+          {add && (
+            <Button asChild variant="secondary" size="icon">
+              <Link to="/food/add" search={add} aria-label={`Add food to ${name}`}>
+                <span aria-hidden="true" className="text-row-lg">
+                  +
+                </span>
+              </Link>
+            </Button>
+          )}
+        </div>
+      </div>
+      {logs.length > 0 && (
+        <CardContent className="flex flex-col gap-2">
+          {goal !== undefined && <Bar value={eaten} goal={goal} label={`${name} calories`} />}
+          {over > 0 && <p className="m-0 text-secondary font-semibold">{kcal(over)} over</p>}
           <ul className="m-0 flex list-none flex-col p-0" aria-label={`${name} foods`}>
             {logs.map((l) => (
               <li key={l.id}>
@@ -223,20 +245,8 @@ function SlotCard({
               </li>
             ))}
           </ul>
-        )}
-        {add && (
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-secondary text-muted">
-              {logs.length === 0 ? "Nothing yet" : ""}
-            </span>
-            <Button asChild variant="secondary">
-              <Link to="/food/add" search={add} aria-label={`Add food to ${name}`}>
-                + Add
-              </Link>
-            </Button>
-          </div>
-        )}
-      </CardContent>
+        </CardContent>
+      )}
     </Card>
   );
 }

@@ -52,7 +52,7 @@ describe("DataPage", () => {
     await setup(offlineFetch);
     await waitFor(() =>
       expect(screen.getByTestId("catalog-status")).toHaveTextContent(
-        "Catalog not available offline yet",
+        "The library is not available offline yet",
       ),
     );
     expect(screen.queryByLabelText("Search foods and exercises")).toBeNull();

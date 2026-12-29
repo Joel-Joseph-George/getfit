@@ -2,6 +2,7 @@ import { useEffect, useState, type ComponentProps } from "react";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { Button } from "../components/ui/button.tsx";
 import { Input, Label } from "../components/ui/input.tsx";
+import { Select } from "../components/ui/select.tsx";
 import { Segmented, SegmentedItem } from "../components/ui/segmented.tsx";
 import { Sheet, SheetContent } from "../components/ui/sheet.tsx";
 import { cn } from "../lib/utils.ts";
@@ -564,11 +565,10 @@ function SetSheet({
           )}
           <div>
             <Label htmlFor="set-rpe">RPE (optional)</Label>
-            <select
+            <Select
               id="set-rpe"
               value={rpe ?? ""}
               onChange={(e) => setRpe(e.target.value ? Number(e.target.value) : undefined)}
-              className="block min-h-tap w-full border-[1.5px] border-text bg-surface px-3 text-body-lg text-text"
             >
               <option value="">None</option>
               {RPES.map((r) => (
@@ -576,7 +576,7 @@ function SetSheet({
                   {r}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
         </div>
       </SheetContent>
