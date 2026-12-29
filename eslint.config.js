@@ -11,6 +11,8 @@ export default tseslint.config(
       "**/node_modules/**",
       "**/target/**",
       "crates/api/build/**",
+      "crates/api/site/**",
+      "**/.wrangler/**",
       "data/sources/**",
       "**/.lighthouseci/**",
     ],

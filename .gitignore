@@ -40,6 +40,7 @@ Thumbs.db
 # Worker build output
 crates/api/build/
 crates/api/dist/
+crates/api/site/
 
 # Test coverage output
 coverage/

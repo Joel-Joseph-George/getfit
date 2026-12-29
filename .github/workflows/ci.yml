@@ -186,9 +186,9 @@ jobs:
       - run: cargo test -p getfit-core --doc
 
   worker-build:
-    name: Worker (build, size, HTTP tests)
+    name: Worker (build, size, HTTP tests, whole site)
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     needs: rust
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -213,6 +213,21 @@ jobs:
           test "$size" -lt 3000000
       - name: HTTP tests against the running Worker
         run: pnpm test:worker
+      - name: Build the site the way it's published
+        run: pnpm site:build
+      - name: Install Chromium
+        run: pnpm --filter @getfit/web exec playwright install --with-deps chromium
+      - name: Smoke test (app, API and food library on one address)
+        run: pnpm test:site
+      - name: Upload report on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-site
+          path: |
+            apps/web/playwright-report
+            apps/web/test-results
+          retention-days: 7
 
   dependency-audit:
     name: Security — dependency audit (npm + RustSec, licences)

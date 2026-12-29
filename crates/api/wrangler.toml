@@ -1,9 +1,21 @@
-# Cloudflare Worker for the GetFit API (Rust via workers-rs).
+# The Cloudflare Worker: the API (Rust via workers-rs) and the app, on one address.
 # Local dev:  pnpm api:dev      Build check:  pnpm api:build
-name = "getfit-api"
+name = "gritleaf"
 main = "build/index.js"
 compatibility_date = "2026-12-01"
 send_metrics = false
+workers_dev = true
+# No extra public address for each uploaded version.
+preview_urls = false
+
+# The app and the food library (#37, #42): plain files, made by `pnpm site:build`.
+# Cloudflare serves them itself; only an address that isn't a file reaches the Worker,
+# which answers with the app for a page and 404 for anything else (src/app_page.rs).
+[assets]
+directory = "site"
+binding = "ASSETS"
+not_found_handling = "none"
+run_worker_first = ["/api/*", "/health"]
 
 [build]
 command = "cargo install -q worker-build@^0.9 && worker-build --release"
@@ -12,7 +24,7 @@ command = "cargo install -q worker-build@^0.9 && worker-build --release"
 # don't need a real one, and the deploy step (#42) creates the database.
 [[d1_databases]]
 binding = "DB"
-database_name = "getfit"
+database_name = "gritleaf"
 database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "migrations"
 
@@ -28,5 +40,3 @@ GOOGLE_KEYS_URL = "https://www.googleapis.com/oauth2/v3/certs"
 name = "AUTH_LIMIT"
 namespace_id = "35"
 simple = { limit = 30, period = 60 }
-
-# The R2 bucket is added in a later step (#37).

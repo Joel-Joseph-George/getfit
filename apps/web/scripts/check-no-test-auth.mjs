@@ -1,10 +1,11 @@
 // CI guard: a production build (`pnpm build`) must not contain the test auth bypass.
 // The bypass code carries the marker below; if the bundler kept it, fail.
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 
 const MARKER = "gritleaf-test-auth-bypass";
-const dist = new URL("../dist/", import.meta.url).pathname;
+// The folder to check; without one, the normal build's.
+const dist = resolve(process.argv[2] ?? new URL("../dist/", import.meta.url).pathname);
 
 const files = (dir) =>
   readdirSync(dir).flatMap((name) => {

@@ -8,7 +8,7 @@
  *
  * Uses Web Crypto (`crypto.subtle`) so it runs in Node 22+, browsers and Workers.
  */
-import { z } from "zod";
+import { z } from "./zod.ts";
 import { CATALOG_SCHEMA_VERSION, type Catalog } from "./schema.ts";
 import { formatPath, validateCatalog, type Issue } from "./validate.ts";
 

@@ -11,7 +11,7 @@
  * `mergeCatalogs` joins loaded chunks back into one catalog; the same source or
  * muscle may appear in several chunks as long as the copies are identical.
  */
-import { z } from "zod";
+import { z } from "./zod.ts";
 import { BUNDLE_FORMAT, canonicalJson, sha256Hex, type BundleError } from "./bundle.ts";
 import { CATALOG_SCHEMA_VERSION, type Catalog } from "./schema.ts";
 import { formatPath, validateCatalog, type Issue } from "./validate.ts";

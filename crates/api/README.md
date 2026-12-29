@@ -38,7 +38,7 @@ pnpm api:migrate
 
 The Worker tests apply every migration to a new, empty database on each run, so CI catches a broken
 one. `/health` reports the latest applied migration as `schema`, and answers 503 without a database.
-Applying migrations to the live database comes with deployment (#42).
+For the live database, see "Publishing".
 
 ## Sign-in
 
@@ -65,9 +65,24 @@ A route for signed-in people starts with `auth::signed_in_user(req, env)?`, whic
   `ALLOWED_EMAILS` are secrets. There is no Google client secret: this kind of sign-in doesn't use one.
 - **Emails:** only Gmail and Google Workspace addresses, because Google can't promise that any other
   address still belongs to the same person.
-- **For the deploy (#42):** the app and `/api` must share one address. Add that address to the client's
-  JavaScript origins at Google, and allow `https://accounts.google.com/gsi/` in the CSP
-  (`script-src`, `frame-src`, `connect-src`, `style-src`).
+- The app and `/api` share one address, which has to be in the client's JavaScript origins at Google.
+
+## Publishing
+
+One Worker serves everything: the API, the app and the food library. `pnpm site:build` puts the app
+(always the production build) and the library in `site/`. Cloudflare serves those files itself, with the
+headers in `apps/web/public/_headers`; `src/app_page.rs` answers the app's page addresses.
+
+```bash
+pnpm site:build
+pnpm test:site                  # the whole site on this machine, with the real Worker
+pnpm --filter @getfit/api db:migrate:live
+pnpm --filter @getfit/api deploy:live
+LIVE_URL=https://… pnpm test:site   # the same checks on the live site
+```
+
+Migrations go first, so a migration must also work with the version that's still live. The two secrets
+are set once: `wrangler secret put SESSION_SECRET` and `wrangler secret put ALLOWED_EMAILS`.
 
 ## User data
 

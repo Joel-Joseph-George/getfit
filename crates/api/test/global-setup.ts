@@ -1,6 +1,6 @@
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import { generateKeyPairSync, type webcrypto } from "node:crypto";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createServer as createHttpServer } from "node:http";
 import { createServer, type AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -98,6 +98,8 @@ async function start(state: string, settings: string) {
  */
 export default async function setup(project: TestProject) {
   const state = mkdtempSync(join(tmpdir(), "getfit-api-"));
+  // The app's folder has to exist, but these tests don't need the app in it.
+  mkdirSync(new URL("site", cwd), { recursive: true });
   const google = await startGoogle();
   const clean = () => {
     google.stop();

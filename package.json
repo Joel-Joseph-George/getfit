@@ -16,6 +16,8 @@
     "api:dev": "pnpm --filter @getfit/api dev",
     "api:migrate": "pnpm --filter @getfit/api db:migrate",
     "api:build": "pnpm --filter @getfit/api build",
+    "site:build": "pnpm catalog:build && pnpm --filter @getfit/web build:site",
+    "test:site": "pnpm --filter @getfit/web e2e:live",
     "test:coverage": "pnpm -r --if-present test:coverage",
     "test:worker": "pnpm --filter @getfit/api test:worker",
     "catalog:validate": "pnpm --filter @getfit/pipeline catalog:validate",

@@ -5,7 +5,7 @@
  * Objects are strict: unknown keys are rejected so typos in source data fail
  * loudly instead of being silently dropped.
  */
-import { z } from "zod";
+import { z } from "./zod.ts";
 
 /** Current catalog format. Bump when the shape changes incompatibly. */
 export const CATALOG_SCHEMA_VERSION = 1;
