@@ -79,13 +79,10 @@ for (const scheme of ["light", "dark"] as const) {
       await check("suggestion");
       await page.getByRole("link", { name: "Gym mode" }).click();
       await expect(page.getByRole("button", { name: "Use 62.5 kg × 8" })).toBeVisible();
-      const done = await page.getByRole("button", { name: /^Done · set 1/ }).boundingBox();
-      const nav = await page
-        .getByRole("navigation", { name: "Main" })
-        .filter({ visible: true })
-        .boundingBox();
-      // On a phone the menu is a bar at the bottom: DONE must sit above it.
-      if (nav!.y > 0) expect(done!.y + done!.height).toBeLessThanOrEqual(nav!.y);
+      // On a phone DONE stays on the screen, also with a suggestion above it.
+      await expect(page.getByRole("button", { name: /^Done · set 1/ })).toBeInViewport({
+        ratio: 1,
+      });
       await check("suggestion-gym-mode");
     });
   });

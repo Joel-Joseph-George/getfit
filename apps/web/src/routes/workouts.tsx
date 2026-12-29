@@ -133,23 +133,18 @@ function Logger({
     void run(() => action().then(reload), "That change wasn't saved. Try again.");
 
   return (
-    <Page title="Workout">
+    <Page title="Workout" quiet>
       <div className="flex flex-col gap-4.5">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <p className="m-0 text-secondary text-muted">{summaryLine(summary)}</p>
-            <p className="m-0 text-label uppercase text-muted">warm-ups not counted</p>
-          </div>
-          <div className="flex items-center gap-3">
-            <p className="m-0 text-right">
-              <span
-                className="block tabular font-head text-row-lg font-bold"
-                aria-label="Session time"
-                role="timer"
-              >
-                {formatDuration(t - Date.parse(session.started_at))}
-              </span>
-            </p>
+        {/* On phones this is the page's header, like the day on Food. */}
+        <div>
+          <div className="flex min-h-tap flex-wrap items-center gap-2 max-md:pr-11">
+            <span
+              className="mr-auto tabular font-head text-title font-bold"
+              aria-label="Session time"
+              role="timer"
+            >
+              {formatDuration(t - Date.parse(session.started_at))}
+            </span>
             <Button asChild variant="secondary">
               <Link to="/gym/mode">Gym mode</Link>
             </Button>
@@ -165,6 +160,9 @@ function Logger({
               Finish
             </Button>
           </div>
+          <p className="m-0 mt-1 text-secondary text-muted">
+            {summaryLine(summary)} · warm-ups not counted
+          </p>
         </div>
 
         <ErrorText>{error}</ErrorText>
@@ -210,11 +208,13 @@ function Logger({
           />
         ))}
 
-        <div>
-          <Button variant="secondary" onClick={() => setAdding(true)}>
-            + Exercise
-          </Button>
-        </div>
+        <Button
+          variant="secondary"
+          className="w-full md:w-auto md:self-start"
+          onClick={() => setAdding(true)}
+        >
+          + Exercise
+        </Button>
         <AddExerciseSheet
           open={adding}
           onOpenChange={setAdding}
@@ -320,12 +320,18 @@ function ExerciseBlock({
   }
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-baseline justify-between gap-3">
+    <div className="flex flex-col gap-2 border border-line bg-surface p-3">
+      <div className="flex items-start justify-between gap-3">
         <h2 className={H2}>{name}</h2>
         {sets.length === 0 && (
-          <Button variant="tertiary" size="sm" onClick={onRemove} aria-label={`Remove ${name}`}>
-            Remove
+          <Button
+            variant="tertiary"
+            size="icon"
+            className="-my-2 -mr-2 text-muted no-underline"
+            onClick={onRemove}
+            aria-label={`Remove ${name}`}
+          >
+            ×
           </Button>
         )}
       </div>

@@ -112,20 +112,18 @@ export function ExerciseLibraryPage(props: ExercisePageProps) {
 
   return (
     <Page title="Exercises">
-      <p className="m-0 mb-4">
+      <p className="m-0 mb-4 flex max-w-2xl items-baseline justify-between gap-3">
         <Link to="/gym" className={BACK_LINK}>
           Gym
+        </Link>
+        <Link to="/gym/exercises/new" className={BACK_LINK}>
+          New exercise
         </Link>
       </p>
       {state.status !== "ready" ? (
         <CatalogStatus state={state} />
       ) : (
         <div className="flex max-w-2xl flex-col gap-4">
-          <div>
-            <Button asChild variant="secondary">
-              <Link to="/gym/exercises/new">New exercise</Link>
-            </Button>
-          </div>
           <div>
             <Label htmlFor="exercise-search">Search exercises</Label>
             <Input

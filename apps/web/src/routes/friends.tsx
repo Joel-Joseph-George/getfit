@@ -7,7 +7,6 @@ const SETTINGS = [
   { to: "/profile", label: "Profile and targets" },
   { to: "/data", label: "Data on this device" },
   { to: "/privacy", label: "Privacy" },
-  { to: "/design", label: "Component gallery" },
 ] as const;
 
 const ROW = "flex min-h-14 items-center justify-between gap-3 px-3.5";

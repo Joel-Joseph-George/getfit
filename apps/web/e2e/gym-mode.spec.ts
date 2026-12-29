@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, expectNoSeriousA11yViolations, test, waitForServiceWorker } from "./fixtures.ts";
 
 // Screenshot baselines are Linux renders (CI); see shell.spec.ts.
@@ -52,6 +52,18 @@ test("a set logged in Gym mode offline survives a reload", async ({ page, contex
 
   await page.getByRole("link", { name: "List" }).click();
   await expect(page.getByRole("button", { name: "Edit set 1" })).toBeVisible();
+});
+
+test("DONE doesn't cover the numbers it logs, also while resting", async ({ page }) => {
+  await page.goto("/gym");
+  await startInGymMode(page);
+  await logSet(page);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const top = async (box: Locator) => (await box.boundingBox())!.y;
+  const reps = (await page.getByRole("group", { name: "reps" }).boundingBox())!;
+  expect(await top(page.getByRole("button", { name: /^Done/ }))).toBeGreaterThanOrEqual(
+    reps.y + reps.height,
+  );
 });
 
 test("Gym mode has no serious accessibility violations", async ({ page }) => {

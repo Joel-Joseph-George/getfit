@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Bar } from "../components/ui/bar.tsx";
 import { Card } from "../components/ui/card.tsx";
+import { Chevron } from "../components/ui/chevron.tsx";
 import { weekSummary } from "../data/food-log.ts";
 import { addDays, shortDay, weekName, weekStart } from "../lib/dates.ts";
 import { ErrorText } from "../lib/use-action.tsx";
@@ -12,7 +13,7 @@ import {
   useFoodPage,
   type FoodPageProps,
 } from "./food-common.tsx";
-import { BACK_LINK, H2, Page, plural } from "./workout-common.tsx";
+import { BACK_LINK, Page, plural } from "./workout-common.tsx";
 
 /** Week view (#30): seven days against the calorie goal, and the average day. */
 export function FoodWeekPage(props: FoodPageProps) {
@@ -23,35 +24,41 @@ export function FoodWeekPage(props: FoodPageProps) {
   const to = (day: string) => (day >= today ? {} : { date: day });
 
   return (
-    <Page title="Week">
-      <p className="m-0 mb-1">
-        <Link to="/food" search={to(date)} className={BACK_LINK}>
-          Food
-        </Link>
-      </p>
+    <Page title="Week" quiet>
       <div className="flex max-w-2xl flex-col gap-3">
-        <nav className="flex items-center justify-between" aria-label="Week">
-          <Link
-            to="/food/week"
-            search={{ date: addDays(start, -7) }}
-            aria-label="Week before"
-            className={DAY_LINK}
-          >
-            ‹
-          </Link>
-          <h2 className={H2}>{weekName(start, today)}</h2>
-          {addDays(start, 7) <= today ? (
+        {/* On phones this is the page's header, like the day on Food. */}
+        <nav
+          className="flex min-h-tap items-center justify-between gap-2 max-md:pr-11"
+          aria-label="Week"
+        >
+          <div className="min-w-0">
+            <h2 className="m-0 font-head text-title font-bold uppercase md:text-row-lg">
+              {weekName(start, today)}
+            </h2>
+            <Link to="/food" search={to(date)} className={BACK_LINK}>
+              Food
+            </Link>
+          </div>
+          <div className="flex shrink-0">
             <Link
               to="/food/week"
-              search={to(addDays(start, 7))}
-              aria-label="Week after"
+              search={{ date: addDays(start, -7) }}
+              aria-label="Week before"
               className={DAY_LINK}
             >
-              ›
+              <Chevron to="left" />
             </Link>
-          ) : (
-            <span className="size-tap" />
-          )}
+            {addDays(start, 7) <= today && (
+              <Link
+                to="/food/week"
+                search={to(addDays(start, 7))}
+                aria-label="Week after"
+                className={DAY_LINK}
+              >
+                <Chevron />
+              </Link>
+            )}
+          </div>
         </nav>
         {state.status === "loading" ? (
           <p className="m-0" role="status">

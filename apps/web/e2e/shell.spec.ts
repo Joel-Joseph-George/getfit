@@ -140,6 +140,9 @@ test.describe("PWA", () => {
     await page.reload();
     await expect(page.getByRole("heading", { level: 1, name: "Food" })).toBeVisible();
     await expect(page.getByTestId("offline-badge").filter({ visible: true })).toHaveText("Offline");
+    // The notice doesn't cover the page's own buttons.
+    await page.getByRole("link", { name: "Day before" }).click();
+    await expect(page).toHaveURL(/date=/);
 
     // A deep link that was never visited still opens from the app-shell cache.
     await page.goto("/progress");

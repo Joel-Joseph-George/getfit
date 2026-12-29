@@ -252,6 +252,8 @@
 :root {
   --rail-width: 200px;
   --tabs-height: 60px;
+  /* The notch; 0 while the offline line already makes room for it. */
+  --safe-top: env(safe-area-inset-top);
 }
 
 .skip-link {
@@ -276,19 +278,11 @@
   min-height: 100dvh;
 }
 
-/* Sits beside the page title, so the page itself starts at the top. */
-.topbar {
-  position: absolute;
-  top: calc(12px + env(safe-area-inset-top));
-  right: 16px;
-  display: flex;
-  flex-direction: row-reverse;
-  align-items: center;
-  gap: 12px;
-  height: 36px;
-}
-
+/* No `top`: it sits beside the title, below the offline line if there is one. */
 .topbar-symbol {
+  position: absolute;
+  right: 16px;
+  margin-top: calc(16px + var(--safe-top));
   display: block;
   width: 28px;
   height: 28px;
@@ -305,7 +299,7 @@
 }
 
 .main {
-  padding: calc(12px + env(safe-area-inset-top)) 16px
+  padding: calc(12px + var(--safe-top)) 16px
     calc(var(--tabs-height) + 24px + env(safe-area-inset-bottom));
   outline: none;
 }
@@ -356,8 +350,22 @@
   text-transform: uppercase;
 }
 
-.offline-badge[hidden] {
+/* On phones, a line across the top: it moves the page down, so it never covers a button. */
+.topbar .offline-badge {
+  display: block;
+  padding: calc(4px + env(safe-area-inset-top)) 16px 4px;
+  border-width: 0 0 1px;
+  border-color: var(--gl-line);
+  text-align: center;
+}
+
+.offline-badge[hidden],
+.topbar .offline-badge[hidden] {
   display: none;
+}
+
+.shell:has(.topbar .offline-badge:not([hidden])) {
+  --safe-top: 0px;
 }
 
 /* ---------- Pages ---------- */
@@ -390,15 +398,11 @@
   color: var(--gl-text-muted);
 }
 
-/* Phones: leave room for the symbol, and for the offline badge beside it. */
+/* Phones: leave room for the symbol. */
 @media (max-width: 767.98px) {
   .page-title {
     padding-right: 44px;
     font-size: 34px;
-  }
-
-  .shell:has(.topbar .offline-badge:not([hidden])) .page-title {
-    padding-right: 132px;
   }
 
   /* The page has its own header (the day on Food); the title is for screen readers. */
@@ -416,20 +420,23 @@
 /* Gym mode is dark to the very top, with its clocks where the symbol would be. */
 @media (max-width: 767.98px) {
   .gym-page {
-    margin-top: calc(-12px - env(safe-area-inset-top));
-    padding-top: calc(12px + env(safe-area-inset-top));
+    margin-top: calc(-12px - var(--safe-top));
+    padding-top: calc(12px + var(--safe-top));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
   }
 
   .shell:has(.gym-page) .topbar {
+    background: #0a0a0a;
     color: #f5f5f2;
   }
 
-  .shell:has(.gym-page) .topbar-symbol {
+  /* The whole screen is for the set; "List" leads back to the workout and the tabs. */
+  .shell:has(.gym-page) :is(.topbar-symbol, .tabs) {
     display: none;
   }
 
-  .shell:has(.topbar .offline-badge:not([hidden])) .gym-page {
-    padding-top: calc(56px + env(safe-area-inset-top));
+  .main:has(.gym-page) {
+    padding-bottom: 0;
   }
 }
 
