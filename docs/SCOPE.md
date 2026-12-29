@@ -129,7 +129,7 @@ Exercises get a `movement_pattern` (horizontal press, squat, hinge…) so variat
 
 ### Frontend
 
-- React 19 + TypeScript + Vite, `vite-plugin-pwa` (Workbox), TanStack Router + Query, Tailwind + shadcn/ui, charts drawn as SVG by our own small component.
+- React 19 + TypeScript + Vite, `vite-plugin-pwa` (Workbox), TanStack Router, Tailwind + shadcn/ui, charts drawn as SVG by our own small component.
 - Dexie (IndexedDB) for local data. Full-text food/exercise search done locally (MiniSearch / FlexSearch) so it works offline.
 
 ### Backend — Rust on Cloudflare Workers

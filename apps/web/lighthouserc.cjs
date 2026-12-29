@@ -10,11 +10,16 @@ module.exports = {
       startServerReadyPattern: "localhost:4318",
       url: ["http://localhost:4318/food", "http://localhost:4318/gym"],
       numberOfRuns: 3,
-      settings: { chromeFlags: "--no-sandbox --headless=new" },
+      settings: {
+        chromeFlags: "--no-sandbox --headless=new",
+        // Really slow the page down. Lighthouse's default only estimates that from a fast run:
+        // it said 0.75 s when a slow phone showed nothing for 3.9 s.
+        throttlingMethod: "devtools",
+      },
     },
     assert: {
       assertions: {
-        // Default Lighthouse settings = mid-range phone on slow 4G.
+        // A mid-range phone on slow 4G.
         "categories:performance": ["error", { minScore: 0.9 }],
         "categories:accessibility": ["error", { minScore: 0.95 }],
         "categories:best-practices": ["error", { minScore: 0.9 }],

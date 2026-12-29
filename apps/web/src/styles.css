@@ -337,7 +337,6 @@
   border-top: 3px solid transparent;
   color: var(--gl-text-muted);
   font-size: 12px;
-  font-weight: 500;
   line-height: 1.2;
   text-decoration: none;
 }
@@ -345,7 +344,6 @@
 .tab-link[aria-current="page"] {
   color: var(--gl-text);
   border-top-color: currentColor;
-  font-weight: 600;
 }
 
 .offline-badge {

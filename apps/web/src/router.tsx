@@ -6,7 +6,9 @@ import {
   redirect,
   type RouterHistory,
 } from "@tanstack/react-router";
-import { FriendsPage, NotFoundPage } from "./routes/pages.tsx";
+import { FoodHomePage } from "./routes/food-home.tsx";
+import { GymHomePage } from "./routes/gym-home.tsx";
+import { NotFoundPage } from "./routes/pages.tsx";
 import { isIsoDate } from "./lib/dates.ts";
 import { AppShell } from "./shell/AppShell.tsx";
 
@@ -48,7 +50,8 @@ const foodRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/food",
   validateSearch: foodSearch,
-  component: lazyRouteComponent(() => import("./routes/food-home.tsx"), "FoodHomePage"),
+  // Food and Gym come with the main file: fetched after it, Food showed over 1 s later on slow 4G.
+  component: FoodHomePage,
 });
 const addFoodRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -67,7 +70,7 @@ const foodWeekRoute = createRoute({
 const gymRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/gym",
-  component: lazyRouteComponent(() => import("./routes/gym-home.tsx"), "GymHomePage"),
+  component: GymHomePage,
 });
 const workoutRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -105,7 +108,7 @@ const progressRoute = createRoute({
 const friendsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/friends",
-  component: FriendsPage,
+  component: lazyRouteComponent(() => import("./routes/friends.tsx"), "FriendsPage"),
 });
 
 // Component gallery (#21): every component in every theme. Not in the nav, and
