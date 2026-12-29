@@ -20,12 +20,12 @@ run_worker_first = ["/api/*", "/health"]
 [build]
 command = "cargo install -q worker-build@^0.9 && worker-build --release"
 
-# Database. Migrations: crates/api/README.md. The id is a placeholder: local runs
-# don't need a real one, and the deploy step (#42) creates the database.
+# Database. Migrations: crates/api/README.md. The id isn't a secret: it only works for
+# someone signed in to the Cloudflare account. Local runs keep their own database.
 [[d1_databases]]
 binding = "DB"
 database_name = "gritleaf"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "0cb2f7a2-8270-4ab7-b9d6-7249719993ec"
 migrations_dir = "migrations"
 
 # Sign-in (#35). The client ID is public: every website with Google sign-in shows its own.
