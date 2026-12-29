@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useState, type ComponentProps, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { MuscleMap } from "@getfit/muscle-map";
 import { Button } from "../components/ui/button.tsx";
 import { Chip } from "../components/ui/chip.tsx";
 import { Input, Label, SectionLabel } from "../components/ui/input.tsx";
-import { cn } from "../lib/utils.ts";
+import { Select } from "../components/ui/select.tsx";
 import { getDb, type CustomExercise, type GritleafDB } from "../data/db.ts";
 import {
   EQUIPMENT,
@@ -76,18 +76,6 @@ function CatalogStatus({ state }: { state: CatalogState }) {
   );
 }
 
-function Select({ className, ...props }: ComponentProps<"select">) {
-  return (
-    <select
-      className={cn(
-        "block min-h-tap w-full border-[1.5px] border-text bg-surface px-3 text-body-lg text-text",
-        className,
-      )}
-      {...props}
-    />
-  );
-}
-
 const BACK_LINK = "text-secondary text-muted underline underline-offset-4";
 
 /** "Chest · Barbell · Beginner" */
@@ -147,7 +135,7 @@ export function ExerciseLibraryPage(props: ExercisePageProps) {
               onChange={(e) => setFilter({ ...filter, query: e.target.value })}
             />
           </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-3 gap-2 sm:gap-3">
             <div>
               <Label htmlFor="filter-muscle">Muscle</Label>
               <Select
@@ -155,7 +143,7 @@ export function ExerciseLibraryPage(props: ExercisePageProps) {
                 value={filter.group}
                 onChange={(e) => setFilter({ ...filter, group: e.target.value as MuscleGroup })}
               >
-                <option value="">Any muscle</option>
+                <option value="">Any</option>
                 {MUSCLE_GROUPS.map((g) => (
                   <option key={g} value={g}>
                     {label(g)}
@@ -170,7 +158,7 @@ export function ExerciseLibraryPage(props: ExercisePageProps) {
                 value={filter.equipment}
                 onChange={(e) => setFilter({ ...filter, equipment: e.target.value as Equipment })}
               >
-                <option value="">Any equipment</option>
+                <option value="">Any</option>
                 {EQUIPMENT.map((q) => (
                   <option key={q} value={q}>
                     {label(q)}
@@ -185,7 +173,7 @@ export function ExerciseLibraryPage(props: ExercisePageProps) {
                 value={filter.level}
                 onChange={(e) => setFilter({ ...filter, level: e.target.value as Level })}
               >
-                <option value="">Any level</option>
+                <option value="">Any</option>
                 {LEVELS.map((l) => (
                   <option key={l} value={l}>
                     {label(l)}

@@ -128,12 +128,19 @@ export function formatCount(n: number): string {
   return fraction ? `${whole || ""}${fraction}` : String(round2(n));
 }
 
-/** "2 pieces"-style labels need plurals we can't guess, so: "2 × piece · 180 g", "1 piece · 90 g". */
+/**
+ * "2 pieces"-style labels need plurals we can't guess, so: "2 × piece · 180 g", "1 piece · 90 g".
+ * Many library portions already carry a count ("1 puttu", "4 pieces"), which mustn't show twice.
+ */
 export function formatAmount(a: Amount): string {
   const grams = `${Math.round(a.grams * 10) / 10} g`;
   if (!a.portion_name || !a.portion_count) return grams;
   const count = formatCount(a.portion_count);
-  return `${count}${a.portion_count > 1 ? " ×" : ""} ${a.portion_name} · ${grams}`;
+  const name = a.portion_name.replace(/^1 /, "");
+  if (/^\d/.test(name)) {
+    return `${a.portion_count === 1 ? "" : `${count} × `}${name} · ${grams}`;
+  }
+  return `${count}${a.portion_count > 1 ? " ×" : ""} ${name} · ${grams}`;
 }
 
 /** Catalog foods by id, filled from catalog chunks as they load. */

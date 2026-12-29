@@ -10,6 +10,8 @@ export function Input({ className, ...props }: ComponentProps<"input">) {
       className={cn(
         "block min-h-tap w-full border-[1.5px] border-text bg-surface px-3 text-body-lg text-text placeholder:text-muted",
         "disabled:cursor-not-allowed disabled:opacity-50",
+        // iPhones centre a date and draw it at the top of its box.
+        props.type === "date" && "flex appearance-none items-center",
         className,
       )}
       {...props}

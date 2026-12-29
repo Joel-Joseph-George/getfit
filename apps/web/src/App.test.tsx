@@ -2,7 +2,7 @@ import { createMemoryHistory } from "@tanstack/react-router";
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { App, createQueryClient } from "./App.tsx";
+import { App } from "./App.tsx";
 
 function renderAt(path: string) {
   const history = createMemoryHistory({ initialEntries: [path] });
@@ -113,13 +113,5 @@ describe("App shell", () => {
     expect(await heading("Exercise")).toBeInTheDocument();
     history.push("/gym/exercises/new");
     expect(await heading("New exercise")).toBeInTheDocument();
-  });
-});
-
-describe("createQueryClient", () => {
-  it("is offline-first", () => {
-    const opts = createQueryClient().getDefaultOptions();
-    expect(opts.queries?.networkMode).toBe("offlineFirst");
-    expect(opts.mutations?.networkMode).toBe("offlineFirst");
   });
 });

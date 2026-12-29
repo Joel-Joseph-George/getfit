@@ -42,7 +42,8 @@ export type CatalogState =
       /** Resolves when lazy chunks are in the index (or failed to load). */
       lazy: Promise<void>;
     }
-  | { status: "error"; message: string };
+  /** `message` is for people, `cause` for finding out what went wrong. */
+  | { status: "error"; message: string; cause: string };
 
 export interface LoadCatalogOptions {
   db: GritleafDB;
@@ -188,11 +189,12 @@ async function loadFromDevice(db: GritleafDB): Promise<CatalogState | undefined>
 export async function loadCatalog(options: LoadCatalogOptions): Promise<CatalogState> {
   const { db, baseUrl = DEFAULT_CATALOG_BASE_URL } = options;
   const f = options.fetch ?? ((input, init) => fetch(input, init));
-  let networkError: string;
+  let cause: string;
   try {
     return await loadFromNetwork(db, f, baseUrl);
   } catch (err) {
-    networkError = (err as Error).message;
+    console.error("Downloading the library failed", err);
+    cause = (err as Error).message;
   }
   try {
     const stored = await loadFromDevice(db);
@@ -200,5 +202,10 @@ export async function loadCatalog(options: LoadCatalogOptions): Promise<CatalogS
   } catch {
     // Stored copy is broken too; report the download error below.
   }
-  return { status: "error", message: `Catalog not available offline yet (${networkError})` };
+  return {
+    status: "error",
+    message:
+      "The library is not available offline yet. Connect to the internet and open this again.",
+    cause,
+  };
 }

@@ -1,64 +1,13 @@
-import type { ReactNode } from "react";
-import { Link } from "@tanstack/react-router";
-import { useAuth } from "../auth/auth.tsx";
-import { ThemeSwitcher } from "../theme/ThemeSwitcher.tsx";
-
-function Page({ title, children }: { title: string; children: ReactNode }) {
+/** Part of the first download, so a wrong address gets its answer at once. */
+export function NotFoundPage() {
   return (
     <section className="page" aria-labelledby="page-title">
       <h1 id="page-title" className="page-title">
-        {title}
+        Not found
       </h1>
-      <div className="placeholder">{children}</div>
-    </section>
-  );
-}
-
-export function FriendsPage() {
-  const { user } = useAuth();
-  return (
-    <Page title="Friends">
-      <p>Your friend group will live here.</p>
-      <p className="muted" data-testid="signed-in-as">
-        {user ? `Signed in as ${user.name}` : "Not signed in"}
-      </p>
-      <p className="mt-1">
-        <Link to="/account" className="underline underline-offset-4">
-          {user ? "Account" : "Sign in"}
-        </Link>
-      </p>
-      {/* Settings get their own screen later; the theme choice lives here until then. */}
-      <div className="mt-4.5">
-        <ThemeSwitcher />
+      <div className="placeholder">
+        <p>That page doesn't exist. Pick a section from the menu.</p>
       </div>
-      <p className="mt-4.5">
-        <Link to="/profile" className="underline underline-offset-4">
-          Profile and targets
-        </Link>
-      </p>
-      <p className="mt-4.5">
-        <Link to="/data" className="underline underline-offset-4">
-          Data on this device
-        </Link>
-      </p>
-      <p className="mt-4.5">
-        <Link to="/privacy" className="underline underline-offset-4">
-          Privacy
-        </Link>
-      </p>
-      <p className="mt-4.5">
-        <Link to="/design" className="underline underline-offset-4">
-          Component gallery
-        </Link>
-      </p>
-    </Page>
-  );
-}
-
-export function NotFoundPage() {
-  return (
-    <Page title="Not found">
-      <p>That page doesn't exist. Pick a section from the menu.</p>
-    </Page>
+    </section>
   );
 }

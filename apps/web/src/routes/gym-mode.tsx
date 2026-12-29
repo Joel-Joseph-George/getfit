@@ -38,7 +38,7 @@ const LABEL = "m-0 text-label uppercase text-muted";
 
 function Shell({ wake, children }: { wake: WakeLockState; children: ReactNode }) {
   return (
-    <ThemeScope theme="gym" className="-mx-4 min-h-dvh px-4 pt-3 pb-6">
+    <ThemeScope theme="gym" className="gym-page -mx-4 min-h-dvh px-4 pt-3 pb-6">
       <section className="mx-auto flex max-w-xl flex-col gap-4" aria-labelledby="page-title">
         {children}
         <p className={cn(LABEL, "text-center")} data-testid="wake-lock">

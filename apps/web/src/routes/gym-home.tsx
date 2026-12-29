@@ -59,13 +59,18 @@ export function GymHomePage(props: WorkoutPageProps) {
   return (
     <Page title="Gym">
       <div className="flex flex-col gap-4.5">
-        <div className="flex flex-wrap items-center gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 md:justify-start">
           {data?.active ? (
-            <Button asChild>
+            <Button asChild size="lg" className="w-full md:w-auto">
               <Link to={workoutPath}>Resume workout</Link>
             </Button>
           ) : (
-            <Button disabled={!data || busy} onClick={() => start()}>
+            <Button
+              size="lg"
+              className="w-full md:w-auto"
+              disabled={!data || busy}
+              onClick={() => start()}
+            >
               Start workout
             </Button>
           )}
@@ -81,7 +86,7 @@ export function GymHomePage(props: WorkoutPageProps) {
             />
             Start in Gym mode
           </label>
-          <Link to="/gym/exercises" className={LINK}>
+          <Link to="/gym/exercises" className={cn(LINK, "inline-flex min-h-tap items-center")}>
             Exercise library
           </Link>
         </div>
@@ -96,13 +101,20 @@ export function GymHomePage(props: WorkoutPageProps) {
               New template
             </Link>
           </div>
-          {data?.templates.length === 0 && <p className="m-0 text-muted">No templates yet.</p>}
+          {data?.templates.length === 0 && (
+            <div className="border border-dashed border-line-strong p-3.5">
+              <p className="m-0">No templates yet.</p>
+              <p className="m-0 text-secondary text-muted">
+                Save the exercises you do together, like a push day, and start them with one tap.
+              </p>
+            </div>
+          )}
           {data && data.templates.length > 0 && (
-            <ul className="m-0 flex list-none flex-col p-0" aria-label="Templates">
+            <ul className="m-0 flex list-none flex-col gap-2 p-0" aria-label="Templates">
               {data.templates.map((t) => (
                 <li
                   key={t.id}
-                  className="flex items-center justify-between gap-3 border-b border-line py-3"
+                  className="flex items-center justify-between gap-3 border border-line bg-surface p-3.5"
                 >
                   <Link
                     to="/gym/templates/$templateId"
@@ -141,15 +153,17 @@ export function GymHomePage(props: WorkoutPageProps) {
               Loading workouts…
             </p>
           ) : data.history.length === 0 ? (
-            <p className="m-0 text-muted">No workouts yet.</p>
+            <p className="m-0 border border-dashed border-line-strong p-3.5">
+              No workouts yet. <span className="text-muted">Finished ones show up here.</span>
+            </p>
           ) : (
-            <ul className="m-0 flex list-none flex-col p-0" aria-label="Workout history">
+            <ul className="m-0 flex list-none flex-col gap-2 p-0" aria-label="Workout history">
               {data.history.map((s) => (
-                <li key={s.session.id} className="border-b border-line py-3">
+                <li key={s.session.id} className="border border-line bg-surface">
                   <Link
                     to="/gym/workouts/$sessionId"
                     params={{ sessionId: s.session.id }}
-                    className="block"
+                    className="block p-3.5"
                   >
                     <span className="block font-head text-row font-bold uppercase">
                       {formatDate(s.session.started_at)}

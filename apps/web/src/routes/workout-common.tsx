@@ -23,10 +23,19 @@ export function useWorkouts({ db, now }: WorkoutPageProps): { db: GritleafDB; wo
   return { db: resolved, workouts };
 }
 
-export function Page({ title, children }: { title: string; children: ReactNode }) {
+export function Page({
+  title,
+  quiet = false,
+  children,
+}: {
+  title: string;
+  /** On phones the page's own header stands in for the title, which stays for screen readers. */
+  quiet?: boolean;
+  children: ReactNode;
+}) {
   return (
     <section className="page" aria-labelledby="page-title">
-      <h1 id="page-title" className="page-title">
+      <h1 id="page-title" className={quiet ? "page-title page-title-quiet" : "page-title"}>
         {title}
       </h1>
       {children}
