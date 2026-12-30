@@ -133,3 +133,13 @@ it("gives an iPhone the shortcut, and sends others to their iPhone", async () =>
   expect(await screen.findByText(/^This needs an iPhone/)).toBeInTheDocument();
   expect(screen.queryByRole("link", { name: "Download the shortcut" })).toBeNull();
 });
+
+it("opens the download in Safari from the installed app, which would show a blank page", async () => {
+  vi.spyOn(navigator, "userAgent", "get").mockReturnValue("iPhone");
+  vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("standalone") }));
+  await show();
+  expect(await screen.findByRole("link", { name: "Download the shortcut" })).toHaveAttribute(
+    "href",
+    `x-safari-${location.origin}/Gritleaf%20Health.shortcut`,
+  );
+});
