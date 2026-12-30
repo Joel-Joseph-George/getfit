@@ -11,7 +11,7 @@ pnpm api:migrate   # create or update the local database
 pnpm api:dev       # http://localhost:8787/health
 ```
 
-To sign in locally, copy `.dev.vars.example` to `.dev.vars`, fill in both values, then run
+To sign in locally, copy `.dev.vars.example` to `.dev.vars`, fill in the values, then run
 `pnpm api:dev` and `pnpm --filter @getfit/web dev` and open <http://localhost:5173/account>. The app's
 dev server passes `/api` on to the Worker, so both share one address and the cookies work.
 
@@ -81,8 +81,25 @@ pnpm --filter @getfit/api deploy:live
 LIVE_URL=https://… pnpm test:site   # the same checks on the live site
 ```
 
-Migrations go first, so a migration must also work with the version that's still live. The two secrets
-are set once: `wrangler secret put SESSION_SECRET` and `wrangler secret put ALLOWED_EMAILS`.
+Migrations go first, so a migration must also work with the version that's still live. The secrets
+are set once: `wrangler secret put SESSION_SECRET`, `ALLOWED_EMAILS` and `PUSH_KEY` (from
+`scripts/push-key.mjs`).
+
+## Reminders
+
+`src/push.rs` has the routes and the timer; the rules are in `crates/core/src/push.rs` (#48).
+
+1. The app gets our public key (`GET /api/push`), asks the browser for an address at its maker's push
+   service, and saves it with the times: `PUT /api/push`, as minutes of the week in UTC. `DELETE` stops it.
+2. Every 5 minutes the timer (`crons` in `wrangler.toml`) takes the devices that are due, moves each to
+   its next time, then sends it an **empty** message. A device whose address is gone is deleted.
+3. The service worker (`apps/web/src/push/`) writes the text from the device's own data. The server and
+   the push services never see it.
+
+- One run nudges 40 devices at most (the free plan allows 50 requests to other servers); the rest wait
+  5 minutes.
+- Messages go only to the services in `PUSH_SERVICES`, so nobody can make the server call another address.
+- A new `PUSH_KEY` works by itself, but a device gets nothing until its app is opened again.
 
 ## User data
 

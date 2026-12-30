@@ -69,6 +69,12 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       },
       (cause: unknown) => console.error("Sync didn't start", cause),
     );
+    // Loaded on demand too. The clocks may have changed since the last time (#48).
+    Promise.all([import("../data/reminders.ts"), import("../data/db.ts")])
+      .then(([{ refreshReminders }, { getDb }]) =>
+        live && navigator.onLine ? refreshReminders(getDb(), session) : undefined,
+      )
+      .catch((cause: unknown) => console.error("Checking the reminders failed", cause));
     return () => {
       live = false;
       stop();

@@ -142,10 +142,15 @@ function SignedInCard({ user, session }: { user: User; session: Session }) {
             variant="secondary"
             disabled={busy}
             onClick={() =>
-              void run(
-                () => session.signOut(),
-                "Signing out didn't work. Check your connection, then try again.",
-              )
+              void run(async () => {
+                const [{ endReminders }, { getDb }] = await Promise.all([
+                  import("../data/reminders.ts"),
+                  import("../data/db.ts"),
+                ]);
+                // First: it needs the account.
+                await endReminders(getDb(), session);
+                await session.signOut();
+              }, "Signing out didn't work. Check your connection, then try again.")
             }
           >
             Sign out
@@ -163,13 +168,15 @@ function DeleteAccountCard({ session }: { session: Session }) {
   const remove = () =>
     void run(async () => {
       // Loaded first: once the account is gone, nothing should be able to fail.
-      const [{ leaveAccount }, { alone }, { getDb }] = await Promise.all([
+      const [{ leaveAccount }, { alone }, { getDb }, { forgetReminders }] = await Promise.all([
         import("../data/backup.ts"),
         import("../data/sync-runner.ts"),
         import("../data/db.ts"),
+        import("../data/reminders.ts"),
       ]);
       await session.deleteAccount();
       await alone(() => leaveAccount(getDb()));
+      await forgetReminders(getDb());
     }, "Your account wasn't deleted. Check your connection, then try again.");
   return (
     <Card role="group" aria-label="Delete account">

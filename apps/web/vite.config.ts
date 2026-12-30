@@ -2,6 +2,7 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
+import { pushWorker } from "./scripts/push-worker.ts";
 import { serveCatalog } from "./scripts/serve-catalog.ts";
 import { startupImages } from "./scripts/startup-images.ts";
 import { testAuthEnabled } from "./scripts/test-auth-mode.ts";
@@ -10,12 +11,15 @@ import { testAuthEnabled } from "./scripts/test-auth-mode.ts";
 const INK = "#111113";
 const SIGNAL_YELLOW = "#ffd400";
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(async ({ mode, command }) => {
   const env = loadEnv(mode, process.cwd(), "");
   // The test-only auth bypass is compiled in for local dev, unit tests and the
   // e2e build. A plain `vite build` (production) leaves it out entirely: the
   // constant is `false`, so the bundler drops the bypass code.
   const testAuth = testAuthEnabled(mode, env);
+
+  // Reminders (#48): shows notifications. Development has no service worker.
+  const push = command === "build" ? await pushWorker() : undefined;
 
   return {
     define: { __TEST_AUTH_BYPASS__: JSON.stringify(testAuth) },
@@ -24,6 +28,7 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
       serveCatalog(),
       startupImages(),
+      push?.plugin,
       VitePWA({
         // A new version waits until src/lib/app-update.ts says that nothing is lost.
         registerType: "prompt",
@@ -56,7 +61,9 @@ export default defineConfig(({ mode }) => {
           // any navigation (e.g. /gym opened offline) is answered with index.html.
           globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2,webmanifest}"],
           // An iPhone keeps the one it needs itself, when the app is installed.
-          globIgnores: ["startup/*"],
+          // The browser keeps the reminders script together with the service worker.
+          globIgnores: ["startup/*", "assets/push-*.js"],
+          importScripts: push ? [`/${push.file}`] : [],
           navigateFallback: "/index.html",
           navigateFallbackDenylist: [/^\/api\//],
           cleanupOutdatedCaches: true,

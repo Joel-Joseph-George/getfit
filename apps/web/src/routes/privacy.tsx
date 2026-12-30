@@ -40,6 +40,7 @@ export function PrivacyPage() {
             <li>your weight and body measurements</li>
             <li>your food diary, saved meals, and your own foods and recipes</li>
             <li>your workouts, templates, notes and own exercises</li>
+            <li>the times of your reminders, if you turn them on</li>
           </ul>
           <p>
             The server and its database run at Cloudflare. The friend who runs Gritleaf can open the
@@ -54,6 +55,11 @@ export function PrivacyPage() {
           <p>
             When you scan a packaged food for the first time, its barcode goes to Open Food Facts,
             which can also see your internet address.
+          </p>
+          <p>
+            Reminders reach your device through the company behind your browser: Apple, Google,
+            Mozilla or Microsoft. They only learn when Gritleaf sends something. Your device writes
+            the text itself.
           </p>
           <p>There are no ads and no tracking, and nothing is sold or shared.</p>
         </Part>

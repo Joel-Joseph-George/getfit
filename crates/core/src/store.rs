@@ -413,7 +413,7 @@ mod tests {
         let mut query = db
             .prepare(
                 "SELECT name FROM sqlite_schema WHERE type = 'table' \
-                 AND name NOT IN ('user', 'auth_session')",
+                 AND name NOT IN ('user', 'auth_session', 'push_device', 'push_pass')",
             )
             .unwrap();
         let real: BTreeSet<String> = query
