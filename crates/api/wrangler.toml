@@ -29,11 +29,20 @@ database_id = "0cb2f7a2-8270-4ab7-b9d6-7249719993ec"
 migrations_dir = "migrations"
 
 # Sign-in (#35). The client ID is public: every website with Google sign-in shows its own.
-# Two more values are secret and never in this file: SESSION_SECRET and ALLOWED_EMAILS.
+# Three more values are secret and never in this file: SESSION_SECRET, ALLOWED_EMAILS
+# and PUSH_KEY.
 # See .dev.vars.example.
 [vars]
 GOOGLE_CLIENT_ID = "280427308103-sgstb8g9lr6qk6kf1gukdripfj44md67.apps.googleusercontent.com"
 GOOGLE_KEYS_URL = "https://www.googleapis.com/oauth2/v3/certs"
+# Reminders (#48): the only servers a push message may go to (Chrome, Safari, Firefox, Edge),
+# and who we tell them we are. The secret PUSH_KEY comes from scripts/push-key.mjs.
+PUSH_SERVICES = "https://fcm.googleapis.com,https://*.push.apple.com,https://*.push.services.mozilla.com,https://*.notify.windows.com"
+PUSH_CONTACT = "https://gritleaf.getfit-api.workers.dev"
+
+# Sends the reminders that are due.
+[triggers]
+crons = ["*/5 * * * *"]
 
 # At most 30 sign-in requests a minute from one address.
 [[ratelimits]]

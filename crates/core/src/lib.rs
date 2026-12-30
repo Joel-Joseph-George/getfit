@@ -4,6 +4,7 @@
 //! if needed, in the browser via WASM.
 
 pub mod google;
+pub mod push;
 pub mod recipe;
 pub mod session;
 pub mod store;
