@@ -23,7 +23,15 @@ export default defineConfig({
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
   // Baselines are rendered on Linux in CI; no platform in the name keeps one set.
   snapshotPathTemplate: "{testDir}/__screenshots__/{testFileName}/{arg}-{projectName}{ext}",
-  expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.01, animations: "disabled" } },
+  expect: {
+    toHaveScreenshot: {
+      // Strict: 1% of a big, mostly empty page let a full redesign through (#102).
+      maxDiffPixelRatio: 0.001,
+      // The default (0.2) can't tell a dark card from the dark page behind it.
+      threshold: 0.05,
+      animations: "disabled",
+    },
+  },
   use: { baseURL: "http://localhost:4318", trace: "retain-on-failure" },
   projects: browsers.flatMap(({ name, device }) =>
     Object.entries(VIEWPORTS).map(([size, viewport]) => ({
