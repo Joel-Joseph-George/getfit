@@ -61,6 +61,8 @@ Rules for UI work:
 
 ## Preview deploys (from deploy step, #42)
 
+What only a real phone can show is in [PHONE-CHECKLIST.md](PHONE-CHECKLIST.md).
+
 Every PR gets its own Cloudflare preview (web + Worker + throwaway D1). Playwright smoke tests run against the preview URL, and the link is posted on the PR so changes can be tried on a phone before merging.
 
 ## Dependency updates

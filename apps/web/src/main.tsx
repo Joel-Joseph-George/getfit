@@ -53,3 +53,10 @@ if (import.meta.env.PROD) {
 import("./data/keep-data.ts")
   .then(({ keepLoggedData }) => keepLoggedData())
   .catch((cause: unknown) => console.error("Asking to keep data failed", cause));
+
+// Later still: unpacking the library is work the first screen shouldn't wait for.
+setTimeout(() => {
+  import("./data/library-ahead.ts")
+    .then(({ getLibraryAhead }) => getLibraryAhead())
+    .catch((cause: unknown) => console.error("Getting the library ahead of time failed", cause));
+}, 3000);
