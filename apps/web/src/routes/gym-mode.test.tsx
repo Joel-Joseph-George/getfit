@@ -183,6 +183,8 @@ describe("Gym mode", () => {
     db = openDb(`gym-mode-test-${n++}`);
     const { user } = await renderAt("/gym/mode");
     expect(await screen.findByText("No workout in progress.")).toBeInTheDocument();
+    // Gym mode hides the tabs on phones, so it needs its own way out.
+    expect(screen.getByRole("link", { name: "Back to Gym" })).toHaveAttribute("href", "/gym");
     await user.click(screen.getByRole("button", { name: "Start workout" }));
     expect(await screen.findByText("Add an exercise to your workout first.")).toBeInTheDocument();
   });

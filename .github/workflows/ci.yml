@@ -132,6 +132,15 @@ jobs:
             apps/web/playwright-report
             apps/web/test-results
           retention-days: 7
+      # The report above is over 100 MB; renewing the reference screenshots only takes these.
+      - name: Upload new screenshots on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: new-screenshots-${{ matrix.shard }}
+          path: apps/web/test-results/**/*-actual.png
+          if-no-files-found: ignore
+          retention-days: 7
 
   web-lighthouse:
     name: Web (production build, Lighthouse CI)

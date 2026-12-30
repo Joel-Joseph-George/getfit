@@ -53,13 +53,13 @@ export function AppShell() {
       </a>
 
       <header className="topbar">
+        <OfflineBadge />
         <span
           className="topbar-symbol"
           role="img"
           aria-label="Gritleaf"
           style={{ maskImage: `url("${symbolUrl}")`, WebkitMaskImage: `url("${symbolUrl}")` }}
         />
-        <OfflineBadge />
       </header>
 
       <nav className="rail" aria-label="Main">

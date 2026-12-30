@@ -163,7 +163,7 @@ describe("custom exercises", () => {
     await user.click(await screen.findByRole("link", { name: "New exercise" }));
     await screen.findByRole("heading", { level: 1, name: "New exercise" });
 
-    await user.click(screen.getByRole("button", { name: "Save exercise" }));
+    await user.click(await screen.findByRole("button", { name: "Save exercise" }));
     expect(screen.getByRole("alert")).toHaveTextContent("Give it a name.");
     await user.type(screen.getByLabelText("Name"), "  Bench dips ");
     await user.click(screen.getByRole("button", { name: "Save exercise" }));

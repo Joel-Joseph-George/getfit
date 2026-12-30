@@ -75,6 +75,9 @@ export function GymModePage(props: WorkoutPageProps & { wakeLock?: WakeLockState
             <Button size="lg" onClick={() => void workouts.start().then(load)}>
               Start workout
             </Button>
+            <Link to="/gym" className={cn(LINK, "inline-flex min-h-tap items-center self-start")}>
+              Back to Gym
+            </Link>
           </>
         )}
       </Shell>
@@ -160,7 +163,7 @@ function GymMode({
       <div>
         <h1
           id="page-title"
-          className="m-0 font-head text-title-lg leading-none font-bold uppercase"
+          className="m-0 font-head text-title leading-none font-bold uppercase md:text-title-lg"
         >
           {name(id)}
         </h1>
@@ -179,24 +182,27 @@ function GymMode({
       <SetTiles name={name(id)} sets={own} nowLabel={label} />
 
       {rest > 0 ? (
-        <div className="flex flex-col items-center gap-3 border-[1.5px] border-signal bg-surface p-4">
-          <p className={LABEL}>Rest</p>
-          <span
-            role="timer"
-            aria-label="Rest timer"
-            className="tabular font-head text-hero-lg font-bold"
-          >
-            {formatDuration(rest * 1000)}
-          </span>
-          <div className="flex w-full gap-3">
+        // One row, so the numbers of the next set stay on the screen of a phone.
+        <div className="flex items-center justify-between gap-3 border-[1.5px] border-signal bg-surface p-2 pl-3">
+          <p className="m-0">
+            <span className={cn(LABEL, "block")}>Rest</span>
+            <span
+              role="timer"
+              aria-label="Rest timer"
+              className="tabular font-head text-title-lg font-bold"
+            >
+              {formatDuration(rest * 1000)}
+            </span>
+          </p>
+          <div className="flex gap-2">
             <Button
               variant="secondary"
-              className="flex-1"
+              className="px-3"
               onClick={() => setRestEndsAt((r) => (r ?? 0) + 15_000)}
             >
               +15 s
             </Button>
-            <Button variant="secondary" className="flex-1" onClick={() => setRestEndsAt(undefined)}>
+            <Button variant="secondary" className="px-3" onClick={() => setRestEndsAt(undefined)}>
               Skip rest
             </Button>
           </div>
@@ -346,11 +352,11 @@ function SetEntry({
       <p className="m-0 text-secondary text-muted">
         Set type: <strong className="text-text">{SET_TYPE_NAMES[draft.set_type]}</strong>
       </p>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className="bg-surface p-3">
-          <p className={cn(LABEL, "text-center")}>kg</p>
+      <div className="grid gap-2 sm:grid-cols-2">
+        <div className="bg-surface p-2">
           <Stepper
             label="kg"
+            unit="kg"
             value={kg}
             onChange={setKg}
             step={KG_STEP}
@@ -358,14 +364,14 @@ function SetEntry({
             format={formatKg}
           />
         </div>
-        <div className="bg-surface p-3">
-          <p className={cn(LABEL, "text-center")}>reps</p>
-          <Stepper label="reps" value={reps} onChange={setReps} max={100} />
+        <div className="bg-surface p-2">
+          <Stepper label="reps" unit="reps" value={reps} onChange={setReps} max={100} />
         </div>
       </div>
       <Button
         size="lg"
-        className="flex min-h-24 w-full flex-col gap-0 text-title"
+        // Always in reach of the thumb, however long the page gets.
+        className="flex min-h-20 w-full flex-col gap-0 text-title max-md:sticky max-md:bottom-[calc(12px+env(safe-area-inset-bottom))]"
         disabled={reps <= 0 || busy}
         onClick={() => {
           setBusy(true);
