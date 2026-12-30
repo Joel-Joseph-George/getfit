@@ -66,6 +66,17 @@ test("DONE doesn't cover the numbers it logs, also while resting", async ({ page
   );
 });
 
+test("the browser's bar is dark in Gym mode and light again after it", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/gym");
+  const bar = page.locator('meta[name="theme-color"]');
+  await expect(bar).toHaveAttribute("content", "#f6f5f0");
+  await startInGymMode(page);
+  await expect(bar).toHaveAttribute("content", "#0b0b0c");
+  await page.getByRole("link", { name: "List" }).click();
+  await expect(bar).toHaveAttribute("content", "#f6f5f0");
+});
+
 test("Gym mode has no serious accessibility violations", async ({ page }) => {
   await page.goto("/gym");
   await startInGymMode(page);
