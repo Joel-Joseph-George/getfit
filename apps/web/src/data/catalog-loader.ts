@@ -158,6 +158,11 @@ async function loadFromNetwork(
   };
 }
 
+/** Whether an earlier download left a library on this device, whole or in part. */
+export async function hasStoredCatalog(db: GritleafDB): Promise<boolean> {
+  return (await db.meta.get(MANIFEST_KEY)) !== undefined;
+}
+
 /** Offline path: whatever verified chunks the device already has. */
 async function loadFromDevice(db: GritleafDB): Promise<CatalogState | undefined> {
   const meta = await db.meta.get(MANIFEST_KEY);

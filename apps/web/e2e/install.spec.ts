@@ -41,6 +41,36 @@ test("asks to keep data once something is logged, also offline", async ({ page, 
   await expectNoSeriousA11yViolations(page);
 });
 
+test("food can be searched offline after only opening the app once", async ({ page, context }) => {
+  await page.goto("/food");
+  await waitForServiceWorker(page);
+  const stored = () =>
+    page.evaluate(
+      () =>
+        new Promise<number>((resolve, reject) => {
+          const open = indexedDB.open("gritleaf");
+          open.onerror = () => reject(open.error!);
+          open.onsuccess = () => {
+            const count = open.result
+              .transaction("catalog_chunks")
+              .objectStore("catalog_chunks")
+              .count();
+            count.onsuccess = () => {
+              open.result.close();
+              resolve(count.result);
+            };
+          };
+        }),
+    );
+  await expect.poll(stored, { timeout: 15_000 }).toBeGreaterThan(0);
+
+  await context.setOffline(true);
+  await page.goto("/food/add");
+  await fillFirst(page.getByLabel(/Search in English/), "rice");
+  const results = page.getByRole("list", { name: "Search results" });
+  await expect(results.getByRole("listitem").first()).toBeVisible();
+});
+
 test("the install button opens the browser's prompt", async ({ page }) => {
   await page.goto("/data");
   await expect(card(page).getByRole("listitem")).toHaveCount(2);
