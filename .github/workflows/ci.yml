@@ -86,7 +86,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Install Chromium and WebKit
-        run: pnpm --filter @getfit/muscle-map exec playwright install --with-deps chromium webkit
+        run: .github/scripts/install-browsers.sh @getfit/muscle-map chromium webkit
       - name: Muscle map demo (phone + desktop, Chromium + WebKit)
         run: pnpm --filter @getfit/muscle-map e2e
       - name: Upload report and new screenshots on failure
@@ -120,7 +120,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Install Chromium and WebKit
-        run: pnpm --filter @getfit/web exec playwright install --with-deps chromium webkit
+        run: .github/scripts/install-browsers.sh @getfit/web chromium webkit
       - name: App shell (phone, tablet, desktop × Chromium, WebKit)
         run: pnpm --filter @getfit/web exec playwright test --shard=${{ matrix.shard }}/4
       - name: Upload report and new screenshots on failure
@@ -225,7 +225,7 @@ jobs:
       - name: Build the site the way it's published
         run: pnpm site:build
       - name: Install Chromium
-        run: pnpm --filter @getfit/web exec playwright install --with-deps chromium
+        run: .github/scripts/install-browsers.sh @getfit/web chromium
       - name: Smoke test (app, API and food library on one address)
         run: pnpm test:site
       - name: Upload report on failure
