@@ -38,8 +38,8 @@ afterEach(async () => {
 const BENCH = "Barbell Bench Press";
 const BENCH_ID = "ex:barbell-bench-press";
 
-async function renderAt(path: string) {
-  const props = { db, fetch: serveBundle(await fixtureBundle()).fetch };
+async function renderAt(path: string, fetch?: typeof globalThis.fetch) {
+  const props = { db, fetch: fetch ?? serveBundle(await fixtureBundle()).fetch };
   const root = createRootRoute({ component: () => <Outlet /> });
   const route = (p: string, component: () => React.ReactNode) =>
     createRoute({ getParentRoute: () => root, path: p, component });
@@ -344,6 +344,13 @@ describe("sharing", () => {
     await user.click(within(card).getByRole("button", { name: "Add to my templates" }));
     await waitFor(() => expect(router.state.location.pathname).toBe("/gym"));
     expect((await createTemplates(db).list()).map((t) => t.name)).toEqual(["Push day", "Push day"]);
+  });
+
+  it("has readable names on a first visit, before the library is there", async () => {
+    await renderAt(shared().replace(window.location.origin, ""), () => new Promise(() => {}));
+    expect(await screen.findByRole("group", { name: "Push day" })).toHaveTextContent(
+      "Barbell bench press3 × 8",
+    );
   });
 
   it("says when a link is damaged", async () => {

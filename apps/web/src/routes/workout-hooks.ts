@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import type { GritleafDB, WorkoutSession, WorkoutSet } from "../data/db.ts";
-import { fromCustom, type LibraryExercise } from "../data/exercises.ts";
+import { fromCustom, label, type LibraryExercise } from "../data/exercises.ts";
 import { createRepo } from "../data/repo.ts";
 import type { CatalogState } from "../data/catalog-loader.ts";
 import type { Target, Workouts } from "../data/workouts.ts";
@@ -18,7 +18,10 @@ export function useClock(now?: () => Date): number {
   return (now?.() ?? new Date()).getTime();
 }
 
-/** Names for exercise ids (catalog + the user's own); the id until the catalog is ready. */
+/** "ex:barbell-bench-press" → "Barbell bench press": close to its name, and readable. */
+const nameFromId = (id: string) => (id.startsWith("ex:") ? label(id.slice(3)) : id);
+
+/** Names for exercise ids (catalog + the user's own); made from the id until the catalog is ready. */
 export function useExerciseNames(db: GritleafDB, state: CatalogState) {
   const [custom, setCustom] = useState<LibraryExercise[]>([]);
   useEffect(() => {
@@ -38,7 +41,7 @@ export function useExerciseNames(db: GritleafDB, state: CatalogState) {
     (id: string) =>
       custom.find((e) => e.id === id)?.name ??
       (state.status === "ready" ? state.library.get(id)?.name : undefined) ??
-      id,
+      nameFromId(id),
     [custom, state],
   );
   return { name, custom };
