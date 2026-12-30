@@ -26,6 +26,7 @@ import { loadTraining, type TrainingData } from "../data/training.ts";
 import { addDays, isoDate, shortDate } from "../lib/dates.ts";
 import { parseDecimal } from "../lib/numbers.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
+import { useWide } from "../lib/use-wide.ts";
 import { TrainingCards } from "./training-cards.tsx";
 import { Page } from "./workout-common.tsx";
 
@@ -62,6 +63,7 @@ export function ProgressPage({
   now?: () => Date;
 }) {
   const store = useMemo(() => createBody(db), [db]);
+  const wide = useWide();
   const [today] = useState(() => isoDate(now()));
   const [data, setData] = useState<{ body: BodyData; training: TrainingData } | "error">();
   const [range, setRange] = useState<Range>("90");
@@ -100,22 +102,25 @@ export function ProgressPage({
   const measured = MEASURES.filter((m) => measurements[m.kind].length > 0);
   const shown = measured.find((m) => m.kind === kind) ?? measured[0];
 
+  const ranges = (weight.length > 0 || shown || training.workouts.length > 0) && (
+    <Segmented
+      aria-label="Time range"
+      value={range}
+      onValueChange={(v) => v && setRange(v as Range)}
+    >
+      {RANGES.map((r) => (
+        <SegmentedItem key={r.value} value={r.value}>
+          {r.label}
+        </SegmentedItem>
+      ))}
+    </Segmented>
+  );
+
   return (
-    <Page title="Progress">
-      <div className="flex max-w-3xl flex-col gap-3">
-        {(weight.length > 0 || shown || training.workouts.length > 0) && (
-          <Segmented
-            aria-label="Time range"
-            value={range}
-            onValueChange={(v) => v && setRange(v as Range)}
-          >
-            {RANGES.map((r) => (
-              <SegmentedItem key={r.value} value={r.value}>
-                {r.label}
-              </SegmentedItem>
-            ))}
-          </Segmented>
-        )}
+    <Page title="Progress" actions={wide && ranges}>
+      {/* Laptops (#105): two cards beside each other. */}
+      <div className="ledger flex max-w-3xl flex-col gap-3 lg:grid lg:max-w-none lg:grid-cols-2 lg:gap-4">
+        {!wide && ranges}
 
         <Card role="group" aria-label="Body weight">
           <CardHeader>

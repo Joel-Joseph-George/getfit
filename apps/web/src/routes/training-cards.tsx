@@ -39,7 +39,7 @@ export function TrainingCards({
 
   if (workouts === 0)
     return (
-      <Card role="group" aria-label="Training">
+      <Card role="group" aria-label="Training" className="lg:col-span-2">
         <CardHeader>
           <CardTitle>Training</CardTitle>
         </CardHeader>
@@ -63,7 +63,7 @@ export function TrainingCards({
 
   return (
     <>
-      <Card role="group" aria-label="Training">
+      <Card role="group" aria-label="Training" className="lg:col-span-2">
         <CardHeader>
           <CardTitle>Training</CardTitle>
         </CardHeader>
@@ -171,7 +171,7 @@ export function MuscleCard({
               <div
                 className={cn(
                   "grid shrink-0 grid-cols-2 gap-1",
-                  narrow ? "w-full" : "w-42 md:w-72",
+                  narrow ? "w-full" : "w-42 md:w-72 lg:w-42 xl:w-72",
                 )}
               >
                 <MuscleMap

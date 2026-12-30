@@ -5,13 +5,14 @@ import {
   createRouter,
   RouterProvider,
 } from "@tanstack/react-router";
-import { configure, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, configure, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createBody } from "../data/body.ts";
 import { openDb, type GritleafDB } from "../data/db.ts";
 import { createRepo } from "../data/repo.ts";
 import { offlineFetch, fixtureBundle, serveBundle } from "../test/catalog-bundle.ts";
+import { stubWideWindow } from "../test/wide.ts";
 import { seedWorkout } from "../test/workouts.ts";
 import { ProgressPage } from "./progress.tsx";
 
@@ -22,6 +23,7 @@ beforeEach(() => {
   db = openDb(`progress-route-test-${n++}`);
 });
 afterEach(async () => {
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
   await db.delete();
 });
@@ -89,6 +91,18 @@ describe("weight", () => {
     await user.click(screen.getByRole("radio", { name: "All" }));
     expect(within(weight).getByText("Entries (2)")).toBeInTheDocument();
     expect(within(weight).getByText(/−10 kg since 1 Jun 2025/)).toBeInTheDocument();
+  });
+
+  it("keeps the range, and has it once, when a laptop's window gets narrow", async () => {
+    await createBody(db).setWeight("2026-10-20", 80);
+    const resize = stubWideWindow();
+    const user = setup();
+    const weight = await card("Body weight");
+    await user.click(screen.getByRole("radio", { name: "Month" }));
+    expect(within(weight).getByText(/Nothing logged in this time/)).toBeInTheDocument();
+    act(() => resize(false));
+    expect(screen.getByRole("radio", { name: "Month" })).toBeChecked();
+    expect(within(weight).getByText(/Nothing logged in this time/)).toBeInTheDocument();
   });
 
   it("changes and removes a day from the list", async () => {
