@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  CHECK_EVERY_MS,
+  checkOnReturn,
   reloadOnNewVersion,
   useUpdateOnNewPage,
   watchUse,
@@ -76,5 +78,49 @@ describe("reloadOnNewVersion", () => {
 
   it("does nothing in a browser without service workers", () => {
     expect(() => reloadOnNewVersion(undefined)).not.toThrow();
+  });
+});
+
+describe("checkOnReturn", () => {
+  const show = (state: DocumentVisibilityState) => {
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue(state);
+    document.dispatchEvent(new Event("visibilitychange"));
+  };
+  let stop = () => {};
+  afterEach(() => {
+    stop();
+    vi.restoreAllMocks();
+  });
+
+  it("looks for a new version on coming back, at most once an hour", () => {
+    let time = 0;
+    const update = vi.fn(() => Promise.resolve({} as ServiceWorkerRegistration));
+    stop = checkOnReturn({ update }, () => time);
+    show("visible"); // Just started: that was a check.
+    time = CHECK_EVERY_MS;
+    show("hidden");
+    expect(update).not.toHaveBeenCalled();
+    show("visible");
+    show("visible");
+    expect(update).toHaveBeenCalledTimes(1);
+    time += CHECK_EVERY_MS;
+    show("visible");
+    expect(update).toHaveBeenCalledTimes(2);
+    stop();
+    time += CHECK_EVERY_MS;
+    show("visible");
+    expect(update).toHaveBeenCalledTimes(2);
+  });
+
+  it("looks again the next time when there was no connection", async () => {
+    const update = vi.fn(() => Promise.reject(new TypeError("Failed to fetch")));
+    let time = 0;
+    stop = checkOnReturn({ update }, () => time);
+    time = CHECK_EVERY_MS;
+    show("visible");
+    await Promise.resolve();
+    await Promise.resolve();
+    show("visible");
+    expect(update).toHaveBeenCalledTimes(2);
   });
 });
