@@ -10,6 +10,11 @@ for try in 1 2 3; do
   timeout --kill-after=10 150 \
     pnpm --filter "$package" exec playwright install --with-deps "$@" && exit 0
   echo "::warning::Installing browsers failed or hung (try $try of 3)"
+  # `timeout` can't stop apt, which runs as root: left alone it holds the lock and every
+  # retry fails.
+  sudo pkill -x apt-get || true
+  sudo pkill -x dpkg || true
+  sleep 3
   # A stopped apt can leave its packages half set up.
   sudo dpkg --configure -a || true
 done
