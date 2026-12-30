@@ -11,14 +11,15 @@ import {
 const visual = process.platform === "linux";
 
 /** As if sync had brought the days: the app itself never writes these. */
-async function seedHealth(page: Page) {
-  await page.evaluate(async () => {
+async function seedHealth(page: Page, withFood = false) {
+  await page.evaluate(async (withFood) => {
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       const open = indexedDB.open("gritleaf");
       open.onsuccess = () => resolve(open.result);
       open.onerror = () => reject(open.error!);
     });
-    const write = db.transaction("health_day", "readwrite");
+    const stores = ["health_day", "profile", "weight_entry", "food_log"];
+    const write = db.transaction(stores, "readwrite");
     const steps = [8420, 6100, 11250, 0, 9300, 12840, 7015, 8800, 10400, 5200, 9650, 3120];
     steps.forEach((count, i) => {
       const date = `2026-12-${14 + i}`;
@@ -26,10 +27,21 @@ async function seedHealth(page: Page) {
       const base = { id: date, user_id: "local", created_at: at, updated_at: at, deleted: false };
       const numbers = { steps: count, active_kcal: count / 20, exercise_min: 30, resting_hr: 61 };
       if (count > 0) write.objectStore("health_day").put({ ...base, date, ...numbers });
+      const nutrition = { kcal: 1750 + ((i * 370) % 900), protein_g: 80, carbs_g: 250, fat_g: 60 };
+      const eaten = { meal: "Lunch", food_id: "f1", name: "Meals", grams: 900, nutrition };
+      if (withFood) write.objectStore("food_log").put({ ...base, date, ...eaten });
     });
+    if (withFood) {
+      const at = "2026-12-14T06:00:00.000Z";
+      const base = { user_id: "local", created_at: at, updated_at: at, deleted: false };
+      const basics = { sex: "male", birth_date: "1996-05-10", height_cm: 175 };
+      write.objectStore("profile").put({ ...base, id: "p1", ...basics });
+      const weight = { date: "2026-12-14", weight_kg: 77 };
+      write.objectStore("weight_entry").put({ ...base, id: "w1", ...weight });
+    }
     await new Promise((done) => (write.oncomplete = done));
     db.close();
-  });
+  }, withFood);
   await page.reload();
 }
 
@@ -131,6 +143,19 @@ for (const scheme of ["light", "dark"] as const) {
       await health.evaluate((card) => card.scrollIntoView({ block: "center" }));
       if (visual) await expect.soft(health).toHaveScreenshot(`health-${scheme}.png`);
       else await health.screenshot({ path: test.info().outputPath("health.png") });
+    });
+
+    test("eaten and burned is accessible and looks right", async ({ page }) => {
+      await page.goto("/progress");
+      await expect(weight(page)).toBeVisible();
+      await seedHealth(page, true);
+      const energy = page.getByRole("group", { name: "Eaten and burned" });
+      await expect(energy.getByRole("row")).toHaveCount(9);
+      await expectNoSeriousA11yViolations(page);
+      await page.evaluate(() => document.fonts.ready);
+      await energy.evaluate((card) => card.scrollIntoView({ block: "center" }));
+      if (visual) await expect.soft(energy).toHaveScreenshot(`energy-${scheme}.png`);
+      else await energy.screenshot({ path: test.info().outputPath("energy.png") });
     });
   });
 }
