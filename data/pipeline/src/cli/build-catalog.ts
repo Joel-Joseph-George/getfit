@@ -2,7 +2,7 @@
 // Combines data/catalog/parts/*.json into the versioned catalog bundle:
 //   data/catalog/manifest.json  (committed: version, checksums, counts)
 //   data/catalog/REPORT.md      (committed: spot-check report)
-//   data/catalog/dist/          (not committed: chunk bodies, uploaded to R2 in #37)
+//   data/catalog/dist/          (not committed: chunk bodies, published with the app by `pnpm site:build`)
 // Fails on invalid data, unexplained report rows or a blown size budget.
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";

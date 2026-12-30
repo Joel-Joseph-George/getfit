@@ -5,10 +5,11 @@ import {
   type Exercise,
   type Issue,
 } from "@getfit/catalog";
+import { ourPhoto } from "./photos.ts";
 import { z } from "zod";
 import { classifyMovement } from "./classify.ts";
 import { MUSCLES, muscleId } from "./muscles.ts";
-import { COMMIT, IMAGE_BASE_URL, SOURCE_ID, UpstreamExercise } from "./upstream.ts";
+import { COMMIT, PHOTO_BASE_PATH, SOURCE_ID, UpstreamExercise } from "./upstream.ts";
 
 type ExerciseInput = z.input<typeof import("@getfit/catalog").Exercise>;
 
@@ -65,7 +66,10 @@ export function toExercise(ex: UpstreamExercise): ExerciseInput {
     primaryMuscles: primary,
     secondaryMuscles: secondary,
     instructions: ex.instructions.map((s) => s.trim()).filter((s) => s.length > 0),
-    images: ex.images.map((s) => s.trim()).filter((s) => s.length > 0),
+    images: ex.images
+      .map((s) => s.trim())
+      .filter((s) => s.length > 0)
+      .map(ourPhoto),
     source: { source: SOURCE_ID, id: ex.id },
   };
 }
@@ -122,7 +126,7 @@ export function importExercises(raw: unknown): ImportResult {
           attribution:
             "Exercise data and images: Free Exercise DB (github.com/yuhonas/free-exercise-db)",
           version: COMMIT,
-          assetBaseUrl: IMAGE_BASE_URL,
+          assetBaseUrl: PHOTO_BASE_PATH,
         },
       ],
       muscles: [...MUSCLES],

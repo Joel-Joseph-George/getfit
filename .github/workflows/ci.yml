@@ -222,6 +222,11 @@ jobs:
           test "$size" -lt 3000000
       - name: HTTP tests against the running Worker
         run: pnpm test:worker
+      # 100 MB to download and a minute to convert, so only when the photos change.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: data/catalog/photos
+          key: exercise-photos-${{ hashFiles('data/pipeline/src/sources/free-exercise-db/upstream.ts', 'data/pipeline/src/sources/free-exercise-db/photos.ts', 'data/pipeline/src/cli/build-photos.ts', 'data/catalog/parts/exercises.json') }}
       - name: Build the site the way it's published
         run: pnpm site:build
       - name: Install Chromium

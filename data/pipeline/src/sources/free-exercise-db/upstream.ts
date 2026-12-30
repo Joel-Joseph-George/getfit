@@ -8,7 +8,16 @@ import { z } from "zod";
 export const SOURCE_ID = "free-exercise-db";
 export const COMMIT = "1970b4a8326c2e2f65d289aca7f9b7420fddf48e";
 export const DATA_URL = `https://raw.githubusercontent.com/yuhonas/free-exercise-db/${COMMIT}/dist/exercises.json`;
-export const IMAGE_BASE_URL = `https://raw.githubusercontent.com/yuhonas/free-exercise-db/${COMMIT}/exercises/`;
+/** The whole repository at COMMIT, for the photos: one download instead of 1,746. */
+export const ARCHIVE_URL = `https://codeload.github.com/yuhonas/free-exercise-db/tar.gz/${COMMIT}`;
+/**
+ * `photosDigest()` of every photo at COMMIT. Update together with COMMIT. It covers the photos
+ * and not the archive, because GitHub may compress the same files differently one day.
+ */
+export const PHOTOS_SHA256 = "01a1a7a342c2a2c218757a247b790192512eb3b88a1a2b4ce64d07827e2ef39c";
+/** Where our copy is served. New photos or settings need a new name: browsers keep the old ones. */
+export const PHOTO_SET = `${COMMIT.slice(0, 8)}-1`;
+export const PHOTO_BASE_PATH = `/exercise-photos/${PHOTO_SET}/`;
 /** SHA-256 of `dist/exercises.json` at COMMIT. Update together with COMMIT. */
 export const DATA_SHA256 = "11a126919fd0778c7fc9b696ecee9f003876bd854f830d9def5fe02727884755";
 

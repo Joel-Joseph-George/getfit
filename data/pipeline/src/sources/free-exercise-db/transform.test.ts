@@ -34,8 +34,8 @@ describe("toExercise", () => {
       primaryMuscles: ["muscle:chest"],
       secondaryMuscles: ["muscle:shoulders", "muscle:triceps"],
       images: [
-        "Barbell_Bench_Press_-_Medium_Grip/0.jpg",
-        "Barbell_Bench_Press_-_Medium_Grip/1.jpg",
+        "Barbell_Bench_Press_-_Medium_Grip/0.webp",
+        "Barbell_Bench_Press_-_Medium_Grip/1.webp",
       ],
       source: { source: "free-exercise-db", id: "Barbell_Bench_Press_-_Medium_Grip" },
     });
@@ -58,7 +58,7 @@ describe("toExercise", () => {
     expect(e.primaryMuscles).toEqual(["muscle:chest"]);
     expect(e.secondaryMuscles).toEqual(["muscle:lower-back"]);
     expect(e.instructions).toEqual(["Lift."]);
-    expect(e.images).toEqual(["a/0.jpg"]);
+    expect(e.images).toEqual(["a/0.webp"]);
   });
 });
 
@@ -78,7 +78,9 @@ describe("importExercises", () => {
     expect(source).toMatchObject({ id: "free-exercise-db", licence: "Unlicense" });
     expect(source?.attribution).toMatch(/Free Exercise DB/);
     expect(source?.version).toMatch(/^[0-9a-f]{40}$/);
-    expect(source?.assetBaseUrl).toContain(source?.version);
+    // Our own copy, with the commit in its address.
+    expect(source?.assetBaseUrl).toMatch(/^\/exercise-photos\//);
+    expect(source?.assetBaseUrl).toContain(source!.version!.slice(0, 8));
   });
 
   it("throws when the input is not an array", () => {

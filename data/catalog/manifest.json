@@ -1,16 +1,16 @@
 {
   "format": "getfit-catalog-chunks",
   "schemaVersion": 1,
-  "version": 3,
-  "createdAt": "2026-12-21T09:56:51.103Z",
-  "checksum": "sha256-a4144faa5ed8821f3ee2824a1d08283be9483f5ebe75ff24eee9b8f959400205",
+  "version": 4,
+  "createdAt": "2026-12-30T08:53:59.967Z",
+  "checksum": "sha256-d3f4d1ae6857fcfe249776019fd28525491f46e469a6add03f2aaf0751293266",
   "chunks": [
     {
       "name": "core",
-      "file": "catalog-v3-core.json",
+      "file": "catalog-v4-core.json",
       "lazy": false,
-      "checksum": "sha256-ca04c48d22dcc50259ad301706f2fe2ed84e185d3aa09fab2c21691941da450a",
-      "bytes": 1742829,
+      "checksum": "sha256-c986326638b4a09371b0674a728b2c22dba290f36797de6557e79f2f3686ff5d",
+      "bytes": 1744493,
       "counts": {
         "sources": 5,
         "muscles": 17,
@@ -21,7 +21,7 @@
     },
     {
       "name": "world",
-      "file": "catalog-v3-world.json",
+      "file": "catalog-v4-world.json",
       "lazy": true,
       "checksum": "sha256-5c3f57f87d6ac12d7fe9de3dea19f6f8056e2c531abdf7b29b6c49437660ec0d",
       "bytes": 7332553,

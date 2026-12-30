@@ -72,6 +72,10 @@ describe("fromCatalog / fromCustom", () => {
       `${BASE}barbell-bench-press/0.jpg`,
       `${BASE}barbell-bench-press/1.jpg`,
     ]);
+    // A folder of the site that serves the app.
+    expect(fromCatalog(e, "/exercise-photos/v1/").images[0]).toBe(
+      `${window.location.origin}/exercise-photos/v1/barbell-bench-press/0.jpg`,
+    );
     expect(fromCatalog(e).images).toEqual([]);
     expect(fromCatalog(e).mechanic).toBe("compound");
     expect(fromCatalog({ ...e, mechanic: undefined }).mechanic).toBeUndefined();

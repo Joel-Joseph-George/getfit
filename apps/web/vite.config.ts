@@ -62,8 +62,8 @@ export default defineConfig(({ mode }) => {
           cleanupOutdatedCaches: true,
           // Take control on first visit, so the very first load is already offline-ready.
           clientsClaim: true,
-          // Exercise images (free-exercise-db, pinned commit) are kept once seen, so
-          // an exercise opened online still shows its pictures offline.
+          // Exercise photos are kept once seen, so an exercise opened online still shows
+          // its pictures offline.
           runtimeCaching: [
             {
               // The barcode reader (#49), 1 MB: only for people who scan, then kept.
@@ -72,12 +72,12 @@ export default defineConfig(({ mode }) => {
               options: { cacheName: "barcode-reader", expiration: { maxEntries: 1 } },
             },
             {
-              urlPattern: /^https:\/\/raw\.githubusercontent\.com\/yuhonas\/free-exercise-db\//,
+              urlPattern: /\/exercise-photos\//,
               handler: "CacheFirst",
               options: {
                 cacheName: "exercise-images",
                 expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 365 },
-                cacheableResponse: { statuses: [0, 200] },
+                cacheableResponse: { statuses: [200] },
               },
             },
           ],

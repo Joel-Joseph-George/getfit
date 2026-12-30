@@ -72,6 +72,14 @@ describe("validateCatalog — schema errors", () => {
     ["recipe without ingredients", (c: CatalogInput) => void (c.recipes[0]!.ingredients = [])],
     ["invalid source URL", (c: CatalogInput) => void (c.sources[0]!.url = "not a url")],
     [
+      "photo folder on another site",
+      (c: CatalogInput) => void (c.sources[0]!.assetBaseUrl = "//evil.example/photos/"),
+    ],
+    [
+      "photo folder without its last slash",
+      (c: CatalogInput) => void (c.sources[0]!.assetBaseUrl = "/photos/v1"),
+    ],
+    [
       "missing source ref",
       (c: CatalogInput) => void delete (c.foods[0] as Partial<CatalogInput["foods"][0]>).source,
     ],

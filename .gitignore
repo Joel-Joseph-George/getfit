@@ -23,6 +23,9 @@ build/
 # Raw downloaded datasets (fetched by data/pipeline scripts)
 data/sources/raw/
 
+# Our copy of the exercise photos (made by `pnpm catalog:photos`)
+data/catalog/photos/
+
 # Python
 __pycache__/
 *.pyc
