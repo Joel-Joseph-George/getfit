@@ -124,6 +124,25 @@ describe("filterExercises", () => {
     expect(filterExercises(library, own, { query: "dips" }).map((e) => e.id)).toEqual(["c1"]);
   });
 
+  it("puts names with the exact words typed first", () => {
+    const library = new ExerciseLibrary();
+    const search = new CatalogSearch();
+    const { exercises, ...rest } = Catalog.parse(sampleCatalog());
+    const named = (id: string, name: string) => ({ ...exercises[0]!, id, name, aliases: [] });
+    const catalog = {
+      ...rest,
+      exercises: [
+        named("a", "Barbell Guillotine Bench Press"),
+        named("b", "Decline Barbell Bench Press"),
+        named("c", "Barbell Bench Press - Medium Grip"),
+      ],
+    };
+    library.add(catalog);
+    search.add(catalog);
+    const found = filterExercises(library, [], { query: " Barbell bench " }, search);
+    expect(found.map((e) => e.id)).toEqual(["c", "b", "a"]);
+  });
+
   it("filters by muscle group, equipment and level", () => {
     const { library, search } = setup();
     const own = [fromCustom(custom())];

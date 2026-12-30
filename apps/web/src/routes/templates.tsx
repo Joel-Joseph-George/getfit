@@ -12,6 +12,7 @@ import {
   type Templates,
 } from "../data/templates.ts";
 import { useCatalog } from "../data/use-catalog.ts";
+import { createWorkouts } from "../data/workouts.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
 import { AddExerciseSheet } from "./exercise-picker.tsx";
 import { BACK_LINK, H2, Page, type WorkoutPageProps } from "./workout-common.tsx";
@@ -95,6 +96,7 @@ function TemplateForm({
   template: WorkoutTemplate | undefined;
 }) {
   const navigate = useNavigate();
+  const workouts = useMemo(() => createWorkouts(db), [db]);
   const catalog = useCatalog({ db, ...(baseUrl ? { baseUrl } : {}), ...(fetch ? { fetch } : {}) });
   const { name: exerciseName, custom } = useExerciseNames(db, catalog);
   const { run, error, setError, busy } = useAction();
@@ -216,6 +218,7 @@ function TemplateForm({
       <AddExerciseSheet
         open={adding}
         onOpenChange={setAdding}
+        recent={workouts.recentExercises}
         state={catalog}
         custom={custom}
         onPick={(id) => {

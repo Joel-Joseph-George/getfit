@@ -1,9 +1,11 @@
 import { Label as LabelPrimitive } from "radix-ui";
-import type { ComponentProps } from "react";
+import { useRef, type ComponentProps } from "react";
 import { cn } from "../../lib/utils.ts";
 
 /** Text field: a 1.5 px ink border on the surface colour, 44 px tall. */
-export function Input({ className, ...props }: ComponentProps<"input">) {
+export function Input({ className, onFocus, onClick, ...props }: ComponentProps<"input">) {
+  const isNumber = props.inputMode === "decimal" || props.inputMode === "numeric";
+  const justFocused = useRef(false);
   return (
     <input
       data-slot="input"
@@ -14,8 +16,50 @@ export function Input({ className, ...props }: ComponentProps<"input">) {
         props.type === "date" && "flex appearance-none items-center",
         className,
       )}
+      // Phones "correct" food and exercise names, puttu to putty.
+      {...(props.type === "search" && {
+        autoCapitalize: "none",
+        autoCorrect: "off",
+        spellCheck: false,
+        enterKeyHint: "search",
+      })}
       {...props}
+      onFocus={(e) => {
+        justFocused.current = true;
+        onFocus?.(e);
+      }}
+      onClick={(e) => {
+        // The tap that opens a number field selects it, so typing replaces the number. Not
+        // on focus: the phone puts its cursor in after that.
+        if (isNumber && justFocused.current) e.currentTarget.select();
+        justFocused.current = false;
+        onClick?.(e);
+      }}
     />
+  );
+}
+
+/** Square like everything else; phones draw their own checkbox rounded. */
+export function Checkbox({ className, ...props }: Omit<ComponentProps<"input">, "type">) {
+  return (
+    <span className={cn("relative inline-flex size-5 shrink-0", className)}>
+      <input
+        type="checkbox"
+        data-slot="checkbox"
+        className="peer m-0 size-full cursor-pointer appearance-none border-[1.5px] border-text bg-surface checked:bg-text"
+        {...props}
+      />
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="3.5"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 hidden size-full p-0.5 text-bg peer-checked:block"
+      >
+        <path d="m4 12 6 6L20 6" />
+      </svg>
+    </span>
   );
 }
 

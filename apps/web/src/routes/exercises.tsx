@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { MuscleMap } from "@getfit/muscle-map";
 import { Button } from "../components/ui/button.tsx";
 import { Chip } from "../components/ui/chip.tsx";
-import { Input, Label, SectionLabel } from "../components/ui/input.tsx";
+import { Checkbox, Input, Label, SectionLabel } from "../components/ui/input.tsx";
 import { Select } from "../components/ui/select.tsx";
 import { getDb, type CustomExercise, type GritleafDB } from "../data/db.ts";
 import {
@@ -504,9 +504,7 @@ export function NewExercisePage(props: ExercisePageProps) {
                 .filter((m) => m.id !== primary)
                 .map((m) => (
                   <label key={m.id} className="flex min-h-tap items-center gap-2">
-                    <input
-                      type="checkbox"
-                      className="size-5 accent-[var(--gl-text)]"
+                    <Checkbox
                       checked={helpers.includes(m.id)}
                       onChange={(e) =>
                         setHelpers(

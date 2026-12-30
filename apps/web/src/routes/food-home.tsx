@@ -20,6 +20,7 @@ import {
   type FoodPageProps,
   type Meal,
 } from "./food-common.tsx";
+import { InstallHint } from "./install-hint.tsx";
 import { BACK_LINK, LINK, Page } from "./workout-common.tsx";
 
 /**
@@ -57,7 +58,7 @@ export function FoodHomePage(props: FoodPageProps) {
   const day = (
     // On phones this is the page's header, so it leaves room for the symbol on the right.
     <nav
-      className="flex min-h-tap items-center justify-between gap-2 max-md:pr-11"
+      className="flex min-h-tap justify-between gap-2 max-md:pr-11 md:items-center"
       aria-label="Day"
     >
       <div className="min-w-0">
@@ -68,7 +69,7 @@ export function FoodHomePage(props: FoodPageProps) {
           Week view
         </Link>
       </div>
-      <div className="flex shrink-0">
+      <div className="flex shrink-0 items-start max-md:-mt-1">
         <Link
           to="/food"
           search={{ date: addDays(date, -1) }}
@@ -165,6 +166,7 @@ export function FoodHomePage(props: FoodPageProps) {
         {day}
         <ErrorText>{error}</ErrorText>
         <DayPanel total={total} goals={goals} />
+        <InstallHint db={db} />
         {meals.map((m) => (
           <SlotCard key={m.name} {...m} onEdit={setEditing} />
         ))}

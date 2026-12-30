@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Button } from "../components/ui/button.tsx";
+import { Checkbox } from "../components/ui/input.tsx";
 import { readGymModePref, saveGymModePref } from "../lib/gym-mode.ts";
 import { cn } from "../lib/utils.ts";
 import type { WorkoutSession, WorkoutTemplate } from "../data/db.ts";
@@ -75,9 +76,7 @@ export function GymHomePage(props: WorkoutPageProps) {
             </Button>
           )}
           <label className="inline-flex min-h-tap cursor-pointer items-center gap-2">
-            <input
-              type="checkbox"
-              className="size-5 accent-text"
+            <Checkbox
               checked={gymMode}
               onChange={(e) => {
                 setGymMode(e.target.checked);

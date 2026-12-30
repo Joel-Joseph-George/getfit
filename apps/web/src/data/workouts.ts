@@ -254,6 +254,12 @@ export function createWorkouts(db: GritleafDB, options: RepoOptions = {}) {
       return [];
     },
 
+    /** Exercises from past workouts, the latest first. */
+    async recentExercises(): Promise<string[]> {
+      const ids = (await allSessions()).flatMap((s) => s.exercise_ids ?? []);
+      return [...new Set(ids)].slice(0, 8);
+    },
+
     /** Finished sessions, newest first. */
     async history(): Promise<SessionSummary[]> {
       const done = (await allSessions()).filter((s) => s.ended_at);

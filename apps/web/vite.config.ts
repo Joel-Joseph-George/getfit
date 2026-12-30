@@ -2,6 +2,7 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
+import { serveCatalog } from "./scripts/serve-catalog.ts";
 import { testAuthEnabled } from "./scripts/test-auth-mode.ts";
 
 // Brand colours for the manifest (the full tokens are in src/styles.css).
@@ -20,6 +21,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       tailwindcss(),
+      serveCatalog(),
       VitePWA({
         // A new version waits until src/lib/app-update.ts says that nothing is lost.
         registerType: "prompt",

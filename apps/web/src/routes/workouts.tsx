@@ -126,6 +126,7 @@ function Logger({
   const [adding, setAdding] = useState(false);
   const [notes, setNotes] = useState(session.notes ?? "");
   const summary = summarize(session, sets);
+  const empty = (session.exercise_ids ?? []).length === 0;
   const rest = restEndsAt !== undefined ? Math.ceil((restEndsAt - t) / 1000) : 0;
 
   async function log(exerciseId: string, draft: Omit<LogSetInput, "exercise_id">) {
@@ -145,7 +146,7 @@ function Logger({
       <div className="flex flex-col gap-4.5">
         {/* On phones this is the page's header, like the day on Food. */}
         <div>
-          <div className="flex min-h-tap flex-wrap items-center gap-2 max-md:pr-11">
+          <div className="flex min-h-tap flex-wrap items-center gap-2 max-md:-mt-1 max-md:pr-11">
             <span
               className="mr-auto tabular font-head text-title font-bold"
               aria-label="Session time"
@@ -157,6 +158,7 @@ function Logger({
               <Link to="/gym/mode">Gym mode</Link>
             </Button>
             <Button
+              variant={empty ? "secondary" : "primary"}
               onClick={() =>
                 void run(async () => {
                   await workouts.setNotes(session.id, notes);
@@ -175,33 +177,7 @@ function Logger({
 
         <ErrorText>{error}</ErrorText>
 
-        {rest > 0 && (
-          <div className="flex items-center gap-3 border border-line bg-surface p-3">
-            <p className="m-0 flex-1 text-label uppercase text-muted">Rest</p>
-            <span
-              role="timer"
-              aria-label="Rest timer"
-              className="tabular font-head text-row-lg font-bold"
-            >
-              {formatDuration(rest * 1000)}
-            </span>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => setRestEndsAt((r) => (r ?? 0) + 15_000)}
-              aria-label="Add 15 seconds"
-            >
-              +15
-            </Button>
-            <Button variant="secondary" size="sm" onClick={() => setRestEndsAt(undefined)}>
-              Skip
-            </Button>
-          </div>
-        )}
-
-        {(session.exercise_ids ?? []).length === 0 && (
-          <p className="m-0 text-muted">Add your first exercise.</p>
-        )}
+        {empty && <p className="m-0 text-muted">Add your first exercise.</p>}
         {(session.exercise_ids ?? []).map((id) => (
           <ExerciseBlock
             key={id}
@@ -217,7 +193,7 @@ function Logger({
         ))}
 
         <Button
-          variant="secondary"
+          variant={empty ? "primary" : "secondary"}
           className="w-full md:w-auto md:self-start"
           onClick={() => setAdding(true)}
         >
@@ -226,6 +202,7 @@ function Logger({
         <AddExerciseSheet
           open={adding}
           onOpenChange={setAdding}
+          recent={workouts.recentExercises}
           state={catalog}
           custom={custom}
           onPick={(id) => {
@@ -247,6 +224,34 @@ function Logger({
             className="block w-full border-[1.5px] border-text bg-surface p-3 text-body-lg text-text"
           />
         </div>
+
+        {rest > 0 && (
+          // Stays above the phone's tabs, so starting it doesn't move the rows being tapped.
+          <div
+            data-theme="dark"
+            className="sticky bottom-[calc(var(--tabs-height)+env(safe-area-inset-bottom)+8px)] flex items-center gap-3 bg-raised p-3 text-text md:bottom-4"
+          >
+            <p className="m-0 flex-1 text-label uppercase text-muted">Rest</p>
+            <span
+              role="timer"
+              aria-label="Rest timer"
+              className="tabular font-head text-row-lg font-bold"
+            >
+              {formatDuration(rest * 1000)}
+            </span>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setRestEndsAt((r) => (r ?? 0) + 15_000)}
+              aria-label="Add 15 seconds"
+            >
+              +15
+            </Button>
+            <Button variant="secondary" size="sm" onClick={() => setRestEndsAt(undefined)}>
+              Skip
+            </Button>
+          </div>
+        )}
       </div>
     </Page>
   );
@@ -446,7 +451,9 @@ function ExerciseBlock({
               />
             </td>
             <td className={CELL}>
+              {/* Turns yellow once it's done, like the sets above. */}
               <Button
+                variant="secondary"
                 size="icon"
                 aria-label={`Log ${name} set ${nextLabel}`}
                 disabled={!valid}

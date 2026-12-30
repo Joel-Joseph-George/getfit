@@ -140,6 +140,19 @@ describe("createWorkouts", () => {
     expect(ops.filter((o) => o.startsWith("workout_session"))).toHaveLength(5);
   });
 
+  it("lists the exercises done lately, the latest workout's first and each once", async () => {
+    const w = setup();
+    expect(await w.recentExercises()).toEqual([]);
+    const first = await w.start();
+    await w.addExercise(first.id, "ex:bench");
+    await w.addExercise(first.id, "ex:row");
+    await w.finish(first.id);
+    const second = await w.start();
+    await w.addExercise(second.id, "ex:squat");
+    await w.addExercise(second.id, "ex:bench");
+    expect(await w.recentExercises()).toEqual(["ex:squat", "ex:bench", "ex:row"]);
+  });
+
   it("finds last time's sets for an exercise, skipping this and unfinished sessions", async () => {
     const w = setup();
     const first = await w.start();

@@ -65,8 +65,8 @@ export function KeepDataCard() {
 
 const STEPS: Record<Platform, string[]> = {
   ios: [
-    "Tap Share. If you don't see it, look under the ••• button.",
-    "Tap Add to Home Screen, then Add.",
+    "Tap Share. If you don't see it, tap the button beside the address first.",
+    "Tap Add to Home Screen, then Add. It may be under View More.",
   ],
   "mac-safari": ["In the menu bar, open File.", "Choose Add to Dock, then Add."],
   other: ["Open your browser's menu.", "Choose Install app or Add to Home screen, if it's there."],

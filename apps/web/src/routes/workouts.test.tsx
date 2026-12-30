@@ -63,7 +63,8 @@ async function addBench(user: ReturnType<typeof userEvent.setup>) {
   await user.click(await screen.findByRole("button", { name: "+ Exercise" }));
   await user.type(await screen.findByLabelText("Search exercises"), "bench");
   const list = await screen.findByRole("list", { name: "Exercises to add" });
-  await user.click(within(list).getByRole("button", { name: BENCH }));
+  // The row also says "Chest · Barbell".
+  await user.click(within(list).getByRole("button", { name: /^Barbell Bench Press/ }));
   await screen.findByRole("heading", { level: 2, name: BENCH });
 }
 
@@ -242,6 +243,32 @@ describe("workout logging", () => {
     await screen.findByRole("list", { name: "Exercises to add" });
     await user.type(screen.getByLabelText("Search exercises"), "zzzzqqq");
     expect(await screen.findByText("No exercises match.")).toBeInTheDocument();
+  });
+
+  it("offers recent exercises first and narrows by muscle group", async () => {
+    const { user } = await renderAt("/gym");
+    const w = createWorkouts(db);
+    const past = await w.start();
+    await w.addExercise(past.id, "ex:barbell-bench-press");
+    await w.addExercise(past.id, "ex:not-in-the-catalog");
+    await w.finish(past.id);
+    await user.click(await screen.findByRole("button", { name: "Start workout" }));
+    await user.click(await screen.findByRole("button", { name: "+ Exercise" }));
+    const recent = () => screen.queryByRole("list", { name: "Recent exercises" });
+    await waitFor(() => expect(recent()).toBeInTheDocument());
+    expect(within(recent()!).getAllByRole("button")).toHaveLength(1);
+
+    await user.click(screen.getByRole("radio", { name: "Chest" }));
+    expect(recent()).not.toBeInTheDocument();
+    const list = screen.getByRole("list", { name: "Exercises to add" });
+    expect(within(list).getByRole("button")).toHaveTextContent(
+      "Barbell Bench PressPectorals · Barbell",
+    );
+    await user.click(screen.getByRole("radio", { name: "Legs" }));
+    expect(screen.getByText("No exercises match.")).toBeInTheDocument();
+    // A second tap takes the filter off again.
+    await user.click(screen.getByRole("radio", { name: "Legs" }));
+    expect(recent()).toBeInTheDocument();
   });
 
   it("says when a workout isn't on this device", async () => {

@@ -76,7 +76,7 @@ const ownExercise = (name: string) =>
 async function pickBench(user: ReturnType<typeof userEvent.setup>) {
   await user.click(await screen.findByRole("button", { name: "+ Exercise" }));
   const list = await screen.findByRole("list", { name: "Exercises to add" });
-  await user.click(within(list).getByRole("button", { name: BENCH }));
+  await user.click(within(list).getByRole("button", { name: /^Barbell Bench Press/ }));
 }
 const save = () => screen.getByRole("button", { name: "Save template" });
 
