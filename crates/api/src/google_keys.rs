@@ -1,4 +1,5 @@
-//! Google's public keys, and Cloudflare's built-in crypto to check a signature with one.
+//! Google's public keys, and Cloudflare's built-in crypto: to check a signature with one, to
+//! sign with our own key, and for random bytes.
 
 use getfit_core::google::IdToken;
 use serde::Deserialize;
@@ -76,4 +77,24 @@ async fn verify(key: &Value, token: &IdToken<'_>) -> Result<bool> {
     )
     .await?;
     Ok(ok.is_truthy())
+}
+
+/// Signs with our own private key (P-256, as a JWK).
+pub async fn sign_es256(key: &Value, text: &str) -> Result<Vec<u8>> {
+    let subtle = crypto()?.subtle();
+    let algorithm: Object =
+        JSON::parse(r#"{"name":"ECDSA","namedCurve":"P-256","hash":"SHA-256"}"#)?.unchecked_into();
+    let key: Object = JSON::parse(&key.to_string())?.unchecked_into();
+    let uses = Array::of1(&JsValue::from_str("sign"));
+    let key: CryptoKey =
+        JsFuture::from(subtle.import_key_with_object("jwk", &key, &algorithm, false, &uses)?)
+            .await?
+            .unchecked_into();
+    let signature = JsFuture::from(subtle.sign_with_object_and_buffer_source(
+        &algorithm,
+        &key,
+        &Uint8Array::from(text.as_bytes()),
+    )?)
+    .await?;
+    Ok(Uint8Array::new(&signature).to_vec())
 }

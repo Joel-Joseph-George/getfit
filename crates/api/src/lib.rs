@@ -9,11 +9,15 @@ mod db;
 mod error;
 mod google_keys;
 mod health;
+mod push;
 mod sync;
 
 use error::ApiError;
 use serde::Serialize;
-use worker::{Context, Date, Env, Method, Request, Response, Result, console_log, event};
+use worker::{
+    Context, Date, Env, Method, Request, Response, Result, ScheduleContext, ScheduledEvent,
+    console_error, console_log, event,
+};
 
 /// Every route of the API.
 async fn route(req: &mut Request, env: &Env) -> std::result::Result<Response, ApiError> {
@@ -26,11 +30,14 @@ async fn route(req: &mut Request, env: &Env) -> std::result::Result<Response, Ap
         (Method::Get, "/api/me") => auth::me(req, env).await,
         (Method::Delete, "/api/me") => auth::delete_me(req, env).await,
         (Method::Post, "/api/sync") => sync::post(req, env).await,
+        (Method::Get, "/api/push") => push::key(req, env),
+        (Method::Put, "/api/push") => push::save(req, env).await,
+        (Method::Delete, "/api/push") => push::remove(req, env).await,
         // A known path with the wrong method. Keep in step with the lines above.
         (
             _,
             "/health" | "/api/auth/nonce" | "/api/auth/google" | "/api/auth/refresh"
-            | "/api/auth/sign-out" | "/api/me" | "/api/sync",
+            | "/api/auth/sign-out" | "/api/me" | "/api/sync" | "/api/push",
         ) => Err(ApiError::MethodNotAllowed),
         _ => Err(ApiError::NotFound),
     }
@@ -70,4 +77,12 @@ async fn fetch(mut req: Request, env: Env, _ctx: Context) -> Result<Response> {
     };
     console_log!("{}", serde_json::to_string(&line)?);
     Ok(res)
+}
+
+/// The timer (`crons` in wrangler.toml).
+#[event(scheduled)]
+async fn scheduled(_event: ScheduledEvent, env: Env, _ctx: ScheduleContext) {
+    if let Err(cause) = push::send_due(&env).await {
+        console_error!("sending reminders failed: {cause}");
+    }
 }

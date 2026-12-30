@@ -136,6 +136,13 @@ const accountRoute = createRoute({
   component: lazyRouteComponent(() => import("./routes/account.tsx"), "AccountPage"),
 });
 
+// Reminders to log (#48): linked from Friends, loaded on demand (Dexie).
+const remindersRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/reminders",
+  component: lazyRouteComponent(() => import("./routes/reminders.tsx"), "RemindersPage"),
+});
+
 // Privacy note (#43): linked from Friends and the sign-in card.
 const privacyRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -182,6 +189,7 @@ const routeTree = rootRoute.addChildren([
   designRoute,
   dataRoute,
   accountRoute,
+  remindersRoute,
   privacyRoute,
   profileRoute,
   exercisesRoute,

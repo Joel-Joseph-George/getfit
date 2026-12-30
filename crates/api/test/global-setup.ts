@@ -1,11 +1,12 @@
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import { generateKeyPairSync, type webcrypto } from "node:crypto";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { createServer as createHttpServer } from "node:http";
+import { createServer as createHttpServer, type IncomingHttpHeaders } from "node:http";
 import { createServer, type AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { TestProject } from "vitest/node";
+import { pushKey } from "../scripts/push-key.mjs";
 
 interface Answer {
   status: number;
@@ -19,6 +20,10 @@ declare module "vitest" {
     beforeMigrations: Answer;
     /** Signs ID tokens the way Google does. */
     googleKey: webcrypto.JsonWebKey;
+    /** Stands in for a push service; GET / lists what it got. */
+    pushUrl: string;
+    /** Where the Worker keeps its database. */
+    state: string;
   }
 }
 
@@ -69,6 +74,30 @@ async function startGoogle() {
   };
 }
 
+/** A push service: `/gone` no longer exists, `/broken` fails, everything else is taken. */
+async function startPushService() {
+  const got: { path: string; headers: IncomingHttpHeaders; body: string }[] = [];
+  const server = createHttpServer((req, res) => {
+    let body = "";
+    req.on("data", (d) => (body += d));
+    req.on("end", () => {
+      if (req.method === "GET") return res.end(JSON.stringify(got));
+      got.push({ path: req.url!, headers: req.headers, body });
+      const status = req.url!.startsWith("/gone")
+        ? 410
+        : req.url!.startsWith("/broken")
+          ? 500
+          : 201;
+      res.writeHead(status).end();
+    });
+  });
+  await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+  return {
+    url: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
+    stop: () => server.close(),
+  };
+}
+
 /** Starts the Worker on its own port, keeping its database in `state`. */
 async function start(state: string, settings: string) {
   const port = await freePort();
@@ -101,8 +130,10 @@ export default async function setup(project: TestProject) {
   // The app's folder has to exist, but these tests don't need the app in it.
   mkdirSync(new URL("site", cwd), { recursive: true });
   const google = await startGoogle();
+  const push = await startPushService();
   const clean = () => {
     google.stop();
+    push.stop();
     rmSync(state, { recursive: true, force: true });
   };
   try {
@@ -112,15 +143,20 @@ export default async function setup(project: TestProject) {
       GOOGLE_CLIENT_ID: "test-client",
       GOOGLE_KEYS_URL: google.url,
       SESSION_SECRET: "only for tests, at least 32 letters",
+      PUSH_SERVICES: push.url,
+      PUSH_CONTACT: "https://gritleaf.example",
+      PUSH_KEY: pushKey(),
       ALLOWED_EMAILS: "asha@gmail.com,biju@gmail.com,invited@example.com",
     };
     writeFileSync(
       settings,
       Object.entries(values)
-        .map(([k, v]) => `${k}="${v}"\n`)
+        .map(([k, v]) => `${k}='${v}'\n`)
         .join(""),
     );
     project.provide("googleKey", google.privateKey);
+    project.provide("pushUrl", push.url);
+    project.provide("state", state);
 
     const empty = await start(state, settings);
     await stop(empty.proc);

@@ -4,3 +4,5 @@
 SESSION_SECRET=
 # Who may sign in: Google emails, separated by commas.
 ALLOWED_EMAILS=
+# Signs reminders (#48). Make one with: node crates/api/scripts/push-key.mjs
+PUSH_KEY=

@@ -28,6 +28,9 @@ The app is at <https://gritleaf.getfit-api.workers.dev>.
 - [ ] Sign in with Google on the Account page.
 - [ ] Turn airplane mode off. What you logged shows up on a second device with the same account.
 - [ ] Log something on the second device. It shows up on the phone.
+- [ ] Friends, Reminders: turn on Food with a time a few minutes away, and save. The phone asks
+      once. Close the app; the notification comes within five minutes of the time.
+- [ ] Tap the notification. The Food page opens.
 
 ## In use
 
