@@ -84,11 +84,11 @@ for (const scheme of ["light", "dark"] as const) {
       await startWithBench(page);
       await logSet(page);
       await page.evaluate(() => document.fonts.ready);
-      await expect(page).toHaveScreenshot(`workout-logger-${scheme}.png`, { fullPage: true });
+      await expect.soft(page).toHaveScreenshot(`workout-logger-${scheme}.png`, { fullPage: true });
       await page.getByRole("button", { name: "Finish" }).click();
       await expect(page.getByTestId("workout-summary")).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
-      await expect(page).toHaveScreenshot(`workout-detail-${scheme}.png`, { fullPage: true });
+      await expect.soft(page).toHaveScreenshot(`workout-detail-${scheme}.png`, { fullPage: true });
     });
   });
 }

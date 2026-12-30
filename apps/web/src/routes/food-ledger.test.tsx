@@ -55,7 +55,15 @@ describe("the laptop diary", () => {
     );
     expect(within(week).getByRole("link", { name: "Thu 24, nothing logged" })).toBeVisible();
 
-    await user.click(within(lunch).getByRole("button", { name: "Edit Appam" }));
+    // Closing the sheet by keyboard goes back to where it was opened.
+    const edit = within(lunch).getByRole("button", { name: "Edit Appam" });
+    edit.focus();
+    await user.keyboard("{Enter}");
+    await screen.findByRole("dialog");
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(edit).toHaveFocus());
+
+    await user.click(edit);
     await user.click(await screen.findByRole("button", { name: "Remove" }));
     await waitFor(() => expect(screen.queryByText("Appam")).not.toBeInTheDocument());
     // The bars follow the change.

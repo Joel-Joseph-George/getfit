@@ -59,11 +59,13 @@ for (const scheme of ["light", "dark"] as const) {
       await page.goto("/gym/exercises");
       await expect(exercises(page).getByRole("listitem")).toHaveCount(1);
       await page.evaluate(() => document.fonts.ready);
-      await expect(page).toHaveScreenshot(`exercise-library-${scheme}.png`, { fullPage: true });
+      await expect
+        .soft(page)
+        .toHaveScreenshot(`exercise-library-${scheme}.png`, { fullPage: true });
       await page.goto("/gym/exercises/ex:barbell-bench-press");
       await expect(heading(page, "Barbell Bench Press")).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
-      await expect(page).toHaveScreenshot(`exercise-detail-${scheme}.png`, { fullPage: true });
+      await expect.soft(page).toHaveScreenshot(`exercise-detail-${scheme}.png`, { fullPage: true });
     });
   });
 }

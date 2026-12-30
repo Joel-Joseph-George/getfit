@@ -35,7 +35,7 @@ for (const { label, theme } of PREVIEWS) {
       // The fixed phone tab bar would sit over the middle of a full-page shot.
       await page.addStyleTag({ content: ".tabs { position: static; }" });
       await page.evaluate(() => document.fonts.ready);
-      await expect(page).toHaveScreenshot(`gallery-${theme}.png`, { fullPage: true });
+      await expect.soft(page).toHaveScreenshot(`gallery-${theme}.png`, { fullPage: true });
     });
   });
 }

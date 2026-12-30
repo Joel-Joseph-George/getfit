@@ -90,7 +90,7 @@ for (const scheme of ["light", "dark"] as const) {
         await expectNoSeriousA11yViolations(page);
         if (!visual) return;
         await page.evaluate(() => document.fonts.ready);
-        await expect(page).toHaveScreenshot(`${name}-${scheme}.png`);
+        await expect.soft(page).toHaveScreenshot(`${name}-${scheme}.png`);
       };
       await page.goto("/data");
       await expect(status(page)).toHaveText(/up to date/);

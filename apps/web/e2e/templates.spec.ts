@@ -83,10 +83,10 @@ for (const scheme of ["light", "dark"] as const) {
       await page.goto("/gym");
       await fillTemplate(page);
       await page.evaluate(() => document.fonts.ready);
-      await expect(page).toHaveScreenshot(`template-editor-${scheme}.png`, { fullPage: true });
+      await expect.soft(page).toHaveScreenshot(`template-editor-${scheme}.png`, { fullPage: true });
       await save(page);
       await expect(templates(page)).toBeVisible();
-      await expect(page).toHaveScreenshot(`gym-home-${scheme}.png`, { fullPage: true });
+      await expect.soft(page).toHaveScreenshot(`gym-home-${scheme}.png`, { fullPage: true });
     });
   });
 }

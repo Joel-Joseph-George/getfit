@@ -92,8 +92,8 @@ test("Gym mode looks right", async ({ page }) => {
   await page.goto("/gym");
   await startInGymMode(page);
   await page.evaluate(() => document.fonts.ready);
-  await expect(page).toHaveScreenshot("gym-mode.png", { fullPage: true });
+  await expect.soft(page).toHaveScreenshot("gym-mode.png", { fullPage: true });
   await logSet(page);
   await page.evaluate(() => document.fonts.ready);
-  await expect(page).toHaveScreenshot("gym-mode-rest.png", { fullPage: true });
+  await expect.soft(page).toHaveScreenshot("gym-mode-rest.png", { fullPage: true });
 });

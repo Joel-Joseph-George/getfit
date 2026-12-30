@@ -102,7 +102,7 @@ for (const scheme of ["light", "dark"] as const) {
       await expect(page.getByRole("heading", { level: 1, name: "Food" })).toBeVisible();
       await expect(page.getByTestId("day-total")).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
-      await expect(page).toHaveScreenshot(`shell-${scheme}.png`);
+      await expect.soft(page).toHaveScreenshot(`shell-${scheme}.png`);
     });
   });
 }

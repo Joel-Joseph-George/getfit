@@ -37,7 +37,7 @@ for (const scheme of ["light", "dark"] as const) {
       await expectNoSeriousA11yViolations(page);
       if (!visual) return;
       await page.evaluate(() => document.fonts.ready);
-      await expect(page).toHaveScreenshot(`privacy-${scheme}.png`, { fullPage: true });
+      await expect.soft(page).toHaveScreenshot(`privacy-${scheme}.png`, { fullPage: true });
     });
   });
 }

@@ -63,7 +63,10 @@ test("on a laptop, the diary's search opens Add food with the results", async ({
   await expect(page.getByRole("list", { name: "Search results" })).toContainText("Rice flour");
   // By keyboard too: the first food's button puts it on the plate.
   await page.getByRole("button", { name: "Rice flour on plate" }).press("Enter");
-  await expect(review(page)).toBeVisible();
+  await review(page).press("Enter");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(review(page)).toBeFocused();
 });
 
 test("on a phone, typing brings the search to the top, above the keyboard", async ({ page }) => {
@@ -107,15 +110,15 @@ for (const scheme of ["light", "dark"] as const) {
       await page.goto("/food");
       await fillPlate(page);
       await page.evaluate(() => document.fonts.ready);
-      await expect(page).toHaveScreenshot(`add-food-${scheme}.png`);
+      await expect.soft(page).toHaveScreenshot(`add-food-${scheme}.png`);
       await page.getByRole("button", { name: /^Rice flour.*120 g/ }).click();
       await expect(page.getByRole("dialog")).toBeVisible();
-      await expect(page).toHaveScreenshot(`serving-${scheme}.png`);
+      await expect.soft(page).toHaveScreenshot(`serving-${scheme}.png`);
       await page.getByRole("button", { name: "Update plate" }).click();
       await review(page).click();
       await page.getByRole("button", { name: "Log to Lunch" }).click();
       await expect(slot(page, "Lunch").getByRole("button")).toBeVisible();
-      await expect(page).toHaveScreenshot(`diary-${scheme}.png`, { fullPage: true });
+      await expect.soft(page).toHaveScreenshot(`diary-${scheme}.png`, { fullPage: true });
     });
   });
 }
