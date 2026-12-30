@@ -69,6 +69,20 @@ describe("CatalogSearch", () => {
     expect(s.size).toBe(base.foods.length + base.exercises.length + foods.length);
   });
 
+  it("puts raw foods before dishes when asked, whatever their tier", () => {
+    const s = new CatalogSearch();
+    s.add({
+      exercises: [],
+      foods: [
+        food({ id: "food:kerala:chammanthi", name: "Coconut chutney", cuisine: "kerala" }),
+        food({ id: "food:usda:3", name: "Coconut meat", kind: "ingredient", cuisine: "world" }),
+      ],
+    });
+    const ids = (rawFirst: boolean) => s.search("coconut", { rawFirst }).map((h) => h.id);
+    expect(ids(false)).toEqual(["food:kerala:chammanthi", "food:usda:3"]);
+    expect(ids(true)).toEqual(["food:usda:3", "food:kerala:chammanthi"]);
+  });
+
   it("ranks Kerala, then Indian, then world for equal matches", () => {
     const hits = index().search("fish curry", { kind: "food" });
     expect(hits.map((h) => h.tier)).toEqual(["kerala", "indian", "world"]);

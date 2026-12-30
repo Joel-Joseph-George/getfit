@@ -228,10 +228,10 @@ function AddFood({
     [recent],
   );
   const searchCatalog = useCallback(
-    (text: string): LoggableFood[] =>
+    (text: string, rawFirst = false): LoggableFood[] =>
       catalog.status === "ready"
         ? catalog.search
-            .search(text, { kind: "food", limit: LIST_LIMIT })
+            .search(text, { kind: "food", limit: LIST_LIMIT, rawFirst })
             .flatMap(({ id }) => catalog.foods.get(id) ?? [])
         : [],
     // `loads` re-runs a search once the world foods are in.
@@ -244,7 +244,7 @@ function AddFood({
         myFoods.filter((m) => m.kind === "food"),
         text,
       ),
-      ...searchCatalog(text),
+      ...searchCatalog(text, true),
     ],
     [myFoods, searchCatalog],
   );

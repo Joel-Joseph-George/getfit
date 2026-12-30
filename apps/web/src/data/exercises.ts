@@ -127,10 +127,16 @@ export interface ExerciseFilter {
   level?: Level | "";
 }
 
+/** 2: the name starts with these words, 1: has them further on, 0: only has them apart. */
+function wordsRank(name: string, query: string): number {
+  const at = ` ${normalizeTerm(name)}`.indexOf(` ${query}`);
+  return at === 0 ? 2 : at > 0 ? 1 : 0;
+}
+
 /**
  * Filters the library. With a query, catalog exercises come in search order
- * (MiniSearch: prefix + typo tolerant) and custom ones match on a name substring,
- * listed first; without one, everything is A–Z. Muscle group matches an
+ * (MiniSearch: prefix + typo tolerant), those with the words as typed on top, and
+ * custom ones match on a name substring, listed first; without one, everything is A–Z. Muscle group matches an
  * exercise's primary muscles only.
  */
 export function filterExercises(
@@ -146,7 +152,9 @@ export function filterExercises(
     const own = custom.filter((e) => normalizeTerm(e.name).includes(q)).sort(byName);
     const hits = (search?.search(query, { kind: "exercise", limit: 1000 }) ?? [])
       .map((h) => library.get(h.id))
-      .filter((e): e is LibraryExercise => e !== undefined);
+      .filter((e): e is LibraryExercise => e !== undefined)
+      // "barbell bench": Barbell Bench Press before Barbell Guillotine Bench Press.
+      .sort((a, b) => wordsRank(b.name, q) - wordsRank(a.name, q));
     list = [...own, ...hits];
   } else {
     list = [...custom, ...library.all()].sort(byName);

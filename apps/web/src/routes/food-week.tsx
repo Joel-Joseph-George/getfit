@@ -28,7 +28,7 @@ export function FoodWeekPage(props: FoodPageProps) {
       <div className="flex max-w-2xl flex-col gap-3">
         {/* On phones this is the page's header, like the day on Food. */}
         <nav
-          className="flex min-h-tap items-center justify-between gap-2 max-md:pr-11"
+          className="flex min-h-tap justify-between gap-2 max-md:pr-11 md:items-center"
           aria-label="Week"
         >
           <div className="min-w-0">
@@ -39,7 +39,7 @@ export function FoodWeekPage(props: FoodPageProps) {
               Food
             </Link>
           </div>
-          <div className="flex shrink-0">
+          <div className="flex shrink-0 items-start max-md:-mt-1">
             <Link
               to="/food/week"
               search={{ date: addDays(start, -7) }}

@@ -481,7 +481,7 @@ function IngredientSheet({
   const results = useMemo(() => (typed ? search(typed) : []), [search, typed]);
   return (
     <Sheet open onOpenChange={(open) => !open && onClose()}>
-      <SheetContent title="Add ingredient">
+      <SheetContent title="Add ingredient" tall>
         <div className="flex flex-col gap-3">
           <div>
             <Label htmlFor="ingredient-search">Search ingredients</Label>

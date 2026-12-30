@@ -425,6 +425,11 @@
     padding-bottom: calc(24px + env(safe-area-inset-bottom));
   }
 
+  /* Safari colours its own bars like the page behind them. */
+  body:has(.gym-page) {
+    background: #0a0a0a;
+  }
+
   .shell:has(.gym-page) .topbar {
     background: #0a0a0a;
     color: #f5f5f2;

@@ -2,6 +2,8 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
+import { serveCatalog } from "./scripts/serve-catalog.ts";
+import { startupImages } from "./scripts/startup-images.ts";
 import { testAuthEnabled } from "./scripts/test-auth-mode.ts";
 
 // Brand colours for the manifest (the full tokens are in src/styles.css).
@@ -20,6 +22,8 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       tailwindcss(),
+      serveCatalog(),
+      startupImages(),
       VitePWA({
         // A new version waits until src/lib/app-update.ts says that nothing is lost.
         registerType: "prompt",
@@ -51,6 +55,8 @@ export default defineConfig(({ mode }) => {
           // App shell: every built asset (JS, CSS, fonts, icons) is precached, and
           // any navigation (e.g. /gym opened offline) is answered with index.html.
           globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2,webmanifest}"],
+          // An iPhone keeps the one it needs itself, when the app is installed.
+          globIgnores: ["startup/*"],
           navigateFallback: "/index.html",
           navigateFallbackDenylist: [/^\/api\//],
           cleanupOutdatedCaches: true,

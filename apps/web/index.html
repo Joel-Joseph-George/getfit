@@ -12,6 +12,17 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Gritleaf" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <!-- Until the app has loaded: its own background (--gl-bg), not a white flash. -->
+    <style>
+      body:has(> #root:empty) {
+        background: #f6f5f0;
+      }
+      @media (prefers-color-scheme: dark) {
+        body:has(> #root:empty) {
+          background: #0b0b0c;
+        }
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>

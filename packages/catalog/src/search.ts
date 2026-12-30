@@ -26,6 +26,9 @@ export const TIER_BOOST: Readonly<Record<SearchTier, number>> = {
   world: 1,
 };
 
+/** With `rawFirst`, a raw food in any tier beats an equally good dish in a higher one. */
+export const RAW_BOOST = 6;
+
 const INDIAN_SOURCES = new Set(["ifct2017", "indb"]);
 
 /** Which ranking tier a food belongs to: its cuisine, else its source (IFCT/INDB are Indian). */
@@ -41,6 +44,8 @@ interface Doc {
   nameMl: string;
   aliases: string;
   tier: SearchTier | undefined;
+  /** A single raw food, not a dish. */
+  raw: boolean;
 }
 
 export interface SearchHit {
@@ -57,7 +62,12 @@ export interface SearchOptions {
   kind?: SearchKind;
   /** Max hits. Default 20. */
   limit?: number;
+  /** Raw foods before dishes, for picking a recipe's ingredients. */
+  rawFirst?: boolean;
 }
+
+const tierBoost = (stored: Record<string, unknown> | undefined) =>
+  TIER_BOOST[stored?.["tier"] as SearchTier] ?? 1;
 
 /**
  * Lower-cases and strips Latin accents ("Pâté" → "pate"). Only U+0300–U+036F
@@ -74,7 +84,7 @@ export function normalizeTerm(term: string): string {
 /** MiniSearch settings, exported so the choice is visible and testable. */
 export const SEARCH_CONFIG = {
   fields: ["name", "nameMl", "aliases"],
-  storeFields: ["kind", "name", "tier"],
+  storeFields: ["kind", "name", "tier", "raw"],
   processTerm: normalizeTerm,
   searchOptions: {
     boost: { name: 2, nameMl: 2, aliases: 1 },
@@ -92,10 +102,7 @@ export class CatalogSearch {
     storeFields: [...SEARCH_CONFIG.storeFields],
     searchOptions: {
       ...SEARCH_CONFIG.searchOptions,
-      boostDocument: (_id, _term, stored) => {
-        const tier = stored?.["tier"] as SearchTier | undefined;
-        return tier ? TIER_BOOST[tier] : 1;
-      },
+      boostDocument: (_id, _term, stored) => tierBoost(stored),
     },
   });
 
@@ -115,6 +122,7 @@ export class CatalogSearch {
         nameMl: "",
         aliases: e.aliases.join(" "),
         tier: undefined,
+        raw: false,
       });
     }
     for (const f of catalog.foods) {
@@ -125,15 +133,22 @@ export class CatalogSearch {
         nameMl: f.nameMl ?? "",
         aliases: f.aliases.join(" "),
         tier: foodTier(f),
+        raw: f.kind === "ingredient",
       });
     }
     this.index.addAll(docs.filter((d) => !this.index.has(d.id)));
   }
 
   search(query: string, options: SearchOptions = {}): SearchHit[] {
-    const { kind, limit = 20 } = options;
+    const { kind, limit = 20, rawFirst } = options;
     const results = this.index.search(query, {
       ...(kind ? { filter: (r) => r["kind"] === kind } : {}),
+      ...(rawFirst
+        ? {
+            boostDocument: (_id, _term, stored) =>
+              tierBoost(stored) * (stored?.["raw"] ? RAW_BOOST : 1),
+          }
+        : {}),
     });
     return results.slice(0, limit).map((r) => {
       const tier = r["tier"] as SearchTier | undefined;
