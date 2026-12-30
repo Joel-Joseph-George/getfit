@@ -51,6 +51,15 @@ test("log a meal offline by count; it survives a reload and can be copied and ed
   await expect(page.getByRole("list", { name: "Recent foods" })).toContainText("½ cup · 60 g");
 });
 
+test("on a phone, typing brings the search to the top, above the keyboard", async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) >= 768, "larger screens have room for both");
+  await page.goto("/food/add");
+  const search = page.getByLabel(/Search in English/);
+  await fillFirst(search, "rice");
+  await expect(page.getByRole("list", { name: "Search results" })).toBeVisible();
+  await expect.poll(async () => (await search.boundingBox())!.y).toBeLessThan(60);
+});
+
 test("the review button stays clear of the phone's bottom tabs", async ({ page }) => {
   await page.goto("/food");
   await fillPlate(page);

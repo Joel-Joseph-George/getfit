@@ -1,4 +1,13 @@
-import { lazy, Suspense, useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { Bar } from "../components/ui/bar.tsx";
 import { Button } from "../components/ui/button.tsx";
@@ -176,6 +185,13 @@ function AddFood({
   );
   const [query, setQuery] = useState("");
   const deferred = useDeferredValue(query.trim());
+  const searching = deferred !== "";
+  const searchBox = useRef<HTMLDivElement>(null);
+  // On a phone the keyboard takes half the screen, so the results start right below the search.
+  useEffect(() => {
+    if (searching && window.matchMedia?.("(max-width: 767.98px)").matches)
+      searchBox.current?.scrollIntoView?.({ block: "start" });
+  }, [searching]);
   const [plate, setPlate] = useState<PlateItem[]>([]);
   const [serving, setServing] = useState<PlateItem>();
   const [reviewing, setReviewing] = useState(false);
@@ -388,103 +404,108 @@ function AddFood({
         </p>
       </div>
 
-      <div>
-        <Label htmlFor="food-search">
-          Search in English or{" "}
-          <span lang="ml" className="font-ml">
-            മലയാളം
-          </span>
-        </Label>
-        <div className="flex gap-2">
-          <Input
-            id="food-search"
-            type="search"
-            autoComplete="off"
-            className="min-w-0 flex-1"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          {/* Waits for the user's foods, so a saved one is recognised. */}
-          <Button variant="secondary" disabled={!mine} onClick={() => setScanning(true)}>
-            Scan
-          </Button>
+      {/* Taller than the screen while searching, so there's room to scroll it to the top. */}
+      <div className={cn("flex flex-col gap-4", searching && "max-md:min-h-dvh")}>
+        <div ref={searchBox} className="scroll-mt-3">
+          <Label htmlFor="food-search">
+            Search in English or{" "}
+            <span lang="ml" className="font-ml">
+              മലയാളം
+            </span>
+          </Label>
+          <div className="flex gap-2">
+            <Input
+              id="food-search"
+              type="search"
+              autoComplete="off"
+              className="min-w-0 flex-1"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            {/* Waits for the user's foods, so a saved one is recognised. */}
+            <Button variant="secondary" disabled={!mine} onClick={() => setScanning(true)}>
+              Scan
+            </Button>
+          </div>
         </div>
-      </div>
-      {catalog.status === "error" && <ErrorText>{catalog.message}</ErrorText>}
-      {failed && <ErrorText>Couldn't load your foods. Reload to try again.</ErrorText>}
+        {catalog.status === "error" && <ErrorText>{catalog.message}</ErrorText>}
+        {failed && <ErrorText>Couldn't load your foods. Reload to try again.</ErrorText>}
 
-      {deferred ? (
-        results.length > 0 ? (
-          list("Search results", results)
-        ) : catalog.status === "loading" ? (
-          <p className="m-0" role="status">
-            Loading foods…
-          </p>
-        ) : (
-          catalog.status === "ready" && (
-            <p className="m-0 text-muted" role="status">
-              No foods match.
+        {deferred ? (
+          results.length > 0 ? (
+            list("Search results", results)
+          ) : catalog.status === "loading" ? (
+            <p className="m-0" role="status">
+              Loading foods…
             </p>
-          )
-        )
-      ) : recent.length === 0 && myFoods.length === 0 ? (
-        <p className="m-0 text-muted">Search for what you ate. It shows up here next time.</p>
-      ) : (
-        <>
-          {past && (
-            <div>
-              <Button variant="secondary" onClick={() => put(past.items.map(again))}>
-                {past.date === addDays(date, -1) && date === today
-                  ? `Copy yesterday's ${meal}`
-                  : `Copy last ${meal}`}
-              </Button>
-              <p className="m-0 mt-1 text-secondary text-muted">
-                {past.items.map((i) => i.name).join(", ")}
+          ) : (
+            catalog.status === "ready" && (
+              <p className="m-0 text-muted" role="status">
+                No foods match.
               </p>
-            </div>
-          )}
-          <Tabs
-            key={meal}
-            defaultValue={usual.length > 0 ? "usual" : recent.length > 0 ? "recent" : "mine"}
-          >
-            <TabsList aria-label="Foods you've had">
-              {usual.length > 0 && <TabsTrigger value="usual">Usual</TabsTrigger>}
-              {recent.length > 0 && <TabsTrigger value="recent">Recent</TabsTrigger>}
-              {recent.length > 0 && <TabsTrigger value="frequent">Frequent</TabsTrigger>}
-              {myFoods.length > 0 && <TabsTrigger value="mine">My foods</TabsTrigger>}
-            </TabsList>
-            <TabsContent value="usual">{list(`Usual at ${meal}`, fromLogs(usual))}</TabsContent>
-            <TabsContent value="recent">{list("Recent foods", fromLogs(recent))}</TabsContent>
-            <TabsContent value="frequent">{list("Frequent foods", fromLogs(frequent))}</TabsContent>
-            <TabsContent value="mine">
-              {list(
-                "My foods",
-                myFoods.map((m) => suggest(m.food)),
-                true,
-              )}
-            </TabsContent>
-          </Tabs>
-        </>
-      )}
+            )
+          )
+        ) : recent.length === 0 && myFoods.length === 0 ? (
+          <p className="m-0 text-muted">Search for what you ate. It shows up here next time.</p>
+        ) : (
+          <>
+            {past && (
+              <div>
+                <Button variant="secondary" onClick={() => put(past.items.map(again))}>
+                  {past.date === addDays(date, -1) && date === today
+                    ? `Copy yesterday's ${meal}`
+                    : `Copy last ${meal}`}
+                </Button>
+                <p className="m-0 mt-1 text-secondary text-muted">
+                  {past.items.map((i) => i.name).join(", ")}
+                </p>
+              </div>
+            )}
+            <Tabs
+              key={meal}
+              defaultValue={usual.length > 0 ? "usual" : recent.length > 0 ? "recent" : "mine"}
+            >
+              <TabsList aria-label="Foods you've had">
+                {usual.length > 0 && <TabsTrigger value="usual">Usual</TabsTrigger>}
+                {recent.length > 0 && <TabsTrigger value="recent">Recent</TabsTrigger>}
+                {recent.length > 0 && <TabsTrigger value="frequent">Frequent</TabsTrigger>}
+                {myFoods.length > 0 && <TabsTrigger value="mine">My foods</TabsTrigger>}
+              </TabsList>
+              <TabsContent value="usual">{list(`Usual at ${meal}`, fromLogs(usual))}</TabsContent>
+              <TabsContent value="recent">{list("Recent foods", fromLogs(recent))}</TabsContent>
+              <TabsContent value="frequent">
+                {list("Frequent foods", fromLogs(frequent))}
+              </TabsContent>
+              <TabsContent value="mine">
+                {list(
+                  "My foods",
+                  myFoods.map((m) => suggest(m.food)),
+                  true,
+                )}
+              </TabsContent>
+            </Tabs>
+          </>
+        )}
 
-      <p className="m-0 flex flex-wrap items-center gap-x-4">
-        <span className="text-secondary text-muted">Not in the list?</span>
-        <Link
-          to="/food/add"
-          search={{ ...here, make: "food" }}
-          onClick={() => setDraft(undefined)}
-          className={cn(LINK, "inline-flex min-h-tap items-center")}
-        >
-          Create a food
-        </Link>
-        <Link
-          to="/food/add"
-          search={{ ...here, make: "recipe" }}
-          className={cn(LINK, "inline-flex min-h-tap items-center")}
-        >
-          Create a recipe
-        </Link>
-      </p>
+        <p className="m-0 flex flex-wrap items-center gap-x-4">
+          <span className="text-secondary text-muted">Not in the list?</span>
+          <Link
+            to="/food/add"
+            search={{ ...here, make: "food" }}
+            onClick={() => setDraft(undefined)}
+            className={cn(LINK, "inline-flex min-h-tap items-center")}
+          >
+            Create a food
+          </Link>
+          <Link
+            to="/food/add"
+            search={{ ...here, make: "recipe" }}
+            className={cn(LINK, "inline-flex min-h-tap items-center")}
+          >
+            Create a recipe
+          </Link>
+        </p>
+      </div>
 
       {plate.length > 0 && (
         // Above the phone's bottom tabs; at the page's end on larger screens.

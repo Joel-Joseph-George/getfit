@@ -51,7 +51,16 @@ export function systemPrefersDark(win: Pick<Window, "matchMedia"> | undefined): 
   return !!win?.matchMedia?.(DARK_QUERY).matches;
 }
 
-/** Sets data-theme on <html> so the CSS tokens switch. */
+/** The page background of each theme (--gl-bg in styles.css). */
+const BAR_COLOR: Record<ResolvedTheme, string> = { light: "#f6f5f0", dark: "#0b0b0c" };
+
+/** Gives the phone's status bar and the browser's address bar the colour of the page. */
+export function setBarColor(doc: Document, theme: ResolvedTheme) {
+  doc.querySelector('meta[name="theme-color"]')?.setAttribute("content", BAR_COLOR[theme]);
+}
+
+/** Sets data-theme on <html> so the CSS tokens switch, and the bars around the page with it. */
 export function applyTheme(root: HTMLElement, theme: ResolvedTheme) {
   root.dataset.theme = theme;
+  setBarColor(root.ownerDocument, theme);
 }

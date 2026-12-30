@@ -67,4 +67,14 @@ describe("theme preference", () => {
     applyTheme(el, "dark");
     expect(el.dataset.theme).toBe("dark");
   });
+
+  it("colours the bars around the page like the page", () => {
+    const bar = document.head.appendChild(document.createElement("meta"));
+    bar.name = "theme-color";
+    applyTheme(document.documentElement, "dark");
+    expect(bar.content).toBe("#0b0b0c");
+    applyTheme(document.documentElement, "light");
+    expect(bar.content).toBe("#f6f5f0");
+    bar.remove();
+  });
 });

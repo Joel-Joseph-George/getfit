@@ -9,6 +9,7 @@ const wrangler = "pnpm --filter @getfit/api exec wrangler";
 
 export default defineConfig({
   testDir: "e2e-live",
+  globalSetup: "./e2e-live/wait-for-version.ts",
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",

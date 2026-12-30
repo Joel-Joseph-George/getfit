@@ -1,7 +1,8 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "../components/ui/button.tsx";
 import { Stepper } from "../components/ui/stepper.tsx";
+import { setBarColor } from "../theme/theme.ts";
 import { ThemeScope } from "../theme/ThemeProvider.tsx";
 import { cn } from "../lib/utils.ts";
 import type { GritleafDB, SetType, WorkoutSet } from "../data/db.ts";
@@ -37,6 +38,15 @@ import { useActiveSession, useClock, useExerciseNames, type LoggerData } from ".
 const LABEL = "m-0 text-label uppercase text-muted";
 
 function Shell({ wake, children }: { wake: WakeLockState; children: ReactNode }) {
+  // Gym mode is dark whatever the app's theme is, so the bars around it are too.
+  useEffect(() => {
+    setBarColor(document, "dark");
+    return () => {
+      const { theme } = document.documentElement.dataset;
+      setBarColor(document, theme === "dark" ? "dark" : "light");
+    };
+  }, []);
+
   return (
     <ThemeScope theme="gym" className="gym-page -mx-4 min-h-dvh px-4 pt-3 pb-6">
       <section className="mx-auto flex max-w-xl flex-col gap-4" aria-labelledby="page-title">
