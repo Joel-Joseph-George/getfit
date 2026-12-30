@@ -4,7 +4,7 @@
 
 ## Context
 
-Every device needs the same read-only reference data (exercises, muscles, foods, recipes) offline. v1 failed partly because its food data had no provenance and no validation. The catalog is built at build time by `data/pipeline` and consumed by the web app; later it is hosted on R2 (#37).
+Every device needs the same read-only reference data (exercises, muscles, foods, recipes) offline. v1 failed partly because its food data had no provenance and no validation. The catalog is built at build time by `data/pipeline` and consumed by the web app; it is published with the app, on the same address (#37).
 
 ## Decision
 
@@ -18,7 +18,7 @@ Every device needs the same read-only reference data (exercises, muscles, foods,
 
 **Validation** (`validateCatalog`) = schema parse + cross-reference rules: unique ids, known sources/muscles/foods/recipes, no recipe cycles, at most one default portion, macros can't exceed 100 g per 100 g. Soft problems (kcal far from macros, dish without portions, exercise without images) are **warnings**, not errors. It never throws; it returns every issue with a path.
 
-**Bundle** = canonical JSON (collections sorted by id, keys sorted) + a small `manifest.json` with format, schema version, monotonic `version`, byte size and `sha256` checksum. The app polls the manifest, downloads `catalog-v<N>.json` only when `version` increases, and `readBundle` verifies size → checksum → JSON → validity before replacing the local copy. Transport compression (gzip/brotli) is left to HTTP/R2.
+**Bundle** = canonical JSON (collections sorted by id, keys sorted) + a small `manifest.json` with format, schema version, monotonic `version`, byte size and `sha256` checksum. The app polls the manifest, downloads `catalog-v<N>.json` only when `version` increases, and `readBundle` verifies size → checksum → JSON → validity before replacing the local copy. Transport compression (gzip/brotli) is left to HTTP.
 
 ## Alternatives considered
 

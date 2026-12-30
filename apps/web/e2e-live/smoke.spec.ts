@@ -35,7 +35,11 @@ test("serves the app, the API and the food library from one address", async ({ r
   const script = /\/assets\/[^"]+\.js/.exec(await page.text())![0];
   expect((await request.get(script)).headers()["cache-control"]).toContain("immutable");
   // A file that's gone must not come back as a web page, least of all one to keep.
-  for (const path of ["/assets/gone.js", "/catalog/catalog-v0-core.json"]) {
+  for (const path of [
+    "/assets/gone.js",
+    "/catalog/catalog-v0-core.json",
+    "/exercise-photos/0/a/0.webp",
+  ]) {
     const gone = await request.get(path);
     expect(gone.status()).toBe(404);
     expect(gone.headers()["cache-control"]).toBe("no-store");
@@ -60,7 +64,10 @@ test("finds food in the real library, also offline", async ({ page, context }) =
   expect(blocked).toEqual([]);
 });
 
-test("the security policy lets exercise photos and Google's button through", async ({ page }) => {
+test("exercise photos come from this site, and the security policy lets Google's button through", async ({
+  page,
+  request,
+}) => {
   const blocked = await watchBlocked(page);
   await page.goto("/gym/exercises");
   await page.locator('a[href*="/gym/exercises/ex"]').first().click();
@@ -69,6 +76,11 @@ test("the security policy lets exercise photos and Google's button through", asy
   await expect
     .poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth), { timeout: 15_000 })
     .toBeGreaterThan(0);
+  const src = new URL((await photo.getAttribute("src"))!, page.url());
+  expect(src.origin).toBe(new URL(page.url()).origin);
+  const { "cache-control": keep, "content-type": type } = (await request.get(src.href)).headers();
+  expect(keep).toContain("immutable");
+  expect(type).toBe("image/webp");
   await page.goto("/account");
   await expect(page.locator('iframe[src^="https://accounts.google.com/gsi/"]')).toBeAttached({
     timeout: 15_000,

@@ -50,8 +50,11 @@ export const Source = z.strictObject({
   attribution: nonEmpty.optional(),
   /** Version / release of the upstream dataset that was imported (e.g. a commit SHA). */
   version: nonEmpty.optional(),
-  /** Base URL that relative asset paths (exercise images) from this source resolve against. */
-  assetBaseUrl: z.url().optional(),
+  /**
+   * What relative asset paths (exercise images) from this source resolve against: a full URL,
+   * or a folder of the site that serves the app ("/exercise-photos/v1/").
+   */
+  assetBaseUrl: z.union([z.url(), z.string().regex(/^(\/[\w.-]+)+\/$/)]).optional(),
 });
 
 /** Where one row came from. `id` is the row's id in the upstream dataset. */

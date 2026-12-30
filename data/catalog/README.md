@@ -12,7 +12,7 @@ Files in `parts/` are **generated** by `data/pipeline` from pinned, checksum-ver
 
 CI validates every part and re-runs each import; the build fails if the committed file differs from a fresh import.
 
-Exercise images are currently served from the pinned upstream commit (`assetBaseUrl` on the source). They move to our own R2 bucket in #37.
+Exercise photos are our own copy. `pnpm catalog:photos` downloads the originals from the pinned commit (100 MB), checks them against one checksum, and writes them as WebP to `photos/` (49 MB, not committed). `pnpm site:build` does the same when they aren't there yet, and publishes them at `assetBaseUrl` on the source. That address has a version in it, because browsers keep photos for a year: after a new commit or other settings, change `PHOTO_SET` too.
 
 ## Corrections to source data
 
@@ -78,7 +78,7 @@ INDB already has several of these, such as Appam and Rice puttu.
 | ------------------------ | --------- | ---------------------------------------------------------------------------------------- |
 | `manifest.json`          | yes       | Bundle version, content checksum, and each chunk's file, size, checksum and row counts   |
 | `REPORT.md`              | yes       | Spot-check report: kcal vs macros, missing macros, outliers, nutrient coverage by source |
-| `dist/catalog-vN-*.json` | no        | Chunk bodies (canonical JSON), uploaded to R2 in #37                                     |
+| `dist/catalog-vN-*.json` | no        | Chunk bodies (canonical JSON), published with the app                                    |
 
 - **Chunks.** `core` (exercises, muscles, Kerala and Indian foods, recipes, plus the USDA ingredients those recipes use) is downloaded first. `world` (the other USDA foods) is fetched lazily in the background. Each chunk is a complete, valid catalog, verified on its own with `readChunk`; `mergeCatalogs` joins them.
 - **Version.** If the content checksum matches the committed `manifest.json`, the version and date stay the same, so the build is reproducible. If the content changed, the version goes up by one. CI rebuilds the bundle and fails if `manifest.json` or `REPORT.md` differ from the committed files.

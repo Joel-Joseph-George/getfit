@@ -12,10 +12,13 @@ export class UpstreamError extends Error {
   }
 }
 
-export interface DownloadOptions {
+export interface DownloadOptions<T> {
   url: string;
-  /** Expected SHA-256 (hex) of the downloaded bytes. */
-  sha256: string;
+  /**
+   * Checks the downloaded bytes and returns what's wanted from them. Throws a retryable
+   * UpstreamError for wrong bytes: some servers now and then serve a broken copy.
+   */
+  read: (bytes: Uint8Array) => Promise<T>;
   fetchImpl?: typeof fetch;
   timeoutMs?: number;
   /** Total attempts for retryable failures (default 5; 1 = no retry). */
@@ -25,7 +28,7 @@ export interface DownloadOptions {
   sleep?: (ms: number) => Promise<void>;
 }
 
-async function attempt(url: string, sha256: string, fetchImpl: typeof fetch, timeoutMs: number) {
+async function attempt(url: string, fetchImpl: typeof fetch, timeoutMs: number) {
   let res: Response;
   try {
     res = await fetchImpl(url, { signal: AbortSignal.timeout(timeoutMs) });
@@ -38,28 +41,29 @@ async function attempt(url: string, sha256: string, fetchImpl: typeof fetch, tim
     const retryable = res.status >= 500 || res.status === 429;
     throw new UpstreamError(`download failed: ${url}: HTTP ${res.status}`, retryable);
   }
-  const bytes = new Uint8Array(await res.arrayBuffer());
-  const actual = await sha256Hex(bytes);
-  if (actual !== sha256) {
-    // Some servers (USDA FDC) intermittently serve a stale/broken copy, so a mismatch is retryable;
-    // the checksum still guarantees we never accept the wrong bytes.
-    throw new UpstreamError(
-      `checksum mismatch for ${url}: expected ${sha256}, got ${actual}`,
-      true,
-    );
+  try {
+    return new Uint8Array(await res.arrayBuffer());
+  } catch (err) {
+    throw new UpstreamError(`download cut off: ${url}: ${(err as Error).message}`, true, {
+      cause: err,
+    });
   }
-  return bytes;
 }
 
-/**
- * Downloads a pinned upstream file and verifies its SHA-256 before returning
- * the bytes, retrying transient failures. Every failure is an UpstreamError
- * with the URL in the message.
- */
-export async function downloadVerified(options: DownloadOptions): Promise<Uint8Array> {
+/** Throws the retryable error for bytes that aren't the pinned ones. */
+export function expectSha256(url: string, expected: string, actual: string): void {
+  if (actual !== expected)
+    throw new UpstreamError(
+      `checksum mismatch for ${url}: expected ${expected}, got ${actual}`,
+      true,
+    );
+}
+
+/** Downloads and checks a pinned upstream file, retrying transient failures. */
+export async function download<T>(options: DownloadOptions<T>): Promise<T> {
   const {
     url,
-    sha256,
+    read,
     fetchImpl = fetch,
     timeoutMs = 30_000,
     attempts = 5,
@@ -68,10 +72,30 @@ export async function downloadVerified(options: DownloadOptions): Promise<Uint8A
   } = options;
   for (let n = 1; ; n++) {
     try {
-      return await attempt(url, sha256, fetchImpl, timeoutMs);
+      return await read(await attempt(url, fetchImpl, timeoutMs));
     } catch (err) {
       if (!(err instanceof UpstreamError) || !err.retryable || n >= attempts) throw err;
       await sleep(backoffMs * 2 ** (n - 1));
     }
   }
+}
+
+/**
+ * Downloads a pinned upstream file and verifies its SHA-256 before returning
+ * the bytes. Every failure is an UpstreamError with the URL in the message.
+ */
+export function downloadVerified({
+  sha256,
+  ...options
+}: Omit<DownloadOptions<Uint8Array>, "read"> & {
+  /** Expected SHA-256 (hex) of the downloaded bytes. */
+  sha256: string;
+}): Promise<Uint8Array> {
+  return download({
+    ...options,
+    read: async (bytes) => {
+      expectSha256(options.url, sha256, await sha256Hex(bytes));
+      return bytes;
+    },
+  });
 }

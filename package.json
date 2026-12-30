@@ -16,7 +16,7 @@
     "api:dev": "pnpm --filter @getfit/api dev",
     "api:migrate": "pnpm --filter @getfit/api db:migrate",
     "api:build": "pnpm --filter @getfit/api build",
-    "site:build": "pnpm catalog:build && pnpm --filter @getfit/web build:site",
+    "site:build": "pnpm catalog:build && pnpm catalog:photos && pnpm --filter @getfit/web build:site",
     "test:site": "pnpm --filter @getfit/web e2e:live",
     "test:coverage": "pnpm -r --if-present test:coverage",
     "test:worker": "pnpm --filter @getfit/api test:worker",
@@ -26,7 +26,8 @@
     "catalog:import:indb": "pnpm --filter @getfit/pipeline catalog:import:indb",
     "catalog:import:usda": "pnpm --filter @getfit/pipeline catalog:import:usda",
     "catalog:build:recipes": "pnpm --filter @getfit/pipeline catalog:build:recipes",
-    "catalog:build": "pnpm --filter @getfit/pipeline catalog:build"
+    "catalog:build": "pnpm --filter @getfit/pipeline catalog:build",
+    "catalog:photos": "pnpm --filter @getfit/pipeline catalog:photos"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

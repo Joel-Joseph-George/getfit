@@ -51,6 +51,10 @@ export interface LibraryExercise {
   custom: boolean;
 }
 
+/** The base is a full URL, or a folder of this site. */
+const photoUrl = (path: string, base: string) =>
+  new URL(path, new URL(base, window.location.origin)).href;
+
 /** A catalog exercise; images resolve against its source's `assetBaseUrl` (none → no images). */
 export function fromCatalog(e: Exercise, assetBaseUrl?: string): LibraryExercise {
   return {
@@ -62,7 +66,7 @@ export function fromCatalog(e: Exercise, assetBaseUrl?: string): LibraryExercise
     primaryMuscles: e.primaryMuscles,
     secondaryMuscles: e.secondaryMuscles,
     instructions: e.instructions,
-    images: assetBaseUrl ? e.images.map((path) => new URL(path, assetBaseUrl).href) : [],
+    images: assetBaseUrl ? e.images.map((path) => photoUrl(path, assetBaseUrl)) : [],
     custom: false,
   };
 }
