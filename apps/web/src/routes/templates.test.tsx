@@ -13,11 +13,13 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openDb, type GritleafDB } from "../data/db.ts";
 import { createRepo } from "../data/repo.ts";
+import { readTemplate, templateLink } from "../data/share-template.ts";
 import { createTemplates } from "../data/templates.ts";
 import { createWorkouts } from "../data/workouts.ts";
 import { fixtureBundle, serveBundle } from "../test/catalog-bundle.ts";
 import { GymHomePage } from "./gym-home.tsx";
 import { GymModePage } from "./gym-mode.tsx";
+import { SharedTemplatePage } from "./shared-template.tsx";
 import { TemplateEditorPage } from "./templates.tsx";
 import { WorkoutDetailPage } from "./workout-detail.tsx";
 import { WorkoutPage } from "./workouts.tsx";
@@ -57,6 +59,7 @@ async function renderAt(path: string) {
       route("/gym/mode", () => <GymModePage {...props} wakeLock="on" />),
       route("/gym/workouts/$sessionId", Detail),
       route("/gym/templates/new", () => <TemplateEditorPage {...props} />),
+      route("/gym/templates/shared", () => <SharedTemplatePage {...props} />),
       route("/gym/templates/$templateId", Edit),
     ]),
     history: createMemoryHistory({ initialEntries: [path] }),
@@ -267,5 +270,102 @@ describe("when the device storage fails", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't load your workouts.");
     await router.navigate({ to: "/gym/templates/abc" as never });
     expect(await screen.findByText(/Couldn't load that template/)).toBeInTheDocument();
+  });
+});
+
+describe("sharing", () => {
+  const push = () =>
+    createTemplates(db).save({
+      name: "Push day",
+      exercises: [{ exercise_id: BENCH_ID, sets: 3, reps: 8 }],
+    });
+  const shared = (exercises = [{ exercise_id: BENCH_ID, sets: 3, reps: 8 }]) =>
+    templateLink({ name: "Push day", exercises }, []);
+  const shareWith = (share: unknown) => {
+    Object.defineProperty(navigator, "share", { value: share, configurable: true });
+  };
+  afterEach(() => {
+    Reflect.deleteProperty(navigator, "share");
+  });
+
+  it("shares what's on the screen with the phone's share sheet", async () => {
+    const share = vi.fn<(data: ShareData) => Promise<void>>().mockResolvedValue();
+    shareWith(share);
+    const { user } = await renderAt(`/gym/templates/${(await push()).id}`);
+    const reps = await screen.findByLabelText(/^reps for/i);
+    await user.clear(reps);
+    await user.click(screen.getByRole("button", { name: "Share" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Reps must be a whole number");
+    expect(share).not.toHaveBeenCalled();
+
+    await user.type(reps, "12");
+    await user.click(screen.getByRole("button", { name: "Share" }));
+    const { title, url } = share.mock.calls[0]![0];
+    expect(title).toBe("Push day");
+    expect(readTemplate(url!.split("#t=")[1]!)).toEqual({
+      name: "Push day",
+      exercises: [{ exercise: BENCH_ID, sets: 3, reps: 12 }],
+    });
+  });
+
+  it("isn't an error when the share sheet is closed, but is when sharing fails", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const share = vi.fn().mockRejectedValueOnce(new DOMException("closed", "AbortError"));
+    share.mockRejectedValueOnce(new Error("no"));
+    shareWith(share);
+    const { user } = await renderAt(`/gym/templates/${(await push()).id}`);
+    const button = await screen.findByRole("button", { name: "Share" });
+    await user.click(button);
+    await waitFor(() => expect(button).toBeEnabled());
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    await user.click(button);
+    expect(await screen.findByRole("alert")).toHaveTextContent("The template wasn't shared.");
+  });
+
+  it("copies the link where there's no share sheet; a friend pastes it and adds it", async () => {
+    const { user, router } = await renderAt(`/gym/templates/${(await push()).id}`);
+    await user.click(await screen.findByRole("button", { name: "Share" }));
+    expect(await screen.findByText(/^Link copied/)).toBeInTheDocument();
+    const link = await navigator.clipboard.readText();
+
+    await router.navigate({ to: "/gym/templates/new" });
+    await user.click(await screen.findByRole("link", { name: "Add one from a friend" }));
+    const box = await screen.findByLabelText("Link from a friend");
+    await user.type(box, "hello");
+    await user.click(screen.getByRole("button", { name: "Open" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("That isn't a whole template link.");
+    await user.clear(box);
+    await user.click(box);
+    await user.paste(`Try this: ${link}`);
+    await user.click(screen.getByRole("button", { name: "Open" }));
+
+    const card = await screen.findByRole("group", { name: "Push day" });
+    await waitFor(() => expect(card).toHaveTextContent(`${BENCH}3 × 8`));
+    await user.click(within(card).getByRole("button", { name: "Add to my templates" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/gym"));
+    expect((await createTemplates(db).list()).map((t) => t.name)).toEqual(["Push day", "Push day"]);
+  });
+
+  it("says when a link is damaged", async () => {
+    await renderAt("/gym/templates/shared#t=broken");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Ask your friend to share it again");
+  });
+
+  it("says when adding fails, and stays", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    db.workout_template.hook("creating", () => {
+      throw new Error("full");
+    });
+    const { user } = await renderAt(shared().replace(window.location.origin, ""));
+    await user.click(await screen.findByRole("button", { name: "Add to my templates" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("The template wasn't added.");
+  });
+
+  it("tells iPhones in Safari how to add it to the Home Screen app", async () => {
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue("iPhone");
+    const { user } = await renderAt(shared().replace(window.location.origin, ""));
+    const hint = await screen.findByRole("group", { name: "Using the Home Screen app?" });
+    await user.click(within(hint).getByRole("button", { name: "Copy link" }));
+    expect(await within(hint).findByRole("button", { name: "Copied" })).toBeInTheDocument();
   });
 });
