@@ -155,6 +155,11 @@ async fn guard(req: &Request, env: &Env) -> Result<(), ApiError> {
     if kind != "application/json" {
         return Err(ApiError::BadRequest);
     }
+    limit(req, env).await
+}
+
+/// Not too many requests from one address.
+pub async fn limit(req: &Request, env: &Env) -> Result<(), ApiError> {
     // Cloudflare sets this itself, so a visitor can't make it up.
     let address = req
         .headers()
@@ -216,7 +221,7 @@ fn access_key(env: &Env) -> worker::Result<AccessKey> {
 }
 
 /// Without a list, nobody is invited.
-fn invite_list(env: &Env) -> String {
+pub fn invite_list(env: &Env) -> String {
     env.secret("ALLOWED_EMAILS")
         .map(|list| list.to_string())
         .unwrap_or_default()

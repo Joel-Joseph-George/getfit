@@ -40,6 +40,10 @@ export function PrivacyPage() {
             <li>your weight and body measurements</li>
             <li>your food diary, saved meals, and your own foods and recipes</li>
             <li>your workouts, templates, notes and own exercises</li>
+            <li>
+              your steps, active energy, exercise minutes and resting heart rate, if you connect
+              Apple Health
+            </li>
             <li>the times of your reminders, if you turn them on</li>
           </ul>
           <p>

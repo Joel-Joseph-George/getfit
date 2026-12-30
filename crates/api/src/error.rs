@@ -12,6 +12,10 @@ pub enum ApiError {
     /// Google's token isn't good. The reason is logged.
     SignInFailed(&'static str),
     NotInvited,
+    /// The shortcut's key was replaced or removed, or was copied wrong.
+    UnknownKey,
+    /// The shortcut sent something that isn't dates and values.
+    BadHealthData,
     UnconfirmedEmail,
     TooManyRequests,
     /// Google's keys can't be fetched, so nobody can be checked.
@@ -57,6 +61,17 @@ impl ApiError {
                 (401, "sign_in_failed", "Google sign-in didn't work.")
             }
             Self::NotInvited => (403, "not_invited", "This account isn't invited."),
+            // A person sees these two in the Shortcuts app.
+            Self::UnknownKey => (
+                401,
+                "unknown_key",
+                "This key doesn't work. Make a new one in Gritleaf and put it in the shortcut.",
+            ),
+            Self::BadHealthData => (
+                400,
+                "bad_health_data",
+                "The shortcut sent something Gritleaf can't read. Set it up again from the app.",
+            ),
             Self::UnconfirmedEmail => (
                 403,
                 "unconfirmed_email",

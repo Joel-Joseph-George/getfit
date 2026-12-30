@@ -292,3 +292,62 @@ describe("when the device storage fails", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't load your progress");
   });
 });
+
+describe("Apple Health", () => {
+  const seed = (days: Record<string, { steps?: number; resting_hr?: number }>) =>
+    db.health_day.bulkPut(
+      Object.entries(days).map(([date, numbers]) => ({
+        id: date,
+        user_id: "local",
+        created_at: `${date}T10:00:00.000Z`,
+        updated_at: `${date}T10:00:00.000Z`,
+        deleted: false,
+        date,
+        ...numbers,
+      })),
+    );
+
+  it("isn't there until something came", async () => {
+    setup();
+    await card("Body weight");
+    expect(screen.queryByRole("group", { name: "Apple Health" })).not.toBeInTheDocument();
+  });
+
+  it("shows today, and averages without today because it isn't over", async () => {
+    await seed({
+      "2026-12-23": { steps: 8000, resting_hr: 62 },
+      "2026-12-24": { steps: 12000, resting_hr: 60 },
+      [TODAY]: { steps: 1500 },
+    });
+    const user = setup();
+    const health = await card("Apple Health");
+    expect(health).toHaveTextContent("1,500 stepsToday · 10,000 steps on an average day");
+    expect(within(health).getByTestId("chart-readout")).toHaveTextContent(
+      "Today 1,500 steps · 7-day average 10,000 steps",
+    );
+    expect(within(health).getByText("5k")).toBeInTheDocument();
+
+    // Only the numbers that came can be chosen.
+    const names = within(health).getAllByRole("radio");
+    expect(names.map((r) => r.textContent)).toEqual(["Steps", "Resting heart rate"]);
+    await user.click(names[1]!);
+    expect(health).toHaveTextContent("60 bpm24 Dec · 61 bpm on an average day");
+  });
+
+  it("has one number on the first day, with no choice to make", async () => {
+    await seed({ [TODAY]: { steps: 1500 } });
+    setup();
+    const health = await card("Apple Health");
+    expect(health).toHaveTextContent("1,500 stepsToday");
+    expect(health).not.toHaveTextContent("average day");
+    expect(within(health).queryByRole("radio")).not.toBeInTheDocument();
+  });
+
+  it("says so when the chosen time has nothing", async () => {
+    await seed({ "2026-10-20": { steps: 8000 } });
+    const user = setup();
+    const health = await card("Apple Health");
+    await user.click(screen.getByRole("radio", { name: "Week" }));
+    expect(within(health).getByText(/Nothing came in this time/)).toBeInTheDocument();
+  });
+});

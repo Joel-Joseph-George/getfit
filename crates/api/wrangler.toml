@@ -44,7 +44,7 @@ PUSH_CONTACT = "https://gritleaf.getfit-api.workers.dev"
 [triggers]
 crons = ["*/5 * * * *"]
 
-# At most 30 sign-in requests a minute from one address.
+# At most 30 requests a minute from one address, to sign in or send health data.
 [[ratelimits]]
 name = "AUTH_LIMIT"
 namespace_id = "35"

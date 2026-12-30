@@ -154,6 +154,16 @@ export interface SavedMeal extends BaseRow {
   }[];
 }
 
+/** A day's numbers from Apple Health (#44). The server writes these; its id is the date. */
+export interface HealthDay extends BaseRow {
+  date: string;
+  steps?: number;
+  /** Energy from moving, without what the body uses at rest. */
+  active_kcal?: number;
+  exercise_min?: number;
+  resting_hr?: number;
+}
+
 /** Row types by table name. */
 export interface UserTables {
   profile: Profile;
@@ -168,6 +178,7 @@ export interface UserTables {
   custom_exercise: CustomExercise;
   recipe_ingredient: RecipeIngredient;
   saved_meal: SavedMeal;
+  health_day: HealthDay;
 }
 export type UserTableName = keyof UserTables;
 
@@ -234,6 +245,8 @@ export function openDb(name = "gritleaf"): GritleafDB {
   db.version(2).stores({ custom_exercise: BASE });
   // v3 (#102): saved meals.
   db.version(3).stores({ saved_meal: BASE });
+  // v4 (#44): Apple Health.
+  db.version(4).stores({ health_day: `${BASE}, date` });
   return db;
 }
 

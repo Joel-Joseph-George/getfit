@@ -92,7 +92,7 @@ export function LineChart({
               className="absolute right-0 -translate-y-1/2 tabular"
               style={{ top: `${y(t)}%` }}
             >
-              {t}
+              {high >= 10_000 && t !== 0 ? `${t / 1000}k` : t}
             </span>
           ))}
         </div>

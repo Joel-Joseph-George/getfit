@@ -204,6 +204,17 @@ pub const TABLES: &[Table] = &[
         name: "saved_meal",
         fields: &[must("name", Text), must("items", Json)],
     },
+    // The server writes these (`health.rs`); a device only reads and removes them.
+    Table {
+        name: "health_day",
+        fields: &[
+            must("date", Text),
+            may("steps", Int),
+            may("active_kcal", Real),
+            may("exercise_min", Real),
+            may("resting_hr", Real),
+        ],
+    },
 ];
 
 pub fn table(name: &str) -> Option<&'static Table> {
@@ -413,7 +424,8 @@ mod tests {
         let mut query = db
             .prepare(
                 "SELECT name FROM sqlite_schema WHERE type = 'table' \
-                 AND name NOT IN ('user', 'auth_session', 'push_device', 'push_pass')",
+                 AND name NOT IN ('user', 'auth_session', 'push_device', 'push_pass', \
+                 'health_key')",
             )
             .unwrap();
         let real: BTreeSet<String> = query

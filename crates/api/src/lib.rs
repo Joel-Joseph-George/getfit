@@ -9,6 +9,7 @@ mod db;
 mod error;
 mod google_keys;
 mod health;
+mod health_data;
 mod push;
 mod sync;
 
@@ -33,11 +34,15 @@ async fn route(req: &mut Request, env: &Env) -> std::result::Result<Response, Ap
         (Method::Get, "/api/push") => push::key(req, env),
         (Method::Put, "/api/push") => push::save(req, env).await,
         (Method::Delete, "/api/push") => push::remove(req, env).await,
+        (Method::Get, "/api/health-data") => health_data::status(req, env).await,
+        (Method::Put, "/api/health-data") => health_data::new_key(req, env).await,
+        (Method::Delete, "/api/health-data") => health_data::remove_key(req, env).await,
+        (Method::Post, "/api/health-data") => health_data::receive(req, env).await,
         // A known path with the wrong method. Keep in step with the lines above.
         (
             _,
             "/health" | "/api/auth/nonce" | "/api/auth/google" | "/api/auth/refresh"
-            | "/api/auth/sign-out" | "/api/me" | "/api/sync" | "/api/push",
+            | "/api/auth/sign-out" | "/api/me" | "/api/sync" | "/api/push" | "/api/health-data",
         ) => Err(ApiError::MethodNotAllowed),
         _ => Err(ApiError::NotFound),
     }

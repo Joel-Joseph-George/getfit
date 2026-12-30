@@ -10,6 +10,29 @@ import {
 // Screenshot baselines are Linux renders (CI); see shell.spec.ts.
 const visual = process.platform === "linux";
 
+/** As if sync had brought the days: the app itself never writes these. */
+async function seedHealth(page: Page) {
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const open = indexedDB.open("gritleaf");
+      open.onsuccess = () => resolve(open.result);
+      open.onerror = () => reject(open.error!);
+    });
+    const write = db.transaction("health_day", "readwrite");
+    const steps = [8420, 6100, 11250, 0, 9300, 12840, 7015, 8800, 10400, 5200, 9650, 3120];
+    steps.forEach((count, i) => {
+      const date = `2026-12-${14 + i}`;
+      const at = `${date}T18:00:00.000Z`;
+      const base = { id: date, user_id: "local", created_at: at, updated_at: at, deleted: false };
+      const numbers = { steps: count, active_kcal: count / 20, exercise_min: 30, resting_hr: 61 };
+      if (count > 0) write.objectStore("health_day").put({ ...base, date, ...numbers });
+    });
+    await new Promise((done) => (write.oncomplete = done));
+    db.close();
+  });
+  await page.reload();
+}
+
 const weight = (page: Page) => page.getByRole("group", { name: "Body weight", exact: true });
 const measurements = (page: Page) => page.getByRole("group", { name: "Measurements" });
 
@@ -92,6 +115,22 @@ for (const scheme of ["light", "dark"] as const) {
       await page.getByRole("button", { name: "Log measurements" }).click();
       await expect(page.getByRole("dialog")).toBeVisible();
       await check("log-measurements");
+    });
+
+    test("Apple Health's card is accessible and looks right", async ({ page }) => {
+      await page.goto("/progress");
+      await expect(weight(page)).toBeVisible();
+      await seedHealth(page);
+      await page.getByRole("radio", { name: "Month" }).click();
+      const health = page.getByRole("group", { name: "Apple Health", exact: true });
+      await expect(health.getByText("3,120").first()).toBeVisible();
+      await page.mouse.move(0, 0);
+      await expectNoSeriousA11yViolations(page);
+      await page.evaluate(() => document.fonts.ready);
+      // Clear of the phone's tab bar.
+      await health.evaluate((card) => card.scrollIntoView({ block: "center" }));
+      if (visual) await expect.soft(health).toHaveScreenshot(`health-${scheme}.png`);
+      else await health.screenshot({ path: test.info().outputPath("health.png") });
     });
   });
 }
