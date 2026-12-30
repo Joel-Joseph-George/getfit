@@ -29,6 +29,7 @@ export function useWorkouts({ db, now }: WorkoutPageProps): { db: GritleafDB; wo
 export function Page({
   title,
   quiet = false,
+  actions,
   children,
 }: {
   title: string;
@@ -37,19 +38,31 @@ export function Page({
    * on phones only, or "always".
    */
   quiet?: boolean | "always";
+  /** Beside the title, at the right edge. */
+  actions?: ReactNode;
   children: ReactNode;
 }) {
+  const heading = (
+    <h1
+      id="page-title"
+      className={cn(
+        quiet === "always" ? "sr-only" : "page-title",
+        quiet === true && "page-title-quiet",
+      )}
+    >
+      {title}
+    </h1>
+  );
   return (
     <section className="page" aria-labelledby="page-title">
-      <h1
-        id="page-title"
-        className={cn(
-          quiet === "always" ? "sr-only" : "page-title",
-          quiet === true && "page-title-quiet",
-        )}
-      >
-        {title}
-      </h1>
+      {actions ? (
+        <div className="mb-2 flex items-start justify-between gap-4">
+          {heading}
+          <div className="flex items-center gap-4">{actions}</div>
+        </div>
+      ) : (
+        heading
+      )}
       {children}
     </section>
   );

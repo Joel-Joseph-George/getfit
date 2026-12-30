@@ -5,6 +5,7 @@ import { openDb, type GritleafDB } from "../data/db.ts";
 import { createFoodLog } from "../data/food-log.ts";
 import type { Meal } from "./food-common.tsx";
 import { nextMeal } from "./food-ledger.tsx";
+import { stubWideWindow } from "../test/wide.ts";
 import { addTargets, appam, renderFoodPages, TODAY, twoAppam } from "../test/food-pages.tsx";
 
 let db: GritleafDB;
@@ -14,19 +15,7 @@ let resize: (wide: boolean) => void;
 
 beforeEach(() => {
   db = openDb(`food-ledger-test-${n++}`);
-  let wide = true;
-  const listeners = new Set<() => void>();
-  vi.stubGlobal("matchMedia", (query: string) => ({
-    get matches() {
-      return query === "(min-width: 1024px)" && wide;
-    },
-    addEventListener: (_: string, f: () => void) => listeners.add(f),
-    removeEventListener: (_: string, f: () => void) => listeners.delete(f),
-  }));
-  resize = (next) => {
-    wide = next;
-    listeners.forEach((f) => f());
-  };
+  resize = stubWideWindow();
 });
 afterEach(async () => {
   vi.unstubAllGlobals();

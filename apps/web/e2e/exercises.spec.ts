@@ -1,5 +1,11 @@
 import type { Page } from "@playwright/test";
-import { expect, expectNoSeriousA11yViolations, test, waitForServiceWorker } from "./fixtures.ts";
+import {
+  expect,
+  expectNoSeriousA11yViolations,
+  fillFirst,
+  test,
+  waitForServiceWorker,
+} from "./fixtures.ts";
 
 // Screenshot baselines are Linux renders (CI); see shell.spec.ts.
 const visual = process.platform === "linux";
@@ -69,3 +75,13 @@ for (const scheme of ["light", "dark"] as const) {
     });
   });
 }
+
+test("on a laptop, the Gym page's search opens the library with the results", async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) < 1024, "phones and tablets have a link instead");
+  await page.goto("/gym");
+  await fillFirst(page.getByLabel("Search exercises"), "bench");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/gym\/exercises\?q=bench$/);
+  await expect(page.getByLabel("Search exercises")).toHaveValue("bench");
+  await expect(page.getByRole("link", { name: "Barbell Bench Press" })).toBeVisible();
+});

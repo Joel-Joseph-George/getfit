@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Button } from "../components/ui/button.tsx";
 import { Checkbox } from "../components/ui/input.tsx";
 import { readGymModePref, saveGymModePref } from "../lib/gym-mode.ts";
+import { useWide } from "../lib/use-wide.ts";
 import { cn } from "../lib/utils.ts";
 import type { WorkoutSession, WorkoutTemplate } from "../data/db.ts";
 import { createTemplates } from "../data/templates.ts";
@@ -24,7 +25,18 @@ import {
  * link and the history list. Its own chunk: it needs Dexie but not the catalog.
  */
 
+// Needs the catalog and the muscle map, which phones don't load here.
+const GymLedger = lazy(() => import("./gym-ledger.tsx").then((m) => ({ default: m.GymLedger })));
+
+const LOADING = (
+  <p className="m-0" role="status">
+    Loading workouts…
+  </p>
+);
+
 export function GymHomePage(props: WorkoutPageProps) {
+  const { baseUrl, fetch, now } = props;
+  const wide = useWide();
   const { db, workouts } = useWorkouts(props);
   const navigate = useNavigate();
   // Gym mode on session start (#26): saved on this device.
@@ -57,34 +69,63 @@ export function GymHomePage(props: WorkoutPageProps) {
       await navigate({ to: workoutPath });
     }, "Couldn't start the workout. Try again.");
 
+  const startButton = data?.active ? (
+    <Button asChild size="lg" className="w-full md:w-auto">
+      <Link to={workoutPath}>Resume workout</Link>
+    </Button>
+  ) : (
+    <Button size="lg" className="w-full md:w-auto" disabled={!data || busy} onClick={() => start()}>
+      Start workout
+    </Button>
+  );
+  const gymModeBox = (
+    <label className="inline-flex min-h-tap cursor-pointer items-center gap-2">
+      <Checkbox
+        checked={gymMode}
+        onChange={(e) => {
+          setGymMode(e.target.checked);
+          saveGymModePref(globalThis.localStorage, e.target.checked);
+        }}
+      />
+      Start in Gym mode
+    </label>
+  );
+
+  if (wide)
+    return (
+      <Page
+        title="Gym"
+        actions={
+          <>
+            {gymModeBox}
+            {startButton}
+          </>
+        }
+      >
+        <ErrorText>{error}</ErrorText>
+        {data ? (
+          <Suspense fallback={LOADING}>
+            <GymLedger
+              source={{ db, ...(baseUrl ? { baseUrl } : {}), ...(fetch ? { fetch } : {}) }}
+              templates={data.templates}
+              history={data.history}
+              canStart={!busy && data.active === undefined}
+              onStart={start}
+              now={now}
+            />
+          </Suspense>
+        ) : (
+          !error && LOADING
+        )}
+      </Page>
+    );
+
   return (
     <Page title="Gym">
       <div className="flex flex-col gap-4.5">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 md:justify-start">
-          {data?.active ? (
-            <Button asChild size="lg" className="w-full md:w-auto">
-              <Link to={workoutPath}>Resume workout</Link>
-            </Button>
-          ) : (
-            <Button
-              size="lg"
-              className="w-full md:w-auto"
-              disabled={!data || busy}
-              onClick={() => start()}
-            >
-              Start workout
-            </Button>
-          )}
-          <label className="inline-flex min-h-tap cursor-pointer items-center gap-2">
-            <Checkbox
-              checked={gymMode}
-              onChange={(e) => {
-                setGymMode(e.target.checked);
-                saveGymModePref(globalThis.localStorage, e.target.checked);
-              }}
-            />
-            Start in Gym mode
-          </label>
+          {startButton}
+          {gymModeBox}
           <Link to="/gym/exercises" className={cn(LINK, "inline-flex min-h-tap items-center")}>
             Exercise library
           </Link>
@@ -148,9 +189,7 @@ export function GymHomePage(props: WorkoutPageProps) {
         <div>
           <h2 className={cn(H2, "mb-2")}>History</h2>
           {!data && error ? null : !data ? (
-            <p className="m-0" role="status">
-              Loading workouts…
-            </p>
+            LOADING
           ) : data.history.length === 0 ? (
             <p className="m-0 border border-dashed border-line-strong p-3.5">
               No workouts yet. <span className="text-muted">Finished ones show up here.</span>

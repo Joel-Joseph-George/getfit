@@ -118,6 +118,7 @@ export function MuscleCard({
   custom,
   catalog,
   showMissed = false,
+  narrow = false,
 }: {
   title: string;
   note?: string;
@@ -127,6 +128,8 @@ export function MuscleCard({
   custom: TrainingData["custom"];
   catalog: CatalogState;
   showMissed?: boolean;
+  /** For a side panel: the list goes under the body. */
+  narrow?: boolean;
 }) {
   const muscles = useMemo(() => {
     if (catalog.status !== "ready") return undefined;
@@ -163,9 +166,14 @@ export function MuscleCard({
           </p>
         ) : (
           <>
-            <div className="flex items-start gap-4">
+            <div className={cn("flex gap-4", narrow ? "flex-col" : "items-start")}>
               {/* Each drawing needs its own width: Safari doesn't take it from the grid. */}
-              <div className="grid w-42 shrink-0 grid-cols-2 gap-1 md:w-72">
+              <div
+                className={cn(
+                  "grid shrink-0 grid-cols-2 gap-1",
+                  narrow ? "w-full" : "w-42 md:w-72",
+                )}
+              >
                 <MuscleMap
                   view="front"
                   className="h-auto w-full min-w-0"

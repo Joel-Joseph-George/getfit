@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { Link, useNavigate, useParams } from "@tanstack/react-router";
+import { Link, useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { MuscleMap } from "@getfit/muscle-map";
 import { Button } from "../components/ui/button.tsx";
 import { Chip } from "../components/ui/chip.tsx";
@@ -104,8 +104,9 @@ export function ExerciseLibraryPage(props: ExercisePageProps) {
   const source = useSource(props);
   const state = useCatalog(source);
   const custom = useCustomExercises(source.db);
+  const { q } = useSearch({ strict: false });
   const [filter, setFilter] = useState<Required<Omit<ExerciseFilter, "recent">>>({
-    query: "",
+    query: q ?? "",
     group: "",
     equipment: "",
     level: "",
