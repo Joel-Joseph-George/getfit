@@ -22,15 +22,20 @@ import {
   type Units,
 } from "../data/body.ts";
 import { getDb, type GritleafDB } from "../data/db.ts";
+import { loadHealth, type HealthData } from "../data/health.ts";
 import { loadTraining, type TrainingData } from "../data/training.ts";
 import { addDays, isoDate, shortDate } from "../lib/dates.ts";
 import { parseDecimal } from "../lib/numbers.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
 import { useWide } from "../lib/use-wide.ts";
+import { HealthCard } from "./health-card.tsx";
 import { TrainingCards } from "./training-cards.tsx";
 import { Page } from "./workout-common.tsx";
 
-/** Progress: body weight with its 7-day average, body measurements (#31) and training (#32). */
+/**
+ * Progress: body weight with its 7-day average, body measurements (#31), Apple Health
+ * (#44) and training (#32).
+ */
 
 const RANGES = [
   { value: "7", label: "Week" },
@@ -65,7 +70,9 @@ export function ProgressPage({
   const store = useMemo(() => createBody(db), [db]);
   const wide = useWide();
   const [today] = useState(() => isoDate(now()));
-  const [data, setData] = useState<{ body: BodyData; training: TrainingData } | "error">();
+  const [data, setData] = useState<
+    { body: BodyData; training: TrainingData; health: HealthData } | "error"
+  >();
   const [range, setRange] = useState<Range>("90");
   const [kind, setKind] = useState<MeasureKind>();
   /** The sheet that's open, and the day it's for. */
@@ -73,8 +80,12 @@ export function ProgressPage({
 
   const reload = useCallback(async () => {
     try {
-      const [body, training] = await Promise.all([store.load(), loadTraining(db)]);
-      setData({ body, training });
+      const [body, training, health] = await Promise.all([
+        store.load(),
+        loadTraining(db),
+        loadHealth(db),
+      ]);
+      setData({ body, training, health });
     } catch (cause) {
       console.error("Loading progress failed", cause);
       setData("error");
@@ -97,12 +108,18 @@ export function ProgressPage({
       </Page>
     );
 
-  const { body, training } = data;
+  const { body, training, health } = data;
   const { units, weight, measurements } = body;
   const measured = MEASURES.filter((m) => measurements[m.kind].length > 0);
   const shown = measured.find((m) => m.kind === kind) ?? measured[0];
 
-  const ranges = (weight.length > 0 || shown || training.workouts.length > 0) && (
+  const healthDays = Object.values(health)
+    .flat()
+    .toSorted((a, b) => a.date.localeCompare(b.date));
+  const ranges = (weight.length > 0 ||
+    shown ||
+    healthDays.length > 0 ||
+    training.workouts.length > 0) && (
     <Segmented
       aria-label="Time range"
       value={range}
@@ -186,6 +203,8 @@ export function ProgressPage({
             </div>
           </CardContent>
         </Card>
+
+        <HealthCard data={health} from={rangeStart(range, today, healthDays)} today={today} />
 
         <TrainingCards
           data={training}

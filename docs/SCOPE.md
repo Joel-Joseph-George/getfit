@@ -71,7 +71,7 @@ A personal fitness + nutrition tracker for a **small friend group**. Kerala-firs
 ### Phase 2
 
 - **Health / watch data**: calories burned, steps, heart rate, workouts.
-  - iPhone/Apple Watch: Apple Shortcuts automation posting daily Health data to our API (free; a PWA cannot read HealthKit).
+  - iPhone/Apple Watch: Apple Shortcuts automation posting daily Health data to our API (free; a PWA cannot read HealthKit). Shortcuts can read daily totals but not workouts (checked on iOS 27.3).
   - Android/Wear OS: Capacitor wrapper reading Health Connect (sideloaded APK free; Play Store $25 one-time — optional).
   - Show watch calories/heart rate alongside a logged session's sets.
 - Progress photos (stored privately; storage TBD — R2 free tier).
@@ -171,7 +171,7 @@ User-owned (all have `id, user_id, created_at, updated_at, deleted`):
 - `weight_entry` — date, weight_kg, note
 - `measurement` — date, kind (waist/chest/…/body_fat), value (cm, or % for body fat)
 - `workout_template` — name, ordered exercise list with target sets/reps
-- `workout_session` — started_at, ended_at, template_id?, notes, (phase 2: kcal_burned, avg_hr, source)
+- `workout_session` — started_at, ended_at, template_id?, notes
 - `workout_set` — session_id, exercise_id, order, weight_kg, reps, rpe?, is_warmup, rest_s?
 - `food_log` — date, meal, food_id, grams, portion_name?, portion_count?, plus the name and nutrition when logged (so past days don't change with the catalog)
 - `custom_food` — name, per-100g nutrition, portion? (label, grams), whether it was typed per 100 g or per portion, and barcode?
@@ -179,6 +179,7 @@ User-owned (all have `id, user_id, created_at, updated_at, deleted`):
 - `custom_recipe` — name, servings, cooked_g?
 - `recipe_ingredient` — recipe_id, food_id, order, grams, portion_name?, portion_count?, plus the food's name and per-100g values when added
 - `saved_meal` — name, items[] (food_id, grams, portion_name?, portion_count?, plus the food's name and per-100g values when saved)
+- `health_day` — date, steps?, active_kcal?, exercise_min?, resting_hr? (from Apple Health; the server writes it, and its id is the date)
 
 Catalog (shared, read-only, versioned):
 

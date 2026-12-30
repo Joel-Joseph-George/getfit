@@ -118,6 +118,15 @@ const rows: { [T in keyof UserTables]: FullRow<UserTables[T]> } = {
       },
     ],
   },
+  health_day: {
+    ...base("health_day"),
+    id: "2026-12-25",
+    date: "2026-12-25",
+    steps: 8000,
+    active_kcal: 400.5,
+    exercise_min: 31.5,
+    resting_hr: 61.5,
+  },
 };
 
 describe("rows shared with the server", () => {

@@ -153,6 +153,13 @@ const TABLES: Record<UserTableName, Check> = {
       }),
     ),
   }),
+  health_day: shape({
+    date: day,
+    steps: maybe(number),
+    active_kcal: maybe(number),
+    exercise_min: maybe(number),
+    resting_hr: maybe(number),
+  }),
 };
 export const USER_TABLES = Object.keys(TABLES) as UserTableName[];
 
