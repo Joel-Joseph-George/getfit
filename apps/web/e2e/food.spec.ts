@@ -4,6 +4,8 @@ import {
   expectNoSeriousA11yViolations,
   fillFirst,
   mealBox,
+  openPlate,
+  plateIsBeside,
   test,
   waitForServiceWorker,
 } from "./fixtures.ts";
@@ -13,6 +15,10 @@ const visual = process.platform === "linux";
 
 const slot = mealBox;
 const review = (page: Page) => page.getByRole("button", { name: /^Review plate/ });
+
+/** A food in the results; on laptops the plate beside them can have it too. */
+const searchResult = (page: Page, name: RegExp) =>
+  page.getByRole("list", { name: "Search results" }).getByRole("button", { name });
 
 /** From the diary: open Add food for lunch and put rice flour (the fixture's dish) on the plate. */
 async function fillPlate(page: Page) {
@@ -36,7 +42,7 @@ test("log a meal offline by count; it survives a reload and can be copied and ed
   await context.setOffline(true);
   await page.goto("/food");
   await fillPlate(page);
-  await review(page).click();
+  await openPlate(page);
   await page.getByRole("button", { name: "Log to Lunch" }).click();
   await expect(slot(page, "Lunch").getByText("1 cup · 120 g")).toBeVisible();
   await page.reload();
@@ -58,11 +64,11 @@ test("log a meal offline by count; it survives a reload and can be copied and ed
 async function saveMeal(page: Page) {
   await fillFirst(page.getByLabel(/Search in English/), "coconut");
   await page.getByRole("button", { name: "Coconut, grated on plate" }).click();
-  await review(page).click();
+  await openPlate(page);
   await page.getByRole("button", { name: "Save as a meal" }).click();
   await page.getByLabel("Meal name").fill("Usual lunch");
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText('Saved as "Usual lunch"');
+  await expect(page.getByText('Saved as "Usual lunch"')).toBeVisible();
 }
 
 test("a saved meal is on the plate in one tap, also after a reload", async ({ page }) => {
@@ -71,8 +77,8 @@ test("a saved meal is on the plate in one tap, also after a reload", async ({ pa
   await saveMeal(page);
   await page.goto("/food/add");
   await page.getByRole("button", { name: "Usual lunch on plate" }).click();
-  await expect(review(page)).toContainText("2 items");
-  await review(page).click();
+  await openPlate(page);
+  await expect(page.getByRole("heading", { name: "2 items" })).toBeVisible();
   await page.getByRole("button", { name: "Log to Breakfast" }).click();
   await expect(page.getByTestId("day-total")).toBeVisible();
   await expect(slot(page, "Breakfast")).toContainText("Coconut, grated");
@@ -87,10 +93,16 @@ test("on a laptop, the diary's search opens Add food with the results", async ({
   await expect(page.getByRole("list", { name: "Search results" })).toContainText("Rice flour");
   // By keyboard too: the first food's button puts it on the plate.
   await page.getByRole("button", { name: "Rice flour on plate" }).press("Enter");
-  await review(page).press("Enter");
+  const plate = page.getByRole("complementary", { name: "Your plate" });
+  await plate.getByRole("button", { name: /^Rice flour/ }).press("Enter");
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(review(page)).toBeFocused();
+  await expect(plate.getByRole("button", { name: /^Rice flour/ })).toBeFocused();
+  // In view without scrolling, and it needs no review first.
+  const log = plate.getByRole("button", { name: /^Log to/ });
+  await expect(log).toBeInViewport({ ratio: 1 });
+  await log.press("Enter");
+  await expect(page.getByTestId("day-total")).toContainText("439 kcal");
 });
 
 test("on a phone, typing brings the search to the top, above the keyboard", async ({ page }) => {
@@ -103,6 +115,7 @@ test("on a phone, typing brings the search to the top, above the keyboard", asyn
 });
 
 test("the review button stays clear of the phone's bottom tabs", async ({ page }) => {
+  test.skip(plateIsBeside(page), "laptops show the plate beside the list");
   await page.goto("/food");
   await fillPlate(page);
   await review(page).click(); // Playwright fails if anything covers it.
@@ -117,12 +130,12 @@ for (const scheme of ["light", "dark"] as const) {
       await page.goto("/food");
       await fillPlate(page);
       await expectNoSeriousA11yViolations(page);
-      await page.getByRole("button", { name: /^Rice flour.*120 g/ }).click();
+      await searchResult(page, /^Rice flour.*120 g/).click();
       await expect(page.getByRole("dialog")).toBeVisible();
       await expectNoSeriousA11yViolations(page);
       await page.getByRole("button", { name: "Close" }).click();
-      await review(page).click();
-      await expect(page.getByRole("dialog")).toBeVisible();
+      await openPlate(page);
+      if (!plateIsBeside(page)) await expect(page.getByRole("dialog")).toBeVisible();
       await expectNoSeriousA11yViolations(page);
       await page.getByRole("button", { name: "Log to Lunch" }).click();
       await expect(slot(page, "Lunch").getByRole("button")).toBeVisible();
@@ -155,11 +168,11 @@ for (const scheme of ["light", "dark"] as const) {
       await fillPlate(page);
       await page.evaluate(() => document.fonts.ready);
       await expect.soft(page).toHaveScreenshot(`add-food-${scheme}.png`);
-      await page.getByRole("button", { name: /^Rice flour.*120 g/ }).click();
+      await searchResult(page, /^Rice flour.*120 g/).click();
       await expect(page.getByRole("dialog")).toBeVisible();
       await expect.soft(page).toHaveScreenshot(`serving-${scheme}.png`);
       await page.getByRole("button", { name: "Update plate" }).click();
-      await review(page).click();
+      await openPlate(page);
       await page.getByRole("button", { name: "Log to Lunch" }).click();
       await expect(slot(page, "Lunch").getByRole("button")).toBeVisible();
       await expect.soft(page).toHaveScreenshot(`diary-${scheme}.png`, { fullPage: true });

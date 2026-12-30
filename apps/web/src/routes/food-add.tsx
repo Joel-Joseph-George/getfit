@@ -11,6 +11,7 @@ import {
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { Bar } from "../components/ui/bar.tsx";
 import { Button } from "../components/ui/button.tsx";
+import { Card, CardTitle } from "../components/ui/card.tsx";
 import { Chip } from "../components/ui/chip.tsx";
 import { Input, Label } from "../components/ui/input.tsx";
 import { Select } from "../components/ui/select.tsx";
@@ -42,6 +43,7 @@ import { createSavedMeals, itemsOf, searchMeals } from "../data/saved-meals.ts";
 import { useCatalog } from "../data/use-catalog.ts";
 import { addDays, dayName } from "../lib/dates.ts";
 import { round2 } from "../lib/numbers.ts";
+import { useWide } from "../lib/use-wide.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
 import { cn } from "../lib/utils.ts";
 import {
@@ -194,6 +196,7 @@ function AddFood({
   }, [searching]);
   const [plate, setPlate] = useState<PlateItem[]>([]);
   const [serving, setServing] = useState<PlateItem>();
+  const wide = useWide();
   const [reviewing, setReviewing] = useState(false);
   const [scanning, setScanning] = useState(false);
   /** A scanned food that isn't saved yet: what the food form starts with. */
@@ -382,44 +385,107 @@ function AddFood({
     );
   }
 
-  return (
-    <div className="flex flex-col gap-4">
-      <div data-theme="dark" className="flex flex-col gap-2 bg-raised p-3.5 text-text">
-        <div className="flex items-end justify-between gap-3">
-          <div className="min-w-0">
-            <Label htmlFor="add-meal" className="mb-0">
-              Adding to
-            </Label>
-            <Select
-              id="add-meal"
-              value={meal}
-              onChange={(e) => setMeal(e.target.value)}
-              className="border-0 bg-raised pl-0 font-head text-row-lg font-bold uppercase"
-            >
-              {slots.map((s) => (
-                <option key={s.name}>{s.name}</option>
-              ))}
-            </Select>
-          </div>
-          {slot.kcal !== undefined && (
-            <p className="m-0 text-right">
-              <strong className="block tabular font-head text-title">
-                {kcal(Math.abs(slot.kcal - after))}
-              </strong>
-              <span className="text-secondary text-muted">
-                kcal {after > slot.kcal ? "over" : "left"}
-              </span>
-            </p>
-          )}
+  const target = (
+    <div data-theme="dark" className="flex flex-col gap-2 bg-raised p-3.5 text-text">
+      <div className="flex items-end justify-between gap-3">
+        <div className={cn("min-w-0", wide && "flex-1")}>
+          <Label htmlFor="add-meal" className="mb-0">
+            Adding to
+          </Label>
+          <Select
+            id="add-meal"
+            value={meal}
+            onChange={(e) => setMeal(e.target.value)}
+            className="border-0 bg-raised pl-0 font-head text-row-lg font-bold uppercase"
+          >
+            {slots.map((s) => (
+              <option key={s.name}>{s.name}</option>
+            ))}
+          </Select>
         </div>
         {slot.kcal !== undefined && (
-          <Bar value={after} goal={slot.kcal} met label={`${meal} calories with this plate`} />
+          <p className="m-0 text-right">
+            <strong className="block tabular font-head text-title">
+              {kcal(Math.abs(slot.kcal - after))}
+            </strong>
+            <span className="text-secondary text-muted">
+              kcal {after > slot.kcal ? "over" : "left"}
+            </span>
+          </p>
         )}
-        <p className="m-0 text-secondary text-muted" data-testid="slot-effect">
-          {kcal(logged)} logged + {kcal(onPlate.kcal)} on plate
-          {slot.kcal !== undefined ? ` · goal ${kcal(slot.kcal)}` : ""}
-        </p>
       </div>
+      {slot.kcal !== undefined && (
+        <Bar value={after} goal={slot.kcal} met label={`${meal} calories with this plate`} />
+      )}
+      <p className="m-0 text-secondary text-muted" data-testid="slot-effect">
+        {kcal(logged)} logged + {kcal(onPlate.kcal)} on plate
+        {slot.kcal !== undefined ? ` · goal ${kcal(slot.kcal)}` : ""}
+      </p>
+    </div>
+  );
+  const plateDetails = (
+    <div className="flex flex-col gap-3">
+      <ErrorText>{error}</ErrorText>
+      <p className="m-0">
+        <strong className="tabular font-head text-hero">{kcal(onPlate.kcal)}</strong>{" "}
+        <span className="text-muted">kcal</span>
+      </p>
+      <MacroRow macros={onPlate} />
+      <h3 className={H2}>{plural(plate.length, "item")}</h3>
+      <ul className="m-0 flex list-none flex-col p-0" aria-label="On your plate">
+        {plate.map((i) => (
+          <li key={i.food.id} className="flex items-center gap-2 border-t border-line py-1.5">
+            <FoodButton item={i} onClick={() => setServing(i)} />
+            <span className="tabular font-head text-row font-bold">{kcal(kcalOf(i))}</span>
+            <Button
+              variant="tertiary"
+              size="icon"
+              className="no-underline"
+              aria-label={`Remove ${i.food.name}`}
+              onClick={() => take(i.food.id)}
+            >
+              ✕
+            </Button>
+          </li>
+        ))}
+      </ul>
+      {plate.length > 1 && (
+        <SaveMeal
+          // Another plate can be saved again.
+          key={plate.map((i) => `${i.food.id} ${i.grams}`).join()}
+          plate={plate}
+          meals={meals}
+          store={mealStore}
+          onSaved={() => void savedMeals.reload()}
+        />
+      )}
+    </div>
+  );
+  const logButton = (
+    <Button
+      className="flex-1"
+      size="lg"
+      disabled={busy}
+      onClick={() =>
+        void run(async () => {
+          await diary.logPlate(date, meal, plate);
+          await navigate({ to: "/food", search: date === today ? {} : { date } });
+        }, "Your plate wasn't logged. Try again.")
+      }
+    >
+      Log to {meal}
+    </Button>
+  );
+
+  return (
+    <div
+      className={
+        wide
+          ? "ledger grid grid-cols-[minmax(0,1fr)_340px] items-start gap-6"
+          : "flex flex-col gap-4"
+      }
+    >
+      {!wide && target}
 
       {/* Taller than the screen while searching, so there's room to scroll it to the top. */}
       <div className={cn("flex flex-col gap-4", searching && "max-md:min-h-dvh")}>
@@ -528,7 +594,30 @@ function AddFood({
         </p>
       </div>
 
-      {plate.length > 0 && (
+      {/* Laptops (#105): the plate stays in view beside the list, so there's nothing to open. */}
+      {wide && (
+        <aside
+          // As tall as fits below the title, so the Log button is in view before scrolling too.
+          className="sticky top-8 flex max-h-[calc(100dvh-164px)] flex-col gap-4"
+          aria-label="Your plate"
+        >
+          {target}
+          <Card className="flex min-h-0 flex-col gap-3">
+            <CardTitle>Your plate</CardTitle>
+            {plate.length > 0 ? (
+              <>
+                {/* A long plate scrolls here, so the button below stays in view. */}
+                <div className="-m-1 min-h-0 overflow-y-auto p-1">{plateDetails}</div>
+                <div className="flex">{logButton}</div>
+              </>
+            ) : (
+              <p className="m-0 text-muted">Nothing yet. Press + beside a food to add it.</p>
+            )}
+          </Card>
+        </aside>
+      )}
+
+      {!wide && plate.length > 0 && (
         // Above the phone's bottom tabs; at the page's end on larger screens.
         <div className="sticky bottom-[calc(var(--tabs-height)+env(safe-area-inset-bottom))] border-t border-line bg-bg py-3 md:bottom-0">
           <Button className="w-full" size="lg" onClick={() => setReviewing(true)}>
@@ -556,61 +645,9 @@ function AddFood({
         </Suspense>
       )}
 
-      <Sheet open={reviewing && !serving} onOpenChange={setReviewing}>
-        <SheetContent
-          title="Review your plate"
-          footer={
-            <Button
-              className="flex-1"
-              size="lg"
-              disabled={busy}
-              onClick={() =>
-                void run(async () => {
-                  await diary.logPlate(date, meal, plate);
-                  await navigate({ to: "/food", search: date === today ? {} : { date } });
-                }, "Your plate wasn't logged. Try again.")
-              }
-            >
-              Log to {meal}
-            </Button>
-          }
-        >
-          <div className="flex flex-col gap-3">
-            <ErrorText>{error}</ErrorText>
-            <p className="m-0">
-              <strong className="tabular font-head text-hero">{kcal(onPlate.kcal)}</strong>{" "}
-              <span className="text-muted">kcal</span>
-            </p>
-            <MacroRow macros={onPlate} />
-            <h3 className={H2}>{plural(plate.length, "item")}</h3>
-            <ul className="m-0 flex list-none flex-col p-0" aria-label="On your plate">
-              {plate.map((i) => (
-                <li key={i.food.id} className="flex items-center gap-2 border-t border-line py-1.5">
-                  <FoodButton item={i} onClick={() => setServing(i)} />
-                  <span className="tabular font-head text-row font-bold">{kcal(kcalOf(i))}</span>
-                  <Button
-                    variant="tertiary"
-                    size="icon"
-                    className="no-underline"
-                    aria-label={`Remove ${i.food.name}`}
-                    onClick={() => take(i.food.id)}
-                  >
-                    ✕
-                  </Button>
-                </li>
-              ))}
-            </ul>
-            {plate.length > 1 && (
-              <SaveMeal
-                // Another plate can be saved again.
-                key={plate.map((i) => `${i.food.id} ${i.grams}`).join()}
-                plate={plate}
-                meals={meals}
-                store={mealStore}
-                onSaved={() => void savedMeals.reload()}
-              />
-            )}
-          </div>
+      <Sheet open={!wide && reviewing && !serving} onOpenChange={setReviewing}>
+        <SheetContent title="Review your plate" footer={logButton}>
+          {plateDetails}
         </SheetContent>
       </Sheet>
 

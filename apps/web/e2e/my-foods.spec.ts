@@ -4,6 +4,7 @@ import {
   expectNoSeriousA11yViolations,
   fillFirst,
   mealBox,
+  openPlate,
   test,
   waitForServiceWorker,
 } from "./fixtures.ts";
@@ -57,17 +58,18 @@ test("offline: make a food and a recipe from it, log both, and find them after a
   await page.goto("/food/add?meal=Lunch");
   await fillFood(page);
   await page.getByRole("button", { name: "Save food" }).click();
-  await expect(page.getByRole("button", { name: /1 item · 150 kcal/ })).toBeVisible();
+  await expect(page.getByTestId("slot-effect")).toContainText("150 on plate");
 
   // Leaving the recipe with the browser's Back keeps the plate.
   await page.getByRole("link", { name: "Create a recipe" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "New recipe" })).toBeVisible();
   await page.goBack();
-  await expect(page.getByRole("button", { name: /1 item · 150 kcal/ })).toBeVisible();
+  await expect(page.getByTestId("slot-effect")).toContainText("150 on plate");
 
   await fillRecipe(page);
   await page.getByRole("button", { name: "Save recipe" }).click();
-  await page.getByRole("button", { name: /^Review plate · 2 items/ }).click();
+  await openPlate(page);
+  await expect(page.getByRole("heading", { name: "2 items" })).toBeVisible();
   await page.getByRole("button", { name: "Log to Lunch" }).click();
   const lunch = mealBox(page, "Lunch");
   await expect(lunch.getByText("1 serving · 75 g")).toBeVisible();
