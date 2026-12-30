@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { pointCameraAt } from "./camera.ts";
-import { expect, expectNoSeriousA11yViolations, test } from "./fixtures.ts";
+import { expect, expectNoSeriousA11yViolations, openPlate, test } from "./fixtures.ts";
 
 // Screenshot baselines are Linux renders (CI); see shell.spec.ts.
 const visual = process.platform === "linux";
@@ -61,8 +61,9 @@ test("scan a pack, check its numbers and log it; the next scan needs no internet
   await expect(page.getByRole("textbox", { name: "Name" })).toHaveValue("Hazelnut spread");
   await expectNoSeriousA11yViolations(page);
   await page.getByRole("button", { name: "Save food" }).click();
-  await page.getByRole("button", { name: /1 item · 81 kcal/ }).click();
-  await page.getByRole("button", { name: /^Log/ }).click();
+  await expect(page.getByTestId("slot-effect")).toContainText("81 on plate");
+  await openPlate(page);
+  await page.getByRole("button", { name: "Log to Lunch" }).click();
   await expect(page.getByTestId("day-total")).toContainText("81");
 
   await page.goto("/food/add?meal=Lunch");

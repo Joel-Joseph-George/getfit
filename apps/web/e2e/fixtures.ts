@@ -66,3 +66,13 @@ export const mealBox = (page: Page, name: string) =>
   page
     .getByRole("group", { name, exact: true })
     .or(page.getByRole("rowgroup", { name, exact: true }));
+
+/** Add food on a laptop: the plate is always beside the list, so there's nothing to open. */
+export const plateIsBeside = (page: Page) => (page.viewportSize()?.width ?? 0) >= 1024;
+
+/** Shows what's on the plate, with its Log button: opens the review where there is one. */
+export async function openPlate(page: Page) {
+  if (plateIsBeside(page))
+    await expect(page.getByRole("complementary", { name: "Your plate" })).toBeVisible();
+  else await page.getByRole("button", { name: /^Review plate/ }).click();
+}

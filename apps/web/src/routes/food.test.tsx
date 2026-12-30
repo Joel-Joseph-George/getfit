@@ -1,11 +1,12 @@
 import "fake-indexeddb/auto";
-import { configure, screen, waitFor, within } from "@testing-library/react";
+import { act, configure, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openDb, type GritleafDB } from "../data/db.ts";
 import { createFoodLog } from "../data/food-log.ts";
 import { createSavedMeals } from "../data/saved-meals.ts";
 import { offlineFetch } from "../test/catalog-bundle.ts";
 import { addTargets, appam, renderFoodPages, TODAY, twoAppam } from "../test/food-pages.tsx";
+import { stubWideWindow } from "../test/wide.ts";
 import { stepAmount } from "./serving-sheet.tsx";
 
 configure({ asyncUtilTimeout: 4000 });
@@ -15,6 +16,7 @@ beforeEach(() => {
   db = openDb(`food-route-test-${n++}`);
 });
 afterEach(async () => {
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
   await db.delete();
 });
@@ -234,6 +236,35 @@ describe("add food", () => {
     expect(screen.getByRole("list", { name: "Recent foods" })).toBeInTheDocument();
     await user.click(screen.getByRole("tab", { name: "Frequent" }));
     expect(screen.getByRole("list", { name: "Frequent foods" })).toBeInTheDocument();
+  });
+
+  it("on a laptop, shows the plate beside the list and logs from there", async () => {
+    const resize = stubWideWindow();
+    await createFoodLog(db).logPlate("2026-12-24", "Lunch", [twoAppam]);
+    const { user, router } = await renderAt("/food/add?meal=Lunch", offlineFetch);
+    const plate = await screen.findByRole("complementary", { name: "Your plate" });
+    expect(within(plate).getByText(/Nothing yet/)).toBeInTheDocument();
+    expect(within(plate).queryByRole("button", { name: /^Log to/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Copy yesterday's Lunch" }));
+    expect(within(plate).getByRole("heading", { name: "1 item" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Review plate/ })).not.toBeInTheDocument();
+    // Changing the amount and emptying the plate work from the panel.
+    await user.click(within(plate).getByRole("button", { name: /Appam.*piece/ }));
+    const sheet = await screen.findByRole("dialog", { name: "Appam" });
+    await user.click(within(sheet).getByRole("radio", { name: "grams" }));
+    await user.click(within(sheet).getByRole("button", { name: "Update plate" }));
+    expect(within(plate).getByText("120 g")).toBeInTheDocument();
+    await user.click(within(plate).getByRole("button", { name: "Remove Appam" }));
+    expect(within(plate).getByText(/Nothing yet/)).toBeInTheDocument();
+
+    // A narrower window keeps the plate, with the review instead of the panel.
+    await user.click(screen.getByRole("button", { name: "Copy yesterday's Lunch" }));
+    act(() => resize(false));
+    expect(screen.getByRole("button", { name: /Review plate · 1 item/ })).toBeInTheDocument();
+    act(() => resize(true));
+    await user.click(screen.getByRole("button", { name: "Log to Lunch" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/food"));
+    expect(await createFoodLog(db).day(TODAY)).toHaveLength(1);
   });
 
   it("logs to a past day and goes back to it", async () => {
