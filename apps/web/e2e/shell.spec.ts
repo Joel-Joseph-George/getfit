@@ -156,3 +156,26 @@ test.describe("PWA", () => {
     await expect(page.getByTestId("offline-badge").filter({ visible: true })).toHaveCount(0);
   });
 });
+
+test("the largest text size makes no screen wider than the phone", async ({ page }) => {
+  for (const path of [
+    "/food",
+    "/food/add",
+    "/gym",
+    "/gym/workout",
+    "/progress",
+    "/friends",
+    "/data",
+  ]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    // LARGEST in src/lib/text-size.ts.
+    await page.evaluate(() => document.documentElement.style.setProperty("--text-scale", "1.4"));
+    const size = await page.evaluate(() => ({
+      body: getComputedStyle(document.body).fontSize,
+      extra: document.documentElement.scrollWidth - window.innerWidth,
+    }));
+    expect(size.body, path).toBe("22.4px");
+    expect(size.extra, path).toBeLessThanOrEqual(0);
+  }
+});

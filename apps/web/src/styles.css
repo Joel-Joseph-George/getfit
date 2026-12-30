@@ -146,33 +146,34 @@
   --font-head: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
   --font-ml: "Anek Malayalam", "Barlow", system-ui, sans-serif;
 
-  /* Type scale (phone / tablet+desktop). Pairs are [size, line-height]. */
-  --text-label: 12px;
+  /* Type scale (phone / tablet+desktop). Pairs are [size, line-height]. The sizes are
+     for the phone's normal text size; lib/text-size.ts sets the scale. */
+  --text-label: calc(12px * var(--text-scale));
   --text-label--line-height: 1.3;
   --text-label--letter-spacing: 0.1em;
-  --text-secondary: 13px;
+  --text-secondary: calc(13px * var(--text-scale));
   --text-secondary--line-height: 1.4;
-  --text-body: 15px;
+  --text-body: calc(15px * var(--text-scale));
   --text-body--line-height: 1.45;
-  --text-body-lg: 16px;
+  --text-body-lg: calc(16px * var(--text-scale));
   --text-body-lg--line-height: 1.45;
-  --text-row: 18px;
+  --text-row: calc(18px * var(--text-scale));
   --text-row--line-height: 1.2;
-  --text-row-lg: 22px;
+  --text-row-lg: calc(22px * var(--text-scale-big));
   --text-row-lg--line-height: 1.1;
-  --text-card-title: 21px;
+  --text-card-title: calc(21px * var(--text-scale-big));
   --text-card-title--line-height: 1.1;
-  --text-card-title-lg: 24px;
+  --text-card-title-lg: calc(24px * var(--text-scale-big));
   --text-card-title-lg--line-height: 1.1;
-  --text-title: 32px;
+  --text-title: calc(32px * var(--text-scale-big));
   --text-title--line-height: 1;
-  --text-title-lg: 44px;
+  --text-title-lg: calc(44px * var(--text-scale-big));
   --text-title-lg--line-height: 1;
-  --text-ring-value: 32px;
+  --text-ring-value: calc(32px * var(--text-scale-big));
   --text-ring-value--line-height: 1;
-  --text-hero: 56px;
+  --text-hero: calc(56px * var(--text-scale-big));
   --text-hero--line-height: 1;
-  --text-hero-lg: 72px;
+  --text-hero-lg: calc(72px * var(--text-scale-big));
   --text-hero-lg--line-height: 1;
 
   /* 4 px base, so p-3 = 12 px, gap-4.5 = 18 px. Named gutters on top. */
@@ -193,6 +194,12 @@
   --drop-shadow-*: initial;
 }
 
+/* 1 at the phone's normal text size. Big text is easy to read already, so it grows less. */
+:root {
+  --text-scale: 1;
+  --text-scale-big: calc(1 + (var(--text-scale) - 1) * 0.4);
+}
+
 @layer base {
   html,
   body {
@@ -200,7 +207,7 @@
     background: var(--gl-bg);
     color: var(--gl-text);
     font-family: var(--font-body);
-    font-size: 16px;
+    font-size: calc(16px * var(--text-scale));
     line-height: 1.45;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
@@ -336,7 +343,7 @@
   height: var(--tabs-height);
   border-top: 3px solid transparent;
   color: var(--gl-text-muted);
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale));
   line-height: 1.2;
   text-decoration: none;
 }
@@ -351,7 +358,7 @@
   border: 1px solid currentColor;
   font-family: var(--font-head);
   font-weight: 700;
-  font-size: 14px;
+  font-size: calc(14px * var(--text-scale));
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -380,7 +387,7 @@
   margin: 0 0 16px;
   font-family: var(--font-head);
   font-weight: 700;
-  font-size: 40px;
+  font-size: calc(40px * var(--text-scale-big));
   line-height: 1;
   letter-spacing: 0.01em;
   text-transform: uppercase;
@@ -408,7 +415,7 @@
 @media (max-width: 767.98px) {
   .page-title {
     padding-right: 44px;
-    font-size: 34px;
+    font-size: calc(34px * var(--text-scale-big));
   }
 
   /* The page has its own header (the day on Food); the title is for screen readers. */
@@ -487,7 +494,7 @@
     display: block;
     padding: 10px 12px;
     color: #c9c8c0;
-    font-size: 17px;
+    font-size: calc(17px * var(--text-scale));
     text-decoration: none;
   }
 
@@ -523,6 +530,6 @@
   }
 
   .page-title {
-    font-size: 48px;
+    font-size: calc(48px * var(--text-scale-big));
   }
 }
