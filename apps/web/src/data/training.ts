@@ -78,6 +78,27 @@ export function bestSetText(set: Pick<WorkoutSet, "weight_kg" | "reps">): string
     : `${set.reps} ${set.reps === 1 ? "rep" : "reps"}`;
 }
 
+export interface NewBest {
+  exercise_id: string;
+  best: WorkoutSet;
+  /** The best set of all workouts before. */
+  before: WorkoutSet;
+}
+
+/** Exercises that went better in this workout than ever before. The first time isn't a record. */
+export function newBests(workouts: readonly Trained[], sessionId: string): NewBest[] {
+  const at = workouts.findIndex((w) => w.sets[0]?.session_id === sessionId);
+  if (at < 0) return [];
+  const { sets } = workouts[at]!;
+  const earlier = workouts.slice(0, at).flatMap((w) => w.sets);
+  return [...new Set(sets.map((s) => s.exercise_id))].flatMap((exercise_id) => {
+    const of = (all: WorkoutSet[]) => bestSet(all.filter((s) => s.exercise_id === exercise_id));
+    const before = of(earlier);
+    const best = of(sets)!;
+    return before && bestSet([before, best]) !== before ? [{ exercise_id, best, before }] : [];
+  });
+}
+
 /** What was done with one exercise on one day. */
 export interface ExerciseDay {
   date: string;

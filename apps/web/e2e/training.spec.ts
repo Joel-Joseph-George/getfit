@@ -54,6 +54,8 @@ test("offline: workouts turn into sets per muscle, best sets and a 1RM chart", a
   ]);
   await context.setOffline(true);
   await workout(page, 22, [["70", "6"]]);
+  await expect(page.getByRole("list", { name: "New bests" })).toContainText("70 kg × 6");
+  await expect(muscles(page)).toContainText("Pectorals 1");
   await page.clock.setFixedTime(new Date(2026, 11, 25, 9));
   await page.goto("/progress");
   await page.getByRole("radio", { name: "Week" }).click();
@@ -87,6 +89,8 @@ for (const scheme of ["light", "dark"] as const) {
       ]);
       await workout(page, 15, [["65", "8"]]);
       await workout(page, 22, [["70", "6"]]);
+      await expect(muscles(page)).toBeVisible();
+      await check("workout-done");
       await page.goto("/progress");
       await expect(muscles(page)).toBeVisible();
       // The drawings sit beside the list, never over it.

@@ -9,6 +9,7 @@ import {
   exerciseDays,
   loadTraining,
   muscleSets,
+  newBests,
   oneRepMax,
   trainingSummary,
 } from "./training.ts";
@@ -96,6 +97,35 @@ describe("from logged workouts", () => {
     expect(chartPoints(days, "one_rm")).toEqual([{ date: "2026-12-03", value: 81.67 }]);
     expect(chartPoints(days, "volume")).toEqual([{ date: "2026-12-03", value: 1160 }]);
     expect(chartPoints(days, "reps")).toEqual([]);
+  });
+
+  it("finds what went better than in every workout before", async () => {
+    await seedWorkout(db, day(1), { bench: [[60, 8]], squat: [[100, 5]], dip: [[0, 10]] });
+    await seedWorkout(db, day(3), { bench: [[50, 12]] });
+    const id = await seedWorkout(db, day(5), {
+      // A heavier warm-up doesn't count.
+      bench: [
+        [90, 1, "W"],
+        [60, 8],
+        [62.5, 5],
+      ],
+      squat: [[100, 5]], // The same again.
+      dip: [[0, 12]],
+      row: [[40, 10]], // The first time.
+    });
+    await seedWorkout(db, day(9), { bench: [[80, 5]] }); // Later ones don't matter.
+    const { workouts } = await loadTraining(db);
+    expect(
+      newBests(workouts, id).map((b) => [
+        b.exercise_id,
+        bestSetText(b.best),
+        bestSetText(b.before),
+      ]),
+    ).toEqual([
+      ["bench", "62.5 kg × 5", "60 kg × 8"],
+      ["dip", "12 reps", "10 reps"],
+    ]);
+    expect(newBests(workouts, "gone")).toEqual([]);
   });
 
   it("charts reps for an exercise without weight", async () => {

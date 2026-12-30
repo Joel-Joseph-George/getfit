@@ -49,7 +49,7 @@ test("log a workout offline; it survives a reload and lands in history", async (
 
   await page.getByLabel("Session notes").fill("Offline session");
   await page.getByRole("button", { name: "Finish" }).click();
-  await expect(page.getByTestId("workout-summary")).toContainText("1 set · 480 kg");
+  await expect(page.getByTestId("workout-summary")).toContainText(/Sets\s*1\s*Lifted\s*480 kg/);
   await page.getByRole("link", { name: "Gym" }).first().click();
   await expect(
     page.getByRole("list", { name: "Workout history" }).getByRole("listitem"),
