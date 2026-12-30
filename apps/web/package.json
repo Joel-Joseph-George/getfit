@@ -14,6 +14,7 @@
     "e2e": "playwright test",
     "e2e:update": "playwright test --update-snapshots",
     "lhci": "lhci autorun",
+    "startup-images": "tsx scripts/make-startup-images.ts",
     "check:no-test-auth": "node scripts/check-no-test-auth.mjs",
     "build:site": "tsc -p . && vite build --outDir ../../crates/api/site --emptyOutDir && node scripts/check-no-test-auth.mjs ../../crates/api/site && mkdir -p ../../crates/api/site/catalog && cp ../../data/catalog/dist/catalog-v*-*.json ../../data/catalog/manifest.json ../../crates/api/site/catalog/",
     "e2e:live": "playwright test --config playwright.live.config.ts"
