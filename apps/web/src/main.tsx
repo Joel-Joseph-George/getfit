@@ -13,6 +13,7 @@ import {
   whenNothingIsLost,
 } from "./lib/app-update.ts";
 import { watchInstall } from "./lib/install.ts";
+import { followTextSize } from "./lib/text-size.ts";
 import { applyTheme, readPreference, resolveTheme, systemPrefersDark } from "./theme/theme.ts";
 
 // Apply the saved theme before the first render, so a dark choice never flashes light.
@@ -20,6 +21,8 @@ applyTheme(
   document.documentElement,
   resolveTheme(readPreference(window.localStorage), systemPrefersDark(window)),
 );
+
+followTextSize();
 
 // Before rendering: the browser may offer installing at any moment.
 watchInstall();

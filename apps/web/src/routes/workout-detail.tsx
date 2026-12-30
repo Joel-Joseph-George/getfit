@@ -141,7 +141,8 @@ function Totals({ session, sets }: { session: WorkoutSession; sets: WorkoutSet[]
           <span className="text-muted">{duration_ms < 3_600_000 ? "min" : "h"}</span>
         </p>
       )}
-      <dl className="m-0 grid grid-cols-3 gap-3">
+      {/* 1fr, not grid-cols-3: a column may grow for a big number in big text. */}
+      <dl className="m-0 grid grid-cols-[repeat(3,1fr)] gap-3">
         {figures.map(([label, value, unit]) => (
           <div key={label}>
             <dt className="text-secondary text-muted">{label}</dt>
