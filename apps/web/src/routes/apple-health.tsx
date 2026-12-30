@@ -12,12 +12,19 @@ import {
   removeHealthKey,
   type HealthLink,
 } from "../data/health-key.ts";
+import { platformOf } from "../lib/install.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
 import { LINK } from "./workout-common.tsx";
 
 /** Connecting Apple Health (#44): the key for the iPhone's shortcut, and whether it works. */
 
 const when = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" });
+
+/** Made by scripts/make-health-shortcut.ts. The Shortcuts app fetches it from here itself. */
+const shortcutLink = () =>
+  `shortcuts://import-shortcut?name=${encodeURIComponent("Gritleaf Health")}&url=${encodeURIComponent(
+    `${location.origin}/Gritleaf%20Health.shortcut`,
+  )}`;
 
 const TRY_AGAIN = "Check your connection, then try again.";
 
@@ -105,7 +112,7 @@ function ConnectCard({ session, link }: { session: Session; link: HealthLink }) 
           description={
             asking === "stop"
               ? "Numbers stop coming. The ones you have stay."
-              : "The old key stops working, so put the new one in your shortcut."
+              : "The old key stops working. Put the new one in the first box of your shortcut."
           }
           footer={
             <>
@@ -130,6 +137,51 @@ function ConnectCard({ session, link }: { session: Session; link: HealthLink }) 
   );
 }
 
+/** What to do on the iPhone, with the words that iOS 27 shows. */
+function StepsCard() {
+  return (
+    <Card role="group" aria-label="On your iPhone">
+      <CardHeader>
+        <CardTitle>On your iPhone</CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-3">
+        {platformOf() !== "ios" && (
+          <p className="m-0">This needs an iPhone. Open this page there to add the shortcut.</p>
+        )}
+        <ol className="m-0 flex list-decimal flex-col gap-2 pl-5">
+          <li>Make a key above and copy it.</li>
+          <li>
+            Add the shortcut with the button below, tap <b>Set Up Shortcut</b> and paste the key.
+            Tap ✕ to close the keyboard, then <b>Next</b>.
+          </li>
+          <li>
+            No Apple Watch? Change yes to no. Then only your steps are sent. Tap <b>Add Shortcut</b>
+            .
+          </li>
+          <li>
+            Tap ▶ to run it once. Turn on each kind of Health data it asks for; the past 30 days are
+            enough. When it asks to send them, tap <b>Always Allow</b>.
+          </li>
+          <li>
+            At the top of the shortcut, tap the arrow next to 1:00 PM and turn on <b>Enabled</b>. Do
+            the same for 9:00 PM. From then on it sends by itself.
+          </li>
+        </ol>
+        {platformOf() === "ios" && (
+          <Button asChild variant="secondary">
+            <a href={shortcutLink()}>Add the shortcut</a>
+          </Button>
+        )}
+        <p className="m-0 text-secondary text-muted">
+          If your iPhone is locked at that time, the numbers may come with the next run. Before iOS
+          27 there are no times at the top: in Shortcuts, add an automation for a time of day that
+          runs Gritleaf Health.
+        </p>
+      </CardContent>
+    </Card>
+  );
+}
+
 function Connection({ session }: { session: Session }) {
   const [link, setLink] = useState<HealthLink | "failed">();
   const load = useCallback(
@@ -149,7 +201,13 @@ function Connection({ session }: { session: Session }) {
   }, [load]);
 
   if (!link) return <p className="m-0">Loading…</p>;
-  if (link !== "failed") return <ConnectCard session={session} link={link} />;
+  if (link !== "failed")
+    return (
+      <>
+        <ConnectCard session={session} link={link} />
+        <StepsCard />
+      </>
+    );
   const retry = () => {
     setLink(undefined);
     void load().then(setLink);

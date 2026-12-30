@@ -41,12 +41,13 @@ async function show() {
     history: createMemoryHistory({ initialEntries: ["/"] }),
   });
   await router.load();
-  render(
+  const view = render(
     <AuthProvider>
       <RouterProvider router={router} />
     </AuthProvider>,
   );
   await screen.findByRole("heading", { level: 1, name: "Apple Health" });
+  return view;
 }
 const click = async (name: string) => userEvent.click(await screen.findByRole("button", { name }));
 const inSheet = async (name: string) =>
@@ -119,4 +120,18 @@ it("asks to sign in first", async () => {
   await show();
   expect(await screen.findByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/account");
   expect(server.asked).toEqual([]);
+});
+
+it("gives an iPhone the shortcut, and sends others to their iPhone", async () => {
+  const agent = vi.spyOn(navigator, "userAgent", "get").mockReturnValue("iPhone");
+  const view = await show();
+  const link = await screen.findByRole("link", { name: "Add the shortcut" });
+  const url = new URL(link.getAttribute("href")!);
+  expect(url.protocol).toBe("shortcuts:");
+  expect(url.searchParams.get("url")).toBe(`${location.origin}/Gritleaf%20Health.shortcut`);
+  view.unmount();
+  agent.mockReturnValue("Linux");
+  await show();
+  expect(await screen.findByText(/^This needs an iPhone/)).toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "Add the shortcut" })).toBeNull();
 });
