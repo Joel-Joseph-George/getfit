@@ -64,13 +64,18 @@ function Picker({ state, custom, recent, onPick }: PickerProps) {
     );
 
   const { library, search } = state;
-  const results = filterExercises(library, custom, { query, group, recent: recentIds }, search);
   const lately =
     query.trim() || group
       ? []
       : recentIds
           .map((id) => custom.find((e) => e.id === id) ?? library.get(id))
           .filter((e): e is LibraryExercise => e !== undefined);
+  const results = filterExercises(
+    library,
+    custom,
+    { query, group, recent: recentIds },
+    search,
+  ).filter((e) => !lately.includes(e));
   return (
     <div className="flex flex-col gap-3">
       <div>
@@ -110,7 +115,7 @@ function Picker({ state, custom, recent, onPick }: PickerProps) {
         <p className="m-0 text-muted">No exercises match.</p>
       ) : (
         <section>
-          {lately.length > 0 && <h3 className={H2}>All exercises</h3>}
+          {lately.length > 0 && <h3 className={H2}>More exercises</h3>}
           <Rows
             label="Exercises to add"
             exercises={results.slice(0, MOST)}

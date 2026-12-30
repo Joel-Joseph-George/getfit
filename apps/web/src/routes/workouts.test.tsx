@@ -257,6 +257,8 @@ describe("workout logging", () => {
     const recent = () => screen.queryByRole("list", { name: "Recent exercises" });
     await waitFor(() => expect(recent()).toBeInTheDocument());
     expect(within(recent()!).getAllByRole("button")).toHaveLength(1);
+    // Not listed a second time below.
+    expect(screen.getAllByRole("button", { name: /^Barbell Bench Press/ })).toHaveLength(1);
 
     await user.click(screen.getByRole("radio", { name: "Chest" }));
     expect(recent()).not.toBeInTheDocument();
