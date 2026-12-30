@@ -104,6 +104,20 @@ const rows: { [T in keyof UserTables]: FullRow<UserTables[T]> } = {
     name: "Toor dal",
     per_100g: macros,
   },
+  saved_meal: {
+    ...base("saved_meal"),
+    name: "Rice and dal",
+    items: [
+      {
+        food_id: "food:rice",
+        grams: 150.5,
+        portion_name: "cup",
+        portion_count: 1.5,
+        name: "Rice",
+        per_100g: macros,
+      },
+    ],
+  },
 };
 
 describe("rows shared with the server", () => {

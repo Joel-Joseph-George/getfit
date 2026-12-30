@@ -178,6 +178,7 @@ User-owned (all have `id, user_id, created_at, updated_at, deleted`):
 - `custom_exercise` — name, equipment[], level?, primary_muscles[], secondary_muscles[], instructions[]
 - `custom_recipe` — name, servings, cooked_g?
 - `recipe_ingredient` — recipe_id, food_id, order, grams, portion_name?, portion_count?, plus the food's name and per-100g values when added
+- `saved_meal` — name, items[] (food_id, grams, portion_name?, portion_count?, plus the food's name and per-100g values when saved)
 
 Catalog (shared, read-only, versioned):
 

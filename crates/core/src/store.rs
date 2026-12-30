@@ -200,6 +200,10 @@ pub const TABLES: &[Table] = &[
             must("per_100g", Json),
         ],
     },
+    Table {
+        name: "saved_meal",
+        fields: &[must("name", Text), must("items", Json)],
+    },
 ];
 
 pub fn table(name: &str) -> Option<&'static Table> {

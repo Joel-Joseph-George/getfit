@@ -17,7 +17,7 @@ import { Select } from "../components/ui/select.tsx";
 import { Sheet, SheetContent } from "../components/ui/sheet.tsx";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs.tsx";
 import type { CatalogState } from "../data/catalog-loader.ts";
-import type { FoodLog } from "../data/db.ts";
+import type { FoodLog, SavedMeal } from "../data/db.ts";
 import {
   frequentFoods,
   lastMeal,
@@ -36,14 +36,9 @@ import {
   type Amount,
   type LoggableFood,
 } from "../data/foods.ts";
-import {
-  createMyFoods,
-  searchMyFoods,
-  type MyFood,
-  type MyFoods,
-  type MyFoodStore,
-} from "../data/my-foods.ts";
+import { createMyFoods, searchMyFoods, type MyFood, type MyFoods } from "../data/my-foods.ts";
 import type { FoodDraft } from "../data/open-food-facts.ts";
+import { createSavedMeals, itemsOf, searchMeals } from "../data/saved-meals.ts";
 import { useCatalog } from "../data/use-catalog.ts";
 import { addDays, dayName } from "../lib/dates.ts";
 import { round2 } from "../lib/numbers.ts";
@@ -57,6 +52,7 @@ import {
   type DiaryState,
   type FoodPageProps,
 } from "./food-common.tsx";
+import { MealList, MealSheet, SaveMeal, type ReadyMeal } from "./saved-meals.tsx";
 import { ServingSheet } from "./serving-sheet.tsx";
 import { BACK_LINK, H2, LINK, Page, plural } from "./workout-common.tsx";
 
@@ -137,16 +133,16 @@ function useLazyFoods(catalog: CatalogState): number {
   return loads;
 }
 
-/** The user's own foods and recipes; `reload` re-reads them after a change. */
-function useMyFoods(store: MyFoodStore) {
-  const [mine, setMine] = useState<MyFoods>();
+/** What a store lists, like the user's own foods; `reload` re-reads it after a change. */
+function useList<T>(store: { list: () => Promise<T> }) {
+  const [value, setValue] = useState<T>();
   const [failed, setFailed] = useState(false);
   const reload = useCallback(async () => {
     try {
-      setMine(await store.list());
+      setValue(await store.list());
       setFailed(false);
     } catch (cause) {
-      console.error("Loading your foods failed", cause);
+      console.error("Loading your foods and meals failed", cause);
       setFailed(true);
     }
   }, [store]);
@@ -154,10 +150,11 @@ function useMyFoods(store: MyFoodStore) {
     // State is only set once the read has finished.
     void reload();
   }, [reload]);
-  return { mine, failed, reload };
+  return { value, failed, reload };
 }
 
 const NO_FOODS: MyFood[] = [];
+const NO_MEALS: SavedMeal[] = [];
 
 function AddFood({
   db,
@@ -203,7 +200,11 @@ function AddFood({
   const [draft, setDraft] = useState<FoodDraft>();
   const { run, error, busy } = useAction();
   const store = useMemo(() => createMyFoods(db), [db]);
-  const { mine, failed, reload } = useMyFoods(store);
+  const { value: mine, failed, reload } = useList<MyFoods>(store);
+  const mealStore = useMemo(() => createSavedMeals(db), [db]);
+  const savedMeals = useList<SavedMeal[]>(mealStore);
+  const meals = savedMeals.value ?? NO_MEALS;
+  const [openMeal, setOpenMeal] = useState<ReadyMeal>();
   const myFoods = mine?.all ?? NO_FOODS;
   const { make, id: editId } = useSearch({ strict: false });
 
@@ -212,13 +213,14 @@ function AddFood({
   const usual = useMemo(() => frequentFoods(logs.filter((l) => l.meal === meal)), [logs, meal]);
   const past = useMemo(() => lastMeal(logs, meal, date), [logs, meal, date]);
 
-  /** A past entry as something to log again: today's version of the food if it's there. */
-  const again = (log: FoodLog): PlateItem => {
+  /** Something eaten or saved before, with today's version of the food if it's there. */
+  const upToDate = ({ food, ...amount }: PlateItem): PlateItem => {
     const now =
-      myFoods.find((m) => m.food.id === log.food_id)?.food ??
-      (catalog.status === "ready" ? catalog.foods.get(log.food_id) : undefined);
-    return { food: now ?? foodFromLog(log), ...amountIn(now, amountOf(log)) };
+      myFoods.find((m) => m.food.id === food.id)?.food ??
+      (catalog.status === "ready" ? catalog.foods.get(food.id) : undefined);
+    return { food: now ?? food, ...amountIn(now, amount) };
   };
+  const again = (log: FoodLog) => upToDate({ food: foodFromLog(log), ...amountOf(log) });
   /** The amount eaten last time, else one of the usual unit. */
   const suggest = useCallback(
     (food: LoggableFood): PlateItem => {
@@ -276,9 +278,10 @@ function AddFood({
           items.findIndex((x) => x.food.id === n.food.id) === at,
       ),
     ]);
-  const take = (id: string) => {
-    setPlate((all) => all.filter((i) => i.food.id !== id));
-    if (plate.length === 1) setReviewing(false);
+  const take = (...ids: string[]) => {
+    const left = plate.filter((i) => !ids.includes(i.food.id));
+    setPlate(left);
+    if (left.length === 0) setReviewing(false);
   };
 
   const here = { meal, ...(date === today ? {} : { date }) };
@@ -301,6 +304,17 @@ function AddFood({
       find={find}
       onOpen={setServing}
       onToggle={(i) => (find(i.food.id) ? take(i.food.id) : put([i]))}
+    />
+  );
+  const mealList = (
+    <MealList
+      meals={(deferred ? searchMeals(meals, deferred) : meals).map((meal) => ({
+        meal,
+        items: itemsOf(meal).map(upToDate),
+      }))}
+      onPlate={(items) => items.every((i) => find(i.food.id))}
+      onOpen={setOpenMeal}
+      onToggle={(items, on) => (on ? put(items) : take(...items.map((i) => i.food.id)))}
     />
   );
   const fromLogs = (rows: FoodLog[]) => rows.slice(0, LIST_LIMIT).map(again);
@@ -433,6 +447,10 @@ function AddFood({
         </div>
         {catalog.status === "error" && <ErrorText>{catalog.message}</ErrorText>}
         {failed && <ErrorText>Couldn't load your foods. Reload to try again.</ErrorText>}
+        {savedMeals.failed && (
+          <ErrorText>Couldn't load your saved meals. Reload to try again.</ErrorText>
+        )}
+        {mealList}
 
         {deferred ? (
           results.length > 0 ? (
@@ -582,9 +600,35 @@ function AddFood({
                 </li>
               ))}
             </ul>
+            {plate.length > 1 && (
+              <SaveMeal
+                // Another plate can be saved again.
+                key={plate.map((i) => `${i.food.id} ${i.grams}`).join()}
+                plate={plate}
+                meals={meals}
+                store={mealStore}
+                onSaved={() => void savedMeals.reload()}
+              />
+            )}
           </div>
         </SheetContent>
       </Sheet>
+
+      {openMeal && (
+        <MealSheet
+          ready={openMeal}
+          store={mealStore}
+          onAdd={() => {
+            put(openMeal.items);
+            setOpenMeal(undefined);
+          }}
+          onDeleted={() => {
+            setOpenMeal(undefined);
+            void savedMeals.reload();
+          }}
+          onClose={() => setOpenMeal(undefined)}
+        />
+      )}
 
       {serving && (
         <ServingSheet

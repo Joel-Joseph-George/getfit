@@ -95,7 +95,7 @@ The app's side is in `apps/web/src/data/`: `sync.ts` (what), `sync-runner.ts` (w
 
 `crates/core/src/sync.rs` has the rules of `POST /api/sync` (#38): what to save, who wins, and what to
 send back. The route (`src/sync.rs`) gets the `UserId`, calls `plan()`, runs its statements as one D1
-batch, and passes the last results to `answer()`. A sync takes at most 23 statements, because D1's
+batch, and passes the last results to `answer()`. A sync takes at most 25 statements, because D1's
 free plan has a limit for each request.
 
 To add a field: the app's `db.ts`, a new migration, the table in `store.rs`, and the sample row in
