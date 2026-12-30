@@ -143,6 +143,35 @@ describe("filterExercises", () => {
     expect(found.map((e) => e.id)).toEqual(["c", "b", "a"]);
   });
 
+  it("puts exercises done lately first, then common ones", () => {
+    const library = new ExerciseLibrary();
+    const search = new CatalogSearch();
+    const { exercises, ...rest } = Catalog.parse(sampleCatalog());
+    const named = (id: string, name: string) => ({ ...exercises[0]!, id, name, aliases: [] });
+    const catalog = {
+      ...rest,
+      exercises: [
+        named("ex:bench-jump", "Bench Jump"),
+        named("ex:barbell-bench-press-medium-grip", "Barbell Bench Press"),
+        named("ex:smith-machine-bench-press", "Smith Machine Bench Press"),
+        named("ex:band-assisted-pull-up", "Band Assisted Pull-Up"),
+        named("ex:pullups", "Pullups"),
+      ],
+    };
+    library.add(catalog);
+    search.add(catalog);
+    const ids = (filter: Parameters<typeof filterExercises>[2]) =>
+      filterExercises(library, [], filter, search).map((e) => e.id.slice(3));
+    const press = "barbell-bench-press-medium-grip";
+    expect(ids({ query: "bench" })).toEqual([press, "smith-machine-bench-press", "bench-jump"]);
+    const recent = ["ex:bench-jump"];
+    expect(ids({ query: "bench", recent })[0]).toBe("bench-jump");
+    expect(ids({ query: "pull up" })).toEqual(["pullups", "band-assisted-pull-up"]);
+    // The picker's list without a search; the library page passes no recent ones: A–Z.
+    expect(ids({ recent: [] }).slice(0, 2)).toEqual([press, "pullups"]);
+    expect(ids({})[0]).toBe("band-assisted-pull-up");
+  });
+
   it("filters by muscle group, equipment and level", () => {
     const { library, search } = setup();
     const own = [fromCustom(custom())];

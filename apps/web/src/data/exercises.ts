@@ -6,6 +6,7 @@ import {
   type Exercise,
   type Muscle,
 } from "@getfit/catalog";
+import { COMMON_EXERCISES } from "./common-exercises.ts";
 import type { CustomExercise } from "./db.ts";
 
 /**
@@ -125,18 +126,33 @@ export interface ExerciseFilter {
   group?: MuscleGroup | "";
   equipment?: Equipment | "";
   level?: Level | "";
-}
-
-/** 2: the name starts with these words, 1: has them further on, 0: only has them apart. */
-function wordsRank(name: string, query: string): number {
-  const at = ` ${normalizeTerm(name)}`.indexOf(` ${query}`);
-  return at === 0 ? 2 : at > 0 ? 1 : 0;
+  /** Ids of the exercises done lately, the latest first. */
+  recent?: readonly string[];
 }
 
 /**
- * Filters the library. With a query, catalog exercises come in search order
- * (MiniSearch: prefix + typo tolerant), those with the words as typed on top, and
- * custom ones match on a name substring, listed first; without one, everything is A–Z. Muscle group matches an
+ * How well a name has the words as typed: 2 at its start, 1 further on, 0 not at all.
+ * "pull up" also finds "Pullups".
+ */
+function wordsRank(name: string, query: string): number {
+  const text = normalizeTerm(name);
+  const at = ` ${text}`.indexOf(` ${query}`);
+  if (at >= 0) return at === 0 ? 2 : 1;
+  return query.includes(" ") && text.startsWith(query.replaceAll(" ", "")) ? 2 : 0;
+}
+
+/** Orders by place in `ids`; what isn't in there comes after. */
+function byPlaceIn(ids: readonly string[]) {
+  const place = new Map(ids.map((id, i) => [id, i]));
+  const of = (e: LibraryExercise) => place.get(e.id) ?? ids.length;
+  return (a: LibraryExercise, b: LibraryExercise) => of(a) - of(b);
+}
+
+/**
+ * Filters the library. With a query, custom exercises whose name contains it come first,
+ * then what the search finds (prefix and typo tolerant): names with the words as typed on
+ * top, and among those the exercises done lately and the common ones. Without a query it's
+ * A–Z, after the `recent` and common ones when `recent` is given. Muscle group matches an
  * exercise's primary muscles only.
  */
 export function filterExercises(
@@ -146,18 +162,31 @@ export function filterExercises(
   search?: CatalogSearch,
 ): LibraryExercise[] {
   const query = filter.query?.trim() ?? "";
+  const usual = byPlaceIn([...new Set([...(filter.recent ?? []), ...COMMON_EXERCISES])]);
   let list: LibraryExercise[];
   if (query) {
     const q = normalizeTerm(query);
     const own = custom.filter((e) => normalizeTerm(e.name).includes(q)).sort(byName);
-    const hits = (search?.search(query, { kind: "exercise", limit: 1000 }) ?? [])
-      .map((h) => library.get(h.id))
-      .filter((e): e is LibraryExercise => e !== undefined)
-      // "barbell bench": Barbell Bench Press before Barbell Guillotine Bench Press.
-      .sort((a, b) => wordsRank(b.name, q) - wordsRank(a.name, q));
+    const find = (text: string) =>
+      (search?.search(text, { kind: "exercise", limit: 1000 }) ?? [])
+        .map((h) => library.get(h.id))
+        .filter((e): e is LibraryExercise => e !== undefined);
+    // "pull up" is also spelled "Pullups" in the library.
+    const joined = q.includes(" ")
+      ? find(q.replaceAll(" ", "")).filter((e) => wordsRank(e.name, q) > 0)
+      : [];
+    const hits = [...new Set([...find(query), ...joined])]
+      // "bench": Barbell Bench Press before Bench Jump and Smith Machine Bench Press.
+      .sort(
+        (a, b) =>
+          Math.sign(wordsRank(b.name, q)) - Math.sign(wordsRank(a.name, q)) ||
+          usual(a, b) ||
+          wordsRank(b.name, q) - wordsRank(a.name, q),
+      );
     list = [...own, ...hits];
   } else {
     list = [...custom, ...library.all()].sort(byName);
+    if (filter.recent) list.sort(usual);
   }
   const { group, equipment, level } = filter;
   return list.filter(
