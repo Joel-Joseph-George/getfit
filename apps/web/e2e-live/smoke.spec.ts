@@ -45,6 +45,9 @@ test("serves the app, the API and the food library from one address", async ({ r
     expect(gone.headers()["cache-control"]).toBe("no-store");
   }
 
+  const shortcut = await request.get("/Gritleaf%20Health.shortcut");
+  expect((await shortcut.body()).subarray(0, 4).toString()).toBe("AEA1");
+
   const manifest = await request.get("/catalog/manifest.json");
   expect(manifest.headers()["cache-control"]).toContain("max-age=0");
   expect(await manifest.json()).toHaveProperty("version");

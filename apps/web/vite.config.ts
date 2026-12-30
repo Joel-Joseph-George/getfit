@@ -65,7 +65,7 @@ export default defineConfig(async ({ mode, command }) => {
           globIgnores: ["startup/*", "assets/push-*.js"],
           importScripts: push ? [`/${push.file}`] : [],
           navigateFallback: "/index.html",
-          navigateFallbackDenylist: [/^\/api\//],
+          navigateFallbackDenylist: [/^\/api\//, /\.shortcut$/],
           cleanupOutdatedCaches: true,
           // Take control on first visit, so the very first load is already offline-ready.
           clientsClaim: true,

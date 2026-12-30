@@ -1,3 +1,4 @@
+import { askServer } from "../auth/ask.ts";
 import type { Session } from "../auth/session.ts";
 import { REMINDERS_KEY, STARTER_REMINDERS, utcMinutes, type Reminders } from "../push/reminders.ts";
 import type { GritleafDB } from "./db.ts";
@@ -6,8 +7,6 @@ import type { GritleafDB } from "./db.ts";
  * Turning reminders on and off for this device (#48). The browser gives an address that
  * the server can send nudges to; the server's side is crates/api/src/push.rs.
  */
-
-const TIMEOUT_MS = 15_000;
 
 /** The user, or a rule on this device, doesn't allow notifications. */
 export class BlockedError extends Error {}
@@ -44,21 +43,8 @@ export async function pushSupport(): Promise<Support> {
   return (await navigator.serviceWorker.getRegistration()) ? "ready" : "unsupported";
 }
 
-async function ask(session: Session, method: string, body?: object): Promise<unknown> {
-  const token = await session.accessToken();
-  const res = await fetch("/api/push", {
-    method,
-    headers: {
-      authorization: `Bearer ${token}`,
-      ...(body ? { "content-type": "application/json" } : {}),
-    },
-    ...(body ? { body: JSON.stringify(body) } : {}),
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
-  if (res.status === 401) session.dropAccessToken();
-  if (!res.ok) throw new Error(`The server answered ${res.status}`);
-  return res.json();
-}
+const ask = (session: Session, method: string, body?: object) =>
+  askServer(session, "/api/push", method, body);
 
 const text = (bytes: ArrayBuffer) =>
   btoa(String.fromCharCode(...new Uint8Array(bytes)))

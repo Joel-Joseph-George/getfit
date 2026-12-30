@@ -143,6 +143,13 @@ const remindersRoute = createRoute({
   component: lazyRouteComponent(() => import("./routes/reminders.tsx"), "RemindersPage"),
 });
 
+// Connecting Apple Health (#44): linked from Friends, loaded on demand (Dexie).
+const appleHealthRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/apple-health",
+  component: lazyRouteComponent(() => import("./routes/apple-health.tsx"), "AppleHealthPage"),
+});
+
 // Privacy note (#43): linked from Friends and the sign-in card.
 const privacyRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -190,6 +197,7 @@ const routeTree = rootRoute.addChildren([
   dataRoute,
   accountRoute,
   remindersRoute,
+  appleHealthRoute,
   privacyRoute,
   profileRoute,
   exercisesRoute,

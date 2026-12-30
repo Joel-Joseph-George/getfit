@@ -6,6 +6,7 @@ import { ThemeSwitcher } from "../theme/ThemeSwitcher.tsx";
 const SETTINGS = [
   { to: "/profile", label: "Profile and targets" },
   { to: "/reminders", label: "Reminders" },
+  { to: "/apple-health", label: "Apple Health" },
   { to: "/data", label: "Data on this device" },
   { to: "/privacy", label: "Privacy" },
 ] as const;
