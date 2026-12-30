@@ -64,3 +64,27 @@ export function reloadOnNewVersion(
     hadOne = true;
   });
 }
+
+export const CHECK_EVERY_MS = 60 * 60_000;
+
+/**
+ * Looks for a new version when the app comes back into view, at most once an hour.
+ * The browser itself only looks when the app starts, and a phone can keep it open in
+ * the background for days. Returns a function that stops.
+ */
+export function checkOnReturn(
+  registration: Pick<ServiceWorkerRegistration, "update">,
+  now: () => number = Date.now,
+): () => void {
+  let last = now(); // The start was a check.
+  const check = () => {
+    if (document.visibilityState !== "visible" || now() - last < CHECK_EVERY_MS) return;
+    const before = last;
+    last = now();
+    registration.update().catch(() => {
+      last = before; // No connection, most likely: look again next time.
+    });
+  };
+  document.addEventListener("visibilitychange", check);
+  return () => document.removeEventListener("visibilitychange", check);
+}

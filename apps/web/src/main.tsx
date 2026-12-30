@@ -6,7 +6,12 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { registerSW } from "virtual:pwa-register";
 import { App } from "./App.tsx";
-import { reloadOnNewVersion, watchUse, whenNothingIsLost } from "./lib/app-update.ts";
+import {
+  checkOnReturn,
+  reloadOnNewVersion,
+  watchUse,
+  whenNothingIsLost,
+} from "./lib/app-update.ts";
 import { watchInstall } from "./lib/install.ts";
 import { applyTheme, readPreference, resolveTheme, systemPrefersDark } from "./theme/theme.ts";
 
@@ -34,6 +39,9 @@ if (import.meta.env.PROD) {
     onNeedRefresh: () => whenNothingIsLost(() => void switchVersion()),
     // The plugin misses this on a first visit, so app-update.ts handles it.
     onNeedReload: () => {},
+    onRegisteredSW: (_url, registration) => {
+      if (registration) checkOnReturn(registration);
+    },
   });
   reloadOnNewVersion();
 }
