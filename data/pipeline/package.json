@@ -24,7 +24,7 @@
     "@getfit/catalog": "workspace:*",
     "csv-parse": "^7.0.3",
     "fflate": "^0.8.4",
-    "read-excel-file": "^9.3.29",
+    "read-excel-file": "^9.3.32",
     "yaml": "^2.9.1",
     "zod": "^4.6.7"
   }
