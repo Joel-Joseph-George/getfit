@@ -18,7 +18,8 @@ import { fixtureBundle, offlineFetch, serveBundle } from "../test/catalog-bundle
 import { seedWorkout } from "../test/workouts.ts";
 import { GymHomePage } from "./gym-home.tsx";
 import { formatDate, summaryLine, type WorkoutPageProps } from "./workout-common.tsx";
-import { WorkoutDetailPage, WorkoutPage } from "./workouts.tsx";
+import { WorkoutDetailPage } from "./workout-detail.tsx";
+import { WorkoutPage } from "./workouts.tsx";
 
 configure({ asyncUtilTimeout: 4000 });
 let db: GritleafDB;
@@ -28,6 +29,7 @@ afterEach(async () => {
 });
 
 const BENCH = "Barbell Bench Press";
+const BENCH_ID = "ex:barbell-bench-press";
 
 /** Renders the gym pages in a small router at `path`, on a fresh database. */
 async function renderAt(path: string, options: { fetch?: typeof fetch; fresh?: boolean } = {}) {
@@ -67,6 +69,55 @@ async function addBench(user: ReturnType<typeof userEvent.setup>) {
   await user.click(within(list).getByRole("button", { name: /^Barbell Bench Press/ }));
   await screen.findByRole("heading", { level: 2, name: BENCH });
 }
+
+describe("a finished workout", () => {
+  const day = (d: number) => new Date(2026, 11, d, 9);
+
+  it("shows new bests, the muscles worked and every exercise", async () => {
+    db = openDb(`workouts-route-test-${n++}`);
+    const custom = await createRepo(db, "custom_exercise").add({
+      name: "Band pull",
+      equipment: [],
+      primary_muscles: ["muscle:chest"],
+      secondary_muscles: [],
+      instructions: [],
+    });
+    await seedWorkout(db, day(1), { [BENCH_ID]: [[60, 8]] });
+    const id = await seedWorkout(db, day(3), {
+      [BENCH_ID]: [
+        [40, 10, "W"],
+        [62.5, 8],
+      ],
+      [custom.id]: [[0, 15]],
+    });
+    // A deleted exercise keeps its name here, but its page is gone.
+    await createRepo(db, "custom_exercise").remove(custom.id);
+    await renderAt(`/gym/workouts/${id}`, { fresh: false });
+    const bests = await screen.findByRole("list", { name: "New bests" });
+    expect(await within(bests).findByText(BENCH)).toBeInTheDocument();
+    expect(bests).toHaveTextContent("62.5 kg × 8 before 60 kg × 8");
+    expect(within(bests).getAllByRole("listitem")).toHaveLength(1);
+    const muscles = await screen.findByRole("list", { name: "Sets by muscle" });
+    // One set each of the bench press and the band pull.
+    expect(muscles).toHaveTextContent("Pectorals 2");
+    expect(screen.queryByTestId("missed-muscles")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: BENCH })).toHaveAttribute(
+      "href",
+      `/gym/exercises/${encodeURIComponent(BENCH_ID)}`,
+    );
+    expect(screen.getByRole("heading", { name: "Band pull" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Band pull" })).not.toBeInTheDocument();
+  });
+
+  it("leaves out weight and muscles when there are none", async () => {
+    db = openDb(`workouts-route-test-${n++}`);
+    const id = await seedWorkout(db, day(1), { [BENCH_ID]: [[0, 10, "W"]] });
+    await renderAt(`/gym/workouts/${id}`, { fresh: false });
+    expect(await screen.findByTestId("workout-summary")).toHaveTextContent(/Sets0/);
+    expect(screen.getByTestId("workout-summary")).not.toHaveTextContent("Lifted");
+    expect(screen.queryByRole("group", { name: "Muscles worked" })).not.toBeInTheDocument();
+  });
+});
 
 describe("workout logging", () => {
   it("starts, logs, edits, finishes and lists a workout", async () => {
@@ -124,7 +175,11 @@ describe("workout logging", () => {
     await user.click(screen.getByRole("button", { name: "Finish" }));
     await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/gym\/workouts\//));
     await h1(formatDate(new Date().toISOString()));
-    expect(screen.getByTestId("workout-summary")).toHaveTextContent("1 exercise · 1 set · 600 kg");
+    expect(screen.getByTestId("workout-summary")).toHaveTextContent(
+      /0:0\d min.*Exercises1.*Sets1.*Lifted600 kg/,
+    );
+    // Nothing to beat the first time.
+    expect(screen.queryByRole("group", { name: "New bests" })).not.toBeInTheDocument();
     expect(screen.getByText("Good day")).toBeInTheDocument();
     expect(
       within(screen.getByRole("list", { name: `${BENCH} sets` })).getByText("60 × 10"),

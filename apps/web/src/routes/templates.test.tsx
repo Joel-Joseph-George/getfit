@@ -19,7 +19,8 @@ import { fixtureBundle, serveBundle } from "../test/catalog-bundle.ts";
 import { GymHomePage } from "./gym-home.tsx";
 import { GymModePage } from "./gym-mode.tsx";
 import { TemplateEditorPage } from "./templates.tsx";
-import { WorkoutDetailPage, WorkoutPage } from "./workouts.tsx";
+import { WorkoutDetailPage } from "./workout-detail.tsx";
+import { WorkoutPage } from "./workouts.tsx";
 
 configure({ asyncUtilTimeout: 4000 });
 let db: GritleafDB;

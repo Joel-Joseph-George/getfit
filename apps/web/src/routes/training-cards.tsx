@@ -8,6 +8,7 @@ import {
   muscleSets,
   trainingSummary,
   type ExerciseSummary,
+  type Trained,
   type TrainingData,
 } from "../data/training.ts";
 import { useCatalog, type CatalogSource } from "../data/use-catalog.ts";
@@ -74,7 +75,15 @@ export function TrainingCards({
           </dl>
         </CardContent>
       </Card>
-      <MuscleCard data={data} summary={summary} catalog={catalog} />
+      <MuscleCard
+        title="Sets per muscle"
+        note={weeks > 1 ? "average week" : "last 7 days"}
+        workouts={summary.inRange}
+        weeks={weeks}
+        custom={data.custom}
+        catalog={catalog}
+        showMissed
+      />
       <Card role="group" aria-label="Best sets">
         <CardHeader>
           <CardTitle>Best sets</CardTitle>
@@ -100,22 +109,32 @@ function Figure({ name, value }: { name: string; value: string }) {
   );
 }
 
-function MuscleCard({
-  data,
-  summary: { inRange, weeks },
+/** Sets by muscle, drawn on a body and as a list. Also under a finished workout. */
+export function MuscleCard({
+  title,
+  note,
+  workouts,
+  weeks = 1,
+  custom,
   catalog,
+  showMissed = false,
 }: {
-  data: TrainingData;
-  summary: ReturnType<typeof trainingSummary>;
+  title: string;
+  note?: string;
+  workouts: Trained[];
+  /** Shows an average week when there are more. */
+  weeks?: number;
+  custom: TrainingData["custom"];
   catalog: CatalogState;
+  showMissed?: boolean;
 }) {
   const muscles = useMemo(() => {
     if (catalog.status !== "ready") return undefined;
     const { library } = catalog;
     const { perWeek, unknown } = muscleSets(
-      inRange,
+      workouts,
       weeks,
-      (id) => library.get(id) ?? data.custom.find((e) => e.id === id),
+      (id) => library.get(id) ?? custom.find((e) => e.id === id),
     );
     const names = library.muscleNames();
     return {
@@ -127,15 +146,13 @@ function MuscleCard({
         .sort((a, b) => b.sets - a.sets || a.name.localeCompare(b.name)),
       missed: library.muscles().filter((m) => !perWeek[m.id]),
     };
-  }, [catalog, data, inRange, weeks]);
+  }, [catalog, custom, workouts, weeks]);
 
   return (
-    <Card role="group" aria-label="Sets per muscle">
+    <Card role="group" aria-label={title}>
       <CardHeader>
-        <CardTitle>Sets per muscle</CardTitle>
-        <span className="text-secondary text-muted">
-          {weeks > 1 ? "average week" : "last 7 days"}
-        </span>
+        <CardTitle>{title}</CardTitle>
+        {note && <span className="text-secondary text-muted">{note}</span>}
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         {!muscles ? (
@@ -171,7 +188,7 @@ function MuscleCard({
                 ))}
               </ul>
             </div>
-            {muscles.missed.length > 0 && (
+            {showMissed && muscles.missed.length > 0 && (
               <p className="m-0" data-testid="missed-muscles">
                 <strong>Not trained:</strong> {muscles.missed.map((m) => m.name).join(", ")}
               </p>

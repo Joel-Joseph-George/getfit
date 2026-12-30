@@ -1,14 +1,13 @@
-import { useEffect, useState, type ComponentProps } from "react";
-import { Link, useNavigate, useParams } from "@tanstack/react-router";
+import { useState, type ComponentProps } from "react";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Button } from "../components/ui/button.tsx";
 import { Input, Label } from "../components/ui/input.tsx";
 import { Select } from "../components/ui/select.tsx";
 import { Segmented, SegmentedItem } from "../components/ui/segmented.tsx";
 import { Sheet, SheetContent } from "../components/ui/sheet.tsx";
 import { cn } from "../lib/utils.ts";
-import { type GritleafDB, type SetType, type WorkoutSession, type WorkoutSet } from "../data/db.ts";
+import { type GritleafDB, type SetType, type WorkoutSet } from "../data/db.ts";
 import { useCatalog } from "../data/use-catalog.ts";
-import { createTemplates, exercisesFromWorkout, MAX_NAME } from "../data/templates.ts";
 import { nextDraft, suggestNext } from "../data/suggest.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
 import { AddExerciseSheet } from "./exercise-picker.tsx";
@@ -29,8 +28,6 @@ import {
   type Workouts,
 } from "../data/workouts.ts";
 import {
-  BACK_LINK,
-  formatDate,
   H2,
   NoWorkout,
   Page,
@@ -41,13 +38,7 @@ import {
   type WorkoutPageProps,
 } from "./workout-common.tsx";
 import { SuggestionLine } from "./suggestion-line.tsx";
-import {
-  useActiveSession,
-  useClock,
-  useExerciseNames,
-  type Loaded,
-  type LoggerData,
-} from "./workout-hooks.ts";
+import { useActiveSession, useClock, useExerciseNames, type LoggerData } from "./workout-hooks.ts";
 
 /**
  * Workout logging (#25): start a session, add exercises, log sets (prefilled from
@@ -603,165 +594,4 @@ function SetSheet({
       </SheetContent>
     </Sheet>
   );
-}
-
-// ---------------------------------------------------------------------------
-// Finished session
-// ---------------------------------------------------------------------------
-
-export function WorkoutDetailPage(props: WorkoutPageProps & { sessionId: string }) {
-  const { db, workouts } = useWorkouts(props);
-  const { sessionId, baseUrl, fetch } = props;
-  const catalog = useCatalog({ db, ...(baseUrl ? { baseUrl } : {}), ...(fetch ? { fetch } : {}) });
-  const { name } = useExerciseNames(db, catalog);
-  const [data, setData] = useState<Loaded<{ session: WorkoutSession; sets: WorkoutSet[] }>>({
-    status: "loading",
-  });
-  useEffect(() => {
-    let live = true;
-    void Promise.all([workouts.get(sessionId), workouts.setsOf(sessionId)]).then(
-      ([session, sets]) =>
-        live && setData({ status: "done", ...(session ? { value: { session, sets } } : {}) }),
-      (cause: unknown) => {
-        console.error("Loading the workout failed", cause);
-        if (live) setData({ status: "error" });
-      },
-    );
-    return () => {
-      live = false;
-    };
-  }, [workouts, sessionId]);
-
-  const back = (
-    <p className="m-0 mb-4">
-      <Link to="/gym" className={BACK_LINK}>
-        Gym
-      </Link>
-    </p>
-  );
-  if (data.status !== "done" || !data.value) {
-    return (
-      <Page title="Workout">
-        {back}
-        {data.status === "loading" ? (
-          <p className="m-0" role="status">
-            Loading workout…
-          </p>
-        ) : data.status === "error" ? (
-          <ErrorText>{WORKOUT_NOT_LOADED}</ErrorText>
-        ) : (
-          <p className="m-0">That workout isn't on this device.</p>
-        )}
-      </Page>
-    );
-  }
-  const { session, sets } = data.value;
-  const ids = [...new Set([...(session.exercise_ids ?? []), ...sets.map((s) => s.exercise_id)])];
-  return (
-    <Page title={formatDate(session.started_at)}>
-      {back}
-      <div className="flex flex-col gap-4.5">
-        <p className="m-0" data-testid="workout-summary">
-          {summaryLine(summarize(session, sets))}
-        </p>
-        <SaveAsTemplate db={db} session={session} sets={sets} />
-        {session.notes && <p className="m-0 whitespace-pre-line text-muted">{session.notes}</p>}
-        {ids.map((id) => {
-          const own = sets.filter((s) => s.exercise_id === id);
-          const labels = badges(own);
-          return (
-            <div key={id}>
-              <h2 className={cn(H2, "mb-2")}>{name(id)}</h2>
-              {own.length === 0 ? (
-                <p className="m-0 text-muted">No sets.</p>
-              ) : (
-                <ul
-                  className="m-0 flex list-none flex-col gap-1 p-0"
-                  aria-label={`${name(id)} sets`}
-                >
-                  {own.map((s, i) => (
-                    <li
-                      key={s.id}
-                      className={cn("flex gap-3", setTypeOf(s) === "W" && "text-muted")}
-                    >
-                      <span className="w-6 font-head font-bold">{labels[i]}</span>
-                      <span className="tabular">
-                        {formatSet(s)}
-                        {s.rpe !== undefined ? ` · RPE ${s.rpe}` : ""}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          );
-        })}
-      </div>
-    </Page>
-  );
-}
-
-/** "Save as template" (#27): names the workout's exercises, sets and reps as a routine. */
-function SaveAsTemplate({
-  db,
-  session,
-  sets,
-}: {
-  db: GritleafDB;
-  session: WorkoutSession;
-  sets: WorkoutSet[];
-}) {
-  const navigate = useNavigate();
-  const { run, error, busy } = useAction();
-  const [open, setOpen] = useState(false);
-  const [name, setName] = useState("");
-  const exercises = exercisesFromWorkout(session, sets);
-  if (exercises.length === 0) return null;
-  return (
-    <div>
-      <Button variant="secondary" onClick={() => setOpen(true)}>
-        Save as template
-      </Button>
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent
-          title="Save as template"
-          description="Keeps the exercises, sets and reps. Warm-ups are left out."
-        >
-          <form
-            className="flex flex-col gap-4 pb-2"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void run(async () => {
-                const saved = await createTemplates(db).save({ name, exercises });
-                await navigate({
-                  to: "/gym/templates/$templateId",
-                  params: { templateId: saved.id },
-                });
-              }, "The template wasn't saved. Try again.");
-            }}
-          >
-            <div>
-              <Label htmlFor="template-name">Template name</Label>
-              <Input
-                id="template-name"
-                value={name}
-                maxLength={MAX_NAME}
-                onChange={(e) => setName(e.target.value)}
-              />
-            </div>
-            <ErrorText>{error}</ErrorText>
-            <Button type="submit" disabled={busy || !name.trim()}>
-              Save template
-            </Button>
-          </form>
-        </SheetContent>
-      </Sheet>
-    </div>
-  );
-}
-
-/** Route wrapper: reads the id from the URL. */
-export function WorkoutDetailRoute() {
-  const { sessionId = "" } = useParams({ strict: false });
-  return <WorkoutDetailPage sessionId={sessionId} />;
 }
