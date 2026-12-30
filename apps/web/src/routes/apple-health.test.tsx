@@ -125,13 +125,11 @@ it("asks to sign in first", async () => {
 it("gives an iPhone the shortcut, and sends others to their iPhone", async () => {
   const agent = vi.spyOn(navigator, "userAgent", "get").mockReturnValue("iPhone");
   const view = await show();
-  const link = await screen.findByRole("link", { name: "Add the shortcut" });
-  const url = new URL(link.getAttribute("href")!);
-  expect(url.protocol).toBe("shortcuts:");
-  expect(url.searchParams.get("url")).toBe(`${location.origin}/Gritleaf%20Health.shortcut`);
+  const link = await screen.findByRole("link", { name: "Download the shortcut" });
+  expect(link).toHaveAttribute("href", "/Gritleaf%20Health.shortcut");
   view.unmount();
   agent.mockReturnValue("Linux");
   await show();
   expect(await screen.findByText(/^This needs an iPhone/)).toBeInTheDocument();
-  expect(screen.queryByRole("link", { name: "Add the shortcut" })).toBeNull();
+  expect(screen.queryByRole("link", { name: "Download the shortcut" })).toBeNull();
 });

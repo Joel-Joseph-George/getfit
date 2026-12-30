@@ -46,6 +46,13 @@ test("connect and disconnect", async ({ page }) => {
   await expect(status).toHaveText("Not connected.");
 });
 
+test("the shortcut's file is there, as a download", async ({ request }) => {
+  const file = await request.get("/Gritleaf%20Health.shortcut");
+  expect(file.ok()).toBe(true);
+  // Every signed shortcut starts like this; the app's own page would not.
+  expect((await file.body()).subarray(0, 4).toString()).toBe("AEA1");
+});
+
 for (const scheme of ["light", "dark"] as const) {
   test.describe(`${scheme} theme`, () => {
     test.use({ colorScheme: scheme });

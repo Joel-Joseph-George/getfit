@@ -31,6 +31,10 @@ The app is at <https://gritleaf.getfit-api.workers.dev>.
 - [ ] Friends, Reminders: turn on Food with a time a few minutes away, and save. The phone asks
       once. Close the app; the notification comes within five minutes of the time.
 - [ ] Tap the notification. The Food page opens.
+- [ ] iPhone: Friends, Apple Health. Follow the steps there, also from the installed app. After
+      the first run the page says when the numbers came, and Progress shows your steps.
+- [ ] iPhone: set the shortcut's first time to a few minutes away and leave the phone unlocked.
+      The numbers arrive by themselves, without questions. (A simulator can't run schedules.)
 
 ## In use
 

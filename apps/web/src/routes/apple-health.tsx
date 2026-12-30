@@ -20,11 +20,11 @@ import { LINK } from "./workout-common.tsx";
 
 const when = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" });
 
-/** Made by scripts/make-health-shortcut.ts. The Shortcuts app fetches it from here itself. */
-const shortcutLink = () =>
-  `shortcuts://import-shortcut?name=${encodeURIComponent("Gritleaf Health")}&url=${encodeURIComponent(
-    `${location.origin}/Gritleaf%20Health.shortcut`,
-  )}`;
+/**
+ * Made by scripts/make-health-shortcut.ts. A plain download: iOS 27 refuses
+ * `shortcuts://import-shortcut` links to a site of our own.
+ */
+const SHORTCUT_FILE = "/Gritleaf%20Health.shortcut";
 
 const TRY_AGAIN = "Check your connection, then try again.";
 
@@ -151,8 +151,12 @@ function StepsCard() {
         <ol className="m-0 flex list-decimal flex-col gap-2 pl-5">
           <li>Make a key above and copy it.</li>
           <li>
-            Add the shortcut with the button below, tap <b>Set Up Shortcut</b> and paste the key.
-            Tap ✕ to close the keyboard, then <b>Next</b>.
+            Download the shortcut with the button below. In Safari, tap the page menu on the left of
+            the address bar, then <b>Downloads</b>, then <b>Gritleaf Health</b>.
+          </li>
+          <li>
+            Tap <b>Set Up Shortcut</b> and paste the key. Tap ✕ to close the keyboard, then{" "}
+            <b>Next</b>.
           </li>
           <li>
             No Apple Watch? Change yes to no. Then only your steps are sent. Tap <b>Add Shortcut</b>
@@ -169,7 +173,9 @@ function StepsCard() {
         </ol>
         {platformOf() === "ios" && (
           <Button asChild variant="secondary">
-            <a href={shortcutLink()}>Add the shortcut</a>
+            <a href={SHORTCUT_FILE} target="_blank" rel="noopener">
+              Download the shortcut
+            </a>
           </Button>
         )}
         <p className="m-0 text-secondary text-muted">

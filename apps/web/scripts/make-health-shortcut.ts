@@ -3,6 +3,7 @@
  * Health numbers to Gritleaf. iPhones only take shortcuts that Apple signed, so this needs
  * a Mac that's signed in to iCloud: `pnpm --filter @getfit/web health-shortcut`.
  * The file's name becomes the shortcut's.
+ * Apple's certificate in the file of 30 December 2026 ends on 25 January 2028: sign it again before.
  *
  * The parts have the form that Shortcuts itself saves on iOS 27. The server's side is
  * crates/core/src/health.rs, and crates/core/fixtures/apple-health.json has what is sent.
