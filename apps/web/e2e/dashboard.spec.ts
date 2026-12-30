@@ -3,6 +3,7 @@ import {
   expect,
   expectNoSeriousA11yViolations,
   fillFirst,
+  mealBox,
   test,
   waitForServiceWorker,
 } from "./fixtures.ts";
@@ -35,7 +36,7 @@ async function logCups(page: Page, date: string, cups: string) {
   await page.getByRole("button", { name: "Add to plate" }).click();
   await page.getByRole("button", { name: /^Review plate/ }).click();
   await page.getByRole("button", { name: "Log to Lunch" }).click();
-  await expect(page.getByRole("group", { name: "Lunch" }).getByText("Rice flour")).toBeVisible();
+  await expect(mealBox(page, "Lunch").getByText("Rice flour")).toBeVisible();
 }
 
 test.beforeEach(async ({ page }) => {
@@ -75,7 +76,7 @@ for (const scheme of ["light", "dark"] as const) {
         await expectNoSeriousA11yViolations(page);
         if (!visual) return;
         await page.evaluate(() => document.fonts.ready);
-        await expect(page).toHaveScreenshot(`${name}-${scheme}.png`);
+        await expect.soft(page).toHaveScreenshot(`${name}-${scheme}.png`);
       };
       await setGoal(page);
       await logCups(page, "2026-12-22", "4");

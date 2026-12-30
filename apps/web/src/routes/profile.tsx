@@ -1,3 +1,4 @@
+import { ErrorText, useAction } from "../lib/use-action.tsx";
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "../components/ui/button.tsx";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card.tsx";
@@ -360,6 +361,8 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
+const NOT_SAVED = "Your profile wasn't saved. Try again.";
+
 export function ProfilePage({
   db = getDb(),
   now = () => new Date(),
@@ -371,6 +374,7 @@ export function ProfilePage({
   const weights = useMemo(() => createRepo(db, "weight_entry"), [db]);
   const [today] = useState(now);
   const [loaded, setLoaded] = useState(false);
+  const { run, error } = useAction();
   const [profile, setProfile] = useState<Profile>();
   const [weightKg, setWeightKg] = useState<number>();
   const [mode, setMode] = useState<"view" | "basics" | "targets">("view");
@@ -383,8 +387,8 @@ export function ProfilePage({
     setLoaded(true);
   }, [profiles, weights]);
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    void run(refresh, "Couldn't load your profile. Reload to try again.");
+  }, [refresh, run]);
 
   async function saveBasics(basics: Basics, units: Units) {
     const suggested = suggestTargets(basics, today);
@@ -403,25 +407,29 @@ export function ProfilePage({
       // Until slots can be edited (food diary), a new day goal re-splits them.
       meal_slots: starterSlotGoals(macro_targets.kcal),
     };
-    if (profile) await profiles.update(profile.id, fields);
-    else await profiles.add(fields);
-    // Weight lives in the weight log, so a changed weight is a new entry for today.
-    if (basics.weight_kg !== weightKg) {
-      await weights.add({ date: isoDate(today), weight_kg: basics.weight_kg });
-    }
-    setMode("view");
-    await refresh();
+    await run(async () => {
+      if (profile) await profiles.update(profile.id, fields);
+      else await profiles.add(fields);
+      // Weight lives in the weight log, so a changed weight is a new entry for today.
+      if (basics.weight_kg !== weightKg) {
+        await weights.add({ date: isoDate(today), weight_kg: basics.weight_kg });
+      }
+      setMode("view");
+      await refresh();
+    }, NOT_SAVED);
   }
 
   async function saveTargets(macro_targets: MacroTargets, custom: boolean) {
     if (!profile) return;
-    await profiles.update(profile.id, {
-      macro_targets,
-      targets_custom: custom,
-      meal_slots: starterSlotGoals(macro_targets.kcal),
-    });
-    setMode("view");
-    await refresh();
+    await run(async () => {
+      await profiles.update(profile.id, {
+        macro_targets,
+        targets_custom: custom,
+        meal_slots: starterSlotGoals(macro_targets.kcal),
+      });
+      setMode("view");
+      await refresh();
+    }, NOT_SAVED);
   }
 
   const basics: Basics | undefined =
@@ -443,6 +451,7 @@ export function ProfilePage({
       <h1 id="page-title" className="page-title">
         {isNew ? "Set up your targets" : "Profile and targets"}
       </h1>
+      <ErrorText>{error}</ErrorText>
       {loaded && (
         <div className="flex max-w-xl flex-col gap-4">
           {(isNew || mode === "basics") && (

@@ -158,6 +158,19 @@ describe("ExerciseDetailPage", () => {
 });
 
 describe("custom exercises", () => {
+  it("says when one can't be saved or read", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { user, router } = await renderAt("/gym/exercises/new");
+    await user.type(await screen.findByLabelText("Name"), "Bench dips");
+    await user.selectOptions(screen.getByLabelText("Main muscle"), "muscle:triceps");
+    db.close(); // Every read and write now fails.
+    await user.click(screen.getByRole("button", { name: "Save exercise" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Your exercise wasn't saved.");
+    await router.navigate({ to: "/gym/exercises/abc" as never });
+    expect(await screen.findByText(/Couldn't load that exercise/)).toBeInTheDocument();
+    log.mockRestore();
+  });
+
   it("creates one, shows it in the list, and deletes it", async () => {
     const { user, router } = await renderAt("/gym/exercises");
     await user.click(await screen.findByRole("link", { name: "New exercise" }));

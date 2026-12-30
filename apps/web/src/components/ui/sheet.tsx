@@ -1,5 +1,5 @@
 import { Dialog } from "radix-ui";
-import type { ComponentProps, ReactNode } from "react";
+import { useState, type ComponentProps, type ReactNode } from "react";
 import { cn } from "../../lib/utils.ts";
 
 export const Sheet = Dialog.Root;
@@ -10,20 +10,26 @@ export const SheetClose = Dialog.Close;
  * Bottom sheet (shadcn's Sheet, side="bottom"): dims the screen behind it, has a
  * grab handle and a close ✕, and puts its main action at the bottom (`footer`).
  */
-export function SheetContent({
-  title,
-  description,
-  footer,
-  className,
-  children,
-  ...props
-}: ComponentProps<typeof Dialog.Content> & {
+export function SheetContent(props: SheetContentProps) {
+  return (
+    <Dialog.Portal>
+      <Panel {...props} />
+    </Dialog.Portal>
+  );
+}
+
+type SheetContentProps = ComponentProps<typeof Dialog.Content> & {
   title: ReactNode;
   description?: ReactNode;
   footer?: ReactNode;
-}) {
+};
+
+/** Only mounted while the sheet is open. */
+function Panel({ title, description, footer, className, children, ...props }: SheetContentProps) {
+  // Radix gives focus back to a SheetTrigger only; most sheets are opened from code.
+  const [opener] = useState(() => document.activeElement);
   return (
-    <Dialog.Portal>
+    <>
       <Dialog.Overlay className="fixed inset-0 z-40 bg-ink/60" />
       <Dialog.Content
         data-slot="sheet"
@@ -32,6 +38,12 @@ export function SheetContent({
           className,
         )}
         {...(description ? {} : { "aria-describedby": undefined })}
+        onCloseAutoFocus={(e) => {
+          // Safari focuses the page around a clicked button, not the button: leave that to Radix.
+          if (!(opener instanceof HTMLElement) || opener.tabIndex < 0) return;
+          e.preventDefault();
+          opener.focus({ preventScroll: true });
+        }}
         {...props}
       >
         <div aria-hidden className="mx-auto mt-2 h-1 w-10 bg-line-strong" />
@@ -56,6 +68,6 @@ export function SheetContent({
         <div className="overflow-y-auto px-4.5 py-3">{children}</div>
         {footer && <div className="flex gap-2 px-4.5 pb-4.5 pt-2">{footer}</div>}
       </Dialog.Content>
-    </Dialog.Portal>
+    </>
   );
 }

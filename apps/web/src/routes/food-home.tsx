@@ -4,20 +4,21 @@ import { Bar } from "../components/ui/bar.tsx";
 import { Button } from "../components/ui/button.tsx";
 import { Card, CardContent, CardTitle } from "../components/ui/card.tsx";
 import { Chevron } from "../components/ui/chevron.tsx";
-import { Ring } from "../components/ui/ring.tsx";
 import type { FoodLog } from "../data/db.ts";
 import { mealSlots } from "../data/food-log.ts";
-import { amountOf, foodFromLog, formatAmount, sumMacros, type Macros } from "../data/foods.ts";
+import { amountOf, foodFromLog, formatAmount, sumMacros } from "../data/foods.ts";
 import { addDays, dayName } from "../lib/dates.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
+import { useWide } from "../lib/use-wide.ts";
 import { cn } from "../lib/utils.ts";
 import {
   DAY_LINK,
+  DayPanel,
   kcal,
-  MacroRow,
   useDiary,
   useFoodPage,
   type FoodPageProps,
+  type Meal,
 } from "./food-common.tsx";
 import { BACK_LINK, LINK, Page } from "./workout-common.tsx";
 
@@ -31,10 +32,20 @@ const ServingSheet = lazy(() =>
   import("./serving-sheet.tsx").then((m) => ({ default: m.ServingSheet })),
 );
 
+// The laptop layout, so phones don't download it with the first screen.
+const FoodLedger = lazy(() => import("./food-ledger.tsx").then((m) => ({ default: m.FoodLedger })));
+
+const LOADING = (
+  <p className="m-0" role="status">
+    Loading your food…
+  </p>
+);
+
 export function FoodHomePage(props: FoodPageProps) {
   const { db, diary, today, date } = useFoodPage(props);
   const { state, reload } = useDiary(db, diary, date, "day");
   const { run, error, busy } = useAction();
+  const wide = useWide();
   const [editing, setEditing] = useState<FoodLog>();
 
   const change = (action: () => Promise<unknown>) =>
@@ -88,9 +99,7 @@ export function FoodHomePage(props: FoodPageProps) {
           {state.status === "error" ? (
             <ErrorText>Couldn't load your food. Reload to try again.</ErrorText>
           ) : (
-            <p className="m-0" role="status">
-              Loading your food…
-            </p>
+            LOADING
           )}
         </div>
       </Page>
@@ -103,99 +112,74 @@ export function FoodHomePage(props: FoodPageProps) {
   const others = [...new Set(logs.map((l) => l.meal))].filter(
     (m) => !slots.some((s) => s.name === m),
   );
+  const at = (meal: string) => logs.filter((l) => l.meal === meal);
+  const meals: Meal[] = [
+    ...slots.map((s) => ({
+      name: s.name,
+      goal: s.kcal,
+      logs: at(s.name),
+      add: date === today ? { meal: s.name } : { meal: s.name, date },
+    })),
+    ...others.map((name) => ({ name, logs: at(name) })),
+  ];
   const total = sumMacros(logs.map((l) => l.nutrition));
+  const goals = profile?.macro_targets;
+
+  const sheet = editing && (
+    <Suspense fallback={null}>
+      <ServingSheet
+        key={editing.id}
+        food={foodFromLog(editing)}
+        amount={amountOf(editing)}
+        saveLabel="Save"
+        busy={busy}
+        onClose={() => setEditing(undefined)}
+        onSave={(amount) => change(() => diary.setAmount(editing.id, foodFromLog(editing), amount))}
+        onRemove={() => change(() => diary.remove(editing.id))}
+      />
+    </Suspense>
+  );
+
+  if (wide)
+    return (
+      <Page title="Food" quiet="always">
+        <Suspense fallback={LOADING}>
+          <FoodLedger
+            diary={diary}
+            date={date}
+            today={today}
+            meals={meals}
+            logs={logs}
+            goals={goals}
+            error={error}
+            onEdit={setEditing}
+          />
+        </Suspense>
+        {sheet}
+      </Page>
+    );
 
   return (
     <Page title="Food" quiet>
       <div className="flex flex-col gap-3">
         {day}
         <ErrorText>{error}</ErrorText>
-        <DayPanel total={total} goals={profile?.macro_targets} />
-        {slots.map((s) => (
-          <SlotCard
-            key={s.name}
-            name={s.name}
-            goal={s.kcal}
-            logs={logs.filter((l) => l.meal === s.name)}
-            onEdit={setEditing}
-            add={date === today ? { meal: s.name } : { meal: s.name, date }}
-          />
-        ))}
-        {others.map((m) => (
-          <SlotCard key={m} name={m} logs={logs.filter((l) => l.meal === m)} onEdit={setEditing} />
+        <DayPanel total={total} goals={goals} />
+        {meals.map((m) => (
+          <SlotCard key={m.name} {...m} onEdit={setEditing} />
         ))}
         <p className="m-0">
           <Link to="/profile" className={cn(LINK, "inline-flex min-h-tap items-center")}>
             {profile ? "Your targets" : "Set your targets"}
           </Link>
         </p>
-        {/* Inside the div, so loading → loaded updates the page instead of rebuilding it. */}
-        {editing && (
-          <Suspense fallback={null}>
-            <ServingSheet
-              key={editing.id}
-              food={foodFromLog(editing)}
-              amount={amountOf(editing)}
-              saveLabel="Save"
-              busy={busy}
-              onClose={() => setEditing(undefined)}
-              onSave={(amount) =>
-                change(() => diary.setAmount(editing.id, foodFromLog(editing), amount))
-              }
-              onRemove={() => change(() => diary.remove(editing.id))}
-            />
-          </Suspense>
-        )}
+        {sheet}
       </div>
     </Page>
   );
 }
 
-/** The day at a glance: the calorie ring, what's left, and the macros. */
-function DayPanel({ total, goals }: { total: Required<Macros>; goals: Macros | undefined }) {
-  const eaten = kcal(total.kcal);
-  // From the rounded number on screen, so "eaten" and "left" always add up.
-  const left = goals ? goals.kcal - Math.round(total.kcal) : 0;
-  return (
-    <Card data-theme="dark" className="border-0 bg-raised" data-testid="day-total">
-      {goals ? (
-        <div className="mb-3 flex items-center gap-4.5">
-          <Ring value={total.kcal} goal={goals.kcal} label={`${eaten} of ${kcal(goals.kcal)} kcal`}>
-            <strong className="tabular font-head text-ring-value">{eaten}</strong>{" "}
-            <span className="text-secondary text-muted">of {kcal(goals.kcal)} kcal</span>
-          </Ring>
-          <p className="m-0">
-            <strong className="block tabular font-head text-hero md:text-hero-lg">
-              {kcal(Math.abs(left))}
-            </strong>{" "}
-            <span className="text-muted">kcal {left < 0 ? "over" : "left"}</span>
-          </p>
-        </div>
-      ) : (
-        <p className="m-0 mb-2">
-          <strong className="tabular font-head text-hero">{eaten}</strong>{" "}
-          <span className="text-muted">kcal</span>
-        </p>
-      )}
-      <MacroRow macros={total} goals={goals} />
-    </Card>
-  );
-}
-
-function SlotCard({
-  name,
-  goal,
-  logs,
-  onEdit,
-  add,
-}: {
-  name: string;
-  goal?: number | undefined;
-  logs: FoodLog[];
-  onEdit: (log: FoodLog) => void;
-  /** Where "+ Add" goes; left out for a slot that no longer exists. */
-  add?: { meal: string; date?: string };
-}) {
+function SlotCard({ name, goal, logs, onEdit, add }: Meal & { onEdit: (log: FoodLog) => void }) {
   const eaten = sumMacros(logs.map((l) => l.nutrition)).kcal;
   const over = goal !== undefined ? Math.round(eaten) - goal : 0;
   return (

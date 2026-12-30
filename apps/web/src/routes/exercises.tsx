@@ -21,6 +21,7 @@ import {
   type MuscleGroup,
 } from "../data/exercises.ts";
 import { createRepo } from "../data/repo.ts";
+import { ErrorText, useAction } from "../lib/use-action.tsx";
 import { useCatalog, type CatalogSource } from "../data/use-catalog.ts";
 import type { CatalogState } from "../data/catalog-loader.ts";
 import { ExerciseProgress } from "./exercise-progress.tsx";
@@ -48,7 +49,14 @@ function useCustomExercises(db: GritleafDB): LibraryExercise[] | undefined {
     let live = true;
     void createRepo(db, "custom_exercise")
       .list()
-      .then((list) => live && setRows(list.map(fromCustom)));
+      .then(
+        (list) => live && setRows(list.map(fromCustom)),
+        (cause: unknown) => {
+          // The library itself still works.
+          console.error("Loading your exercises failed", cause);
+          if (live) setRows([]);
+        },
+      );
     return () => {
       live = false;
     };
@@ -312,7 +320,8 @@ function ExerciseDetail({
   );
 }
 
-type CustomLookup = { status: "loading" } | { status: "done"; row?: CustomExercise };
+type CustomLookup =
+  { status: "loading" } | { status: "done"; row?: CustomExercise } | { status: "error" };
 
 export function ExerciseDetailPage(props: ExercisePageProps & { exerciseId: string }) {
   const { exerciseId } = props;
@@ -321,11 +330,16 @@ export function ExerciseDetailPage(props: ExercisePageProps & { exerciseId: stri
   const navigate = useNavigate();
   const repo = useMemo(() => createRepo(source.db, "custom_exercise"), [source.db]);
   const [own, setOwn] = useState<CustomLookup>({ status: "loading" });
+  const { run, error } = useAction();
   useEffect(() => {
     let live = true;
-    void repo
-      .get(exerciseId)
-      .then((row) => live && setOwn({ status: "done", ...(row ? { row } : {}) }));
+    void repo.get(exerciseId).then(
+      (row) => live && setOwn({ status: "done", ...(row ? { row } : {}) }),
+      (cause: unknown) => {
+        console.error("Loading the exercise failed", cause);
+        if (live) setOwn({ status: "error" });
+      },
+    );
     return () => {
       live = false;
     };
@@ -354,7 +368,10 @@ export function ExerciseDetailPage(props: ExercisePageProps & { exerciseId: stri
           {...(exercise.custom
             ? {
                 onDelete: () =>
-                  void repo.remove(exercise.id).then(() => navigate({ to: "/gym/exercises" })),
+                  void run(async () => {
+                    await repo.remove(exercise.id);
+                    await navigate({ to: "/gym/exercises" });
+                  }, "The exercise wasn't deleted. Try again."),
               }
             : {})}
         />
@@ -362,9 +379,12 @@ export function ExerciseDetailPage(props: ExercisePageProps & { exerciseId: stri
         <p className="m-0" role="status">
           Loading exercise…
         </p>
+      ) : own.status === "error" ? (
+        <ErrorText>Couldn't load that exercise. Reload to try again.</ErrorText>
       ) : (
         <p className="m-0">That exercise isn't in the library.</p>
       )}
+      <ErrorText>{error}</ErrorText>
     </Page>
   );
 }
@@ -383,6 +403,7 @@ export function NewExercisePage(props: ExercisePageProps) {
   const source = useSource(props);
   const state = useCatalog(source);
   const navigate = useNavigate();
+  const repo = useMemo(() => createRepo(source.db, "custom_exercise"), [source.db]);
   const [name, setName] = useState("");
   const [equipment, setEquipment] = useState<Equipment>("bodyweight");
   const [level, setLevel] = useState<Level | "">("");
@@ -391,11 +412,20 @@ export function NewExercisePage(props: ExercisePageProps) {
   const [steps, setSteps] = useState("");
   const [error, setError] = useState("");
 
+  async function save(input: Parameters<typeof repo.add>[0]) {
+    try {
+      return await repo.add(input);
+    } catch (cause) {
+      console.error("Saving the exercise failed", cause);
+      setError("Your exercise wasn't saved. Try again.");
+    }
+  }
+
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!name.trim()) return setError("Give it a name.");
     if (!primary) return setError("Choose the main muscle.");
-    const row = await createRepo(source.db, "custom_exercise").add({
+    const row = await save({
       name: name.trim(),
       equipment: [equipment],
       ...(level ? { level } : {}),
@@ -406,7 +436,7 @@ export function NewExercisePage(props: ExercisePageProps) {
         .map((s) => s.trim())
         .filter(Boolean),
     });
-    await navigate({ to: "/gym/exercises/$exerciseId", params: { exerciseId: row.id } });
+    if (row) await navigate({ to: "/gym/exercises/$exerciseId", params: { exerciseId: row.id } });
   }
 
   return (

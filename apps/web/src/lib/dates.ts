@@ -63,9 +63,12 @@ const dayFormat = new Intl.DateTimeFormat("en-GB", {
   month: "long",
 });
 
+/** "Monday 21 December" */
+export const fullDate = (date: string) => dayFormat.format(atNoon(date)).replace(",", "");
+
 /** "Today", "Yesterday", else "Monday 21 December". */
 export function dayName(date: string, today: string): string {
   if (date === today) return "Today";
   if (date === addDays(today, -1)) return "Yesterday";
-  return dayFormat.format(atNoon(date)).replace(",", "");
+  return fullDate(date);
 }

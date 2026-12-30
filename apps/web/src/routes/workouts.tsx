@@ -32,10 +32,12 @@ import {
   BACK_LINK,
   formatDate,
   H2,
+  NoWorkout,
   Page,
   summaryLine,
   targetText,
   useWorkouts,
+  WORKOUT_NOT_LOADED,
   type WorkoutPageProps,
 } from "./workout-common.tsx";
 import { SuggestionLine } from "./suggestion-line.tsx";
@@ -71,11 +73,17 @@ export function WorkoutPage(props: WorkoutPageProps) {
       </Page>
     );
   }
+  if (data.status === "error") {
+    return (
+      <Page title="Workout">
+        <ErrorText>{WORKOUT_NOT_LOADED}</ErrorText>
+      </Page>
+    );
+  }
   if (!data.value) {
     return (
       <Page title="Workout">
-        <p className="m-0 mb-4">No workout in progress.</p>
-        <Button onClick={() => void workouts.start().then(load)}>Start workout</Button>
+        <NoWorkout workouts={workouts} onStarted={load} />
       </Page>
     );
   }
@@ -607,6 +615,10 @@ export function WorkoutDetailPage(props: WorkoutPageProps & { sessionId: string 
     void Promise.all([workouts.get(sessionId), workouts.setsOf(sessionId)]).then(
       ([session, sets]) =>
         live && setData({ status: "done", ...(session ? { value: { session, sets } } : {}) }),
+      (cause: unknown) => {
+        console.error("Loading the workout failed", cause);
+        if (live) setData({ status: "error" });
+      },
     );
     return () => {
       live = false;
@@ -620,7 +632,7 @@ export function WorkoutDetailPage(props: WorkoutPageProps & { sessionId: string 
       </Link>
     </p>
   );
-  if (data.status === "loading" || !data.value) {
+  if (data.status !== "done" || !data.value) {
     return (
       <Page title="Workout">
         {back}
@@ -628,6 +640,8 @@ export function WorkoutDetailPage(props: WorkoutPageProps & { sessionId: string 
           <p className="m-0" role="status">
             Loading workout…
           </p>
+        ) : data.status === "error" ? (
+          <ErrorText>{WORKOUT_NOT_LOADED}</ErrorText>
         ) : (
           <p className="m-0">That workout isn't on this device.</p>
         )}

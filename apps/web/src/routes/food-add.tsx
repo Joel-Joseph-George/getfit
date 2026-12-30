@@ -83,7 +83,7 @@ const TITLES = {
 
 export function AddFoodPage(props: FoodPageProps) {
   const { db, diary, today, date, meal } = useFoodPage(props);
-  const { make, id } = useSearch({ strict: false });
+  const { make, id, q } = useSearch({ strict: false });
   const { state } = useDiary(db, diary, date, "upTo");
   const day = date === today ? {} : { date };
   return (
@@ -110,6 +110,7 @@ export function AddFoodPage(props: FoodPageProps) {
           today={today}
           date={date}
           initialMeal={meal}
+          initialQuery={q ?? ""}
         />
       ) : state.status === "error" ? (
         <ErrorText>Couldn't load your food. Reload to try again.</ErrorText>
@@ -165,6 +166,7 @@ function AddFood({
   today,
   date,
   initialMeal,
+  initialQuery,
   baseUrl,
   fetch,
 }: FoodPageProps & {
@@ -174,6 +176,7 @@ function AddFood({
   today: string;
   date: string;
   initialMeal: string | undefined;
+  initialQuery: string;
 }) {
   const { profile, logs } = data;
   const navigate = useNavigate();
@@ -183,7 +186,7 @@ function AddFood({
   const [meal, setMeal] = useState(
     () => slots.find((s) => s.name === initialMeal)?.name ?? slots[0]!.name,
   );
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const deferred = useDeferredValue(query.trim());
   const searching = deferred !== "";
   const searchBox = useRef<HTMLDivElement>(null);

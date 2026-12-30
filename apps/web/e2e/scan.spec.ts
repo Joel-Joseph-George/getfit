@@ -87,7 +87,7 @@ for (const scheme of ["light", "dark"] as const) {
       await expectNoSeriousA11yViolations(page);
       if (visual) {
         await page.evaluate(() => document.fonts.ready);
-        await expect(page).toHaveScreenshot(`scan-${scheme}.png`);
+        await expect.soft(page).toHaveScreenshot(`scan-${scheme}.png`);
       }
       await page.getByLabel("Or type the number").fill(CODE);
       await page.getByRole("button", { name: "Find food" }).click();

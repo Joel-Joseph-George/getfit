@@ -25,7 +25,7 @@ export function TemplateEditorPage(props: EditorProps) {
   const { templateId } = props;
   const db = props.db ?? getDb();
   const templates = useMemo(() => createTemplates(db), [db]);
-  const [data, setData] = useState<Loaded<WorkoutTemplate> | { status: "error" }>(
+  const [data, setData] = useState<Loaded<WorkoutTemplate>>(
     templateId ? { status: "loading" } : { status: "done" },
   );
   useEffect(() => {

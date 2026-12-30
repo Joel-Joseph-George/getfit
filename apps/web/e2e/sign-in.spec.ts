@@ -196,7 +196,7 @@ test.describe("with stand-ins", () => {
           await expectNoSeriousA11yViolations(page);
           if (!visual) return;
           await page.evaluate(() => document.fonts.ready);
-          await expect(page).toHaveScreenshot(`${name}-${scheme}.png`);
+          await expect.soft(page).toHaveScreenshot(`${name}-${scheme}.png`);
         };
         await standIns(page);
         await page.goto("/account");

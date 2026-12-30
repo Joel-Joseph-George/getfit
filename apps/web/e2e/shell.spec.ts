@@ -98,11 +98,13 @@ for (const scheme of ["light", "dark"] as const) {
 
     test("looks right", async ({ page }) => {
       test.skip(!visual, "screenshot baselines are Linux renders");
+      // The laptop page shows the date, which mustn't change from day to day.
+      await page.clock.setFixedTime(new Date("2026-12-25T09:00:00Z"));
       await page.goto("/food");
       await expect(page.getByRole("heading", { level: 1, name: "Food" })).toBeVisible();
       await expect(page.getByTestId("day-total")).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
-      await expect(page).toHaveScreenshot(`shell-${scheme}.png`);
+      await expect.soft(page).toHaveScreenshot(`shell-${scheme}.png`);
     });
   });
 }

@@ -3,6 +3,7 @@ import {
   expect,
   expectNoSeriousA11yViolations,
   fillFirst,
+  mealBox,
   test,
   waitForServiceWorker,
 } from "./fixtures.ts";
@@ -68,7 +69,7 @@ test("offline: make a food and a recipe from it, log both, and find them after a
   await page.getByRole("button", { name: "Save recipe" }).click();
   await page.getByRole("button", { name: /^Review plate · 2 items/ }).click();
   await page.getByRole("button", { name: "Log to Lunch" }).click();
-  const lunch = page.getByRole("group", { name: "Lunch", exact: true });
+  const lunch = mealBox(page, "Lunch");
   await expect(lunch.getByText("1 serving · 75 g")).toBeVisible();
   await page.goto("/food/add");
   await page.getByRole("tab", { name: "My foods" }).click();
@@ -84,7 +85,7 @@ for (const scheme of ["light", "dark"] as const) {
         await expectNoSeriousA11yViolations(page);
         if (!visual) return;
         await page.evaluate(() => document.fonts.ready);
-        await expect(page).toHaveScreenshot(`${name}-${scheme}.png`, { fullPage: true });
+        await expect.soft(page).toHaveScreenshot(`${name}-${scheme}.png`, { fullPage: true });
       };
       await page.goto("/food/add");
       await fillFood(page);

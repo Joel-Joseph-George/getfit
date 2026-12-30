@@ -109,6 +109,9 @@ export function createFoodLog(db: GritleafDB, options: RepoOptions = {}) {
   }
 
   return {
+    /** Entries from one day up to and including another. */
+    between,
+
     /** One day's entries, in the order they were logged. */
     day: (date: string) => between(date, date),
 

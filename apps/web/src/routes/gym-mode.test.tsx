@@ -9,7 +9,7 @@ import {
 } from "@tanstack/react-router";
 import { cleanup, configure, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { openDb, type GritleafDB } from "../data/db.ts";
 import { createRepo } from "../data/repo.ts";
 import { createWorkouts } from "../data/workouts.ts";
@@ -177,6 +177,15 @@ describe("Gym mode", () => {
       "href",
       "/gym/mode",
     );
+  });
+
+  it("says when the workout can't be read", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    await seed();
+    db.close();
+    await renderAt("/gym/mode");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't load your workout.");
+    log.mockRestore();
   });
 
   it("offers to start when nothing is going", async () => {

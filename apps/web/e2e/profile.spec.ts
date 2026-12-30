@@ -67,10 +67,10 @@ for (const scheme of ["light", "dark"] as const) {
       await page.goto("/profile");
       await expect(page.getByRole("button", { name: "Get my targets" })).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
-      await expect(page).toHaveScreenshot(`onboarding-${scheme}.png`, { fullPage: true });
+      await expect.soft(page).toHaveScreenshot(`onboarding-${scheme}.png`, { fullPage: true });
       await onboard(page);
       await page.evaluate(() => document.fonts.ready);
-      await expect(page).toHaveScreenshot(`targets-${scheme}.png`, { fullPage: true });
+      await expect.soft(page).toHaveScreenshot(`targets-${scheme}.png`, { fullPage: true });
     });
   });
 }
