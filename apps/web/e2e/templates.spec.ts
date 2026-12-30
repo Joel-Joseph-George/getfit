@@ -64,6 +64,37 @@ test("offline: make a template, start from it, and save the workout as another",
   await expect(startButtons(page)).toHaveCount(2);
 });
 
+/** Makes "Push day", shares it and gives back the link, as in a browser without a share sheet. */
+async function shareTemplate(page: Page): Promise<string> {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "share", { value: undefined });
+    navigator.clipboard.writeText = async (text) => void sessionStorage.setItem("copied", text);
+  });
+  await page.goto("/gym");
+  await fillTemplate(page);
+  await save(page);
+  await templates(page).getByRole("link", { name: "Push day" }).click();
+  await page.getByRole("button", { name: "Share" }).click();
+  await expect(page.getByText("Link copied. Send it to your friend.")).toBeVisible();
+  return (await page.evaluate(() => sessionStorage.getItem("copied")))!;
+}
+
+test("share a template, and add it on a friend's device", async ({ page, browser }) => {
+  const link = await shareTemplate(page);
+  const friend = await (await browser.newContext()).newPage();
+  const asked: string[] = [];
+  friend.on("request", (r) => asked.push(r.url()));
+  await friend.goto(link);
+  const card = friend.getByRole("group", { name: "Push day" });
+  await expect(card.getByRole("listitem")).toHaveText(`${BENCH}3 × 8`);
+  await card.getByRole("button", { name: "Add to my templates" }).click();
+  await expect(friend.getByRole("button", { name: "Start Push day" })).toBeVisible();
+  // The template never went to a server.
+  const code = link.split("#t=")[1]!;
+  expect(asked.filter((url) => url.split("#")[0]!.includes(code))).toEqual([]);
+  await friend.context().close();
+});
+
 for (const scheme of ["light", "dark"] as const) {
   test.describe(`${scheme} theme`, () => {
     test.use({ colorScheme: scheme });
@@ -79,6 +110,20 @@ for (const scheme of ["light", "dark"] as const) {
       await page.getByRole("button", { name: "Delete template" }).click();
       await expect(page.getByRole("dialog")).toBeVisible();
       await expectNoSeriousA11yViolations(page);
+    });
+
+    test("a shared template is accessible and looks right", async ({ page }) => {
+      await page.goto(await shareTemplate(page));
+      await expect(page.getByText(BENCH)).toBeVisible();
+      await expectNoSeriousA11yViolations(page);
+      await page.evaluate(() => document.fonts.ready);
+      if (visual) await expect.soft(page).toHaveScreenshot(`template-shared-${scheme}.png`);
+      else await page.screenshot({ path: test.info().outputPath("shared.png") });
+      await page.goto("/gym/templates/shared");
+      await expect(page.getByLabel("Link from a friend")).toBeVisible();
+      await expectNoSeriousA11yViolations(page);
+      if (visual) await expect.soft(page).toHaveScreenshot(`template-paste-${scheme}.png`);
+      else await page.screenshot({ path: test.info().outputPath("paste.png") });
     });
 
     test("template screens look right", async ({ page }) => {

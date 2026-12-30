@@ -11,6 +11,7 @@ import {
   templateProblem,
   type Templates,
 } from "../data/templates.ts";
+import { SHARED_PATH, templateLink } from "../data/share-template.ts";
 import { useCatalog } from "../data/use-catalog.ts";
 import { createWorkouts } from "../data/workouts.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
@@ -110,6 +111,7 @@ function TemplateForm({
       })) ?? [],
   );
   const [adding, setAdding] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
   const change = (id: string, fields: Partial<DraftExercise>) =>
@@ -130,8 +132,34 @@ function TemplateForm({
     }, "The template wasn't saved. Try again.");
   }
 
+  /** Shares what's on the screen, saved or not. */
+  function share() {
+    setCopied(false);
+    const input = { name, exercises: toExercises(rows) };
+    const problem = templateProblem(input);
+    if (problem) return setError(problem);
+    void run(async () => {
+      const url = templateLink(input, custom);
+      if (!navigator.share) {
+        await navigator.clipboard.writeText(url);
+        return setCopied(true);
+      }
+      await navigator.share({ title: name.trim(), url }).catch((cause: unknown) => {
+        // Closing the phone's share sheet isn't a failure.
+        if (!(cause instanceof DOMException && cause.name === "AbortError")) throw cause;
+      });
+    }, "The template wasn't shared. Try again, or remove any exercise you deleted.");
+  }
+
   return (
     <form className="flex max-w-2xl flex-col gap-4.5" onSubmit={submit} noValidate>
+      {!template && (
+        <p className="m-0">
+          <Link to={SHARED_PATH} className="text-text underline underline-offset-4">
+            Add one from a friend
+          </Link>
+        </p>
+      )}
       <div>
         <Label htmlFor="template-name">Name</Label>
         <Input
@@ -244,11 +272,19 @@ function TemplateForm({
           Save template
         </Button>
         {template && (
+          <Button type="button" variant="secondary" onClick={share} disabled={busy}>
+            Share
+          </Button>
+        )}
+        {template && (
           <Button type="button" variant="secondary" onClick={() => setDeleting(true)}>
             Delete template
           </Button>
         )}
       </div>
+      <p role="status" className="m-0 empty:hidden">
+        {copied && "Link copied. Send it to your friend."}
+      </p>
       {template && (
         <Sheet open={deleting} onOpenChange={setDeleting}>
           <SheetContent
