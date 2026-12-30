@@ -6,6 +6,13 @@
 set -uo pipefail
 package=$1
 shift
+# A download server that stops answering is left after 15 seconds instead of apt's 30, and
+# apt then asks again, up to 5 times; Ubuntu's list has more than one server.
+sudo tee /etc/apt/apt.conf.d/99-quick-retry >/dev/null <<'APT'
+Acquire::Retries "5";
+Acquire::http::Timeout "15";
+Acquire::https::Timeout "15";
+APT
 for try in 1 2 3; do
   timeout --kill-after=10 150 \
     pnpm --filter "$package" exec playwright install --with-deps "$@" && exit 0
