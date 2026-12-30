@@ -15,6 +15,7 @@ import { openDb, type GritleafDB } from "../data/db.ts";
 import { createRepo } from "../data/repo.ts";
 import { createWorkouts } from "../data/workouts.ts";
 import { fixtureBundle, offlineFetch, serveBundle } from "../test/catalog-bundle.ts";
+import { stubWideWindow } from "../test/wide.ts";
 import { seedWorkout } from "../test/workouts.ts";
 import { GymHomePage } from "./gym-home.tsx";
 import { formatDate, summaryLine, type WorkoutPageProps } from "./workout-common.tsx";
@@ -25,6 +26,7 @@ configure({ asyncUtilTimeout: 4000 });
 let db: GritleafDB;
 let n = 0;
 afterEach(async () => {
+  vi.unstubAllGlobals();
   await db.delete();
 });
 
@@ -376,5 +378,46 @@ describe("summaryLine", () => {
         duration_ms: 61_000,
       }),
     ).toBe("1 exercise · 2 sets · 2,514 kg · 1:01");
+  });
+});
+
+describe("the laptop workout page", () => {
+  it("has every exercise in one table, and logs a set with Enter", async () => {
+    stubWideWindow();
+    db = openDb(`workouts-route-test-${n++}`);
+    await seedWorkout(db, new Date(2026, 11, 1, 9), { [BENCH_ID]: [[60, 8]] });
+    await createWorkouts(db).start();
+    const { user } = await renderAt("/gym/workout", { fresh: false });
+    expect(await screen.findByText("Add your first exercise.")).toBeInTheDocument();
+    expect(screen.getByText("Starts when you log a set.")).toBeInTheDocument();
+
+    await addBench(user);
+    expect(screen.getAllByRole("table")).toHaveLength(1);
+    const bench = screen.getByRole("rowgroup", { name: BENCH });
+    expect(within(bench).getByTestId("suggestion")).toHaveTextContent("Try 60 kg × 9");
+
+    const reps = within(bench).getByLabelText(`${BENCH} set 1 reps`);
+    await user.clear(reps);
+    await user.keyboard("{Enter}"); // Nothing to log yet.
+    expect(within(bench).queryByRole("button", { name: "Edit set 1" })).not.toBeInTheDocument();
+    await user.type(reps, "9{Enter}");
+    expect(await within(bench).findByRole("button", { name: "Edit set 1" })).toBeInTheDocument();
+    expect(screen.getByRole("timer", { name: "Rest timer" })).toBeInTheDocument();
+    // Ready for the next set without the mouse.
+    expect(within(bench).getByLabelText(`${BENCH} set 2 reps`)).toHaveFocus();
+    expect(screen.getByText(/1 exercise · 1 set · 540 kg/)).toBeInTheDocument();
+  });
+
+  it("logs a held-down Enter once", async () => {
+    stubWideWindow();
+    db = openDb(`workouts-route-test-${n++}`);
+    await createWorkouts(db).start();
+    const { user } = await renderAt("/gym/workout", { fresh: false });
+    await addBench(user);
+    await user.type(screen.getByLabelText(`${BENCH} set 1 kg`), "60");
+    await user.type(screen.getByLabelText(`${BENCH} set 1 reps`), "8");
+    await user.keyboard("{Enter>5/}");
+    await screen.findByRole("button", { name: "Edit set 1" });
+    expect(await db.workout_set.count()).toBe(1);
   });
 });
