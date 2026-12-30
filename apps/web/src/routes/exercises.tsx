@@ -104,7 +104,7 @@ export function ExerciseLibraryPage(props: ExercisePageProps) {
   const source = useSource(props);
   const state = useCatalog(source);
   const custom = useCustomExercises(source.db);
-  const [filter, setFilter] = useState<Required<ExerciseFilter>>({
+  const [filter, setFilter] = useState<Required<Omit<ExerciseFilter, "recent">>>({
     query: "",
     group: "",
     equipment: "",

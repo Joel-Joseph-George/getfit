@@ -64,7 +64,7 @@ function Picker({ state, custom, recent, onPick }: PickerProps) {
     );
 
   const { library, search } = state;
-  const results = filterExercises(library, custom, { query, group }, search);
+  const results = filterExercises(library, custom, { query, group, recent: recentIds }, search);
   const lately =
     query.trim() || group
       ? []
