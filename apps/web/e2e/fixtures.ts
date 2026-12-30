@@ -60,3 +60,9 @@ export async function fillFirst(field: Locator, text: string) {
     await expect(field).toHaveValue(text, { timeout: 500 });
   }).toPass({ timeout: 5000 });
 }
+
+/** One meal of the diary: a card on phones and tablets, a part of the table on laptops. */
+export const mealBox = (page: Page, name: string) =>
+  page
+    .getByRole("group", { name, exact: true })
+    .or(page.getByRole("rowgroup", { name, exact: true }));

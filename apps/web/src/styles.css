@@ -506,6 +506,11 @@
     max-width: calc(var(--rail-width) + 960px);
   }
 
+  /* The laptop layout (#105) has a table and a side panel to fill the width. */
+  .main:has(.ledger) {
+    max-width: calc(var(--rail-width) + 1240px);
+  }
+
   .page-title {
     font-size: 48px;
   }

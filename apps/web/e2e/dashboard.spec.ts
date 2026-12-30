@@ -3,6 +3,7 @@ import {
   expect,
   expectNoSeriousA11yViolations,
   fillFirst,
+  mealBox,
   test,
   waitForServiceWorker,
 } from "./fixtures.ts";
@@ -35,7 +36,7 @@ async function logCups(page: Page, date: string, cups: string) {
   await page.getByRole("button", { name: "Add to plate" }).click();
   await page.getByRole("button", { name: /^Review plate/ }).click();
   await page.getByRole("button", { name: "Log to Lunch" }).click();
-  await expect(page.getByRole("group", { name: "Lunch" }).getByText("Rice flour")).toBeVisible();
+  await expect(mealBox(page, "Lunch").getByText("Rice flour")).toBeVisible();
 }
 
 test.beforeEach(async ({ page }) => {

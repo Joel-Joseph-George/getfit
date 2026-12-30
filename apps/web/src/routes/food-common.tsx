@@ -2,10 +2,13 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearch } from "@tanstack/react-router";
 import { getDb, type FoodLog, type GritleafDB, type Profile } from "../data/db.ts";
 import { Bar } from "../components/ui/bar.tsx";
+import { Card } from "../components/ui/card.tsx";
+import { Ring } from "../components/ui/ring.tsx";
 import type { Macros } from "../data/foods.ts";
 import { createFoodLog, type FoodDiary } from "../data/food-log.ts";
 import { createRepo } from "../data/repo.ts";
 import { isoDate } from "../lib/dates.ts";
+import { cn } from "../lib/utils.ts";
 
 /** Shared by the food diary and Add food (#28). Kept free of the catalog so the diary stays small. */
 
@@ -14,6 +17,15 @@ export interface FoodPageProps {
   baseUrl?: string;
   fetch?: typeof fetch;
   now?: () => Date;
+}
+
+/** One meal of a day, however it's shown. */
+export interface Meal {
+  name: string;
+  goal?: number | undefined;
+  logs: FoodLog[];
+  /** Where "+ Add" goes; left out for a slot that no longer exists. */
+  add?: { meal: string; date?: string };
 }
 
 export const kcal = (n: number) => Math.round(n).toLocaleString("en-GB");
@@ -79,9 +91,17 @@ const MACROS = [
  * Protein, carbs, fat and fibre. With goals, each is a tile with "of 120 g" and
  * a thin bar that turns yellow once the goal is met (dark panels only).
  */
-export function MacroRow({ macros, goals }: { macros: Macros; goals?: Macros | undefined }) {
+export function MacroRow({
+  macros,
+  goals,
+  narrow = false,
+}: {
+  macros: Macros;
+  goals?: Macros | undefined;
+  narrow?: boolean;
+}) {
   return (
-    <dl className="m-0 grid grid-cols-4 gap-2">
+    <dl className={cn("m-0 grid gap-2", narrow ? "grid-cols-2 gap-y-3" : "grid-cols-4")}>
       {MACROS.map(([label, key]) => {
         const value = macros[key];
         const goal = goals?.[key];
@@ -110,5 +130,47 @@ export function MacroRow({ macros, goals }: { macros: Macros; goals?: Macros | u
         );
       })}
     </dl>
+  );
+}
+
+/** The day at a glance: the calorie ring, what's left, and the macros. */
+export function DayPanel({
+  total,
+  goals,
+  narrow = false,
+}: {
+  total: Required<Macros>;
+  goals: Macros | undefined;
+  /** In a side panel: smaller, with the macros two by two. */
+  narrow?: boolean;
+}) {
+  const eaten = kcal(total.kcal);
+  // From the rounded number on screen, so "eaten" and "left" always add up.
+  const left = goals ? goals.kcal - Math.round(total.kcal) : 0;
+  return (
+    <Card data-theme="dark" className="border-0 bg-raised" data-testid="day-total">
+      {goals ? (
+        <div className="mb-3 flex items-center gap-4.5">
+          <Ring value={total.kcal} goal={goals.kcal} label={`${eaten} of ${kcal(goals.kcal)} kcal`}>
+            <strong className="tabular font-head text-ring-value">{eaten}</strong>{" "}
+            <span className="text-secondary text-muted">of {kcal(goals.kcal)} kcal</span>
+          </Ring>
+          <p className="m-0">
+            <strong
+              className={cn("block tabular font-head text-hero", !narrow && "md:text-hero-lg")}
+            >
+              {kcal(Math.abs(left))}
+            </strong>{" "}
+            <span className="text-muted">kcal {left < 0 ? "over" : "left"}</span>
+          </p>
+        </div>
+      ) : (
+        <p className="m-0 mb-2">
+          <strong className="tabular font-head text-hero">{eaten}</strong>{" "}
+          <span className="text-muted">kcal</span>
+        </p>
+      )}
+      <MacroRow macros={total} goals={goals} narrow={narrow} />
+    </Card>
   );
 }

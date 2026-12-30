@@ -1,4 +1,5 @@
 import { useMemo, type ReactNode } from "react";
+import { cn } from "../lib/utils.ts";
 import { getDb, type GritleafDB } from "../data/db.ts";
 import {
   createWorkouts,
@@ -29,13 +30,22 @@ export function Page({
   children,
 }: {
   title: string;
-  /** On phones the page's own header stands in for the title, which stays for screen readers. */
-  quiet?: boolean;
+  /**
+   * The page's own header stands in for the title, which stays for screen readers:
+   * on phones only, or "always".
+   */
+  quiet?: boolean | "always";
   children: ReactNode;
 }) {
   return (
     <section className="page" aria-labelledby="page-title">
-      <h1 id="page-title" className={quiet ? "page-title page-title-quiet" : "page-title"}>
+      <h1
+        id="page-title"
+        className={cn(
+          quiet === "always" ? "sr-only" : "page-title",
+          quiet === true && "page-title-quiet",
+        )}
+      >
         {title}
       </h1>
       {children}

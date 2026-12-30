@@ -34,11 +34,14 @@ export interface AddFoodSearch extends FoodSearch {
   make?: "food" | "recipe";
   /** The food or recipe to edit; left out for a new one. */
   id?: string;
+  /** What to search for, typed on the laptop's diary. */
+  q?: string;
 }
 const addFoodSearch = (raw: Record<string, unknown>): AddFoodSearch => ({
   ...foodSearch(raw),
   ...(raw["make"] === "food" || raw["make"] === "recipe" ? { make: raw["make"] } : {}),
   ...(typeof raw["id"] === "string" ? { id: raw["id"] } : {}),
+  ...(raw["q"] !== undefined ? { q: String(raw["q"]) } : {}),
 });
 const foodSearch = (raw: Record<string, unknown>): FoodSearch => ({
   ...(isIsoDate(raw["date"]) ? { date: raw["date"] } : {}),

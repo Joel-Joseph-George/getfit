@@ -3,6 +3,7 @@ import {
   expect,
   expectNoSeriousA11yViolations,
   fillFirst,
+  mealBox,
   test,
   waitForServiceWorker,
 } from "./fixtures.ts";
@@ -10,12 +11,14 @@ import {
 // Screenshot baselines are Linux renders (CI); see shell.spec.ts.
 const visual = process.platform === "linux";
 
-const slot = (page: Page, name: string) => page.getByRole("group", { name, exact: true });
+const slot = mealBox;
 const review = (page: Page) => page.getByRole("button", { name: /^Review plate/ });
 
 /** From the diary: open Add food for lunch and put rice flour (the fixture's dish) on the plate. */
 async function fillPlate(page: Page) {
   await page.getByRole("link", { name: "Add food to Lunch" }).click();
+  // The laptop's diary has a search box too.
+  await expect(page.getByRole("heading", { level: 1, name: "Add food" })).toBeVisible();
   await fillFirst(page.getByLabel(/Search in English/), "rice");
   await page.getByRole("button", { name: "Rice flour on plate" }).click();
   await expect(page.getByTestId("slot-effect")).toContainText("439 on plate");
@@ -49,6 +52,18 @@ test("log a meal offline by count; it survives a reload and can be copied and ed
   // Next meal: it's in Recent with the amount used last time.
   await page.getByRole("link", { name: "Add food to Dinner" }).click();
   await expect(page.getByRole("list", { name: "Recent foods" })).toContainText("½ cup · 60 g");
+});
+
+test("on a laptop, the diary's search opens Add food with the results", async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) < 1024, "phones and tablets search in Add food");
+  await page.goto("/food");
+  const search = page.getByLabel(/Search in English/);
+  await search.fill("rice");
+  await search.press("Enter");
+  await expect(page.getByRole("list", { name: "Search results" })).toContainText("Rice flour");
+  // By keyboard too: the first food's button puts it on the plate.
+  await page.getByRole("button", { name: "Rice flour on plate" }).press("Enter");
+  await expect(review(page)).toBeVisible();
 });
 
 test("on a phone, typing brings the search to the top, above the keyboard", async ({ page }) => {
