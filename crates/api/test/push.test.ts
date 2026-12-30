@@ -36,10 +36,19 @@ function makeDue(...paths: string[]) {
   const list = paths.map((p) => `'${service}${p}'`).join();
   const sql = `UPDATE push_device SET next_at = ${seconds()} WHERE endpoint IN (${list})`;
   const args = ["exec", "wrangler", "d1", "execute", "DB", "--local", "--persist-to"];
-  execFileSync("pnpm", [...args, inject("state"), "--command", sql], {
-    cwd: new URL("..", import.meta.url),
-    stdio: "pipe",
-  });
+  for (let attempt = 1; ; attempt++) {
+    try {
+      execFileSync("pnpm", [...args, inject("state"), "--command", sql], {
+        cwd: new URL("..", import.meta.url),
+        stdio: "pipe",
+      });
+      return;
+    } catch (error) {
+      // The Worker may be writing for another test at this moment. Starting wrangler again
+      // takes long enough to be the pause.
+      if (attempt === 5 || !String(error).includes("SQLITE_BUSY")) throw error;
+    }
+  }
 }
 
 /** A minute of the week that isn't soon: twelve hours from now, in UTC. */
