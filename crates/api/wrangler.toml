@@ -18,7 +18,7 @@ not_found_handling = "none"
 run_worker_first = ["/api/*", "/health"]
 
 [build]
-command = "cargo install -q worker-build@^0.9 && worker-build --release"
+command = "cargo install -q worker-build@^0.10 && worker-build --release"
 
 # Database. Migrations: crates/api/README.md. The id isn't a secret: it only works for
 # someone signed in to the Cloudflare account. Local runs keep their own database.
