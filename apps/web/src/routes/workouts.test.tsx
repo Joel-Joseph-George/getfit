@@ -10,7 +10,7 @@ import {
 } from "@tanstack/react-router";
 import { configure, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { openDb, type GritleafDB } from "../data/db.ts";
 import { createRepo } from "../data/repo.ts";
 import { createWorkouts } from "../data/workouts.ts";
@@ -257,6 +257,27 @@ describe("workout logging", () => {
     await w.finish(s.id);
     await renderAt(`/gym/workouts/${s.id}`, { fresh: false });
     expect(await screen.findByText("No sets.")).toBeInTheDocument();
+  });
+});
+
+describe("when the device's storage fails", () => {
+  it.each(["/gym/workout", "/gym/workouts/any"])("says so on %s", async (path) => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    db = openDb(`workouts-route-test-${n++}`);
+    db.close(); // Every read now fails.
+    await renderAt(path, { fresh: false });
+    expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't load your workout.");
+    log.mockRestore();
+  });
+
+  it("says when a workout doesn't start", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { user } = await renderAt("/gym/workout");
+    const start = await screen.findByRole("button", { name: "Start workout" });
+    db.close();
+    await user.click(start);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Your workout didn't start.");
+    log.mockRestore();
   });
 });
 

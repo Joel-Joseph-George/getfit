@@ -1,6 +1,6 @@
 import { cleanup, configure, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { openDb, type GritleafDB } from "../data/db.ts";
 import { createRepo } from "../data/repo.ts";
 import { ProfilePage } from "./profile.tsx";
@@ -194,5 +194,18 @@ describe("ProfilePage", () => {
     await user.click(screen.getByRole("button", { name: "Save" }));
     expect(await findTarget("128 g")).toBeInTheDocument();
     expect(await createRepo(db, "weight_entry").list()).toHaveLength(2);
+  });
+
+  it("says when the profile can't be read or saved", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const user = await setup();
+    await fillMan(user);
+    db.close(); // Every read and write now fails.
+    await submit(user);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Your profile wasn't saved.");
+    cleanup();
+    render(<ProfilePage db={db} now={now} />);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't load your profile.");
+    log.mockRestore();
   });
 });

@@ -25,7 +25,14 @@ import { currentExerciseIndex, exerciseStartedAt, KG_STEP } from "../lib/gym-mod
 import { useWakeLock, type WakeLockState } from "../lib/wake-lock.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
 import { SuggestionLine } from "./suggestion-line.tsx";
-import { LINK, targetText, useWorkouts, type WorkoutPageProps } from "./workout-common.tsx";
+import {
+  LINK,
+  NoWorkout,
+  targetText,
+  useWorkouts,
+  WORKOUT_NOT_LOADED,
+  type WorkoutPageProps,
+} from "./workout-common.tsx";
 import { useActiveSession, useClock, useExerciseNames, type LoggerData } from "./workout-hooks.ts";
 
 /**
@@ -69,7 +76,7 @@ export function GymModePage(props: WorkoutPageProps & { wakeLock?: WakeLockState
   const realWake = useWakeLock();
   const wake = props.wakeLock ?? realWake;
 
-  if (data.status === "loading" || !data.value) {
+  if (data.status !== "done" || !data.value) {
     return (
       <Shell wake={wake}>
         <h1 id="page-title" className="page-title">
@@ -81,10 +88,11 @@ export function GymModePage(props: WorkoutPageProps & { wakeLock?: WakeLockState
           </p>
         ) : (
           <>
-            <p className="m-0">No workout in progress.</p>
-            <Button size="lg" onClick={() => void workouts.start().then(load)}>
-              Start workout
-            </Button>
+            {data.status === "error" ? (
+              <ErrorText>{WORKOUT_NOT_LOADED}</ErrorText>
+            ) : (
+              <NoWorkout workouts={workouts} onStarted={load} size="lg" />
+            )}
             <Link to="/gym" className={cn(LINK, "inline-flex min-h-tap items-center self-start")}>
               Back to Gym
             </Link>

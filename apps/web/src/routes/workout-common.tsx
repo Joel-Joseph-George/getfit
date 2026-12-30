@@ -1,4 +1,6 @@
 import { useMemo, type ReactNode } from "react";
+import { Button } from "../components/ui/button.tsx";
+import { ErrorText, useAction } from "../lib/use-action.tsx";
 import { cn } from "../lib/utils.ts";
 import { getDb, type GritleafDB } from "../data/db.ts";
 import {
@@ -50,6 +52,35 @@ export function Page({
       </h1>
       {children}
     </section>
+  );
+}
+
+export const WORKOUT_NOT_LOADED = "Couldn't load your workout. Reload to try again.";
+
+/** For the workout screens when nothing is going: starts one, and says so if that fails. */
+export function NoWorkout({
+  workouts,
+  onStarted,
+  size,
+}: {
+  workouts: Workouts;
+  onStarted: () => Promise<void>;
+  size?: "lg";
+}) {
+  const { run, error } = useAction();
+  return (
+    <>
+      <p className="m-0 mb-4">No workout in progress.</p>
+      <Button
+        {...(size ? { size } : {})}
+        onClick={() =>
+          void run(() => workouts.start().then(onStarted), "Your workout didn't start. Try again.")
+        }
+      >
+        Start workout
+      </Button>
+      <ErrorText>{error}</ErrorText>
+    </>
   );
 }
 

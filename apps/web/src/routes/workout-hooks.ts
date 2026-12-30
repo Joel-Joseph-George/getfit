@@ -25,7 +25,11 @@ export function useExerciseNames(db: GritleafDB, state: CatalogState) {
     let live = true;
     void createRepo(db, "custom_exercise")
       .list()
-      .then((rows) => live && setCustom(rows.map(fromCustom)));
+      .then(
+        (rows) => live && setCustom(rows.map(fromCustom)),
+        // The workout can go on: those exercises show their id instead of a name.
+        (cause: unknown) => console.error("Loading your exercises failed", cause),
+      );
     return () => {
       live = false;
     };
@@ -49,7 +53,7 @@ export interface LoggerData {
   targets: Record<string, Target>;
 }
 
-export type Loaded<T> = { status: "loading" } | { status: "done"; value?: T };
+export type Loaded<T> = { status: "loading" } | { status: "done"; value?: T } | { status: "error" };
 
 /** The session in progress with its sets and last time's sets; `load` re-reads it. */
 export function useActiveSession(workouts: Workouts) {
@@ -65,6 +69,11 @@ export function useActiveSession(workouts: Workouts) {
     ) as Record<string, WorkoutSet[]>;
     setData({ status: "done", value: { session, sets, previous, targets } });
   }, [workouts]);
-  useEffect(() => void load(), [load]);
+  useEffect(() => {
+    load().catch((cause: unknown) => {
+      console.error("Loading the workout failed", cause);
+      setData({ status: "error" });
+    });
+  }, [load]);
   return { data, load };
 }
