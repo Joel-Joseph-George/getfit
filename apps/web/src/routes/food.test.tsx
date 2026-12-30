@@ -3,6 +3,7 @@ import { configure, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openDb, type GritleafDB } from "../data/db.ts";
 import { createFoodLog } from "../data/food-log.ts";
+import { createSavedMeals } from "../data/saved-meals.ts";
 import { offlineFetch } from "../test/catalog-bundle.ts";
 import { addTargets, appam, renderFoodPages, TODAY, twoAppam } from "../test/food-pages.tsx";
 import { stepAmount } from "./serving-sheet.tsx";
@@ -278,8 +279,124 @@ describe("add food", () => {
   });
 });
 
+describe("saved meals", () => {
+  const egg = { food: { ...appam, id: "food:old:egg", name: "Egg curry" }, grams: 50 };
+  const lunch = () => createFoodLog(db).logPlate("2026-12-24", "Lunch", [twoAppam, egg]);
+
+  it("saves a plate as a meal and logs it again in one tap", async () => {
+    await lunch();
+    const { user } = await renderAt("/food/add?meal=Lunch", offlineFetch);
+    await user.click(await screen.findByRole("button", { name: "Copy yesterday's Lunch" }));
+    expect(screen.queryByRole("heading", { name: "Saved meals" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Review plate · 2 items/ }));
+    await user.click(await screen.findByRole("button", { name: "Save as a meal" }));
+    const name = screen.getByLabelText("Meal name");
+    expect(name).toHaveValue("Appam + Egg curry");
+    await user.clear(name);
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+    await user.type(name, "Usual lunch{Enter}");
+    expect(await screen.findByRole("status")).toHaveTextContent('Saved as "Usual lunch"');
+    await user.click(screen.getByRole("button", { name: "Close" }));
+
+    // The meal's foods are all on the plate already; one tap takes them off, another adds them.
+    const list = await screen.findByRole("list", { name: "Saved meals" });
+    const toggle = within(list).getByRole("button", { name: "Usual lunch on plate" });
+    expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await user.click(toggle);
+    expect(screen.queryByRole("button", { name: /Review plate/ })).not.toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText("Adding to"), "Dinner");
+    await user.click(toggle);
+    await user.click(screen.getByRole("button", { name: /Review plate · 2 items · 340 kcal/ }));
+    await user.click(await screen.findByRole("button", { name: "Log to Dinner" }));
+    await waitFor(async () => expect(await createFoodLog(db).day(TODAY)).toHaveLength(2));
+  });
+
+  it("changes a meal by saving it under the same name", async () => {
+    await createSavedMeals(db).save("Usual lunch", [twoAppam, egg]);
+    const { user } = await renderAt("/food/add?meal=Lunch", offlineFetch);
+    await user.click(await screen.findByRole("button", { name: /^Usual lunch.*Appam, Egg/ }));
+    const sheet = await screen.findByRole("dialog", { name: "Usual lunch" });
+    expect(within(sheet).getByText("2 × piece · 120 g")).toBeInTheDocument();
+    await user.click(within(sheet).getByRole("button", { name: "Add to plate" }));
+    await user.click(screen.getByRole("button", { name: /Review plate/ }));
+    await user.click(await screen.findByRole("button", { name: /Appam.*piece/ }));
+    await user.click(await screen.findByRole("button", { name: "More" }));
+    await user.click(screen.getByRole("button", { name: "Update plate" }));
+    await user.click(await screen.findByRole("button", { name: "Save as a meal" }));
+    expect(screen.getByLabelText("Meal name")).toHaveValue("Usual lunch");
+    expect(screen.getByText(/Replaces your saved meal/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await screen.findByRole("status");
+    const meals = await createSavedMeals(db).list();
+    expect(meals).toHaveLength(1);
+    expect(meals[0]!.items[0]!.portion_count).toBe(2.5);
+  });
+
+  it("doesn't repeat the foods under a name that lists them", async () => {
+    await createSavedMeals(db).save("Appam + Egg curry", [twoAppam, egg]);
+    await renderAt("/food/add");
+    const list = await screen.findByRole("list", { name: "Saved meals" });
+    expect(within(list).getByRole("button", { name: "Appam + Egg curry" })).toBeInTheDocument();
+    expect(within(list).queryByText("Appam, Egg curry")).not.toBeInTheDocument();
+  });
+
+  it("finds a meal by what's in it, and deletes it after asking", async () => {
+    await createSavedMeals(db).save("Usual lunch", [twoAppam, egg]);
+    const { user } = await renderAt("/food/add");
+    await user.type(await screen.findByLabelText(/Search in English/), "egg");
+    await user.click(await screen.findByRole("button", { name: /^Usual lunch.*Appam/ }));
+    const sheet = await screen.findByRole("dialog");
+    await user.click(within(sheet).getByRole("button", { name: "Delete" }));
+    await user.click(within(sheet).getByRole("button", { name: "Keep" }));
+    await user.click(within(sheet).getByRole("button", { name: "Delete" }));
+    expect(sheet).toHaveTextContent("What you logged with it stays.");
+    await user.click(within(sheet).getByRole("button", { name: "Delete" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("list", { name: "Saved meals" })).not.toBeInTheDocument(),
+    );
+    expect(await createSavedMeals(db).list()).toEqual([]);
+  });
+});
+
 describe("when the device storage fails", () => {
   beforeEach(() => void vi.spyOn(console, "error").mockImplementation(() => {}));
+
+  it("says when a meal can't be saved or deleted", async () => {
+    await createSavedMeals(db).save("Tea", [twoAppam]);
+    await createFoodLog(db).logPlate("2026-12-24", "Lunch", [
+      twoAppam,
+      { food: { ...appam, id: "food:old:egg", name: "Egg" }, grams: 50 },
+    ]);
+    const { user } = await renderAt("/food/add?meal=Lunch", offlineFetch);
+    await user.click(await screen.findByRole("button", { name: /^Tea.*Appam/ }));
+    const fail = () => {
+      throw new Error("QuotaExceededError");
+    };
+    db.saved_meal.hook("creating", fail);
+    db.saved_meal.hook("updating", fail);
+    await user.click(await screen.findByRole("button", { name: "Delete" }));
+    await user.click(screen.getByRole("button", { name: "Delete" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("wasn't deleted");
+    await user.click(screen.getByRole("button", { name: "Close" }));
+
+    await user.click(await screen.findByRole("button", { name: "Copy yesterday's Lunch" }));
+    await user.click(screen.getByRole("button", { name: /Review plate/ }));
+    await user.click(await screen.findByRole("button", { name: "Save as a meal" }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByText("The meal wasn't saved. Try again.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Meal name")).toHaveValue("Appam + Egg");
+  });
+
+  it("says when the saved meals can't be read, and still adds food", async () => {
+    const table = db.table.bind(db);
+    vi.spyOn(db, "table").mockImplementation(((name: string) =>
+      name === "saved_meal"
+        ? { filter: () => ({ toArray: () => Promise.reject(new Error("broken")) }) }
+        : table(name)) as never);
+    await renderAt("/food/add");
+    expect(await screen.findByText(/Couldn't load your saved meals/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Search in English/)).toBeInTheDocument();
+  });
 
   it("keeps the plate when logging fails", async () => {
     await createFoodLog(db).logPlate("2026-12-24", "Lunch", [twoAppam]);

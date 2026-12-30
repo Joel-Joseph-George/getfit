@@ -96,7 +96,7 @@ export function weekSummary(
   };
 }
 
-function checkGrams(grams: number): void {
+export function checkGrams(grams: number): void {
   if (!(grams > 0 && grams <= MAX_GRAMS)) throw new Error(`Bad amount: ${grams} g`);
 }
 

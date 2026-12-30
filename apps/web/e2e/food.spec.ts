@@ -54,6 +54,30 @@ test("log a meal offline by count; it survives a reload and can be copied and ed
   await expect(page.getByRole("list", { name: "Recent foods" })).toContainText("½ cup · 60 g");
 });
 
+/** From Add food: two foods on the plate, saved as "Usual lunch"; ends in the review. */
+async function saveMeal(page: Page) {
+  await fillFirst(page.getByLabel(/Search in English/), "coconut");
+  await page.getByRole("button", { name: "Coconut, grated on plate" }).click();
+  await review(page).click();
+  await page.getByRole("button", { name: "Save as a meal" }).click();
+  await page.getByLabel("Meal name").fill("Usual lunch");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText('Saved as "Usual lunch"');
+}
+
+test("a saved meal is on the plate in one tap, also after a reload", async ({ page }) => {
+  await page.goto("/food");
+  await fillPlate(page);
+  await saveMeal(page);
+  await page.goto("/food/add");
+  await page.getByRole("button", { name: "Usual lunch on plate" }).click();
+  await expect(review(page)).toContainText("2 items");
+  await review(page).click();
+  await page.getByRole("button", { name: "Log to Breakfast" }).click();
+  await expect(page.getByTestId("day-total")).toBeVisible();
+  await expect(slot(page, "Breakfast")).toContainText("Coconut, grated");
+});
+
 test("on a laptop, the diary's search opens Add food with the results", async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) < 1024, "phones and tablets search in Add food");
   await page.goto("/food");
@@ -103,6 +127,24 @@ for (const scheme of ["light", "dark"] as const) {
       await page.getByRole("button", { name: "Log to Lunch" }).click();
       await expect(slot(page, "Lunch").getByRole("button")).toBeVisible();
       await expectNoSeriousA11yViolations(page);
+    });
+
+    test("saved meals are accessible and look right", async ({ page }) => {
+      await page.clock.setFixedTime(new Date("2026-12-25T09:00:00Z"));
+      await page.goto("/food");
+      await fillPlate(page);
+      await saveMeal(page);
+      await expectNoSeriousA11yViolations(page);
+      await page.goto("/food/add");
+      const meal = page.getByRole("button", { name: /^Usual lunch.*Rice/ });
+      await expect(meal).toBeVisible();
+      await expectNoSeriousA11yViolations(page);
+      await page.evaluate(() => document.fonts.ready);
+      if (visual) await expect.soft(page).toHaveScreenshot(`saved-meals-${scheme}.png`);
+      await meal.click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+      await expectNoSeriousA11yViolations(page);
+      if (visual) await expect.soft(page).toHaveScreenshot(`saved-meal-${scheme}.png`);
     });
 
     test("food screens look right", async ({ page }) => {

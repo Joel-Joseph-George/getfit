@@ -140,6 +140,19 @@ const TABLES: Record<UserTableName, Check> = {
     name: text,
     per_100g: macros,
   }),
+  saved_meal: shape({
+    name: text,
+    items: listOf(
+      shape({
+        food_id: text,
+        grams: number,
+        portion_name: maybe(text),
+        portion_count: maybe(number),
+        name: text,
+        per_100g: macros,
+      }),
+    ),
+  }),
 };
 export const USER_TABLES = Object.keys(TABLES) as UserTableName[];
 

@@ -164,5 +164,28 @@
       "fat_g": 0.5,
       "fibre_g": 0.75
     }
+  },
+  "saved_meal": {
+    "id": "0198-saved_meal",
+    "created_at": "2026-12-25T06:00:00.000Z",
+    "updated_at": "2026-12-25T06:05:00.000Z",
+    "deleted": false,
+    "name": "Rice and dal",
+    "items": [
+      {
+        "food_id": "food:rice",
+        "grams": 150.5,
+        "portion_name": "cup",
+        "portion_count": 1.5,
+        "name": "Rice",
+        "per_100g": {
+          "kcal": 130.5,
+          "protein_g": 2.5,
+          "carbs_g": 28.25,
+          "fat_g": 0.5,
+          "fibre_g": 0.75
+        }
+      }
+    ]
   }
 }

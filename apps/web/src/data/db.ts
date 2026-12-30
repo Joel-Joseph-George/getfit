@@ -140,6 +140,20 @@ export interface RecipeIngredient extends BaseRow {
   per_100g: MacroTargets;
 }
 
+/** Foods eaten together (#102), like chapati and a curry: on the plate in one tap. */
+export interface SavedMeal extends BaseRow {
+  name: string;
+  items: {
+    food_id: string;
+    grams: number;
+    portion_name?: string;
+    portion_count?: number;
+    /** The food's name and values when the meal was saved, as in a recipe. */
+    name: string;
+    per_100g: MacroTargets;
+  }[];
+}
+
 /** Row types by table name. */
 export interface UserTables {
   profile: Profile;
@@ -153,6 +167,7 @@ export interface UserTables {
   custom_recipe: CustomRecipe;
   custom_exercise: CustomExercise;
   recipe_ingredient: RecipeIngredient;
+  saved_meal: SavedMeal;
 }
 export type UserTableName = keyof UserTables;
 
@@ -217,6 +232,8 @@ export function openDb(name = "gritleaf"): GritleafDB {
   });
   // v2 (#24): custom exercises. Dexie keeps the v1 tables and adds this one.
   db.version(2).stores({ custom_exercise: BASE });
+  // v3 (#102): saved meals.
+  db.version(3).stores({ saved_meal: BASE });
   return db;
 }
 

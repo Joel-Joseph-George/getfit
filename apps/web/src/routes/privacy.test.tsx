@@ -17,6 +17,7 @@ const MENTIONS: Record<(typeof USER_TABLES)[number], RegExp> = {
   custom_exercise: /own exercises/,
   custom_recipe: /recipes/,
   recipe_ingredient: /recipes/,
+  saved_meal: /saved meals/,
 };
 
 it("names every kind of data that syncs, and links to where it can be deleted", async () => {

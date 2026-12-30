@@ -71,6 +71,10 @@ const SAMPLES: { [T in UserTableName]: Fields<T> } = {
     barcode: "8901234567894",
   },
   custom_recipe: { name: "Curry", servings: 4, cooked_g: 900 },
+  saved_meal: {
+    name: "Rice and bar",
+    items: [{ food_id: "food:rice", grams: 150, name: "Rice", per_100g: macros }],
+  },
   custom_exercise: {
     name: "Band pull",
     equipment: ["band"],
