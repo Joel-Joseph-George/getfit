@@ -12,7 +12,7 @@ import {
   removeHealthKey,
   type HealthLink,
 } from "../data/health-key.ts";
-import { platformOf } from "../lib/install.ts";
+import { platformOf, useInstall } from "../lib/install.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
 import { LINK } from "./workout-common.tsx";
 
@@ -25,6 +25,8 @@ const when = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: 
  * `shortcuts://import-shortcut` links to a site of our own.
  */
 const SHORTCUT_FILE = "/Gritleaf%20Health.shortcut";
+/** An installed app shows a blank page for a download, so there Safari opens it (iOS 17+). */
+const inSafari = (path: string) => `x-safari-${location.origin}${path}`;
 
 const TRY_AGAIN = "Check your connection, then try again.";
 
@@ -139,6 +141,7 @@ function ConnectCard({ session, link }: { session: Session; link: HealthLink }) 
 
 /** What to do on the iPhone, with the words that iOS 27 shows. */
 function StepsCard() {
+  const installed = useInstall() === "app";
   return (
     <Card role="group" aria-label="On your iPhone">
       <CardHeader>
@@ -173,9 +176,7 @@ function StepsCard() {
         </ol>
         {platformOf() === "ios" && (
           <Button asChild variant="secondary">
-            <a href={SHORTCUT_FILE} target="_blank" rel="noopener">
-              Download the shortcut
-            </a>
+            <a href={installed ? inSafari(SHORTCUT_FILE) : SHORTCUT_FILE}>Download the shortcut</a>
           </Button>
         )}
         <p className="m-0 text-secondary text-muted">
