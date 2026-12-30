@@ -1,0 +1,192 @@
+import { useCallback, useEffect, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { useAuth } from "../auth/auth.tsx";
+import type { Session } from "../auth/session.ts";
+import { Button } from "../components/ui/button.tsx";
+import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card.tsx";
+import { Input, Label } from "../components/ui/input.tsx";
+import { Sheet, SheetContent } from "../components/ui/sheet.tsx";
+import {
+  makeHealthKey,
+  readHealthLink,
+  removeHealthKey,
+  type HealthLink,
+} from "../data/health-key.ts";
+import { ErrorText, useAction } from "../lib/use-action.tsx";
+import { LINK } from "./workout-common.tsx";
+
+/** Connecting Apple Health (#44): the key for the iPhone's shortcut, and whether it works. */
+
+const when = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" });
+
+const TRY_AGAIN = "Check your connection, then try again.";
+
+function NewKey({ value }: { value: string }) {
+  const { run, error } = useAction();
+  const [copied, setCopied] = useState(false);
+  const copy = () =>
+    void run(async () => {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+    }, "Copying didn't work. Select the key and copy it yourself.");
+  return (
+    <div className="flex flex-col gap-3">
+      <div>
+        <Label htmlFor="health-key">Your key</Label>
+        <Input id="health-key" readOnly value={value} onFocus={(e) => e.target.select()} />
+      </div>
+      <p className="m-0">
+        Copy it now: Gritleaf can't show it again. Don't share it. Anyone who has it can add health
+        numbers to your account, but can't see anything.
+      </p>
+      <Button onClick={copy}>{copied ? "Copied" : "Copy key"}</Button>
+      <ErrorText>{error}</ErrorText>
+    </div>
+  );
+}
+
+function ConnectCard({ session, link }: { session: Session; link: HealthLink }) {
+  const { run, error, setError, busy } = useAction();
+  const [{ connected, receivedAt }, setLink] = useState(link);
+  const [key, setKey] = useState<string>();
+  const [asking, setAsking] = useState<"replace" | "stop">();
+
+  const make = () =>
+    void run(async () => {
+      setKey(await makeHealthKey(session));
+      setLink({ connected: true, receivedAt: undefined });
+      setAsking(undefined);
+    }, `The key wasn't made. ${TRY_AGAIN}`);
+  const stop = () =>
+    void run(async () => {
+      await removeHealthKey(session);
+      setKey(undefined);
+      setLink({ connected: false, receivedAt: undefined });
+      setAsking(undefined);
+    }, `Apple Health is still connected. ${TRY_AGAIN}`);
+  const ask = (what: "replace" | "stop") => {
+    setError(undefined);
+    setAsking(what);
+  };
+
+  return (
+    <Card role="group" aria-label="Connection">
+      <CardHeader>
+        <CardTitle>Connection</CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-3">
+        <p className="m-0" role="status">
+          {!connected
+            ? "Not connected."
+            : receivedAt
+              ? `Last numbers came ${when.format(receivedAt)}.`
+              : "Key made. No numbers have come with it yet."}
+        </p>
+        {key && <NewKey value={key} />}
+        {connected ? (
+          <div className="flex flex-wrap gap-3">
+            <Button variant="secondary" onClick={() => ask("replace")}>
+              Make a new key
+            </Button>
+            <Button variant="secondary" onClick={() => ask("stop")}>
+              Disconnect
+            </Button>
+          </div>
+        ) : (
+          <Button disabled={busy} onClick={make}>
+            Make a key
+          </Button>
+        )}
+        {!asking && <ErrorText>{error}</ErrorText>}
+      </CardContent>
+      <Sheet open={asking !== undefined} onOpenChange={(open) => !open && setAsking(undefined)}>
+        <SheetContent
+          title={asking === "stop" ? "Disconnect Apple Health?" : "Make a new key?"}
+          description={
+            asking === "stop"
+              ? "Numbers stop coming. The ones you have stay."
+              : "The old key stops working, so put the new one in your shortcut."
+          }
+          footer={
+            <>
+              <Button className="flex-1" onClick={() => setAsking(undefined)}>
+                Cancel
+              </Button>
+              <Button
+                variant="secondary"
+                className="flex-1"
+                disabled={busy}
+                onClick={asking === "stop" ? stop : make}
+              >
+                {asking === "stop" ? "Disconnect" : "Make a new key"}
+              </Button>
+            </>
+          }
+        >
+          <ErrorText>{error}</ErrorText>
+        </SheetContent>
+      </Sheet>
+    </Card>
+  );
+}
+
+function Connection({ session }: { session: Session }) {
+  const [link, setLink] = useState<HealthLink | "failed">();
+  const load = useCallback(
+    () =>
+      readHealthLink(session).catch((cause: unknown) => {
+        console.error("Reading the Apple Health connection failed", cause);
+        return "failed" as const;
+      }),
+    [session],
+  );
+  useEffect(() => {
+    let live = true;
+    void load().then((next) => live && setLink(next));
+    return () => {
+      live = false;
+    };
+  }, [load]);
+
+  if (!link) return <p className="m-0">Loading…</p>;
+  if (link !== "failed") return <ConnectCard session={session} link={link} />;
+  const retry = () => {
+    setLink(undefined);
+    void load().then(setLink);
+  };
+  return (
+    <>
+      <ErrorText>{`The connection didn't load. ${TRY_AGAIN}`}</ErrorText>
+      <div>
+        <Button variant="secondary" onClick={retry}>
+          Try again
+        </Button>
+      </div>
+    </>
+  );
+}
+
+export function AppleHealthPage() {
+  const { user, session } = useAuth();
+  return (
+    <section className="page flex max-w-xl flex-col gap-4" aria-labelledby="page-title">
+      <h1 id="page-title" className="page-title mb-0">
+        Apple Health
+      </h1>
+      <p className="m-0">
+        Your iPhone can send your steps, active energy, exercise minutes and resting heart rate to
+        Gritleaf. They show up under Progress on all your devices.
+      </p>
+      {user && session ? (
+        <Connection key={user.id} session={session} />
+      ) : (
+        <p className="m-0">
+          The numbers go through Gritleaf's server, so they need an account.{" "}
+          <Link to="/account" className={LINK}>
+            Sign in
+          </Link>
+        </p>
+      )}
+    </section>
+  );
+}
