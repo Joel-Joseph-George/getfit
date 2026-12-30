@@ -25,7 +25,10 @@ async function fillTemplate(page: Page) {
   await page.getByLabel(`reps for ${BENCH}`).fill("8");
 }
 const save = (page: Page) => page.getByRole("button", { name: "Save template" }).click();
-const templates = (page: Page) => page.getByRole("list", { name: "Templates" });
+/** Cards on phones and tablets, a table on laptops. */
+const templates = (page: Page) =>
+  page.getByRole("list", { name: "Templates" }).or(page.getByRole("table", { name: "Templates" }));
+const startButtons = (page: Page) => templates(page).getByRole("button", { name: /^Start / });
 
 test("offline: make a template, start from it, and save the workout as another", async ({
   page,
@@ -42,7 +45,7 @@ test("offline: make a template, start from it, and save the workout as another",
   await save(page);
   await expect(templates(page)).toBeVisible(); // Saved.
   await page.reload();
-  await expect(templates(page).getByText("1 exercise · 3 sets")).toBeVisible();
+  await expect(templates(page)).toContainText(/1 exercise · 3 sets|Push day\s*1\s*3/);
 
   await page.getByRole("button", { name: "Start Push day" }).click();
   await expect(page.getByText("Target: 3 sets of 8")).toBeVisible();
@@ -58,7 +61,7 @@ test("offline: make a template, start from it, and save the workout as another",
   await expect(page.getByRole("heading", { level: 1, name: "Edit template" })).toBeVisible();
   await expect(page.getByLabel(`sets for ${BENCH}`)).toHaveValue("1");
   await page.getByRole("link", { name: "Gym" }).first().click();
-  await expect(templates(page).getByRole("listitem")).toHaveCount(2);
+  await expect(startButtons(page)).toHaveCount(2);
 });
 
 for (const scheme of ["light", "dark"] as const) {

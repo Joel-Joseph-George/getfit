@@ -51,9 +51,9 @@ test("log a workout offline; it survives a reload and lands in history", async (
   await page.getByRole("button", { name: "Finish" }).click();
   await expect(page.getByTestId("workout-summary")).toContainText(/Sets\s*1\s*Lifted\s*480 kg/);
   await page.getByRole("link", { name: "Gym" }).first().click();
-  await expect(
-    page.getByRole("list", { name: "Workout history" }).getByRole("listitem"),
-  ).toHaveCount(1);
+  await expect(page.getByLabel("Workout history", { exact: true }).getByRole("link")).toHaveCount(
+    1,
+  );
 });
 
 for (const scheme of ["light", "dark"] as const) {

@@ -155,6 +155,9 @@ const profileRoute = createRoute({
 const exercisesRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/gym/exercises",
+  // The laptop's Gym page has a search box too.
+  validateSearch: (raw: Record<string, unknown>): { q?: string } =>
+    raw["q"] !== undefined ? { q: String(raw["q"]) } : {},
   component: lazyRouteComponent(() => import("./routes/exercises.tsx"), "ExerciseLibraryPage"),
 });
 const newExerciseRoute = createRoute({
