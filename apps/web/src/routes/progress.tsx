@@ -22,12 +22,14 @@ import {
   type Units,
 } from "../data/body.ts";
 import { getDb, type GritleafDB } from "../data/db.ts";
+import { loadEnergy, type Energy } from "../data/energy.ts";
 import { loadHealth, type HealthData } from "../data/health.ts";
 import { loadTraining, type TrainingData } from "../data/training.ts";
 import { addDays, isoDate, shortDate } from "../lib/dates.ts";
 import { parseDecimal } from "../lib/numbers.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
 import { useWide } from "../lib/use-wide.ts";
+import { EnergyCard } from "./energy-card.tsx";
 import { HealthCard } from "./health-card.tsx";
 import { TrainingCards } from "./training-cards.tsx";
 import { Page } from "./workout-common.tsx";
@@ -71,7 +73,7 @@ export function ProgressPage({
   const wide = useWide();
   const [today] = useState(() => isoDate(now()));
   const [data, setData] = useState<
-    { body: BodyData; training: TrainingData; health: HealthData } | "error"
+    { body: BodyData; training: TrainingData; health: HealthData; energy: Energy } | "error"
   >();
   const [range, setRange] = useState<Range>("90");
   const [kind, setKind] = useState<MeasureKind>();
@@ -85,7 +87,8 @@ export function ProgressPage({
         loadTraining(db),
         loadHealth(db),
       ]);
-      setData({ body, training, health });
+      const energy = await loadEnergy(db, body.weight, health.active_kcal);
+      setData({ body, training, health, energy });
     } catch (cause) {
       console.error("Loading progress failed", cause);
       setData("error");
@@ -108,7 +111,7 @@ export function ProgressPage({
       </Page>
     );
 
-  const { body, training, health } = data;
+  const { body, training, health, energy } = data;
   const { units, weight, measurements } = body;
   const measured = MEASURES.filter((m) => measurements[m.kind].length > 0);
   const shown = measured.find((m) => m.kind === kind) ?? measured[0];
@@ -205,6 +208,9 @@ export function ProgressPage({
         </Card>
 
         <HealthCard data={health} from={rangeStart(range, today, healthDays)} today={today} />
+        {health.active_kcal.length > 0 && (
+          <EnergyCard data={energy} from={rangeStart(range, today, healthDays)} today={today} />
+        )}
 
         <TrainingCards
           data={training}

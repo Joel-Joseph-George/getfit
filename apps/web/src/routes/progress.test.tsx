@@ -5,7 +5,16 @@ import {
   createRouter,
   RouterProvider,
 } from "@tanstack/react-router";
-import { act, configure, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  configure,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createBody } from "../data/body.ts";
@@ -349,5 +358,88 @@ describe("Apple Health", () => {
     const health = await card("Apple Health");
     await user.click(screen.getByRole("radio", { name: "Week" }));
     expect(within(health).getByText(/Nothing came in this time/)).toBeInTheDocument();
+  });
+});
+
+describe("Eaten and burned", () => {
+  const at = `${TODAY}T01:00:00.000Z`;
+  const base = { user_id: "local", created_at: at, updated_at: at, deleted: false };
+  const active = (days: Record<string, number>) =>
+    db.health_day.bulkPut(
+      Object.entries(days).map(([date, active_kcal]) => ({ ...base, id: date, date, active_kcal })),
+    );
+  const eat = (date: string, kcal: number, deleted = false) =>
+    db.food_log.put({
+      ...base,
+      id: `${date}-${kcal}`,
+      deleted,
+      date,
+      meal: "Lunch",
+      food_id: "f1",
+      name: "Rice",
+      grams: 100,
+      nutrition: { kcal, protein_g: 0, carbs_g: 0, fat_g: 0 },
+    });
+  /** 10 × 80 + 6.25 × 180 − 5 × 30 + 5 = 1,780 kcal at rest. */
+  const person = async () => {
+    const basics = { sex: "male", birth_date: "1996-01-01", height_cm: 180 } as const;
+    await db.profile.put({ ...base, id: "p1", ...basics });
+    await db.weight_entry.put({ ...base, id: "w1", date: "2026-12-01", weight_kg: 80 });
+  };
+  const rows = (energy: HTMLElement) =>
+    within(energy)
+      .getAllByRole("row")
+      .map((row) => [...row.children].map((cell) => cell.textContent));
+
+  it("isn't there without active energy", async () => {
+    await person();
+    await eat("2026-12-24", 2000);
+    setup();
+    await card("Body weight");
+    expect(screen.queryByRole("group", { name: "Eaten and burned" })).not.toBeInTheDocument();
+  });
+
+  it("compares full days, newest first, without today and removed food", async () => {
+    await person();
+    await active({ "2026-12-23": 420, "2026-12-24": 220, [TODAY]: 100 });
+    await eat("2026-12-23", 1800);
+    await eat("2026-12-23", 500, true);
+    await eat("2026-12-24", 2100);
+    await eat(TODAY, 300);
+    setup();
+    const energy = await card("Eaten and burned");
+    expect(energy).toHaveTextContent(
+      "You ate 150 kcal less than you burnedOn an average day, from 2 days",
+    );
+    expect(rows(energy)).toEqual([
+      ["kcal", "Eaten", "Burned", "Difference"],
+      ["Average", "1,950", "2,100", "−150"],
+      ["24 Dec", "2,100", "2,000", "+100"],
+      ["23 Dec", "1,800", "2,200", "−400"],
+    ]);
+  });
+
+  it("has no average for a single day, and says when both are equal", async () => {
+    await person();
+    await active({ "2026-12-24": 220 });
+    await eat("2026-12-24", 2000);
+    setup();
+    const energy = await card("Eaten and burned");
+    expect(energy).toHaveTextContent("You ate as much as you burnedOn one day");
+    expect(rows(energy).slice(1)).toEqual([["24 Dec", "2,000", "2,000", "0"]]);
+  });
+
+  it("asks for the basics, and for food", async () => {
+    await active({ "2026-12-24": 220 });
+    setup();
+    const energy = await card("Eaten and burned");
+    expect(within(energy).getByRole("link", { name: "your profile" })).toHaveAttribute(
+      "href",
+      "/profile",
+    );
+    cleanup();
+    await person();
+    setup();
+    expect(await card("Eaten and burned")).toHaveTextContent(/Log what you eat/);
   });
 });
