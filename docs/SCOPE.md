@@ -167,7 +167,7 @@ Exercises get a `movement_pattern` (horizontal press, squat, hinge…) so variat
 
 User-owned (all have `id, user_id, created_at, updated_at, deleted`):
 
-- `profile` — sex, birth_date, height_cm, activity_level, goal, target_weight_kg, target_weight_on, units, macro_targets
+- `profile` — sex, birth_date, height_cm, activity_level, goal, target_weight_kg, target_weight_on, units, macro_targets, water_goal_ml
 - `weight_entry` — date, weight_kg, note
 - `measurement` — date, kind (waist/chest/…/body_fat), value (cm, or % for body fat)
 - `workout_template` — name, ordered exercise list with target sets/reps
@@ -180,6 +180,7 @@ User-owned (all have `id, user_id, created_at, updated_at, deleted`):
 - `recipe_ingredient` — recipe_id, food_id, order, grams, portion_name?, portion_count?, plus the food's name and per-100g values when added
 - `saved_meal` — name, items[] (food_id, grams, portion_name?, portion_count?, plus the food's name and per-100g values when saved)
 - `skipped_meal` — date, meal, kcal (the meal's goal when it was skipped; that day's goal drops by it)
+- `water_log` — date, ml (one drink; a day's water is their sum)
 - `health_day` — date, steps?, active_kcal?, exercise_min?, resting_hr? (from Apple Health; the server writes it, and its id is the date)
 
 Catalog (shared, read-only, versioned):

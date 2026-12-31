@@ -38,7 +38,7 @@ export function PrivacyPage() {
             <li>your name, email address and account number from Google</li>
             <li>your profile: sex, birth date, height, activity, goal and targets</li>
             <li>your weight and body measurements</li>
-            <li>your food diary, skipped and saved meals, and your own foods and recipes</li>
+            <li>your food diary, water, skipped and saved meals, and your own foods and recipes</li>
             <li>your workouts, templates, notes and own exercises</li>
             <li>
               your steps, active energy, exercise minutes and resting heart rate, if you connect

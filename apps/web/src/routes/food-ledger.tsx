@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Button } from "../components/ui/button.tsx";
 import { Card, CardTitle } from "../components/ui/card.tsx";
@@ -34,6 +34,7 @@ export function FoodLedger({
   onEdit,
   onSkip,
   busy,
+  water,
 }: {
   diary: FoodDiary;
   date: string;
@@ -49,6 +50,7 @@ export function FoodLedger({
   onEdit: (log: FoodLog) => void;
   onSkip: (meal: Meal) => void;
   busy: boolean;
+  water: ReactNode;
 }) {
   // Today itself is the default, so its links carry no date.
   const day = (d: string) => (d === today ? {} : { date: d });
@@ -122,6 +124,7 @@ export function FoodLedger({
               />
             ))}
           </table>
+          {water}
           <p className="m-0">
             <Link to="/profile" className={cn(LINK, "inline-flex min-h-tap items-center")}>
               {goals ? "Your targets and meals" : "Set your targets"}

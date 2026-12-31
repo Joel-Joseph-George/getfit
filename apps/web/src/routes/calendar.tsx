@@ -217,7 +217,7 @@ function inWords(date: string, day: CalendarDay = NOTHING): string {
 
 function Day({
   data: { goals, units },
-  day: { food, skipped_kcal, workouts, weight_kg, steps },
+  day: { food, skipped_kcal, water_ml, workouts, weight_kg, steps },
   date,
   today,
   search,
@@ -251,6 +251,9 @@ function Day({
               </Link>
             )}
           />
+          {water_ml !== undefined && (
+            <Row name="Water" value={`${water_ml.toLocaleString("en-GB")} ml`} />
+          )}
           {workouts.map((s) => (
             <Row
               key={s.session.id}

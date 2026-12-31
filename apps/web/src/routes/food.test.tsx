@@ -100,6 +100,70 @@ describe("food diary", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("wasn't saved");
   });
 
+  it("adds a glass of water with one tap, and another amount or a goal in the sheet", async () => {
+    await withTargets();
+    const { user } = await renderAt("/food", offlineFetch);
+    const total = () => screen.getByTestId("water-total");
+    await user.dblClick(await screen.findByRole("button", { name: "+250 ml of water" }));
+    await waitFor(() => expect(total()).toHaveTextContent("500 ml"));
+
+    await user.click(screen.getByRole("button", { name: "Amounts and goal" }));
+    const sheet = await screen.findByRole("dialog");
+    await user.click(within(sheet).getByRole("button", { name: "Remove drink 1, 250 ml" }));
+    expect(await within(sheet).findByText("250 ml so far.")).toBeInTheDocument();
+    const amount = within(sheet).getByLabelText("Add (ml)");
+    const goal = within(sheet).getByLabelText("Goal for a day (ml)");
+    const save = within(sheet).getByRole("button", { name: "Save" });
+    await user.type(amount, "9000");
+    await user.click(save);
+    expect(within(sheet).getByRole("alert")).toHaveTextContent("amount must be");
+    await user.clear(amount);
+    await user.type(amount, "750");
+    await user.type(goal, "25");
+    await user.click(save);
+    expect(within(sheet).getByRole("alert")).toHaveTextContent("goal must be");
+    await user.type(goal, "2500"); // Tapping a box selects what is in it.
+    await user.click(save);
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+
+    expect(total()).toHaveTextContent("1,000 / 2,500 ml");
+    expect(screen.getByRole("progressbar", { name: "Water for the day" })).toHaveAttribute(
+      "aria-valuetext",
+      "1000 of 2500",
+    );
+    // One tap now adds what was drunk last.
+    await user.click(screen.getByRole("button", { name: "+750 ml of water" }));
+    await waitFor(() => expect(total()).toHaveTextContent("1,750 / 2,500 ml"));
+
+    // An empty goal removes it.
+    await user.click(screen.getByRole("button", { name: "Change" }));
+    await user.clear(await screen.findByLabelText(/Goal for a day/));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(total()).toHaveTextContent("1,750 ml"));
+    expect(total()).not.toHaveTextContent("/");
+  });
+
+  it("says when water can't be read or saved", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { user } = await renderAt("/food", offlineFetch);
+    db.water_log.hook("creating", () => {
+      throw new Error("disk full");
+    });
+    await user.click(await screen.findByRole("button", { name: "+250 ml of water" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("wasn't saved");
+    expect(screen.getByTestId("water-total")).toHaveTextContent("0 ml");
+  });
+
+  it("shows the food when only the water can't be read", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(db.water_log, "where").mockImplementation(() => {
+      throw new Error("broken");
+    });
+    await renderAt("/food", offlineFetch);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't load your water");
+    expect(await card("Lunch")).toBeInTheDocument();
+  });
+
   it("edits and removes an entry", async () => {
     await createFoodLog(db).logPlate(TODAY, "Lunch", [twoAppam]);
     const { user } = await renderAt("/food", offlineFetch); // The diary needs no catalog.

@@ -40,6 +40,8 @@ export interface Profile extends BaseRow {
   macro_targets?: MacroTargets;
   /** True once the user has typed their own targets instead of the suggested ones. */
   targets_custom?: boolean;
+  /** What they want to drink in a day (#102); none until they set one. */
+  water_goal_ml?: number | undefined;
   /** Meal slots and their kcal goals (they add up to `macro_targets.kcal`). */
   meal_slots?: { name: string; kcal: number }[];
 }
@@ -164,6 +166,12 @@ export interface SkippedMeal extends BaseRow {
   kcal: number;
 }
 
+/** One drink of water (#102); a day's water is the sum of its drinks. */
+export interface WaterLog extends BaseRow {
+  date: string;
+  ml: number;
+}
+
 /** A day's numbers from Apple Health (#44). The server writes these; its id is the date. */
 export interface HealthDay extends BaseRow {
   date: string;
@@ -189,6 +197,7 @@ export interface UserTables {
   recipe_ingredient: RecipeIngredient;
   saved_meal: SavedMeal;
   skipped_meal: SkippedMeal;
+  water_log: WaterLog;
   health_day: HealthDay;
 }
 export type UserTableName = keyof UserTables;
@@ -260,6 +269,8 @@ export function openDb(name = "gritleaf"): GritleafDB {
   db.version(4).stores({ health_day: `${BASE}, date` });
   // v5 (#102): skipped meals.
   db.version(5).stores({ skipped_meal: `${BASE}, date` });
+  // v6 (#102): water.
+  db.version(6).stores({ water_log: `${BASE}, date` });
   return db;
 }
 

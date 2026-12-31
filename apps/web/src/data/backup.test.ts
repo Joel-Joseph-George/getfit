@@ -30,6 +30,7 @@ const SAMPLES: { [T in UserTableName]: Fields<T> } = {
     units: "metric",
     macro_targets: macros,
     targets_custom: false,
+    water_goal_ml: 2500,
     meal_slots: [{ name: "Lunch", kcal: 700 }],
   },
   weight_entry: { date: "2026-12-25", weight_kg: 77.1, note: "after a run" },
@@ -76,6 +77,7 @@ const SAMPLES: { [T in UserTableName]: Fields<T> } = {
     items: [{ food_id: "food:rice", grams: 150, name: "Rice", per_100g: macros }],
   },
   skipped_meal: { date: "2026-12-25", meal: "Lunch", kcal: 600 },
+  water_log: { date: "2026-12-25", ml: 250 },
   health_day: { date: "2026-12-25", steps: 8000, active_kcal: 400, resting_hr: 61 },
   custom_exercise: {
     name: "Band pull",

@@ -6,6 +6,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { registerSW } from "virtual:pwa-register";
 import { App } from "./App.tsx";
+import { openAhead } from "./data/db-slow.ts";
 import { getDb } from "./data/db.ts";
 import {
   checkOnReturn,
@@ -30,10 +31,7 @@ watchInstall();
 watchUse();
 
 // The first screen waits for what's saved, so the database opens while it's being drawn.
-// If it can't open, the page that reads from it says so.
-getDb()
-  .open()
-  .catch(() => {});
+void openAhead(getDb());
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

@@ -42,6 +42,8 @@ const LogPlaceFields = lazy(() =>
 
 const QuickSheet = lazy(() => import("./quick-sheet.tsx").then((m) => ({ default: m.QuickSheet })));
 
+const WaterCard = lazy(() => import("./water-card.tsx").then((m) => ({ default: m.WaterCard })));
+
 // The laptop layout, so phones don't download it with the first screen.
 const FoodLedger = lazy(() => import("./food-ledger.tsx").then((m) => ({ default: m.FoodLedger })));
 
@@ -184,6 +186,13 @@ export function FoodHomePage(props: FoodPageProps) {
     </Suspense>
   );
 
+  const water = (
+    // As tall as the card, so nothing below it moves.
+    <Suspense fallback={<Card className="min-h-17" />}>
+      <WaterCard key={date} db={db} date={date} />
+    </Suspense>
+  );
+
   if (wide)
     return (
       <Page title="Food" quiet="always">
@@ -200,6 +209,7 @@ export function FoodHomePage(props: FoodPageProps) {
             onEdit={edit}
             onSkip={onSkip}
             busy={busy}
+            water={water}
           />
         </Suspense>
         {sheet}
@@ -216,6 +226,7 @@ export function FoodHomePage(props: FoodPageProps) {
         {meals.map((m) => (
           <SlotCard key={m.name} meal={m} onEdit={edit} onSkip={onSkip} busy={busy} />
         ))}
+        {water}
         <p className="m-0">
           <Link to="/profile" className={cn(LINK, "inline-flex min-h-tap items-center")}>
             {profile ? "Your targets and meals" : "Set your targets"}
