@@ -214,6 +214,10 @@ pub const TABLES: &[Table] = &[
         name: "water_log",
         fields: &[must("date", Text), must("ml", Real)],
     },
+    Table {
+        name: "exercise_note",
+        fields: &[must("exercise_id", Text), must("note", Text)],
+    },
     // The server writes these (`health.rs`); a device only reads and removes them.
     Table {
         name: "health_day",

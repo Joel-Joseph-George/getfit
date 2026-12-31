@@ -172,6 +172,13 @@ export interface WaterLog extends BaseRow {
   ml: number;
 }
 
+/** What to remember about an exercise (#102), like "seat on 4". */
+export interface ExerciseNote extends BaseRow {
+  /** A catalog exercise or a `custom_exercise`. */
+  exercise_id: string;
+  note: string;
+}
+
 /** A day's numbers from Apple Health (#44). The server writes these; its id is the date. */
 export interface HealthDay extends BaseRow {
   date: string;
@@ -198,6 +205,7 @@ export interface UserTables {
   saved_meal: SavedMeal;
   skipped_meal: SkippedMeal;
   water_log: WaterLog;
+  exercise_note: ExerciseNote;
   health_day: HealthDay;
 }
 export type UserTableName = keyof UserTables;
@@ -271,6 +279,8 @@ export function openDb(name = "gritleaf"): GritleafDB {
   db.version(5).stores({ skipped_meal: `${BASE}, date` });
   // v6 (#102): water.
   db.version(6).stores({ water_log: `${BASE}, date` });
+  // v7 (#102): notes on exercises.
+  db.version(7).stores({ exercise_note: BASE });
   return db;
 }
 

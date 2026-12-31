@@ -23,6 +23,7 @@ import { nextDraft, suggestNext, type Suggestion } from "../data/suggest.ts";
 import { currentExerciseIndex, exerciseStartedAt, KG_STEP } from "../lib/gym-mode.ts";
 import { useWakeLock, type WakeLockState } from "../lib/wake-lock.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
+import { NoteSheet, NoteText, useExerciseNotes } from "./exercise-note.tsx";
 import { PlatesButton, usePlates, type Plates } from "./plates.tsx";
 import { RestButton, restText, useRest } from "./rest.tsx";
 import { SuggestionLine } from "./suggestion-line.tsx";
@@ -145,6 +146,8 @@ function GymMode({
   const [picked, setPicked] = useState(() => currentExerciseIndex(ids, sets));
   const rest = useRest(session.id, t, now);
   const plates = usePlates();
+  const notes = useExerciseNotes(db);
+  const [noting, setNoting] = useState(false);
   const index = Math.min(picked, ids.length - 1);
   const id = ids[index]!;
   const own = sets.filter((s) => s.exercise_id === id);
@@ -194,6 +197,20 @@ function GymMode({
             Last time set {own.length + 1}{" "}
             <strong className="tabular text-text">{formatSet(prev[own.length]!)}</strong>
           </p>
+        )}
+        <NoteText
+          note={notes.noteFor(id)}
+          onEdit={() => setNoting(true)}
+          className="text-body-lg"
+        />
+        {noting && (
+          <NoteSheet
+            gym
+            name={name(id)}
+            note={notes.noteFor(id)}
+            onSave={(text) => notes.save(id, text)}
+            onClose={() => setNoting(false)}
+          />
         )}
       </div>
 

@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams, useSearch } from "@tanstack/react-router"
 import { MuscleMap } from "@getfit/muscle-map";
 import { Button } from "../components/ui/button.tsx";
 import { Chip } from "../components/ui/chip.tsx";
-import { Checkbox, Input, Label, SectionLabel } from "../components/ui/input.tsx";
+import { Checkbox, Input, Label, SectionLabel, Textarea } from "../components/ui/input.tsx";
 import { Select } from "../components/ui/select.tsx";
 import { getDb, type CustomExercise, type GritleafDB } from "../data/db.ts";
 import {
@@ -24,6 +24,7 @@ import { createRepo } from "../data/repo.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
 import { useCatalog, type CatalogSource } from "../data/use-catalog.ts";
 import type { CatalogState } from "../data/catalog-loader.ts";
+import { NoteSheet, NoteText, useExerciseNotes } from "./exercise-note.tsx";
 import { ExerciseProgress } from "./exercise-progress.tsx";
 
 /**
@@ -284,6 +285,7 @@ function ExerciseDetail({
           <MuscleNames title="Helpers" ids={secondary} library={library} />
         </div>
       </div>
+      <YourNote db={db} exerciseId={exercise.id} name={exercise.name} />
       <ExerciseProgress db={db} exerciseId={exercise.id} />
       {exercise.images.length > 0 && (
         <div className="grid grid-cols-2 gap-2">
@@ -316,6 +318,32 @@ function ExerciseDetail({
             Delete exercise
           </Button>
         </div>
+      )}
+    </div>
+  );
+}
+
+function YourNote({ db, exerciseId, name }: { db: GritleafDB; exerciseId: string; name: string }) {
+  const { ready, noteFor, save } = useExerciseNotes(db);
+  const [open, setOpen] = useState(false);
+  const note = noteFor(exerciseId);
+  if (!ready) return null;
+  return (
+    <div className="flex flex-col">
+      {note ? (
+        <NoteText note={note} onEdit={() => setOpen(true)} />
+      ) : (
+        <Button variant="secondary" className="self-start" onClick={() => setOpen(true)}>
+          Add a note
+        </Button>
+      )}
+      {open && (
+        <NoteSheet
+          name={name}
+          note={note}
+          onSave={(text) => save(exerciseId, text)}
+          onClose={() => setOpen(false)}
+        />
       )}
     </div>
   );
@@ -520,12 +548,11 @@ export function NewExercisePage(props: ExercisePageProps) {
           </fieldset>
           <div>
             <Label htmlFor="ex-steps">Steps (one per line, optional)</Label>
-            <textarea
+            <Textarea
               id="ex-steps"
               rows={4}
               value={steps}
               onChange={(e) => setSteps(e.target.value)}
-              className="block w-full border-[1.5px] border-text bg-surface p-3 text-body-lg text-text"
             />
           </div>
           {error && (

@@ -157,6 +157,7 @@ const TABLES: Record<UserTableName, Check> = {
   }),
   skipped_meal: shape({ date: day, meal: text, kcal: number }),
   water_log: shape({ date: day, ml: number }),
+  exercise_note: shape({ exercise_id: text, note: text }),
   health_day: shape({
     date: day,
     steps: maybe(number),

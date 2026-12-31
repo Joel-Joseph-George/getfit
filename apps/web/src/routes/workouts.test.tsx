@@ -8,7 +8,15 @@ import {
   RouterProvider,
   useParams,
 } from "@tanstack/react-router";
-import { configure, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import {
+  cleanup,
+  configure,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { openDb, type GritleafDB } from "../data/db.ts";
@@ -423,7 +431,7 @@ describe("workout logging", () => {
     expect(names()).toEqual([BENCH, "Bench dips"]);
     await user.type(screen.getByLabelText("Bench dips set 1 reps"), "12");
 
-    await user.click(screen.getByRole("button", { name: `Move or remove ${BENCH}` }));
+    await user.click(screen.getByRole("button", { name: `More for ${BENCH}` }));
     expect(await screen.findByText("Exercise 1 of 2")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Move up" })).toBeDisabled();
     await user.click(screen.getByRole("button", { name: "Move down" }));
@@ -432,13 +440,53 @@ describe("workout logging", () => {
     expect(names()).toEqual(["Bench dips", BENCH]);
     expect(screen.getByLabelText("Bench dips set 1 reps")).toHaveValue("12");
 
-    await user.click(screen.getByRole("button", { name: `Move or remove ${BENCH}` }));
+    await user.click(screen.getByRole("button", { name: `More for ${BENCH}` }));
     await user.click(await screen.findByRole("button", { name: "Remove with its 2 sets" }));
     await waitFor(() => expect(names()).toEqual(["Bench dips"]));
     expect(await w.setsOf(s.id)).toEqual([]);
-    await user.click(screen.getByRole("button", { name: "Move or remove Bench dips" }));
+    await user.click(screen.getByRole("button", { name: "More for Bench dips" }));
     await user.click(await screen.findByRole("button", { name: "Remove exercise" }));
     expect(await screen.findByText("Add your first exercise.")).toBeInTheDocument();
+  });
+
+  it("keeps a note with an exercise, for the next workout too", async () => {
+    db = openDb(`workouts-route-test-${n++}`);
+    const w = createWorkouts(db);
+    await w.addExercise((await w.start()).id, BENCH_ID);
+    const { user } = await renderAt("/gym/workout", { fresh: false });
+    const more = () => screen.findByRole("button", { name: `More for ${BENCH}` });
+    await user.click(await more());
+    await user.click(await screen.findByRole("button", { name: "Add a note" }));
+    await user.type(await screen.findByLabelText("Note"), "Seat on 4");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByRole("button", { name: "Edit note: Seat on 4" })).toBeVisible();
+
+    await user.click(screen.getByRole("button", { name: "Finish" }));
+    await screen.findByTestId("workout-summary");
+    cleanup();
+    await w.addExercise((await w.start()).id, BENCH_ID);
+    await renderAt("/gym/workout", { fresh: false });
+    await user.click(await screen.findByRole("button", { name: "Edit note: Seat on 4" }));
+    await user.clear(await screen.findByLabelText("Note"));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(screen.queryByText("Seat on 4")).not.toBeInTheDocument());
+    await user.click(await more());
+    expect(await screen.findByRole("button", { name: "Add a note" })).toBeVisible();
+  });
+
+  it("keeps what's typed when a note isn't saved", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    db = openDb(`workouts-route-test-${n++}`);
+    const w = createWorkouts(db);
+    await w.addExercise((await w.start()).id, BENCH_ID);
+    const { user } = await renderAt("/gym/workout", { fresh: false });
+    await user.click(await screen.findByRole("button", { name: `More for ${BENCH}` }));
+    await user.click(await screen.findByRole("button", { name: "Add a note" }));
+    await user.type(await screen.findByLabelText("Note"), "Seat on 4");
+    vi.spyOn(db.outbox, "add").mockRejectedValue(new Error("disk full"));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByText("Your note wasn't saved. Try again.")).toBeVisible();
+    expect(screen.getByLabelText("Note")).toHaveValue("Seat on 4");
   });
 
   it("offers to start when nothing is going", async () => {

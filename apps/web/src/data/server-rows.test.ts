@@ -127,6 +127,11 @@ const rows: { [T in keyof UserTables]: FullRow<UserTables[T]> } = {
     kcal: 200.5,
   },
   water_log: { ...base("water_log"), date: "2026-12-25", ml: 250.5 },
+  exercise_note: {
+    ...base("exercise_note"),
+    exercise_id: "ex:barbell-bench-press",
+    note: "Seat on 4",
+  },
   health_day: {
     ...base("health_day"),
     id: "2026-12-25",

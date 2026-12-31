@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Button } from "../components/ui/button.tsx";
 import { Card, CardTitle } from "../components/ui/card.tsx";
-import { Label } from "../components/ui/input.tsx";
+import { Label, Textarea } from "../components/ui/input.tsx";
 import type { GritleafDB } from "../data/db.ts";
 import { useCatalog } from "../data/use-catalog.ts";
 import { formatDuration, summarize, type LogSetInput, type Workouts } from "../data/workouts.ts";
@@ -10,6 +10,7 @@ import { ErrorText, useAction } from "../lib/use-action.tsx";
 import { useWide } from "../lib/use-wide.ts";
 import { ExerciseBlock, SetsHead } from "./exercise-block.tsx";
 import { ExerciseMenu } from "./exercise-menu.tsx";
+import { NoteSheet, NoteText, useExerciseNotes } from "./exercise-note.tsx";
 import { AddExerciseSheet } from "./exercise-picker.tsx";
 import { usePlates } from "./plates.tsx";
 import { RestButton, useRest } from "./rest.tsx";
@@ -104,6 +105,9 @@ function Logger({
   const rest = useRest(session.id, t, now);
   const plates = usePlates();
   const [adding, setAdding] = useState(false);
+  const exerciseNotes = useExerciseNotes(db);
+  /** The exercise whose note is being written. */
+  const [noting, setNoting] = useState<string>();
   const [notes, setNotes] = useState(session.notes ?? "");
   const summary = summarize(session, sets);
   const empty = (session.exercise_ids ?? []).length === 0;
@@ -151,6 +155,13 @@ function Logger({
       sets={sets.filter((s) => s.exercise_id === id)}
       previous={previous[id] ?? []}
       target={targets[id]}
+      note={
+        <NoteText
+          note={exerciseNotes.noteFor(id)}
+          onEdit={() => setNoting(id)}
+          className={wide ? "" : "-my-2"}
+        />
+      }
       onLog={(draft) => log(id, draft)}
       onUpdate={(setId, changes) => change(() => workouts.updateSet(setId, changes))}
       onDelete={(setId) => change(() => workouts.deleteSet(setId))}
@@ -162,6 +173,8 @@ function Logger({
           of={ids.length}
           onMove={(by) => change(() => workouts.moveExercise(session.id, id, by))}
           onRemove={() => change(() => workouts.removeExercise(session.id, id))}
+          hasNote={exerciseNotes.noteFor(id) !== undefined}
+          onNote={() => setNoting(id)}
         />
       }
     />
@@ -186,12 +199,20 @@ function Logger({
           change(() => workouts.addExercise(session.id, id));
         }}
       />
+      {noting && (
+        <NoteSheet
+          name={name(noting)}
+          note={exerciseNotes.noteFor(noting)}
+          onSave={(text) => exerciseNotes.save(noting, text)}
+          onClose={() => setNoting(undefined)}
+        />
+      )}
     </>
   );
   const notesBox = (
     <div>
       <Label htmlFor="session-notes">Session notes</Label>
-      <textarea
+      <Textarea
         id="session-notes"
         value={notes}
         rows={3}
@@ -199,7 +220,6 @@ function Logger({
         onBlur={() =>
           void run(() => workouts.setNotes(session.id, notes), "Your notes weren't saved.")
         }
-        className="block w-full border-[1.5px] border-text bg-surface p-3 text-body-lg text-text"
       />
     </div>
   );

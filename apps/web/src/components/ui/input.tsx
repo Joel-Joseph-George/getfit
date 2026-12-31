@@ -39,6 +39,20 @@ export function Input({ className, onFocus, onClick, ...props }: ComponentProps<
   );
 }
 
+/** Room for a few lines, in the look of `Input`. */
+export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
+  return (
+    <textarea
+      data-slot="textarea"
+      className={cn(
+        "block w-full border-[1.5px] border-text bg-surface p-3 text-body-lg text-text placeholder:text-muted",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
 /** Square like everything else; phones draw their own checkbox rounded. */
 export function Checkbox({ className, ...props }: Omit<ComponentProps<"input">, "type">) {
   return (

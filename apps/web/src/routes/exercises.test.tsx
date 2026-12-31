@@ -150,6 +150,15 @@ describe("ExerciseDetailPage", () => {
     expect(screen.queryByRole("button", { name: "Delete exercise" })).not.toBeInTheDocument();
   });
 
+  it("adds a note, and changes it", async () => {
+    const { user } = await renderAt("/gym/exercises/ex:barbell-bench-press");
+    await user.click(await screen.findByRole("button", { name: "Add a note" }));
+    await user.type(await screen.findByLabelText("Note"), "Seat on 4");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(await screen.findByRole("button", { name: "Edit note: Seat on 4" }));
+    expect(await screen.findByLabelText("Note")).toHaveValue("Seat on 4");
+  });
+
   it("says when an exercise isn't in the library", async () => {
     await renderAt("/gym/exercises/ex:nope");
     expect(await screen.findByText("That exercise isn't in the library.")).toBeInTheDocument();
