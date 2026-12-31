@@ -103,6 +103,7 @@ for (const scheme of ["light", "dark"] as const) {
       await page.goto("/food");
       await expect(page.getByRole("heading", { level: 1, name: "Food" })).toBeVisible();
       await expect(page.getByTestId("day-total")).toBeVisible();
+      await expect(page.getByTestId("water-total")).toBeVisible(); // Its card loads later.
       await page.evaluate(() => document.fonts.ready);
       await expect.soft(page).toHaveScreenshot(`shell-${scheme}.png`);
     });

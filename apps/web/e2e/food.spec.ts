@@ -207,6 +207,7 @@ for (const scheme of ["light", "dark"] as const) {
       await openPlate(page);
       await page.getByRole("button", { name: "Log to Lunch" }).click();
       await expect(slot(page, "Lunch").getByRole("button")).toBeVisible();
+      await expect(page.getByTestId("water-total")).toBeVisible(); // Its card loads later.
       await expect.soft(page).toHaveScreenshot(`diary-${scheme}.png`, { fullPage: true });
       await slot(page, "Lunch").getByRole("button").click();
       await expect(page.getByRole("dialog").getByLabel("Day")).toBeVisible();

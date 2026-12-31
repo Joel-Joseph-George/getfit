@@ -104,6 +104,7 @@ pub const TABLES: &[Table] = &[
             may("macro_targets", Json),
             may("targets_custom", Bool),
             may("meal_slots", Json),
+            may("water_goal_ml", Real),
         ],
     },
     Table {
@@ -208,6 +209,10 @@ pub const TABLES: &[Table] = &[
     Table {
         name: "skipped_meal",
         fields: &[must("date", Text), must("meal", Text), must("kcal", Real)],
+    },
+    Table {
+        name: "water_log",
+        fields: &[must("date", Text), must("ml", Real)],
     },
     // The server writes these (`health.rs`); a device only reads and removes them.
     Table {

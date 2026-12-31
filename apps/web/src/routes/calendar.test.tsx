@@ -58,6 +58,7 @@ it("shows a month's workouts and food, and what the chosen day had", async () =>
   await eat("2026-11-30", 1000);
   await createRepo(db, "weight_entry").add({ date: "2026-12-21", weight_kg: 77.1 });
   await createRepo(db, "health_day").add({ date: "2026-12-21", steps: 8420 });
+  await createRepo(db, "water_log").add({ date: "2026-12-21", ml: 1250 });
   const id = await seedWorkout(db, new Date(2026, 11, 21, 18), { "ex:bench": [[60, 8]] });
   const { user } = setup();
 
@@ -85,6 +86,7 @@ it("shows a month's workouts and food, and what the chosen day had", async () =>
   );
   expect(within(day).getByText("77.1 kg")).toBeInTheDocument();
   expect(within(day).getByText("8,420")).toBeInTheDocument();
+  expect(within(day).getByText("1,250 ml")).toBeInTheDocument();
   const current = screen.getAllByRole("link").filter((l) => l.hasAttribute("aria-current"));
   expect(current.map((l) => l.textContent)).toEqual(["21"]);
 });

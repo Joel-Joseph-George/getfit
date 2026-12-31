@@ -66,6 +66,11 @@ test("offline: the ring counts down to the goal and the week adds up", async ({
   await page.getByRole("button", { name: "Undo skipping Dinner" }).click();
   await expect(panel).toContainText("1,122 kcal left");
 
+  await page.getByRole("button", { name: "+250 ml of water" }).click();
+  await expect(page.getByTestId("water-total")).toHaveText("250 ml");
+  await page.reload();
+  await expect(page.getByTestId("water-total")).toHaveText("250 ml");
+
   await page.getByRole("link", { name: "Week view" }).click();
   await expect(page.getByTestId("week-average")).toContainText("1,757 kcal a day");
   await page.reload();
@@ -92,14 +97,31 @@ for (const scheme of ["light", "dark"] as const) {
       await setGoal(page);
       await logCups(page, "2026-12-22", "4");
       await logCups(page, "2026-12-23", "5");
+      await expect(page.getByTestId("water-total")).toBeVisible(); // Its card loads later.
       await check("day-over");
       await logCups(page, "2026-12-25", "2");
       await page.getByRole("button", { name: "Skip Mid-morning snack" }).click();
       await expect(mealBox(page, "Mid-morning snack").getByText("Skipped")).toBeVisible();
+      await expect(page.getByTestId("water-total")).toBeVisible();
       await check("day");
       await page.getByRole("link", { name: "Week view" }).click();
       await expect(page.getByTestId("week-average")).toContainText("kcal a day");
       await check("week");
+
+      await page.goto("/food");
+      await page.getByRole("button", { name: "Amounts and goal" }).click();
+      const sheet = page.getByRole("dialog");
+      await sheet.getByLabel("Goal for a day").fill("2500");
+      await sheet.getByLabel("Add (ml)").fill("500");
+      await page.keyboard.press("Enter");
+      await expect(page.getByTestId("water-total")).toHaveText("500 / 2,500 ml");
+      await page.getByRole("button", { name: "+500 ml of water" }).click();
+      await page.getByRole("button", { name: "Change", exact: true }).click();
+      await expect(sheet.getByText("1,000 ml of 2,500 ml.")).toBeVisible();
+      await check("water");
+      await sheet.getByRole("button", { name: "Close" }).click();
+      await page.getByRole("group", { name: "Water" }).scrollIntoViewIfNeeded();
+      await check("water-card");
     });
   });
 }

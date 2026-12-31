@@ -79,6 +79,7 @@ const TABLES: Record<UserTableName, Check> = {
     units: maybe(oneOf("metric", "imperial")),
     macro_targets: maybe(macros),
     targets_custom: maybe(bool),
+    water_goal_ml: maybe(number),
     meal_slots: maybe(listOf(shape({ name: text, kcal: number }))),
   }),
   weight_entry: shape({ date: day, weight_kg: number, note: maybe(text) }),
@@ -155,6 +156,7 @@ const TABLES: Record<UserTableName, Check> = {
     ),
   }),
   skipped_meal: shape({ date: day, meal: text, kcal: number }),
+  water_log: shape({ date: day, ml: number }),
   health_day: shape({
     date: day,
     steps: maybe(number),

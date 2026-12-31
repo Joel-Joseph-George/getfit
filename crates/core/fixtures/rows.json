@@ -20,6 +20,7 @@
       "fibre_g": 0.75
     },
     "targets_custom": true,
+    "water_goal_ml": 2500.5,
     "meal_slots": [
       {
         "name": "Breakfast",
@@ -197,6 +198,14 @@
     "date": "2026-12-25",
     "meal": "Evening snack",
     "kcal": 200.5
+  },
+  "water_log": {
+    "id": "0198-water_log",
+    "created_at": "2026-12-25T06:00:00.000Z",
+    "updated_at": "2026-12-25T06:05:00.000Z",
+    "deleted": false,
+    "date": "2026-12-25",
+    "ml": 250.5
   },
   "health_day": {
     "id": "2026-12-25",

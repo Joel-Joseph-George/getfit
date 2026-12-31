@@ -1,6 +1,7 @@
 import { Fragment, useEffect } from "react";
 import { Link, Outlet, useLocation } from "@tanstack/react-router";
 import { Button } from "../components/ui/button.tsx";
+import { useSlowDb } from "../data/db-slow.ts";
 import { useUpdateOnNewPage } from "../lib/app-update.ts";
 import lockupUrl from "./gritleaf-lockup-horizontal-reversed.svg";
 import symbolUrl from "./gritleaf-symbol-small.svg";
@@ -19,12 +20,29 @@ function OfflineBadge() {
   );
 }
 
+// On phones it leaves room for the symbol on the right.
+const NOTICE = "mb-4 border border-line bg-surface p-3 max-md:mr-11";
+
+/** After an update, a sleeping tab with the old version can hold up the user's data. */
+function OtherTabNotice() {
+  const slow = useSlowDb();
+  return (
+    <div role="status" className={slow ? NOTICE : undefined}>
+      {slow && (
+        <p className="m-0">
+          Opening your data is taking long. If Gritleaf is open in other tabs, close them.
+        </p>
+      )}
+    </div>
+  );
+}
+
 /** Another device changed something while this page was in use. */
 function NewsNotice() {
   const { hasNews, showNews } = useSync();
   // Always rendered so screen readers hear the change.
   return (
-    <div role="status" className={hasNews ? "mb-4 border border-line bg-surface p-3" : undefined}>
+    <div role="status" className={hasNews ? NOTICE : undefined}>
       {hasNews && (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="m-0">New data arrived from your other device.</p>
@@ -79,6 +97,7 @@ export function AppShell() {
       </nav>
 
       <main id="main" className="main" tabIndex={-1}>
+        <OtherTabNotice />
         <NewsNotice />
         {/* A new version opens the page again, so it reads its data again. */}
         <Fragment key={version}>

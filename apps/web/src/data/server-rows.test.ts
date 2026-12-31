@@ -31,6 +31,7 @@ const rows: { [T in keyof UserTables]: FullRow<UserTables[T]> } = {
     units: "metric",
     macro_targets: macros,
     targets_custom: true,
+    water_goal_ml: 2500.5,
     meal_slots: [{ name: "Breakfast", kcal: 450.5 }],
   },
   weight_entry: {
@@ -125,6 +126,7 @@ const rows: { [T in keyof UserTables]: FullRow<UserTables[T]> } = {
     meal: "Evening snack",
     kcal: 200.5,
   },
+  water_log: { ...base("water_log"), date: "2026-12-25", ml: 250.5 },
   health_day: {
     ...base("health_day"),
     id: "2026-12-25",
