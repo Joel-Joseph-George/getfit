@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Button } from "../components/ui/button.tsx";
 import { Input, Label } from "../components/ui/input.tsx";
 import { Segmented, SegmentedItem } from "../components/ui/segmented.tsx";
@@ -28,6 +28,7 @@ export function ServingSheet({
   slot,
   onRemove,
   busy = false,
+  children,
 }: {
   food: LoggableFood;
   amount: Amount;
@@ -38,6 +39,8 @@ export function ServingSheet({
   slot?: { name: string; before: number; goal?: number | undefined };
   onRemove?: () => void;
   busy?: boolean;
+  /** More to choose, below the amount. */
+  children?: ReactNode;
 }) {
   const used = food.portions.findIndex((p) => p.label === amount.portion_name);
   const [unit, setUnit] = useState(used >= 0 ? String(used) : GRAMS);
@@ -154,6 +157,7 @@ export function ServingSheet({
               </p>
             )}
           </div>
+          {children}
           <div
             data-theme="dark"
             className="flex flex-col gap-2 bg-raised p-3.5 text-text"

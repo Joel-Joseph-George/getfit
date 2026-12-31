@@ -76,8 +76,16 @@ test("log a meal offline by count; it survives a reload and can be copied and ed
   await page.getByRole("button", { name: "Save" }).click();
   await expect(slot(page, "Lunch").getByText("½ cup · 60 g")).toBeVisible();
 
+  // Logged at the wrong meal: move it, still offline.
+  await slot(page, "Lunch")
+    .getByRole("button", { name: /Rice flour/ })
+    .click();
+  await page.getByLabel("Meal", { exact: true }).selectOption("Dinner");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(slot(page, "Dinner").getByText("½ cup · 60 g")).toBeVisible();
+
   // Next meal: it's in Recent with the amount used last time.
-  await page.getByRole("link", { name: "Add food to Dinner" }).click();
+  await page.getByRole("link", { name: "Add food to Evening snack" }).click();
   await expect(page.getByRole("list", { name: "Recent foods" })).toContainText("½ cup · 60 g");
 });
 
@@ -161,6 +169,9 @@ for (const scheme of ["light", "dark"] as const) {
       await page.getByRole("button", { name: "Log to Lunch" }).click();
       await expect(slot(page, "Lunch").getByRole("button")).toBeVisible();
       await expectNoSeriousA11yViolations(page);
+      await slot(page, "Lunch").getByRole("button").click();
+      await expect(page.getByRole("dialog").getByLabel("Day")).toBeVisible();
+      await expectNoSeriousA11yViolations(page);
     });
 
     test("saved meals are accessible and look right", async ({ page }) => {
@@ -197,6 +208,9 @@ for (const scheme of ["light", "dark"] as const) {
       await page.getByRole("button", { name: "Log to Lunch" }).click();
       await expect(slot(page, "Lunch").getByRole("button")).toBeVisible();
       await expect.soft(page).toHaveScreenshot(`diary-${scheme}.png`, { fullPage: true });
+      await slot(page, "Lunch").getByRole("button").click();
+      await expect(page.getByRole("dialog").getByLabel("Day")).toBeVisible();
+      await expect.soft(page).toHaveScreenshot(`edit-entry-${scheme}.png`);
     });
   });
 }
