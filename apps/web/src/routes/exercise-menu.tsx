@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "../components/ui/button.tsx";
 import { Sheet, SheetContent } from "../components/ui/sheet.tsx";
 
-/** Moves an exercise within its workout, or takes it out (#102): the "⋯" beside its name. */
+/** Moves an exercise within its workout, takes it out, or opens its note (#102): the "⋯" beside its name. */
 export function ExerciseMenu({
   name,
   sets,
@@ -10,6 +10,8 @@ export function ExerciseMenu({
   of,
   onMove,
   onRemove,
+  hasNote = false,
+  onNote,
 }: {
   name: string;
   /** How many are logged; they go when the exercise does. */
@@ -19,6 +21,9 @@ export function ExerciseMenu({
   of: number;
   onMove: (by: -1 | 1) => void;
   onRemove: () => void;
+  hasNote?: boolean;
+  /** Opens the exercise's note; left out where it isn't shown, in a finished workout. */
+  onNote?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   return (
@@ -27,7 +32,7 @@ export function ExerciseMenu({
         variant="tertiary"
         size="icon"
         className="-mr-2 text-muted no-underline"
-        aria-label={`Move or remove ${name}`}
+        aria-label={`More for ${name}`}
         onClick={() => setOpen(true)}
       >
         ⋯
@@ -54,6 +59,17 @@ export function ExerciseMenu({
                 Move down
               </Button>
             </div>
+            {onNote && (
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setOpen(false);
+                  onNote();
+                }}
+              >
+                {hasNote ? "Edit note" : "Add a note"}
+              </Button>
+            )}
             <Button
               variant="secondary"
               onClick={() => {

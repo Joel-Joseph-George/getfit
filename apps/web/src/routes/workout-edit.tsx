@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { Button } from "../components/ui/button.tsx";
 import { Card } from "../components/ui/card.tsx";
-import { Input, Label } from "../components/ui/input.tsx";
+import { Input, Label, Textarea } from "../components/ui/input.tsx";
 import { Sheet, SheetContent } from "../components/ui/sheet.tsx";
 import type { WorkoutSession } from "../data/db.ts";
 import { useCatalog } from "../data/use-catalog.ts";
@@ -124,13 +124,12 @@ export function WorkoutEditPage({ sessionId, ...props }: WorkoutPageProps & { se
         </Button>
         <div>
           <Label htmlFor="session-notes">Session notes</Label>
-          <textarea
+          <Textarea
             id="session-notes"
             value={notes}
             rows={3}
             onChange={(e) => setNotes(e.target.value)}
             onBlur={() => void run(saveNotes, "Your notes weren't saved.")}
-            className="block w-full border-[1.5px] border-text bg-surface p-3 text-body-lg text-text"
           />
         </div>
         <div className="flex flex-wrap items-center gap-3">

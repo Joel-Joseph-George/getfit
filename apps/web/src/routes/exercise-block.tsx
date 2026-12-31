@@ -60,6 +60,7 @@ export function ExerciseBlock({
   inTable = false,
   rest,
   plates,
+  note,
 }: {
   name: string;
   sets: WorkoutSet[];
@@ -78,6 +79,8 @@ export function ExerciseBlock({
   rest?: ReactNode;
   /** For a barbell: says which plates make the next set's weight. */
   plates?: Plates | undefined;
+  /** What they noted about the exercise: a NoteText. */
+  note?: ReactNode;
 }) {
   const suggestion = suggestNext(previous, target);
   const prefill = nextDraft(sets, previous, target?.reps, suggestion);
@@ -243,6 +246,7 @@ export function ExerciseBlock({
               {rest}
             </div>
             {target && <p className="m-0 text-secondary text-muted">{targetText(target)}</p>}
+            {note}
           </th>
           <td className={CELL}>{menu}</td>
         </tr>
@@ -275,6 +279,7 @@ export function ExerciseBlock({
         </div>
       </div>
       {target && <p className="m-0 text-secondary text-muted">{targetText(target)}</p>}
+      {note}
       {suggested}
       <table className="w-full border-collapse">
         <caption className="sr-only">{name} sets</caption>

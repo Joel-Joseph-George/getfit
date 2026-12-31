@@ -11,6 +11,7 @@ import { cleanup, configure, render, screen, waitFor } from "@testing-library/re
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { openDb, type GritleafDB } from "../data/db.ts";
+import { createExerciseNotes } from "../data/exercise-notes.ts";
 import { createRepo } from "../data/repo.ts";
 import { createWorkouts } from "../data/workouts.ts";
 import { GYM_MODE_KEY } from "../lib/gym-mode.ts";
@@ -74,6 +75,21 @@ async function seed() {
 }
 
 describe("Gym mode", () => {
+  it("shows the exercise's note, and changes it", async () => {
+    await seed();
+    await createExerciseNotes(db).save(BENCH_ID, "Feet flat");
+    const { user } = await renderAt("/gym/mode");
+    await user.click(await screen.findByRole("button", { name: "Edit note: Feet flat" }));
+    await user.type(await screen.findByLabelText("Note"), ", narrow grip");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    const changed = "Edit note: Feet flat, narrow grip";
+    expect(await screen.findByRole("button", { name: changed })).toBeVisible();
+    // It belongs to the bench press only.
+    await user.click(screen.getByRole("button", { name: /^Next/ }));
+    await h1("Bench dips");
+    expect(screen.queryByRole("button", { name: changed })).not.toBeInTheDocument();
+  });
+
   it("logs a set with the steppers, rests, and moves between exercises", async () => {
     const { w, session } = await seed();
     const { user } = await renderAt("/gym/mode", "on");
