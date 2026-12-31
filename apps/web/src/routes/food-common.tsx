@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useSearch } from "@tanstack/react-router";
 import { getDb, type FoodLog, type GritleafDB, type Profile } from "../data/db.ts";
 import { Bar } from "../components/ui/bar.tsx";
@@ -9,6 +9,7 @@ import { createFoodLog, type FoodDiary } from "../data/food-log.ts";
 import { createRepo } from "../data/repo.ts";
 import { isoDate } from "../lib/dates.ts";
 import { cn } from "../lib/utils.ts";
+import { plural } from "./workout-common.tsx";
 
 /** Shared by the food diary and Add food (#28). Kept free of the catalog so the diary stays small. */
 
@@ -130,6 +131,49 @@ export function MacroRow({
         );
       })}
     </dl>
+  );
+}
+
+/** A week's average day against the goals. */
+export function AverageCard({
+  average,
+  days,
+  goals,
+  over,
+  children,
+}: {
+  average: Macros | undefined;
+  /** How many days are in the average. */
+  days: number;
+  goals: Macros | undefined;
+  /** The week has ended. */
+  over: boolean;
+  children?: ReactNode;
+}) {
+  return (
+    <Card data-theme="dark" className="border-0 bg-raised" data-testid="week-average">
+      {average ? (
+        <>
+          <p className="m-0 mb-2">
+            <strong className="tabular font-head text-hero">{kcal(average.kcal)}</strong>{" "}
+            <span className="text-muted">
+              kcal a day{goals ? ` · goal ${kcal(goals.kcal)}` : ""}
+            </span>
+          </p>
+          <MacroRow macros={average} goals={goals} />
+          <p className="m-0 mt-2 text-secondary text-muted">
+            Average of {plural(days, "day")} with food logged{over ? "" : ", not counting today"}.
+          </p>
+        </>
+      ) : (
+        <p className="m-0 text-muted">
+          {over
+            ? "No food logged in this week."
+            : "Your average day shows here after a full day of logging."}
+        </p>
+      )}
+      {children}
+    </Card>
   );
 }
 

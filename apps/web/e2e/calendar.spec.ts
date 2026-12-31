@@ -45,6 +45,7 @@ async function seed(page: Page) {
         });
       }
     }
+    put("weight_entry", "w0", 16, { date: "2026-12-16", weight_kg: 77.5 });
     put("weight_entry", "w1", 23, { date: "2026-12-23", weight_kg: 77.1 });
     await new Promise((done) => (write.oncomplete = done));
     db.close();
@@ -77,6 +78,18 @@ test("from Progress to a day, its workout, and back to the same day", async ({ p
   await expect(page).toHaveURL(/\/progress$/);
 });
 
+test("from Progress to this week, the week before, and back", async ({ page }) => {
+  await page.goto("/progress");
+  await expect(page.getByRole("group", { name: "Body weight", exact: true })).toBeVisible();
+  await seed(page);
+  await page.getByRole("link", { name: "This week" }).click();
+  await expect(page.getByRole("heading", { name: "This week" })).toBeVisible();
+  await page.getByRole("link", { name: "Week before" }).click();
+  await expect(page.getByRole("heading", { name: "Last week" })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/progress$/);
+});
+
 for (const scheme of ["light", "dark"] as const) {
   test.describe(`${scheme} theme`, () => {
     test.use({ colorScheme: scheme });
@@ -92,6 +105,17 @@ for (const scheme of ["light", "dark"] as const) {
       if (!visual) return;
       await page.evaluate(() => document.fonts.ready);
       await expect(page).toHaveScreenshot(`calendar-${scheme}.png`);
+    });
+
+    test("the weekly summary is accessible and looks right", async ({ page }) => {
+      await page.goto("/progress/week");
+      await expect(page.getByTestId("week-average")).toBeVisible();
+      await seed(page);
+      await expect(page.getByText(/^Week before:/)).toBeVisible();
+      await expectNoSeriousA11yViolations(page);
+      if (!visual) return;
+      await page.evaluate(() => document.fonts.ready);
+      await expect(page).toHaveScreenshot(`week-summary-${scheme}.png`);
     });
   });
 }
