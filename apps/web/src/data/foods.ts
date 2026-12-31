@@ -119,6 +119,9 @@ export function defaultAmount(food: Pick<LoggableFood, "portions">): Amount {
     : { grams: 100 };
 }
 
+/** The unit of quick calories (quick.ts): a meal known only by its numbers, not its weight. */
+export const QUICK_UNIT = "quick entry";
+
 const FRACTIONS: Record<number, string> = { 0.25: "¼", 0.5: "½", 0.75: "¾" };
 
 /** 0.5 → "½", 1.5 → "1½", 2 → "2", 1.2 → "1.2". */
@@ -134,6 +137,7 @@ export function formatCount(n: number): string {
  * and some are only a weight ("100 g"), which the grams already say.
  */
 export function formatAmount(a: Amount): string {
+  if (a.portion_name === QUICK_UNIT) return "Quick entry";
   const grams = `${Math.round(a.grams * 10) / 10} g`;
   if (!a.portion_name || !a.portion_count || /^[\d.]+ ?g$/.test(a.portion_name)) return grams;
   const count = formatCount(a.portion_count);

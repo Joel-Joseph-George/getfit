@@ -39,6 +39,7 @@ import {
 } from "../data/foods.ts";
 import { createMyFoods, searchMyFoods, type MyFood, type MyFoods } from "../data/my-foods.ts";
 import type { FoodDraft } from "../data/open-food-facts.ts";
+import { isNameless, isQuick } from "../data/quick.ts";
 import { createSavedMeals, itemsOf, searchMeals } from "../data/saved-meals.ts";
 import { useCatalog } from "../data/use-catalog.ts";
 import { addDays, dayName } from "../lib/dates.ts";
@@ -55,6 +56,7 @@ import {
   type FoodPageProps,
 } from "./food-common.tsx";
 import { MealList, MealSheet, SaveMeal, type ReadyMeal } from "./saved-meals.tsx";
+import { QuickSheet } from "./quick-sheet.tsx";
 import { ServingSheet } from "./serving-sheet.tsx";
 import { BACK_LINK, H2, LINK, Page, plural } from "./workout-common.tsx";
 
@@ -196,6 +198,9 @@ function AddFood({
   }, [searching]);
   const [plate, setPlate] = useState<PlateItem[]>([]);
   const [serving, setServing] = useState<PlateItem>();
+  /** Quick calories: the entry that's open, or "new". */
+  const [quick, setQuick] = useState<PlateItem | "new">();
+  const open = (item: PlateItem) => (isQuick(item.food) ? setQuick(item) : setServing(item));
   const wide = useWide();
   const [reviewing, setReviewing] = useState(false);
   const [scanning, setScanning] = useState(false);
@@ -211,9 +216,10 @@ function AddFood({
   const myFoods = mine?.all ?? NO_FOODS;
   const { make, id: editId } = useSearch({ strict: false });
 
-  const recent = useMemo(() => recentFoods(logs), [logs]);
-  const frequent = useMemo(() => frequentFoods(logs), [logs]);
-  const usual = useMemo(() => frequentFoods(logs.filter((l) => l.meal === meal)), [logs, meal]);
+  const known = useMemo(() => logs.filter((l) => !isNameless(l.name)), [logs]);
+  const recent = useMemo(() => recentFoods(known), [known]);
+  const frequent = useMemo(() => frequentFoods(known), [known]);
+  const usual = useMemo(() => frequentFoods(known.filter((l) => l.meal === meal)), [known, meal]);
   const past = useMemo(() => lastMeal(logs, meal, date), [logs, meal, date]);
 
   /** Something eaten or saved before, with today's version of the food if it's there. */
@@ -305,7 +311,7 @@ function AddFood({
           }
         : {})}
       find={find}
-      onOpen={setServing}
+      onOpen={open}
       onToggle={(i) => (find(i.food.id) ? take(i.food.id) : put([i]))}
     />
   );
@@ -435,7 +441,7 @@ function AddFood({
       <ul className="m-0 flex list-none flex-col p-0" aria-label="On your plate">
         {plate.map((i) => (
           <li key={i.food.id} className="flex items-center gap-2 border-t border-line py-1.5">
-            <FoodButton item={i} onClick={() => setServing(i)} />
+            <FoodButton item={i} onClick={() => open(i)} />
             <span className="tabular font-head text-row font-bold">{kcal(kcalOf(i))}</span>
             <Button
               variant="tertiary"
@@ -576,6 +582,13 @@ function AddFood({
 
         <p className="m-0 flex flex-wrap items-center gap-x-4">
           <span className="text-secondary text-muted">Not in the list?</span>
+          <button
+            type="button"
+            className={cn(LINK, "inline-flex min-h-tap cursor-pointer items-center")}
+            onClick={() => setQuick("new")}
+          >
+            Quick calories
+          </button>
           <Link
             to="/food/add"
             search={{ ...here, make: "food" }}
@@ -645,7 +658,7 @@ function AddFood({
         </Suspense>
       )}
 
-      <Sheet open={!wide && reviewing && !serving} onOpenChange={setReviewing}>
+      <Sheet open={!wide && reviewing && !serving && !quick} onOpenChange={setReviewing}>
         <SheetContent title="Review your plate" footer={logButton}>
           {plateDetails}
         </SheetContent>
@@ -664,6 +677,24 @@ function AddFood({
             void savedMeals.reload();
           }}
           onClose={() => setOpenMeal(undefined)}
+        />
+      )}
+
+      {quick && (
+        <QuickSheet
+          {...(quick === "new" ? { initialName: query.trim() } : { item: quick })}
+          saveLabel={quick !== "new" && find(quick.food.id) ? "Update plate" : "Add to plate"}
+          onClose={() => setQuick(undefined)}
+          onSave={(item) => {
+            // A new name makes it another food, so the one that was opened goes.
+            const old = quick === "new" ? undefined : quick.food.id;
+            setPlate((all) => [
+              ...all.filter((i) => i.food.id !== old && i.food.id !== item.food.id),
+              item,
+            ]);
+            if (quick === "new") setQuery("");
+            setQuick(undefined);
+          }}
         />
       )}
 

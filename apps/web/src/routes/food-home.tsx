@@ -7,6 +7,7 @@ import { Chevron } from "../components/ui/chevron.tsx";
 import type { FoodLog } from "../data/db.ts";
 import { mealSlots } from "../data/food-log.ts";
 import { amountOf, foodFromLog, formatAmount, sumMacros } from "../data/foods.ts";
+import { isQuick } from "../data/quick.ts";
 import { addDays, dayName } from "../lib/dates.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
 import { useWide } from "../lib/use-wide.ts";
@@ -32,6 +33,8 @@ import { BACK_LINK, LINK, Page } from "./workout-common.tsx";
 const ServingSheet = lazy(() =>
   import("./serving-sheet.tsx").then((m) => ({ default: m.ServingSheet })),
 );
+
+const QuickSheet = lazy(() => import("./quick-sheet.tsx").then((m) => ({ default: m.QuickSheet })));
 
 // The laptop layout, so phones don't download it with the first screen.
 const FoodLedger = lazy(() => import("./food-ledger.tsx").then((m) => ({ default: m.FoodLedger })));
@@ -126,18 +129,30 @@ export function FoodHomePage(props: FoodPageProps) {
   const total = sumMacros(logs.map((l) => l.nutrition));
   const goals = profile?.macro_targets;
 
-  const sheet = editing && (
+  const eaten = editing && { food: foodFromLog(editing), ...amountOf(editing) };
+  const shared = editing && {
+    key: editing.id,
+    saveLabel: "Save",
+    busy,
+    onClose: () => setEditing(undefined),
+    onRemove: () => change(() => diary.remove(editing.id)),
+  };
+  const sheet = editing && eaten && shared && (
     <Suspense fallback={null}>
-      <ServingSheet
-        key={editing.id}
-        food={foodFromLog(editing)}
-        amount={amountOf(editing)}
-        saveLabel="Save"
-        busy={busy}
-        onClose={() => setEditing(undefined)}
-        onSave={(amount) => change(() => diary.setAmount(editing.id, foodFromLog(editing), amount))}
-        onRemove={() => change(() => diary.remove(editing.id))}
-      />
+      {isQuick(eaten.food) ? (
+        <QuickSheet
+          {...shared}
+          item={eaten}
+          onSave={({ food, ...amount }) => change(() => diary.setAmount(editing.id, food, amount))}
+        />
+      ) : (
+        <ServingSheet
+          {...shared}
+          food={eaten.food}
+          amount={eaten}
+          onSave={(amount) => change(() => diary.setAmount(editing.id, eaten.food, amount))}
+        />
+      )}
     </Suspense>
   );
 
