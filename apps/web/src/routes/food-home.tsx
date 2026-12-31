@@ -187,7 +187,7 @@ export function FoodHomePage(props: FoodPageProps) {
         ))}
         <p className="m-0">
           <Link to="/profile" className={cn(LINK, "inline-flex min-h-tap items-center")}>
-            {profile ? "Your targets" : "Set your targets"}
+            {profile ? "Your targets and meals" : "Set your targets"}
           </Link>
         </p>
         {sheet}

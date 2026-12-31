@@ -50,7 +50,7 @@ describe("ProfilePage", () => {
     expect(screen.getByTestId("targets-source")).toHaveTextContent("Suggested from your basics");
     expect(targetRows().getByText("2,900 kcal")).toBeInTheDocument();
     expect(targetRows().getByText("112 g")).toBeInTheDocument();
-    const slots = within(screen.getByRole("list", { name: "Meal slots" }));
+    const slots = within(screen.getByRole("list", { name: "Your meals" }));
     expect(slots.getByText("870 kcal")).toBeInTheDocument();
 
     const [profile] = await createRepo(db, "profile").list();
@@ -154,7 +154,7 @@ describe("ProfilePage", () => {
     expect(targetRows().getByText("60 g")).toBeInTheDocument();
     // Slots re-split so they add up to the new day goal.
     expect(
-      within(screen.getByRole("list", { name: "Meal slots" })).getByText("600 kcal"),
+      within(screen.getByRole("list", { name: "Your meals" })).getByText("600 kcal"),
     ).toBeInTheDocument();
 
     // Changing basics keeps the user's own targets.

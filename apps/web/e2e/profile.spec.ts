@@ -29,7 +29,7 @@ test("a new user gets targets and edits them, offline too", async ({ page, conte
   await onboard(page);
   await expect(source(page)).toHaveText("Suggested from your basics");
   await expect(targets(page).getByText(/kcal$/)).toBeVisible();
-  await expect(page.getByRole("list", { name: "Meal slots" }).getByRole("listitem")).toHaveCount(5);
+  await expect(page.getByRole("list", { name: "Your meals" }).getByRole("listitem")).toHaveCount(5);
 
   await context.setOffline(true);
   await page.reload();
@@ -40,12 +40,53 @@ test("a new user gets targets and edits them, offline too", async ({ page, conte
   await page.getByRole("button", { name: "Save targets" }).click();
   await expect(source(page)).toHaveText("Your own targets");
   await expect(targets(page).getByText("2,000 kcal")).toBeVisible();
-  await expect(page.getByRole("list", { name: "Meal slots" }).getByText("600 kcal")).toBeVisible();
+  await expect(page.getByRole("list", { name: "Your meals" }).getByText("600 kcal")).toBeVisible();
 
   await page.reload();
   await expect(targets(page).getByText("2,000 kcal")).toBeVisible();
   await page.getByRole("button", { name: "Use suggested" }).click();
   await expect(source(page)).toHaveText("Suggested from your basics");
+});
+
+test("meals can be renamed, removed and evened out, and the diary follows", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-21T09:00:00Z"));
+  await page.goto("/profile");
+  await onboard(page);
+  // Something logged at lunch, to see it follow the new name.
+  await page.goto("/food/add?meal=Lunch");
+  await page.getByRole("button", { name: "Quick calories" }).click();
+  await page.getByLabel("Calories (kcal)").fill("300");
+  await page.getByRole("button", { name: "Add to plate" }).click();
+  const review = page.getByRole("button", { name: /^Review plate/ });
+  const log = page.getByRole("button", { name: /^Log/ });
+  await expect(review.or(log).first()).toBeVisible();
+  if (await review.isVisible()) await review.click();
+  await log.click();
+  await expect(page).toHaveURL(/\/food$/);
+
+  await page.getByRole("link", { name: "Your targets and meals" }).click();
+  await page.getByRole("button", { name: "Edit meals" }).click();
+  await page.getByLabel("Name of meal 3").fill("Brunch");
+  await page.getByRole("button", { name: "Remove Breakfast" }).click();
+  await expect(page.getByRole("button", { name: "Save meals" })).toBeDisabled();
+  for (const scheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    await expectNoSeriousA11yViolations(page);
+    if (visual) {
+      await page.evaluate(() => document.fonts.ready);
+      await expect.soft(page).toHaveScreenshot(`meals-${scheme}.png`, { fullPage: true });
+    }
+  }
+  await page.getByRole("button", { name: "Share it out evenly" }).click();
+  await page.getByRole("button", { name: "Save meals" }).click();
+  const meals = page.getByRole("list", { name: "Your meals" }).getByRole("listitem");
+  await expect(meals).toHaveCount(4);
+  await expect(meals.nth(1)).toContainText("Brunch");
+
+  await page.goto("/food");
+  await expect(page.getByText("Quick entry")).toBeVisible();
+  await expect(page.getByText("Brunch", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Lunch", { exact: true })).toHaveCount(0);
 });
 
 for (const scheme of ["light", "dark"] as const) {

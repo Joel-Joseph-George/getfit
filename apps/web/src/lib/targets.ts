@@ -128,25 +128,52 @@ export interface SlotGoal {
   kcal: number;
 }
 
+/** The least a meal can be given: a goal of 0 couldn't be shown as a bar. */
+export const MIN_SLOT_KCAL = 10;
+
 /**
- * Splits the day goal across the starter slots in steps of 10 kcal. Slot goals
- * must add up to the day goal (rule 1), so leftover steps go to the slots that
- * lost most to rounding (largest remainder), and any odd 1–9 kcal to the
- * largest slot.
+ * Splits the day goal by weight, in steps of 10 kcal. Slot goals must add up to
+ * the day goal (rule 1), so leftover steps go to the slots that lost most to
+ * rounding (largest remainder), and any odd 1–9 kcal to the largest slot.
  */
-export function starterSlotGoals(dayKcal: number): SlotGoal[] {
+function splitKcal(dayKcal: number, weights: readonly number[]): number[] {
   const steps = Math.floor(dayKcal / 10);
-  const exact = STARTER_SLOTS.map((s) => (steps * s.share) / 100);
-  const base = exact.map(Math.floor);
-  let left = steps - base.reduce((a, b) => a + b, 0);
+  const all = weights.reduce((a, b) => a + b, 0);
+  const exact = weights.map((w) => (steps * w) / all);
+  // Never less than one step, even for a tiny meal in a much smaller day.
+  const base = exact.map((e) => Math.max(1, Math.floor(e)));
+  const largest = weights.indexOf(Math.max(...weights));
+  const left = steps - base.reduce((a, b) => a + b, 0);
   const order = exact
     .map((e, i) => ({ i, rem: e - Math.floor(e) }))
     .sort((a, b) => b.rem - a.rem || a.i - b.i);
-  for (const { i } of order) {
-    if (left-- <= 0) break;
-    base[i]! += 1;
-  }
-  const goals = STARTER_SLOTS.map((s, i) => ({ name: s.name, kcal: base[i]! * 10 }));
-  goals[2]!.kcal += dayKcal - steps * 10; // Lunch, the largest share
-  return goals;
+  for (const { i } of order.slice(0, Math.max(0, left))) base[i]! += 1;
+  base[largest]! += Math.min(0, left);
+  return base.map((b, i) => b * 10 + (i === largest ? dayKcal - steps * 10 : 0));
+}
+
+/** The five starter slots with their share of the day goal. */
+export function starterSlotGoals(dayKcal: number): SlotGoal[] {
+  const kcal = splitKcal(
+    dayKcal,
+    STARTER_SLOTS.map((s) => s.share),
+  );
+  return STARTER_SLOTS.map((s, i) => ({ name: s.name, kcal: kcal[i]! }));
+}
+
+/** The user's own slots for a new day goal: each keeps its share of the day. */
+export function slotGoalsFor(dayKcal: number, slots: readonly SlotGoal[] | undefined): SlotGoal[] {
+  if (!slots?.length) return starterSlotGoals(dayKcal);
+  const weights = slots.map((s) => s.kcal);
+  const total = weights.reduce((a, b) => a + b, 0);
+  if (total === dayKcal) return [...slots];
+  // Starter slots nobody changed are split afresh: scaling numbers that were already
+  // rounded would drift, 190 for a snack where a new user gets 200.
+  const starter = starterSlotGoals(total);
+  const untouched =
+    slots.length === starter.length &&
+    slots.every((s, i) => s.name === starter[i]!.name && s.kcal === starter[i]!.kcal);
+  if (untouched) return starterSlotGoals(dayKcal);
+  const kcal = splitKcal(dayKcal, total > 0 ? weights : weights.map(() => 1));
+  return slots.map((s, i) => ({ name: s.name, kcal: kcal[i]! }));
 }
