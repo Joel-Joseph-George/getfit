@@ -10,7 +10,6 @@ import { useCatalog } from "../data/use-catalog.ts";
 import {
   badges,
   countedSets,
-  DEFAULT_REST_S,
   formatDuration,
   formatKg,
   formatSet,
@@ -24,6 +23,7 @@ import { nextDraft, suggestNext, type Suggestion } from "../data/suggest.ts";
 import { currentExerciseIndex, exerciseStartedAt, KG_STEP } from "../lib/gym-mode.ts";
 import { useWakeLock, type WakeLockState } from "../lib/wake-lock.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
+import { RestButton, restText, useRest } from "./rest.tsx";
 import { SuggestionLine } from "./suggestion-line.tsx";
 import {
   LINK,
@@ -142,7 +142,7 @@ function GymMode({
   const { name } = useExerciseNames(db, catalog);
   const t = useClock(now);
   const [picked, setPicked] = useState(() => currentExerciseIndex(ids, sets));
-  const [restEndsAt, setRestEndsAt] = useState<number>();
+  const rest = useRest(session.id, t, now);
   const index = Math.min(picked, ids.length - 1);
   const id = ids[index]!;
   const own = sets.filter((s) => s.exercise_id === id);
@@ -156,12 +156,11 @@ function GymMode({
     ...own,
     { set_type: draft.set_type, is_warmup: draft.set_type === "W" },
   ]).at(-1)!;
-  const rest = restEndsAt !== undefined ? Math.ceil((restEndsAt - t) / 1000) : 0;
 
   async function log(input: { weight_kg: number; reps: number; set_type: SetType }) {
     return run(async () => {
       await workouts.logSet(session.id, { exercise_id: id, ...input });
-      setRestEndsAt((now?.() ?? new Date()).getTime() + DEFAULT_REST_S * 1000);
+      rest.start(id);
       await reload();
     }, "That set wasn't saved. Try again.");
   }
@@ -199,7 +198,7 @@ function GymMode({
       <ErrorText>{error}</ErrorText>
       <SetTiles name={name(id)} sets={own} nowLabel={label} />
 
-      {rest > 0 ? (
+      {rest.left > 0 ? (
         // One row, so the numbers of the next set stay on the screen of a phone.
         <div className="flex items-center justify-between gap-3 border-[1.5px] border-signal bg-surface p-2 pl-3">
           <p className="m-0">
@@ -209,18 +208,14 @@ function GymMode({
               aria-label="Rest timer"
               className="tabular font-head text-title-lg font-bold"
             >
-              {formatDuration(rest * 1000)}
+              {formatDuration(rest.left * 1000)}
             </span>
           </p>
           <div className="flex gap-2">
-            <Button
-              variant="secondary"
-              className="px-3"
-              onClick={() => setRestEndsAt((r) => (r ?? 0) + 15_000)}
-            >
+            <Button variant="secondary" className="px-3" onClick={() => rest.add(15)}>
               +15 s
             </Button>
-            <Button variant="secondary" className="px-3" onClick={() => setRestEndsAt(undefined)}>
+            <Button variant="secondary" className="px-3" onClick={rest.skip}>
               Skip rest
             </Button>
           </div>
@@ -252,6 +247,8 @@ function GymMode({
         label={label}
         draft={draft}
         suggestion={shown}
+        rest_s={rest.lengthFor(id)}
+        restButton={<RestButton name={name(id)} exerciseId={id} rest={rest} gym />}
         onDone={log}
       />
 
@@ -341,11 +338,15 @@ function SetEntry({
   label,
   draft,
   suggestion,
+  rest_s,
+  restButton,
   onDone,
 }: {
   label: string;
   draft: SetDraft;
   suggestion: Suggestion | undefined;
+  rest_s: number;
+  restButton: ReactNode;
   onDone: (input: { weight_kg: number; reps: number; set_type: SetType }) => Promise<boolean>;
 }) {
   const [kg, setKg] = useState(draft.weight_kg);
@@ -367,9 +368,12 @@ function SetEntry({
           }
         />
       )}
-      <p className="m-0 text-secondary text-muted">
-        Set type: <strong className="text-text">{SET_TYPE_NAMES[draft.set_type]}</strong>
-      </p>
+      <div className="-my-2 flex min-h-tap items-center justify-between gap-3">
+        <p className="m-0 text-secondary text-muted">
+          Set type: <strong className="text-text">{SET_TYPE_NAMES[draft.set_type]}</strong>
+        </p>
+        {restButton}
+      </div>
       <div className="grid gap-2 sm:grid-cols-2">
         <div className="bg-surface p-2">
           <Stepper
@@ -400,9 +404,11 @@ function SetEntry({
         }}
       >
         <span>Done · set {label}</span>
-        <span className="font-body text-body font-semibold normal-case">
-          then rest {formatDuration(DEFAULT_REST_S * 1000)}
-        </span>
+        {rest_s > 0 && (
+          <span className="font-body text-body font-semibold normal-case">
+            then rest {restText(rest_s)}
+          </span>
+        )}
       </Button>
     </div>
   );

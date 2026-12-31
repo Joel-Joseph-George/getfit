@@ -54,6 +54,31 @@ test("a set logged in Gym mode offline survives a reload", async ({ page, contex
   await expect(page.getByRole("button", { name: "Edit set 1" })).toBeVisible();
 });
 
+for (const scheme of ["light", "dark"] as const)
+  test(`the rest is chosen once, and goes on after a reload (${scheme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.clock.setFixedTime(new Date("2026-12-21T07:00:00Z"));
+    await page.goto("/gym");
+    await startInGymMode(page);
+    await page.getByRole("button", { name: `Rest 1:30 after ${BENCH}` }).click();
+    await page.getByRole("radio", { name: "3:00" }).click();
+    await expectNoSeriousA11yViolations(page);
+    if (visual) {
+      await page.evaluate(() => document.fonts.ready);
+      await expect.soft(page).toHaveScreenshot(`rest-choice-${scheme}.png`);
+    }
+    await page.getByRole("button", { name: "Done", exact: true }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await logSet(page);
+    await page.clock.setFixedTime(new Date("2026-12-21T07:01:00Z"));
+    await page.reload();
+    await expect(page.getByRole("timer", { name: "Rest timer" })).toHaveText("2:00");
+    // The list has the same rest.
+    await page.getByRole("link", { name: "List" }).click();
+    await expect(page.getByRole("button", { name: "Edit set 1" })).toBeVisible();
+    await expect(page.getByRole("timer", { name: "Rest timer" })).toHaveText("2:00");
+  });
+
 test("DONE doesn't cover the numbers it logs, also while resting", async ({ page }) => {
   await page.goto("/gym");
   await startInGymMode(page);

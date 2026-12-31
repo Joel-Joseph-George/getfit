@@ -1,4 +1,4 @@
-import { useState, type ComponentProps, type KeyboardEvent } from "react";
+import { useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { Button } from "../components/ui/button.tsx";
 import { Input, Label } from "../components/ui/input.tsx";
 import { Select } from "../components/ui/select.tsx";
@@ -57,6 +57,7 @@ export function ExerciseBlock({
   onDelete,
   onRemove,
   inTable = false,
+  rest,
 }: {
   name: string;
   sets: WorkoutSet[];
@@ -70,6 +71,8 @@ export function ExerciseBlock({
   onRemove: () => void;
   /** Laptops: a group of rows in the workout's one table, instead of a card. */
   inTable?: boolean;
+  /** Sets the rest after its sets; left out when there is no resting, in a finished workout. */
+  rest?: ReactNode;
 }) {
   const suggestion = suggestNext(previous, target);
   const prefill = nextDraft(sets, previous, target?.reps, suggestion);
@@ -111,7 +114,7 @@ export function ExerciseBlock({
     <Button
       variant="tertiary"
       size="icon"
-      className="-my-2 -mr-2 text-muted no-underline"
+      className="-mr-2 text-muted no-underline"
       onClick={onRemove}
       aria-label={`Remove ${name}`}
     >
@@ -240,7 +243,10 @@ export function ExerciseBlock({
       <tbody aria-label={name}>
         <tr className="border-t border-line bg-bg">
           <th scope="rowgroup" colSpan={4} className="px-3 py-2 text-left font-normal">
-            <h2 className={H2}>{name}</h2>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className={H2}>{name}</h2>
+              {rest}
+            </div>
             {target && <p className="m-0 text-secondary text-muted">{targetText(target)}</p>}
           </th>
           <td className={CELL}>{removeButton}</td>
@@ -261,7 +267,10 @@ export function ExerciseBlock({
     <div className="flex flex-col gap-2 border border-line bg-surface p-3">
       <div className="flex items-start justify-between gap-3">
         <h2 className={H2}>{name}</h2>
-        {removeButton}
+        <div className="-my-2 flex shrink-0 items-center gap-2">
+          {rest}
+          {removeButton}
+        </div>
       </div>
       {target && <p className="m-0 text-secondary text-muted">{targetText(target)}</p>}
       {suggested}
