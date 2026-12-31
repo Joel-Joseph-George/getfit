@@ -5,6 +5,7 @@ import {
   fillFirst,
   mealBox,
   openPlate,
+  STRIPED_RING,
   test,
   waitForServiceWorker,
 } from "./fixtures.ts";
@@ -77,7 +78,9 @@ for (const scheme of ["light", "dark"] as const) {
         await expectNoSeriousA11yViolations(page);
         if (!visual) return;
         await page.evaluate(() => document.fonts.ready);
-        await expect.soft(page).toHaveScreenshot(`${name}-${scheme}.png`);
+        await expect
+          .soft(page)
+          .toHaveScreenshot(`${name}-${scheme}.png`, name === "day-over" ? STRIPED_RING : {});
       };
       await setGoal(page);
       await logCups(page, "2026-12-22", "4");

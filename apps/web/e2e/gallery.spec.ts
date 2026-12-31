@@ -1,4 +1,4 @@
-import { expect, expectNoSeriousA11yViolations, test } from "./fixtures.ts";
+import { expect, expectNoSeriousA11yViolations, test, STRIPED_RING } from "./fixtures.ts";
 
 // Screenshot baselines are Linux renders (CI); see shell.spec.ts.
 const visual = process.platform === "linux";
@@ -35,7 +35,9 @@ for (const { label, theme } of PREVIEWS) {
       // The fixed phone tab bar would sit over the middle of a full-page shot.
       await page.addStyleTag({ content: ".tabs { position: static; }" });
       await page.evaluate(() => document.fonts.ready);
-      await expect.soft(page).toHaveScreenshot(`gallery-${theme}.png`, { fullPage: true });
+      await expect
+        .soft(page)
+        .toHaveScreenshot(`gallery-${theme}.png`, { fullPage: true, ...STRIPED_RING });
     });
   });
 }

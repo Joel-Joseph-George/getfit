@@ -67,7 +67,11 @@ for (const scheme of ["light", "dark"] as const) {
       await page.goto("/profile");
       await expect(page.getByRole("button", { name: "Get my targets" })).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
-      await expect.soft(page).toHaveScreenshot(`onboarding-${scheme}.png`, { fullPage: true });
+      await expect.soft(page).toHaveScreenshot(`onboarding-${scheme}.png`, {
+        fullPage: true,
+        // WebKit shows the real date of today in an empty box, whatever the page's clock says.
+        mask: [page.getByLabel("Birth date")],
+      });
       await onboard(page);
       await page.evaluate(() => document.fonts.ready);
       await expect.soft(page).toHaveScreenshot(`targets-${scheme}.png`, { fullPage: true });
