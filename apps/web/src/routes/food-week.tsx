@@ -1,19 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import { Bar } from "../components/ui/bar.tsx";
-import { Card } from "../components/ui/card.tsx";
-import { Chevron } from "../components/ui/chevron.tsx";
 import { weekSummary } from "../data/food-log.ts";
 import { addDays, shortDay, weekName, weekStart } from "../lib/dates.ts";
 import { ErrorText } from "../lib/use-action.tsx";
-import {
-  DAY_LINK,
-  kcal,
-  MacroRow,
-  useDiary,
-  useFoodPage,
-  type FoodPageProps,
-} from "./food-common.tsx";
-import { BACK_LINK, Page, plural } from "./workout-common.tsx";
+import { AverageCard, kcal, useDiary, useFoodPage, type FoodPageProps } from "./food-common.tsx";
+import { PeriodNav } from "./period-nav.tsx";
+import { BACK_LINK, Page } from "./workout-common.tsx";
 
 /** Week view (#30): seven days against the calorie goal, and the average day. */
 export function FoodWeekPage(props: FoodPageProps) {
@@ -26,40 +18,18 @@ export function FoodWeekPage(props: FoodPageProps) {
   return (
     <Page title="Week" quiet>
       <div className="flex max-w-2xl flex-col gap-3">
-        {/* On phones this is the page's header, like the day on Food. */}
-        <nav
-          className="flex min-h-tap justify-between gap-2 max-md:pr-11 md:items-center"
-          aria-label="Week"
-        >
-          <div className="min-w-0">
-            <h2 className="m-0 font-head text-title font-bold uppercase md:text-row-lg">
-              {weekName(start, today)}
-            </h2>
+        <PeriodNav
+          unit="Week"
+          title={weekName(start, today)}
+          back={
             <Link to="/food" search={to(date)} className={BACK_LINK}>
               Food
             </Link>
-          </div>
-          <div className="flex shrink-0 items-start max-md:-mt-1">
-            <Link
-              to="/food/week"
-              search={{ date: addDays(start, -7) }}
-              aria-label="Week before"
-              className={DAY_LINK}
-            >
-              <Chevron to="left" />
-            </Link>
-            {addDays(start, 7) <= today && (
-              <Link
-                to="/food/week"
-                search={to(addDays(start, 7))}
-                aria-label="Week after"
-                className={DAY_LINK}
-              >
-                <Chevron />
-              </Link>
-            )}
-          </div>
-        </nav>
+          }
+          to="/food/week"
+          before={{ date: addDays(start, -7) }}
+          after={addDays(start, 7) <= today ? to(addDays(start, 7)) : undefined}
+        />
         {state.status === "loading" ? (
           <p className="m-0" role="status">
             Loading your week…
@@ -86,7 +56,7 @@ function Week({
   to,
 }: {
   summary: ReturnType<typeof weekSummary>;
-  goals: Parameters<typeof MacroRow>[0]["goals"];
+  goals: Parameters<typeof AverageCard>[0]["goals"];
   today: string;
   to: (day: string) => { date?: string };
 }) {
@@ -94,24 +64,12 @@ function Week({
   const scale = goals?.kcal ?? Math.max(...days.map((d) => d.total.kcal));
   return (
     <>
-      <Card data-theme="dark" className="border-0 bg-raised" data-testid="week-average">
-        {average ? (
-          <>
-            <p className="m-0 mb-2">
-              <strong className="tabular font-head text-hero">{kcal(average.kcal)}</strong>{" "}
-              <span className="text-muted">
-                kcal a day{goals ? ` · goal ${kcal(goals.kcal)}` : ""}
-              </span>
-            </p>
-            <MacroRow macros={average} goals={goals} />
-            <p className="m-0 mt-2 text-secondary text-muted">
-              Average of {plural(averageDays, "day")} with food logged, not counting today.
-            </p>
-          </>
-        ) : (
-          <p className="m-0 text-muted">Your average day shows here after a full day of logging.</p>
-        )}
-      </Card>
+      <AverageCard
+        average={average}
+        days={averageDays}
+        goals={goals}
+        over={addDays(days[0]!.date, 7) <= today}
+      />
       <ul className="m-0 flex list-none flex-col p-0" aria-label="Days">
         {days.map(({ date, entries, total }) => (
           <li key={date} className="border-b border-line">

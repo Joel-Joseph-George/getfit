@@ -11,12 +11,14 @@ export function StreaksCard({ food, training }: { food: Streak; training: Streak
     <Card role="group" aria-label="Streaks" className="lg:col-span-2">
       <CardHeader>
         <CardTitle>Streaks</CardTitle>
-        <Link
-          to="/progress/calendar"
-          className={`${LINK} -my-3 inline-flex min-h-tap items-center`}
-        >
-          Calendar
-        </Link>
+        <div className="-my-3 flex gap-5">
+          <Link to="/progress/week" className={`${LINK} inline-flex min-h-tap items-center`}>
+            This week
+          </Link>
+          <Link to="/progress/calendar" className={`${LINK} inline-flex min-h-tap items-center`}>
+            Calendar
+          </Link>
+        </div>
       </CardHeader>
       <CardContent>
         <dl className="m-0 grid grid-cols-2 gap-4">

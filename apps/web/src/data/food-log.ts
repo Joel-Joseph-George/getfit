@@ -79,9 +79,30 @@ export function foodDays(logs: readonly FoodLog[]): DayTotal[] {
 }
 
 /**
- * The seven days from `start`, and the average day. Only days with food logged
- * count, and today doesn't: it isn't over, so it would pull the average down.
+ * The average day. Only days with food logged count, and today doesn't: it isn't
+ * over, so it would pull the average down.
  */
+export function averageDay(
+  days: readonly DayTotal[],
+  today: string,
+): { average: Required<Macros> | undefined; averageDays: number } {
+  const full = days.filter((d) => d.entries > 0 && d.date < today);
+  if (full.length === 0) return { average: undefined, averageDays: 0 };
+  const sum = sumMacros(full.map((d) => d.total));
+  const mean = (n: number) => round2(n / full.length);
+  return {
+    averageDays: full.length,
+    average: {
+      kcal: mean(sum.kcal),
+      protein_g: mean(sum.protein_g),
+      carbs_g: mean(sum.carbs_g),
+      fat_g: mean(sum.fat_g),
+      fibre_g: mean(sum.fibre_g),
+    },
+  };
+}
+
+/** The seven days from `start`, and the average day. */
 export function weekSummary(
   logs: readonly FoodLog[],
   start: string,
@@ -92,21 +113,7 @@ export function weekSummary(
     const eaten = logs.filter((l) => l.date === date);
     return { date, entries: eaten.length, total: sumMacros(eaten.map((l) => l.nutrition)) };
   });
-  const full = days.filter((d) => d.entries > 0 && d.date < today);
-  if (full.length === 0) return { days, average: undefined, averageDays: 0 };
-  const sum = sumMacros(full.map((d) => d.total));
-  const mean = (n: number) => round2(n / full.length);
-  return {
-    days,
-    averageDays: full.length,
-    average: {
-      kcal: mean(sum.kcal),
-      protein_g: mean(sum.protein_g),
-      carbs_g: mean(sum.carbs_g),
-      fat_g: mean(sum.fat_g),
-      fibre_g: mean(sum.fibre_g),
-    },
-  };
+  return { days, ...averageDay(days, today) };
 }
 
 export function checkGrams(grams: number): void {

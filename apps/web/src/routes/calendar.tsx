@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { Link, useSearch } from "@tanstack/react-router";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card.tsx";
 import { Chevron } from "../components/ui/chevron.tsx";
 import { toShown, unitOf } from "../data/body.ts";
-import { loadCalendar, type CalendarData, type CalendarDay } from "../data/calendar.ts";
+import type { CalendarData, CalendarDay } from "../data/calendar.ts";
 import { getDb, type GritleafDB } from "../data/db.ts";
 import {
   addDays,
@@ -16,7 +16,9 @@ import {
 } from "../lib/dates.ts";
 import { ErrorText } from "../lib/use-action.tsx";
 import { cn } from "../lib/utils.ts";
-import { DAY_LINK, kcal } from "./food-common.tsx";
+import { kcal } from "./food-common.tsx";
+import { PeriodNav } from "./period-nav.tsx";
+import { useCalendar } from "./use-calendar.ts";
 import { BACK_LINK, Page, plural, summaryLine } from "./workout-common.tsx";
 
 /** Calendar (#102): a month at a glance, and everything logged on the chosen day. */
@@ -34,20 +36,7 @@ export function CalendarPage({
   const search = useSearch({ strict: false });
   const [today] = useState(() => isoDate(now()));
   const chosen = search.date && search.date < today ? search.date : today;
-  const [data, setData] = useState<CalendarData | "error">();
-  useEffect(() => {
-    let live = true;
-    loadCalendar(db).then(
-      (loaded) => live && setData(loaded),
-      (cause: unknown) => {
-        console.error("Loading the calendar failed", cause);
-        if (live) setData("error");
-      },
-    );
-    return () => {
-      live = false;
-    };
-  }, [db]);
+  const data = useCalendar(db);
 
   const first = monthStart(chosen);
   const next = monthStart(chosen, 1);
@@ -58,42 +47,19 @@ export function CalendarPage({
   return (
     <Page title="Calendar" quiet>
       <div className="flex max-w-3xl flex-col gap-3 lg:max-w-none">
-        {/* On phones this is the page's header, like the week on Food. */}
-        <nav
-          className="flex min-h-tap justify-between gap-2 max-md:pr-11 md:items-center"
-          aria-label="Month"
-        >
-          <div className="min-w-0">
-            <h2 className="m-0 font-head text-title font-bold uppercase md:text-row-lg">
-              {monthName(first)}
-            </h2>
+        <PeriodNav
+          unit="Month"
+          title={monthName(first)}
+          back={
             <Link to="/progress" activeOptions={{ exact: true }} className={BACK_LINK}>
               Progress
             </Link>
-          </div>
-          <div className="flex shrink-0 items-start max-md:-mt-1">
-            <Link
-              to="/progress/calendar"
-              search={to(addDays(first, -1))}
-              replace
-              aria-label="Month before"
-              className={DAY_LINK}
-            >
-              <Chevron to="left" />
-            </Link>
-            {next <= today && (
-              <Link
-                to="/progress/calendar"
-                search={to(monthStart(today) === next ? today : next)}
-                replace
-                aria-label="Month after"
-                className={DAY_LINK}
-              >
-                <Chevron />
-              </Link>
-            )}
-          </div>
-        </nav>
+          }
+          to="/progress/calendar"
+          before={to(addDays(first, -1))}
+          after={next <= today ? to(monthStart(today) === next ? today : next) : undefined}
+          replace
+        />
         {data === "error" && (
           <ErrorText>Couldn't load your calendar. Reload to try again.</ErrorText>
         )}
