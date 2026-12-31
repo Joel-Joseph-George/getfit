@@ -19,7 +19,7 @@ import { cn } from "../lib/utils.ts";
 import { kcal } from "./food-common.tsx";
 import { PeriodNav } from "./period-nav.tsx";
 import { useCalendar } from "./use-calendar.ts";
-import { BACK_LINK, Page, plural, summaryLine } from "./workout-common.tsx";
+import { BACK_LINK, LINK, Page, plural, summaryLine } from "./workout-common.tsx";
 
 /** Calendar (#102): a month at a glance, and everything logged on the chosen day. */
 
@@ -165,6 +165,13 @@ function Month({
       <p className="m-0 mt-2">
         {plural(workouts, "workout")} · food logged on {plural(eaten, "day")}
       </p>
+      <Link
+        to="/progress/month"
+        search={to(chosen)}
+        className={`${LINK} inline-flex min-h-tap items-center`}
+      >
+        Month in numbers
+      </Link>
       <p
         className="m-0 mt-1 flex flex-wrap gap-x-4 gap-y-1 text-secondary text-muted"
         aria-hidden="true"

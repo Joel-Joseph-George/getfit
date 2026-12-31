@@ -148,20 +148,22 @@ export function MacroRow({
   );
 }
 
-/** A week's average day against the goals. */
+/** A week's or month's average day against the goals. */
 export function AverageCard({
   average,
   days,
   goals,
   over,
+  unit = "week",
   children,
 }: {
   average: Macros | undefined;
   /** How many days are in the average. */
   days: number;
   goals: Macros | undefined;
-  /** The week has ended. */
+  /** The week or month has ended. */
   over: boolean;
+  unit?: "week" | "month";
   children?: ReactNode;
 }) {
   return (
@@ -182,7 +184,7 @@ export function AverageCard({
       ) : (
         <p className="m-0 text-muted">
           {over
-            ? "No food logged in this week."
+            ? `No food logged in this ${unit}.`
             : "Your average day shows here after a full day of logging."}
         </p>
       )}

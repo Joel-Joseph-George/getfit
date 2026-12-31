@@ -11,7 +11,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { openDb, type GritleafDB } from "../data/db.ts";
 import { createRepo } from "../data/repo.ts";
 import { seedWorkout } from "../test/workouts.ts";
-import { WeekSummaryPage } from "./week-summary.tsx";
+import { MonthSummaryPage, WeekSummaryPage } from "./summary.tsx";
 
 let db: GritleafDB;
 let n = 0;
@@ -24,10 +24,10 @@ afterEach(async () => {
 });
 
 // Friday 25 December 2026.
-function setup(search = "") {
+function setup(search = "", Summary = WeekSummaryPage) {
   const router = createRouter({
     routeTree: createRootRoute({
-      component: () => <WeekSummaryPage db={db} now={() => new Date(2026, 11, 25, 9)} />,
+      component: () => <Summary db={db} now={() => new Date(2026, 11, 25, 9)} />,
     }),
     history: createMemoryHistory({ initialEntries: [`/progress/week${search}`] }),
   });
@@ -117,4 +117,44 @@ it("says when the data can't be read", async () => {
   db.close();
   setup();
   expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't load your week.");
+});
+
+it("shows a month next to the same days of the one before", async () => {
+  await eat("2026-12-02", 1800, 90);
+  await eat("2026-11-28", 2400, 70);
+  await weigh("2026-11-10", 78);
+  await weigh("2026-12-10", 77);
+  await seedWorkout(db, new Date(2026, 10, 25, 18), { "ex:bench": [[50, 10]] });
+  await seedWorkout(db, new Date(2026, 10, 26, 18), { "ex:bench": [[50, 10]] });
+  const user = setup("", MonthSummaryPage);
+
+  expect(await screen.findByRole("heading", { name: "December 2026" })).toBeInTheDocument();
+  const food = await screen.findByTestId("week-average");
+  expect(food).toHaveTextContent("1,800 kcal a day");
+  expect(food).toHaveTextContent("Month before: 2,400 kcal and 70 g protein a day.");
+  expect(tile("Workouts")).toHaveTextContent(/^Workouts01 by 25 Nov$/);
+  expect(tile("Lifted")).toHaveTextContent("0 kg500 kg by 25 Nov");
+  expect(tile("Average weight")).toHaveTextContent("77 kg−1 kg from the month before");
+  expect(screen.getByRole("link", { name: "Day by day" })).toHaveAttribute(
+    "href",
+    "/progress/calendar",
+  );
+  expect(screen.queryByRole("link", { name: "Month after" })).not.toBeInTheDocument();
+
+  await user.click(screen.getByRole("link", { name: "Month before" }));
+  expect(await screen.findByRole("heading", { name: "November 2026" })).toBeInTheDocument();
+  expect(tile("Workouts")).toHaveTextContent("2 2 setsNone the month before");
+  expect(screen.getByRole("link", { name: "Day by day" })).toHaveAttribute(
+    "href",
+    "/progress/calendar?date=2026-11-30",
+  );
+  // The other summary opens around the same time.
+  const units = within(screen.getByRole("navigation", { name: "Summary of" }));
+  expect(units.getByRole("link", { name: "Month" })).toHaveAttribute("aria-current", "page");
+  expect(units.getByRole("link", { name: "Week" })).toHaveAttribute(
+    "href",
+    "/progress/week?date=2026-11-01",
+  );
+  await user.click(screen.getByRole("link", { name: "Month before" }));
+  expect(await screen.findByText("No food logged in this month.")).toBeInTheDocument();
 });
