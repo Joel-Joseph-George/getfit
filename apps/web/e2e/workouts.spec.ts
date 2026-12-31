@@ -138,6 +138,28 @@ for (const scheme of ["light", "dark"] as const) {
       await expectNoSeriousA11yViolations(page);
     });
 
+    test("swap an exercise whose machine is taken", async ({ page }) => {
+      // A frozen clock keeps the session timer still.
+      await page.clock.setFixedTime(new Date("2026-12-21T07:00:00Z"));
+      await page.goto("/gym/exercises/new");
+      await page.getByLabel("Name").fill("Machine press");
+      await page.getByLabel("Main muscle").selectOption({ label: "Pectorals" });
+      await page.getByRole("button", { name: "Save exercise" }).click();
+      await expect(heading(page, "Machine press")).toBeVisible();
+      await page.goto("/gym");
+      await startWithBench(page);
+      await page.getByRole("button", { name: `More for ${BENCH}` }).click();
+      await page.getByRole("button", { name: "Swap exercise" }).click();
+      await expect(page.getByText(`In place of ${BENCH}`)).toBeVisible();
+      await expect(page.getByRole("radio", { name: "Chest" })).toBeChecked();
+      const others = page.getByRole("list", { name: "Exercises to add" }).getByRole("button");
+      await expect(others).toHaveText(/^Machine press/);
+      await expectNoSeriousA11yViolations(page);
+      if (visual) await expect.soft(page).toHaveScreenshot(`exercise-swap-${scheme}.png`);
+      await others.click();
+      await expect(page.getByRole("heading", { level: 2 })).toHaveText(["Machine press"]);
+    });
+
     test("workout screens look right", async ({ page }) => {
       test.skip(!visual, "screenshot baselines are Linux renders");
       // A frozen clock keeps the session and rest timers still.

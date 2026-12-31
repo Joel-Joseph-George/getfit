@@ -449,6 +449,50 @@ describe("workout logging", () => {
     expect(await screen.findByText("Add your first exercise.")).toBeInTheDocument();
   });
 
+  it("swaps an exercise for another one for the same muscles", async () => {
+    db = openDb(`workouts-route-test-${n++}`);
+    const own = (name: string, muscle: string) =>
+      createRepo(db, "custom_exercise").add({
+        name,
+        equipment: [],
+        primary_muscles: [muscle],
+        secondary_muscles: [],
+        instructions: [],
+      });
+    const press = await own("Machine press", "muscle:chest");
+    const dips = await own("Chest dips", "muscle:chest");
+    await own("Machine row", "muscle:lats");
+    const w = createWorkouts(db);
+    const s = await w.start();
+    for (const id of [dips.id, press.id]) await w.addExercise(s.id, id);
+    const { user } = await renderAt("/gym/workout", { fresh: false });
+    await user.click(await screen.findByRole("button", { name: "More for Machine press" }));
+    await user.click(await screen.findByRole("button", { name: "Swap exercise" }));
+    expect(await screen.findByText("In place of Machine press")).toBeInTheDocument();
+    const offered = async () =>
+      within(await screen.findByRole("list", { name: "Exercises to add" }))
+        .getAllByRole("button")
+        .map((b) => b.firstChild?.textContent);
+    // Not itself, nor the one that's in the workout already.
+    expect(await offered()).toEqual([BENCH]);
+    // Typing looks beyond those muscles.
+    await user.type(screen.getByLabelText("Search exercises"), "row");
+    expect(await offered()).toEqual(["Machine row"]);
+    await user.clear(screen.getByLabelText("Search exercises"));
+    await user.click(screen.getByRole("button", { name: new RegExp(`^${BENCH}`) }));
+    await waitFor(async () =>
+      expect((await w.get(s.id))?.exercise_ids).toEqual([dips.id, BENCH_ID]),
+    );
+
+    // Once it has a set, it stays.
+    await w.logSet(s.id, { exercise_id: dips.id, weight_kg: 0, reps: 9, set_type: "working" });
+    cleanup();
+    await renderAt("/gym/workout", { fresh: false });
+    await user.click(await screen.findByRole("button", { name: "More for Chest dips" }));
+    await screen.findByRole("button", { name: "Remove with its set" });
+    expect(screen.queryByRole("button", { name: "Swap exercise" })).not.toBeInTheDocument();
+  });
+
   it("keeps a note with an exercise, for the next workout too", async () => {
     db = openDb(`workouts-route-test-${n++}`);
     const w = createWorkouts(db);

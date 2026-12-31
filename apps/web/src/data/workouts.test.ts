@@ -201,6 +201,18 @@ describe("createWorkouts", () => {
     expect(await order()).toEqual(["ex:row", "ex:bench", "ex:squat"]);
   });
 
+  it("puts another exercise in the place of one", async () => {
+    const w = setup();
+    const s = await w.start();
+    for (const id of ["ex:bench", "ex:squat", "ex:row"]) await w.addExercise(s.id, id);
+    await w.swapExercise(s.id, "ex:squat", "ex:leg-press");
+    // Already there, not there, and no such workout: nothing changes.
+    await w.swapExercise(s.id, "ex:bench", "ex:row");
+    await w.swapExercise(s.id, "ex:squat", "ex:lunge");
+    await w.swapExercise("gone", "ex:bench", "ex:lunge");
+    expect((await w.get(s.id))?.exercise_ids).toEqual(["ex:bench", "ex:leg-press", "ex:row"]);
+  });
+
   it("removes an exercise with its sets", async () => {
     const w = setup();
     const s = await w.start();
