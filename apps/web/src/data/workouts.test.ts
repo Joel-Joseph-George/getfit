@@ -227,6 +227,12 @@ describe("createWorkouts", () => {
     const summary = summarize({ started_at: "2026-12-21T07:00:00.000Z" } as never, [
       set({ exercise_id: "ex:a" }),
     ]);
-    expect(summary).toEqual({ session: expect.anything(), exercises: 1, sets: 1, volume_kg: 480 });
+    expect(summary).toEqual({
+      session: expect.anything(),
+      exercise_ids: ["ex:a"],
+      exercises: 1,
+      sets: 1,
+      volume_kg: 480,
+    });
   });
 });

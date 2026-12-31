@@ -30,12 +30,7 @@ export const MUSCLE_GROUPS: readonly MuscleGroup[] = [
 export const EQUIPMENT: readonly Equipment[] = EquipmentEnum.options;
 export const LEVELS: readonly Level[] = ["beginner", "intermediate", "expert"];
 
-/** "ez-bar" → "EZ bar", "smith-machine" → "Smith machine". */
-export function label(value: string): string {
-  if (value === "ez-bar") return "EZ bar";
-  const words = value.replace(/-/g, " ");
-  return words.charAt(0).toUpperCase() + words.slice(1);
-}
+export { label } from "../lib/label.ts";
 
 export interface LibraryExercise {
   id: string;

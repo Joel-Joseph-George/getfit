@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Button } from "../components/ui/button.tsx";
 import { Checkbox } from "../components/ui/input.tsx";
+import { nameFromId } from "../lib/label.ts";
 import { readGymModePref, saveGymModePref } from "../lib/gym-mode.ts";
 import { useWide } from "../lib/use-wide.ts";
 import { cn } from "../lib/utils.ts";
@@ -28,6 +29,9 @@ import {
 // Needs the catalog and the muscle map, which phones don't load here.
 const GymLedger = lazy(() => import("./gym-ledger.tsx").then((m) => ({ default: m.GymLedger })));
 
+/** At most two lines of exercise names. */
+const NAMES = "mt-1 line-clamp-2 text-secondary";
+
 const LOADING = (
   <p className="m-0" role="status">
     Loading workouts…
@@ -46,13 +50,30 @@ export function GymHomePage(props: WorkoutPageProps) {
     active?: WorkoutSession;
     history: SessionSummary[];
     templates: WorkoutTemplate[];
+    /** Names of the user's own exercises, deleted ones too. */
+    own: Map<string, string>;
   }>();
   const { run, error, setError, busy } = useAction();
   useEffect(() => {
     let live = true;
-    Promise.all([workouts.active(), workouts.history(), createTemplates(db).list()]).then(
-      ([active, history, templates]) =>
-        live && setData({ ...(active ? { active } : {}), history, templates }),
+    Promise.all([
+      workouts.active(),
+      workouts.history(),
+      createTemplates(db).list(),
+      db.custom_exercise.toArray().catch((cause: unknown) => {
+        // The page works without them: those show their id instead of a name.
+        console.error("Loading your exercises failed", cause);
+        return [];
+      }),
+    ]).then(
+      ([active, history, templates, custom]) =>
+        live &&
+        setData({
+          ...(active ? { active } : {}),
+          history,
+          templates,
+          own: new Map(custom.map((e) => [e.id, e.name])),
+        }),
       (cause: unknown) => {
         console.error("Loading workouts failed", cause);
         if (live) setError("Couldn't load your workouts. Reload to try again.");
@@ -68,6 +89,10 @@ export function GymHomePage(props: WorkoutPageProps) {
       await workouts.start(template);
       await navigate({ to: workoutPath });
     }, "Couldn't start the workout. Try again.");
+
+  /** "Barbell squat, Leg press": what's in a template or workout. */
+  const names = (ids: readonly string[]) =>
+    ids.map((id) => data?.own.get(id) ?? nameFromId(id)).join(", ");
 
   const startButton = data?.active ? (
     <Button asChild size="lg" className="w-full md:w-auto">
@@ -109,6 +134,7 @@ export function GymHomePage(props: WorkoutPageProps) {
               source={{ db, ...(baseUrl ? { baseUrl } : {}), ...(fetch ? { fetch } : {}) }}
               templates={data.templates}
               history={data.history}
+              names={names}
               canStart={!busy && data.active === undefined}
               onStart={start}
               now={now}
@@ -147,6 +173,9 @@ export function GymHomePage(props: WorkoutPageProps) {
               <p className="m-0 text-secondary text-muted">
                 Save the exercises you do together, like a push day, and start them with one tap.
               </p>
+              <Button asChild variant="secondary" className="mt-3">
+                <Link to="/gym/templates/ready">Ready-made templates</Link>
+              </Button>
             </div>
           )}
           {data && data.templates.length > 0 && (
@@ -171,6 +200,7 @@ export function GymHomePage(props: WorkoutPageProps) {
                         "set",
                       )}
                     </span>
+                    <span className={NAMES}>{names(t.exercises.map((e) => e.exercise_id))}</span>
                   </Link>
                   {/* One workout at a time: resume or finish it first. */}
                   <Button
@@ -217,6 +247,7 @@ export function GymHomePage(props: WorkoutPageProps) {
                       {formatDate(s.session.started_at)}
                     </span>
                     <span className="block text-secondary text-muted">{summaryLine(s)}</span>
+                    <span className={NAMES}>{names(s.exercise_ids)}</span>
                   </Link>
                 </li>
               ))}

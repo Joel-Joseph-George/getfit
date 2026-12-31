@@ -108,6 +108,12 @@ const sharedTemplateRoute = createRoute({
   path: "/gym/templates/shared",
   component: lazyRouteComponent(() => import("./routes/shared-template.tsx"), "SharedTemplatePage"),
 });
+// Templates to start from (#102).
+const readyTemplatesRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/gym/templates/ready",
+  component: lazyRouteComponent(() => import("./routes/ready-templates.tsx"), "ReadyTemplatesPage"),
+});
 const templateRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/gym/templates/$templateId",
@@ -246,6 +252,7 @@ const routeTree = rootRoute.addChildren([
   gymModeRoute,
   newTemplateRoute,
   sharedTemplateRoute,
+  readyTemplatesRoute,
   templateRoute,
 ]);
 

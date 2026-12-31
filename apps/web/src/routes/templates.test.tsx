@@ -19,6 +19,8 @@ import { createWorkouts } from "../data/workouts.ts";
 import { fixtureBundle, serveBundle } from "../test/catalog-bundle.ts";
 import { GymHomePage } from "./gym-home.tsx";
 import { GymModePage } from "./gym-mode.tsx";
+import { seedWorkout } from "../test/workouts.ts";
+import { ReadyTemplatesPage } from "./ready-templates.tsx";
 import { SharedTemplatePage } from "./shared-template.tsx";
 import { TemplateEditorPage } from "./templates.tsx";
 import { WorkoutDetailPage } from "./workout-detail.tsx";
@@ -60,6 +62,7 @@ async function renderAt(path: string, fetch?: typeof globalThis.fetch) {
       route("/gym/workouts/$sessionId", Detail),
       route("/gym/templates/new", () => <TemplateEditorPage {...props} />),
       route("/gym/templates/shared", () => <SharedTemplatePage {...props} />),
+      route("/gym/templates/ready", () => <ReadyTemplatesPage {...props} />),
       route("/gym/templates/$templateId", Edit),
     ]),
     history: createMemoryHistory({ initialEntries: [path] }),
@@ -161,6 +164,54 @@ describe("templates", () => {
     await user.click(await screen.findByRole("button", { name: "Delete" }));
     expect(await screen.findByText("No templates yet.")).toBeInTheDocument();
     expect(await createTemplates(db).get(t.id)).toBeUndefined();
+  });
+
+  it("adds ready-made templates, and shows what's in them", async () => {
+    const { user } = await renderAt("/gym");
+    await user.click(await screen.findByRole("link", { name: "Ready-made templates" }));
+    const push = await screen.findByRole("group", { name: "Push" });
+    expect(within(push).getAllByRole("listitem")[0]).toHaveTextContent(
+      "Barbell bench press medium grip3 × 8",
+    );
+    await user.click(within(push).getByRole("button", { name: "Add to my templates" }));
+    expect(await within(push).findByRole("button", { name: "In your templates" })).toBeDisabled();
+    const pull = screen.getByRole("group", { name: "Pull" });
+    await user.click(within(pull).getByRole("button", { name: "Add to my templates" }));
+    await within(pull).findByRole("button", { name: "In your templates" });
+
+    await user.click(screen.getByRole("link", { name: "Gym" }));
+    const list = await screen.findByRole("list", { name: "Templates" });
+    expect(within(list).getAllByRole("listitem")).toHaveLength(2);
+    expect(within(list).getByText(/^Barbell bench press medium grip, Dumbbell/)).toBeVisible();
+
+    // It says so on the next visit too.
+    await user.click(screen.getByRole("link", { name: "New template" }));
+    await user.click(await screen.findByRole("link", { name: "Use a ready-made one" }));
+    await waitFor(() =>
+      expect(screen.getAllByRole("button", { name: "In your templates" })).toHaveLength(2),
+    );
+  });
+
+  it("says when a ready-made template isn't added", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { user } = await renderAt("/gym/templates/ready");
+    const push = await screen.findByRole("group", { name: "Push" });
+    vi.spyOn(db.outbox, "add").mockRejectedValue(new Error("disk full"));
+    await user.click(within(push).getByRole("button", { name: "Add to my templates" }));
+    expect(await within(push).findByRole("alert")).toHaveTextContent("The template wasn't added.");
+    expect(within(push).getByRole("button", { name: "Add to my templates" })).toBeEnabled();
+  });
+
+  it("names the exercises of past workouts, own and deleted ones too", async () => {
+    const dips = await ownExercise("Ring dips");
+    await seedWorkout(db, new Date(2026, 11, 20, 18), {
+      [BENCH_ID]: [[60, 8]],
+      [dips.id]: [[0, 9]],
+    });
+    await createRepo(db, "custom_exercise").remove(dips.id);
+    await renderAt("/gym");
+    const history = await screen.findByRole("list", { name: "Workout history" });
+    expect(within(history).getByText("Barbell bench press, Ring dips")).toBeVisible();
   });
 
   it("saves a finished workout as a template", async () => {

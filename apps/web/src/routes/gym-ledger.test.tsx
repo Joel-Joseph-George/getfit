@@ -83,10 +83,14 @@ describe("the laptop Gym page", () => {
     const { user, router } = await renderGym();
 
     const templates = await screen.findByRole("table", { name: "Templates" });
-    expect(within(templates).getByRole("row", { name: /^Push day 1 3/ })).toBeVisible();
+    expect(
+      within(templates).getByRole("row", { name: /^Push day Barbell bench press 1 3/ }),
+    ).toBeVisible();
     const history = screen.getByRole("table", { name: "Workout history" });
     expect(
-      within(history).getByRole("row", { name: "Thu 24 Dec 1 2 1,000 kg 1:00:00" }),
+      within(history).getByRole("row", {
+        name: "Thu 24 Dec Barbell bench press 1 2 1,000 kg 1:00:00",
+      }),
     ).toBeVisible();
     expect(within(history).getAllByRole("link")).toHaveLength(2);
 
