@@ -16,7 +16,7 @@ import { H2 } from "./workout-common.tsx";
 /** More than anyone scrolls through; a search or a muscle group narrows it down. */
 const MOST = 60;
 
-/** Search and pick an exercise: used by the logger (#25) and templates (#27). */
+/** Search and pick an exercise, to add or to swap for another: the logger (#25), templates (#27). */
 export function AddExerciseSheet({
   open,
   onOpenChange,
@@ -24,7 +24,11 @@ export function AddExerciseSheet({
 }: PickerProps & { open: boolean; onOpenChange: (open: boolean) => void }) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent title="Add exercise" tall>
+      <SheetContent
+        title={props.swap ? "Swap exercise" : "Add exercise"}
+        {...(props.swap ? { description: `In place of ${props.swap.name}` } : {})}
+        tall
+      >
         <Picker {...props} />
       </SheetContent>
     </Sheet>
@@ -37,12 +41,18 @@ interface PickerProps {
   /** Ids of the exercises done lately, the latest first. Keep the function stable. */
   recent: () => Promise<string[]>;
   onPick: (id: string) => void;
+  /** The exercise to swap: starts with others for the same muscles. */
+  swap?: { id: string; name: string };
+  /** Ids to leave out: a swap can't be for one that's in the workout already. */
+  without?: readonly string[];
 }
 
+const NONE: readonly string[] = [];
+
 /** Mounted with the sheet, so every visit starts with an empty search. */
-function Picker({ state, custom, recent, onPick }: PickerProps) {
+function Picker({ state, custom, recent, onPick, swap, without = NONE }: PickerProps) {
   const [query, setQuery] = useState("");
-  const [group, setGroup] = useState<MuscleGroup | "">("");
+  const [picked, setPicked] = useState<MuscleGroup | "">();
   const [recentIds, setRecentIds] = useState<string[]>([]);
   useEffect(() => {
     let live = true;
@@ -64,18 +74,22 @@ function Picker({ state, custom, recent, onPick }: PickerProps) {
     );
 
   const { library, search } = state;
+  const swapped = swap && (custom.find((e) => e.id === swap.id) ?? library.get(swap.id));
+  const same = swapped?.primaryMuscles.map((id) => library.muscle(id)?.group).find(Boolean) ?? "";
+  // Typing looks everywhere, until they pick a group themselves.
+  const group = picked ?? (query.trim() ? "" : same);
   const lately =
     query.trim() || group
       ? []
       : recentIds
           .map((id) => custom.find((e) => e.id === id) ?? library.get(id))
-          .filter((e): e is LibraryExercise => e !== undefined);
+          .filter((e): e is LibraryExercise => e !== undefined && !without.includes(e.id));
   const results = filterExercises(
     library,
     custom,
     { query, group, recent: recentIds },
     search,
-  ).filter((e) => !lately.includes(e));
+  ).filter((e) => !lately.includes(e) && !without.includes(e.id));
   return (
     <div className="flex flex-col gap-3">
       <div>
@@ -94,7 +108,7 @@ function Picker({ state, custom, recent, onPick }: PickerProps) {
           aria-label="Muscle group"
           className="-mx-4.5 shrink-0 flex-nowrap overflow-x-auto px-4.5 py-1 [scrollbar-width:none]"
           value={group}
-          onValueChange={(value) => setGroup(value as MuscleGroup | "")}
+          onValueChange={(value) => setPicked(value as MuscleGroup | "")}
         >
           {MUSCLE_GROUPS.map((g) => (
             <SegmentedItem key={g} value={g} className="shrink-0 px-3 text-body">

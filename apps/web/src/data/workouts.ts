@@ -216,6 +216,17 @@ export function createWorkouts(db: GritleafDB, options: RepoOptions = {}) {
       });
     },
 
+    /** Puts another exercise in the place of one without sets; nothing if it's in there already. */
+    async swapExercise(sessionId: string, from: string, to: string): Promise<void> {
+      await db.transaction("rw", db.workout_session, db.outbox, async () => {
+        const ids = (await sessions.get(sessionId))?.exercise_ids ?? [];
+        if (!ids.includes(from) || ids.includes(to)) return;
+        await sessions.update(sessionId, {
+          exercise_ids: ids.map((id) => (id === from ? to : id)),
+        });
+      });
+    },
+
     /** Takes an exercise out of the session, with its sets. */
     async removeExercise(sessionId: string, exerciseId: string): Promise<void> {
       await db.transaction("rw", db.workout_session, db.workout_set, db.outbox, async () => {

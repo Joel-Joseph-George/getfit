@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "../components/ui/button.tsx";
 import { Sheet, SheetContent } from "../components/ui/sheet.tsx";
 
-/** Moves an exercise within its workout, takes it out, or opens its note (#102): the "⋯" beside its name. */
+/** What can be done with an exercise of a workout (#102): the "⋯" beside its name. */
 export function ExerciseMenu({
   name,
   sets,
@@ -12,6 +12,7 @@ export function ExerciseMenu({
   onRemove,
   hasNote = false,
   onNote,
+  onSwap,
 }: {
   name: string;
   /** How many are logged; they go when the exercise does. */
@@ -24,6 +25,8 @@ export function ExerciseMenu({
   hasNote?: boolean;
   /** Opens the exercise's note; left out where it isn't shown, in a finished workout. */
   onNote?: () => void;
+  /** Chooses another in its place; only offered before its first set. */
+  onSwap?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   return (
@@ -68,6 +71,17 @@ export function ExerciseMenu({
                 }}
               >
                 {hasNote ? "Edit note" : "Add a note"}
+              </Button>
+            )}
+            {onSwap && sets === 0 && (
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setOpen(false);
+                  onSwap();
+                }}
+              >
+                Swap exercise
               </Button>
             )}
             <Button

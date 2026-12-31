@@ -108,6 +108,8 @@ function Logger({
   const exerciseNotes = useExerciseNotes(db);
   /** The exercise whose note is being written. */
   const [noting, setNoting] = useState<string>();
+  /** The exercise that makes way for another. */
+  const [swapping, setSwapping] = useState<string>();
   const [notes, setNotes] = useState(session.notes ?? "");
   const summary = summarize(session, sets);
   const empty = (session.exercise_ids ?? []).length === 0;
@@ -175,6 +177,7 @@ function Logger({
           onRemove={() => change(() => workouts.removeExercise(session.id, id))}
           hasNote={exerciseNotes.noteFor(id) !== undefined}
           onNote={() => setNoting(id)}
+          onSwap={() => setSwapping(id)}
         />
       }
     />
@@ -199,6 +202,21 @@ function Logger({
           change(() => workouts.addExercise(session.id, id));
         }}
       />
+      {swapping && (
+        <AddExerciseSheet
+          open
+          onOpenChange={() => setSwapping(undefined)}
+          recent={workouts.recentExercises}
+          state={catalog}
+          custom={custom}
+          swap={{ id: swapping, name: name(swapping) }}
+          without={ids}
+          onPick={(id) => {
+            setSwapping(undefined);
+            change(() => workouts.swapExercise(session.id, swapping, id));
+          }}
+        />
+      )}
       {noting && (
         <NoteSheet
           name={name(noting)}
