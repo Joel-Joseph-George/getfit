@@ -97,10 +97,12 @@ for (const scheme of ["light", "dark"] as const) {
       await setGoal(page);
       await logCups(page, "2026-12-22", "4");
       await logCups(page, "2026-12-23", "5");
+      await expect(page.getByTestId("water-total")).toBeVisible(); // Its card loads later.
       await check("day-over");
       await logCups(page, "2026-12-25", "2");
       await page.getByRole("button", { name: "Skip Mid-morning snack" }).click();
       await expect(mealBox(page, "Mid-morning snack").getByText("Skipped")).toBeVisible();
+      await expect(page.getByTestId("water-total")).toBeVisible();
       await check("day");
       await page.getByRole("link", { name: "Week view" }).click();
       await expect(page.getByTestId("week-average")).toContainText("kcal a day");
