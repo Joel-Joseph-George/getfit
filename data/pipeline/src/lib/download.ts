@@ -12,6 +12,9 @@ export class UpstreamError extends Error {
   }
 }
 
+/** The wait between tries stops growing here. */
+const MAX_BACKOFF_MS = 5_000;
+
 export interface DownloadOptions<T> {
   url: string;
   /**
@@ -21,9 +24,13 @@ export interface DownloadOptions<T> {
   read: (bytes: Uint8Array) => Promise<T>;
   fetchImpl?: typeof fetch;
   timeoutMs?: number;
-  /** Total attempts for retryable failures (default 5; 1 = no retry). */
+  /**
+   * Total attempts for retryable failures (default 12; 1 = no retry). That many, because
+   * more than half of USDA's servers can still have last month's copy of a file, and
+   * which one answers is chance.
+   */
   attempts?: number;
-  /** Delay before retry n is `backoffMs * 2^(n-1)`. */
+  /** Delay before retry n is `backoffMs * 2^(n-1)`, up to 5 s. */
   backoffMs?: number;
   sleep?: (ms: number) => Promise<void>;
 }
@@ -66,7 +73,7 @@ export async function download<T>(options: DownloadOptions<T>): Promise<T> {
     read,
     fetchImpl = fetch,
     timeoutMs = 30_000,
-    attempts = 5,
+    attempts = 12,
     backoffMs = 1_000,
     sleep = (ms) => new Promise((r) => setTimeout(r, ms)),
   } = options;
@@ -75,7 +82,7 @@ export async function download<T>(options: DownloadOptions<T>): Promise<T> {
       return await read(await attempt(url, fetchImpl, timeoutMs));
     } catch (err) {
       if (!(err instanceof UpstreamError) || !err.retryable || n >= attempts) throw err;
-      await sleep(backoffMs * 2 ** (n - 1));
+      await sleep(Math.min(backoffMs * 2 ** (n - 1), MAX_BACKOFF_MS));
     }
   }
 }
