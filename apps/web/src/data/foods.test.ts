@@ -92,6 +92,9 @@ describe("amounts", () => {
     expect(formatAmount({ grams: 90, portion_name: "piece", portion_count: 1 })).toBe(
       "1 piece · 90 g",
     );
+    // Portions that are only a weight.
+    const weight = { portion_name: "100 g", portion_count: 2, grams: 200 };
+    expect(formatAmount(weight)).toBe("200 g");
     // Portions that already carry a count.
     const one = { portion_name: "1 puttu", grams: 151.2 };
     expect(formatAmount({ ...one, portion_count: 1 })).toBe("1 puttu · 151.2 g");

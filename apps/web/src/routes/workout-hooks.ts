@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { GritleafDB, WorkoutSession, WorkoutSet } from "../data/db.ts";
 import { fromCustom, label, type LibraryExercise } from "../data/exercises.ts";
-import { createRepo } from "../data/repo.ts";
 import type { CatalogState } from "../data/catalog-loader.ts";
 import type { Target, Workouts } from "../data/workouts.ts";
 
@@ -21,29 +20,31 @@ export function useClock(now?: () => Date): number {
 /** "ex:barbell-bench-press" → "Barbell bench press": close to its name, and readable. */
 const nameFromId = (id: string) => (id.startsWith("ex:") ? label(id.slice(3)) : id);
 
-/** Names for exercise ids (catalog + the user's own); made from the id until the catalog is ready. */
+/**
+ * Names for exercise ids (catalog + the user's own); made from the id until the catalog is
+ * ready. Deleted ones have a name too, as old workouts and templates still show them.
+ */
 export function useExerciseNames(db: GritleafDB, state: CatalogState) {
-  const [custom, setCustom] = useState<LibraryExercise[]>([]);
+  const [all, setAll] = useState<(LibraryExercise & { deleted: boolean })[]>([]);
   useEffect(() => {
     let live = true;
-    void createRepo(db, "custom_exercise")
-      .list()
-      .then(
-        (rows) => live && setCustom(rows.map(fromCustom)),
-        // The workout can go on: those exercises show their id instead of a name.
-        (cause: unknown) => console.error("Loading your exercises failed", cause),
-      );
+    db.custom_exercise.toArray().then(
+      (rows) => live && setAll(rows.map((row) => ({ ...fromCustom(row), deleted: row.deleted }))),
+      // The workout can go on: those exercises show their id instead of a name.
+      (cause: unknown) => console.error("Loading your exercises failed", cause),
+    );
     return () => {
       live = false;
     };
   }, [db]);
   const name = useCallback(
     (id: string) =>
-      custom.find((e) => e.id === id)?.name ??
+      all.find((e) => e.id === id)?.name ??
       (state.status === "ready" ? state.library.get(id)?.name : undefined) ??
       nameFromId(id),
-    [custom, state],
+    [all, state],
   );
+  const custom = useMemo(() => all.filter((e) => !e.deleted), [all]);
   return { name, custom };
 }
 

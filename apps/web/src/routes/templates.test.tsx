@@ -208,6 +208,23 @@ describe("templates", () => {
     expect(screen.getByRole("link", { name: "Resume workout" })).toBeInTheDocument();
   });
 
+  it("still names an exercise that was deleted", async () => {
+    const own = await createRepo(db, "custom_exercise").add({
+      name: "Towel row",
+      equipment: [],
+      primary_muscles: [],
+      secondary_muscles: [],
+      instructions: [],
+    });
+    const { id } = await createTemplates(db).save({
+      name: "Pull day",
+      exercises: [{ exercise_id: own.id, sets: 3, reps: 8 }],
+    });
+    await createRepo(db, "custom_exercise").remove(own.id);
+    await renderAt(`/gym/templates/${id}`);
+    expect(await screen.findByText("Towel row")).toBeInTheDocument();
+  });
+
   it("says when a template isn't on this device", async () => {
     await renderAt("/gym/templates/nope");
     expect(await screen.findByText("That template isn't on this device.")).toBeInTheDocument();

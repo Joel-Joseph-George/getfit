@@ -130,11 +130,12 @@ export function formatCount(n: number): string {
 
 /**
  * "2 pieces"-style labels need plurals we can't guess, so: "2 × piece · 180 g", "1 piece · 90 g".
- * Many library portions already carry a count ("1 puttu", "4 pieces"), which mustn't show twice.
+ * Many library portions already carry a count ("1 puttu", "4 pieces"), which mustn't show twice,
+ * and some are only a weight ("100 g"), which the grams already say.
  */
 export function formatAmount(a: Amount): string {
   const grams = `${Math.round(a.grams * 10) / 10} g`;
-  if (!a.portion_name || !a.portion_count) return grams;
+  if (!a.portion_name || !a.portion_count || /^[\d.]+ ?g$/.test(a.portion_name)) return grams;
   const count = formatCount(a.portion_count);
   const name = a.portion_name.replace(/^1 /, "");
   if (/^\d/.test(name)) {
