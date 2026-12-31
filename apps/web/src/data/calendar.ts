@@ -5,6 +5,7 @@ import { createFoodLog, type DayTotal } from "./food-log.ts";
 import type { Macros } from "./foods.ts";
 import { loadHealth } from "./health.ts";
 import { createRepo } from "./repo.ts";
+import { createSkips } from "./skips.ts";
 import { createWorkouts, type SessionSummary } from "./workouts.ts";
 
 /** Everything on this device, by day, for the calendar (#102). */
@@ -13,6 +14,8 @@ export interface CalendarDay {
   food?: DayTotal;
   /** Finished ones, the first of the day first. */
   workouts: SessionSummary[];
+  /** How much the day's goal dropped, for skipped meals. */
+  skipped_kcal?: number;
   weight_kg?: number;
   steps?: number;
 }
@@ -24,8 +27,9 @@ export interface CalendarData {
 }
 
 export async function loadCalendar(db: GritleafDB): Promise<CalendarData> {
-  const [food, history, body, health, [profile]] = await Promise.all([
+  const [food, skips, history, body, health, [profile]] = await Promise.all([
     createFoodLog(db).days(),
+    createSkips(db).between("", "9999"),
     createWorkouts(db).history(),
     createBody(db).load(),
     loadHealth(db),
@@ -40,6 +44,10 @@ export async function loadCalendar(db: GritleafDB): Promise<CalendarData> {
   const each = (points: readonly Point[], set: (d: CalendarDay, value: number) => void) =>
     points.forEach((p) => set(day(p.date), p.value));
   for (const total of food) day(total.date).food = total;
+  for (const { date, kcal } of skips) {
+    const d = day(date);
+    d.skipped_kcal = (d.skipped_kcal ?? 0) + kcal;
+  }
   // On the local day it started, as everywhere else.
   for (const s of history) day(isoDate(new Date(s.session.started_at))).workouts.push(s);
   for (const d of days.values())

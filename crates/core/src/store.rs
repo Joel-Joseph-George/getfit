@@ -204,6 +204,10 @@ pub const TABLES: &[Table] = &[
         name: "saved_meal",
         fields: &[must("name", Text), must("items", Json)],
     },
+    Table {
+        name: "skipped_meal",
+        fields: &[must("date", Text), must("meal", Text), must("kcal", Real)],
+    },
     // The server writes these (`health.rs`); a device only reads and removes them.
     Table {
         name: "health_day",

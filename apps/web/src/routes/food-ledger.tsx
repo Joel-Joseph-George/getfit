@@ -10,7 +10,7 @@ import { formatAmount, sumMacros, type Macros } from "../data/foods.ts";
 import { addDays, dayName, fullDate, shortDay } from "../lib/dates.ts";
 import { ErrorText } from "../lib/use-action.tsx";
 import { cn } from "../lib/utils.ts";
-import { DayPanel, kcal, type Meal } from "./food-common.tsx";
+import { canSkip, DayPanel, kcal, type Meal } from "./food-common.tsx";
 import { LINK } from "./workout-common.tsx";
 
 /**
@@ -29,8 +29,11 @@ export function FoodLedger({
   meals,
   logs,
   goals,
+  usualKcal,
   error,
   onEdit,
+  onSkip,
+  busy,
 }: {
   diary: FoodDiary;
   date: string;
@@ -38,9 +41,14 @@ export function FoodLedger({
   meals: Meal[];
   /** Everything logged on `date`. */
   logs: FoodLog[];
+  /** This day's goals, without the meals skipped. */
   goals: Macros | undefined;
+  /** The goal of a day with nothing skipped. */
+  usualKcal: number | undefined;
   error: string | undefined;
   onEdit: (log: FoodLog) => void;
+  onSkip: (meal: Meal) => void;
+  busy: boolean;
 }) {
   // Today itself is the default, so its links carry no date.
   const day = (d: string) => (d === today ? {} : { date: d });
@@ -104,7 +112,14 @@ export function FoodLedger({
               </tr>
             </thead>
             {meals.map((m) => (
-              <MealRows key={m.name} meal={m} next={m.name === next} onEdit={onEdit} />
+              <MealRows
+                key={m.name}
+                meal={m}
+                next={m.name === next}
+                onEdit={onEdit}
+                onSkip={onSkip}
+                busy={busy}
+              />
             ))}
           </table>
           <p className="m-0">
@@ -115,7 +130,7 @@ export function FoodLedger({
         </div>
         <aside className="sticky top-8 flex flex-col gap-4" aria-label="Summary">
           <DayPanel total={sumMacros(logs.map((l) => l.nutrition))} goals={goals} narrow />
-          <LastSevenDays diary={diary} date={date} today={today} logs={logs} goal={goals?.kcal} />
+          <LastSevenDays diary={diary} date={date} today={today} logs={logs} goal={usualKcal} />
         </aside>
       </div>
     </div>
@@ -163,14 +178,19 @@ function SearchBox({ search }: { search: { date?: string; meal?: string } }) {
 }
 
 function MealRows({
-  meal: { name, goal, logs, add },
+  meal,
   next,
   onEdit,
+  onSkip,
+  busy,
 }: {
   meal: Meal;
   next: boolean;
   onEdit: (log: FoodLog) => void;
+  onSkip: (meal: Meal) => void;
+  busy: boolean;
 }) {
+  const { name, goal, logs, add, skipped } = meal;
   const eaten = sumMacros(logs.map((l) => l.nutrition)).kcal;
   const over = goal !== undefined ? Math.round(eaten) - goal : 0;
   return (
@@ -183,7 +203,21 @@ function MealRows({
           {over > 0 ? (
             <strong>{kcal(over)} over</strong>
           ) : (
-            logs.length === 0 && <span className="text-muted">Nothing yet</span>
+            logs.length === 0 && (
+              <span className="text-muted">{skipped ? "Skipped" : "Nothing yet"}</span>
+            )
+          )}
+          {canSkip(meal) && (
+            <Button
+              variant="tertiary"
+              size="sm"
+              className="-mr-3"
+              aria-label={`Skip ${name}`}
+              disabled={busy}
+              onClick={() => onSkip(meal)}
+            >
+              Skip
+            </Button>
           )}
         </td>
         <td className={cn(CELL, "text-right tabular whitespace-nowrap")}>
@@ -191,6 +225,17 @@ function MealRows({
           {goal !== undefined && <span className="text-muted"> / {kcal(goal)}</span>}
         </td>
         <td className={cn(CELL, "text-right")}>
+          {skipped && (
+            <Button
+              variant="tertiary"
+              size="sm"
+              aria-label={`Undo skipping ${name}`}
+              disabled={busy}
+              onClick={() => onSkip(meal)}
+            >
+              Undo
+            </Button>
+          )}
           {add && (
             <Button asChild size="sm" variant={next ? "primary" : "secondary"}>
               <Link to="/food/add" search={add} aria-label={`Add food to ${name}`}>

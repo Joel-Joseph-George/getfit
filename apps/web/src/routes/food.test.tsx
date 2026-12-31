@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openDb, type GritleafDB } from "../data/db.ts";
 import { createFoodLog } from "../data/food-log.ts";
 import { createSavedMeals } from "../data/saved-meals.ts";
+import { createSkips } from "../data/skips.ts";
 import { offlineFetch } from "../test/catalog-bundle.ts";
 import { addTargets, appam, renderFoodPages, TODAY, twoAppam } from "../test/food-pages.tsx";
 import { stubWideWindow } from "../test/wide.ts";
@@ -60,6 +61,43 @@ describe("food diary", () => {
     await waitFor(() => expect(router.state.location.pathname).toBe("/food"));
     expect(within(await card("Lunch")).getByText("½ cup · 60 g")).toBeInTheDocument();
     expect(screen.getByTestId("day-total")).toHaveTextContent("220 of 1,000 kcal");
+  });
+
+  it("skips a meal for the day, and undoes it", async () => {
+    await withTargets();
+    const { user } = await renderAt("/food");
+    await user.click(await screen.findByRole("button", { name: "Skip Dinner" }));
+    const dinner = await card("Dinner");
+    expect(await within(dinner).findByText("Skipped")).toBeInTheDocument();
+    expect(within(dinner).queryByRole("link")).not.toBeInTheDocument();
+    expect(screen.getByTestId("day-total")).toHaveTextContent("0 of 400 kcal");
+    // Nothing moves to another meal.
+    expect(await card("Lunch")).toHaveTextContent("0 / 400");
+
+    await user.click(within(dinner).getByRole("button", { name: "Undo skipping Dinner" }));
+    expect(await within(dinner).findByText("Nothing yet")).toBeInTheDocument();
+    expect(screen.getByTestId("day-total")).toHaveTextContent("0 of 1,000 kcal");
+  });
+
+  it("offers no skipping for a meal with food in it, or without a goal", async () => {
+    await createFoodLog(db).logPlate(TODAY, "Lunch", [twoAppam]);
+    await renderAt("/food");
+    expect(within(await card("Dinner")).getByText("Nothing yet")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Skip/ })).not.toBeInTheDocument();
+  });
+
+  it("still shows a skipped meal that was removed since, and says when a skip fails", async () => {
+    await withTargets();
+    await createSkips(db).skip(TODAY, "Tea", 100);
+    const { user } = await renderAt("/food");
+    expect(await card("Tea")).toHaveTextContent("Skipped");
+    expect(screen.getByTestId("day-total")).toHaveTextContent("of 900 kcal");
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    db.skipped_meal.hook("creating", () => {
+      throw new Error("disk full");
+    });
+    await user.click(screen.getByRole("button", { name: "Skip Lunch" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("wasn't saved");
   });
 
   it("edits and removes an entry", async () => {
@@ -176,6 +214,18 @@ describe("week view", () => {
     await user.click(within(days[2]!).getByRole("link"));
     expect(await screen.findByRole("heading", { name: /23 December/ })).toBeInTheDocument();
     expect(router.state.location.search).toEqual({ date: "2026-12-23" });
+  });
+
+  it("measures a day with a skipped meal against its lower goal", async () => {
+    await withTargets();
+    await createFoodLog(db).logPlate("2026-12-23", "Lunch", [twoAppam]);
+    await createSkips(db).skip("2026-12-23", "Dinner", 600);
+    await renderAt("/food/week");
+    // 240 of 400, not of 1,000.
+    expect(await screen.findByRole("progressbar", { name: /Wed 23/ })).toHaveAttribute(
+      "aria-valuetext",
+      "240 of 400",
+    );
   });
 
   it("moves between weeks, not into the future, and works without targets", async () => {

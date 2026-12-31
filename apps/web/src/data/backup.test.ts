@@ -75,6 +75,7 @@ const SAMPLES: { [T in UserTableName]: Fields<T> } = {
     name: "Rice and bar",
     items: [{ food_id: "food:rice", grams: 150, name: "Rice", per_100g: macros }],
   },
+  skipped_meal: { date: "2026-12-25", meal: "Lunch", kcal: 600 },
   health_day: { date: "2026-12-25", steps: 8000, active_kcal: 400, resting_hr: 61 },
   custom_exercise: {
     name: "Band pull",

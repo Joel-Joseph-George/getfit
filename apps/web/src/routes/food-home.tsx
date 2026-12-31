@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Bar } from "../components/ui/bar.tsx";
 import { Button } from "../components/ui/button.tsx";
@@ -8,11 +8,13 @@ import type { FoodLog } from "../data/db.ts";
 import { mealSlots } from "../data/food-log.ts";
 import { amountOf, foodFromLog, formatAmount, sumMacros } from "../data/foods.ts";
 import { isQuick } from "../data/quick.ts";
+import { createSkips, goalWithout } from "../data/skips.ts";
 import { addDays, dayName } from "../lib/dates.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
 import { useWide } from "../lib/use-wide.ts";
 import { cn } from "../lib/utils.ts";
 import {
+  canSkip,
   DAY_LINK,
   DayPanel,
   kcal,
@@ -50,6 +52,7 @@ export function FoodHomePage(props: FoodPageProps) {
   const { state, reload } = useDiary(db, diary, date, "day");
   const { run, error, busy } = useAction();
   const wide = useWide();
+  const skipping = useMemo(() => createSkips(db), [db]);
   const [editing, setEditing] = useState<FoodLog>();
 
   const change = (action: () => Promise<unknown>) =>
@@ -110,10 +113,10 @@ export function FoodHomePage(props: FoodPageProps) {
     );
   }
 
-  const { profile, logs } = state;
+  const { profile, logs, skips } = state;
   const slots = mealSlots(profile);
-  // Meals logged under a slot that's since been renamed or deleted still show.
-  const others = [...new Set(logs.map((l) => l.meal))].filter(
+  // Meals logged or skipped under a slot that's since been deleted still show.
+  const others = [...new Set([...logs, ...skips].map((l) => l.meal))].filter(
     (m) => !slots.some((s) => s.name === m),
   );
   const at = (meal: string) => logs.filter((l) => l.meal === meal);
@@ -125,9 +128,14 @@ export function FoodHomePage(props: FoodPageProps) {
       add: date === today ? { meal: s.name } : { meal: s.name, date },
     })),
     ...others.map((name) => ({ name, logs: at(name) })),
-  ];
+  ].map((m) => {
+    const skip = skips.find((s) => s.meal === m.name);
+    return skip ? { ...m, goal: skip.kcal, add: undefined, skipped: true } : m;
+  });
+  const onSkip = ({ name, goal, skipped }: Meal) =>
+    change(() => (skipped ? skipping.undo(date, name) : skipping.skip(date, name, goal!)));
   const total = sumMacros(logs.map((l) => l.nutrition));
-  const goals = profile?.macro_targets;
+  const goals = goalWithout(profile?.macro_targets, skips);
 
   const eaten = editing && { food: foodFromLog(editing), ...amountOf(editing) };
   const shared = editing && {
@@ -167,8 +175,11 @@ export function FoodHomePage(props: FoodPageProps) {
             meals={meals}
             logs={logs}
             goals={goals}
+            usualKcal={profile?.macro_targets?.kcal}
             error={error}
             onEdit={setEditing}
+            onSkip={onSkip}
+            busy={busy}
           />
         </Suspense>
         {sheet}
@@ -183,7 +194,7 @@ export function FoodHomePage(props: FoodPageProps) {
         <DayPanel total={total} goals={goals} />
         <InstallHint db={db} />
         {meals.map((m) => (
-          <SlotCard key={m.name} {...m} onEdit={setEditing} />
+          <SlotCard key={m.name} meal={m} onEdit={setEditing} onSkip={onSkip} busy={busy} />
         ))}
         <p className="m-0">
           <Link to="/profile" className={cn(LINK, "inline-flex min-h-tap items-center")}>
@@ -196,22 +207,62 @@ export function FoodHomePage(props: FoodPageProps) {
   );
 }
 
-function SlotCard({ name, goal, logs, onEdit, add }: Meal & { onEdit: (log: FoodLog) => void }) {
+function SlotCard({
+  meal,
+  onEdit,
+  onSkip,
+  busy,
+}: {
+  meal: Meal;
+  onEdit: (log: FoodLog) => void;
+  onSkip: (meal: Meal) => void;
+  busy: boolean;
+}) {
+  const { name, goal, logs, add, skipped } = meal;
   const eaten = sumMacros(logs.map((l) => l.nutrition)).kcal;
   const over = goal !== undefined ? Math.round(eaten) - goal : 0;
   return (
-    <Card role="group" aria-label={name} className="py-2.5">
+    <Card role="group" aria-label={name} className="py-2.5" state={skipped ? "skipped" : "default"}>
       {/* One row while it's empty, so a whole day fits on a phone. */}
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <CardTitle className="break-words">{name}</CardTitle>
-          {logs.length === 0 && <span className="text-secondary text-muted">Nothing yet</span>}
+          {logs.length === 0 && (
+            <span className="text-secondary text-muted">{skipped ? "Skipped" : "Nothing yet"}</span>
+          )}
+          {canSkip(meal) && (
+            <>
+              <span className="text-secondary text-muted"> ·</span>
+              {/* Big enough for a thumb without making the card taller. */}
+              <button
+                type="button"
+                className="-my-3 -mr-4 cursor-pointer py-3 pr-4 pl-1 text-secondary text-text underline underline-offset-4"
+                aria-label={`Skip ${name}`}
+                disabled={busy}
+                onClick={() => onSkip(meal)}
+              >
+                Skip
+              </button>
+            </>
+          )}
         </div>
         <div className="flex shrink-0 items-center gap-3">
           <span className="tabular">
             <strong className="font-head text-row-lg">{kcal(eaten)}</strong>{" "}
             <span className="text-muted">{goal !== undefined ? `/ ${kcal(goal)}` : "kcal"}</span>
           </span>
+          {skipped && (
+            <Button
+              variant="tertiary"
+              size="icon"
+              className="text-body"
+              aria-label={`Undo skipping ${name}`}
+              disabled={busy}
+              onClick={() => onSkip(meal)}
+            >
+              Undo
+            </Button>
+          )}
           {add && (
             <Button asChild variant="secondary" size="icon">
               <Link to="/food/add" search={add} aria-label={`Add food to ${name}`}>

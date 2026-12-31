@@ -58,6 +58,13 @@ test("offline: the ring counts down to the goal and the week adds up", async ({
   const panel = page.getByTestId("day-total");
   await expect(panel.getByRole("img", { name: "878 of 2,000 kcal" })).toBeVisible();
   await expect(panel).toContainText("1,122 kcal left");
+  // A skipped meal lowers this day's goal, until it's undone.
+  await page.getByRole("button", { name: "Skip Dinner" }).click();
+  await expect(panel).toContainText("622 kcal left");
+  await page.reload();
+  await expect(mealBox(page, "Dinner").getByText("Skipped")).toBeVisible();
+  await page.getByRole("button", { name: "Undo skipping Dinner" }).click();
+  await expect(panel).toContainText("1,122 kcal left");
 
   await page.getByRole("link", { name: "Week view" }).click();
   await expect(page.getByTestId("week-average")).toContainText("1,757 kcal a day");
@@ -87,6 +94,8 @@ for (const scheme of ["light", "dark"] as const) {
       await logCups(page, "2026-12-23", "5");
       await check("day-over");
       await logCups(page, "2026-12-25", "2");
+      await page.getByRole("button", { name: "Skip Mid-morning snack" }).click();
+      await expect(mealBox(page, "Mid-morning snack").getByText("Skipped")).toBeVisible();
       await check("day");
       await page.getByRole("link", { name: "Week view" }).click();
       await expect(page.getByTestId("week-average")).toContainText("kcal a day");

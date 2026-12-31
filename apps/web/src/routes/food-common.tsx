@@ -1,13 +1,20 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useSearch } from "@tanstack/react-router";
-import { getDb, type FoodLog, type GritleafDB, type Profile } from "../data/db.ts";
+import {
+  getDb,
+  type FoodLog,
+  type GritleafDB,
+  type Profile,
+  type SkippedMeal,
+} from "../data/db.ts";
 import { Bar } from "../components/ui/bar.tsx";
 import { Card } from "../components/ui/card.tsx";
 import { Ring } from "../components/ui/ring.tsx";
 import type { Macros } from "../data/foods.ts";
 import { createFoodLog, type FoodDiary } from "../data/food-log.ts";
 import { createRepo } from "../data/repo.ts";
-import { isoDate } from "../lib/dates.ts";
+import { createSkips } from "../data/skips.ts";
+import { addDays, isoDate, weekStart } from "../lib/dates.ts";
 import { cn } from "../lib/utils.ts";
 import { plural } from "./workout-common.tsx";
 
@@ -26,8 +33,13 @@ export interface Meal {
   goal?: number | undefined;
   logs: FoodLog[];
   /** Where "+ Add" goes; left out for a slot that no longer exists. */
-  add?: { meal: string; date?: string };
+  add?: { meal: string; date?: string } | undefined;
+  skipped?: boolean;
 }
+
+/** Only an empty meal with a goal can be skipped: without one, nothing would change. */
+export const canSkip = (m: Meal) =>
+  m.goal !== undefined && m.add !== undefined && m.logs.length === 0;
 
 export const kcal = (n: number) => Math.round(n).toLocaleString("en-GB");
 /** ‹ and › beside a day or week. */
@@ -47,9 +59,9 @@ export function useFoodPage({ db, now }: FoodPageProps) {
 export type DiaryState =
   | { status: "loading" }
   | { status: "error" }
-  | { status: "ready"; profile: Profile | undefined; logs: FoodLog[] };
+  | { status: "ready"; profile: Profile | undefined; logs: FoodLog[]; skips: SkippedMeal[] };
 
-/** The profile and the entries `read` returns; `reload` re-reads them. */
+/** The profile, the entries `read` returns and the day's (or week's) skipped meals; `reload` re-reads them. */
 export function useDiary(
   db: GritleafDB,
   diary: FoodDiary,
@@ -59,11 +71,13 @@ export function useDiary(
   const [state, setState] = useState<DiaryState & { date?: string }>({ status: "loading" });
   const load = useCallback(async (): Promise<DiaryState> => {
     try {
-      const [profiles, logs] = await Promise.all([
+      const from = read === "week" ? weekStart(date) : date;
+      const [profiles, logs, skips] = await Promise.all([
         createRepo(db, "profile").list(),
         diary[read](date),
+        createSkips(db).between(from, read === "week" ? addDays(from, 6) : date),
       ]);
-      return { status: "ready", profile: profiles[0], logs };
+      return { status: "ready", profile: profiles[0], logs, skips };
     } catch (cause) {
       console.error("Loading the food diary failed", cause);
       return { status: "error" };

@@ -18,6 +18,7 @@ const MENTIONS: Record<(typeof USER_TABLES)[number], RegExp> = {
   custom_recipe: /recipes/,
   recipe_ingredient: /recipes/,
   saved_meal: /saved meals/,
+  skipped_meal: /skipped/,
   health_day: /Apple Health/,
 };
 

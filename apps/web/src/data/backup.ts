@@ -153,6 +153,7 @@ const TABLES: Record<UserTableName, Check> = {
       }),
     ),
   }),
+  skipped_meal: shape({ date: day, meal: text, kcal: number }),
   health_day: shape({
     date: day,
     steps: maybe(number),

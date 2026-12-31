@@ -154,6 +154,14 @@ export interface SavedMeal extends BaseRow {
   }[];
 }
 
+/** A meal skipped for one day (#102): that day's goal drops by its calories. */
+export interface SkippedMeal extends BaseRow {
+  date: string;
+  meal: string;
+  /** The meal's goal when it was skipped. */
+  kcal: number;
+}
+
 /** A day's numbers from Apple Health (#44). The server writes these; its id is the date. */
 export interface HealthDay extends BaseRow {
   date: string;
@@ -178,6 +186,7 @@ export interface UserTables {
   custom_exercise: CustomExercise;
   recipe_ingredient: RecipeIngredient;
   saved_meal: SavedMeal;
+  skipped_meal: SkippedMeal;
   health_day: HealthDay;
 }
 export type UserTableName = keyof UserTables;
@@ -247,6 +256,8 @@ export function openDb(name = "gritleaf"): GritleafDB {
   db.version(3).stores({ saved_meal: BASE });
   // v4 (#44): Apple Health.
   db.version(4).stores({ health_day: `${BASE}, date` });
+  // v5 (#102): skipped meals.
+  db.version(5).stores({ skipped_meal: `${BASE}, date` });
   return db;
 }
 
