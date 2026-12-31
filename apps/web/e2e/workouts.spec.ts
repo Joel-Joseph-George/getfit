@@ -26,6 +26,7 @@ async function logSet(page: Page) {
   await page.getByLabel(`${BENCH} set 1 reps`).fill("8");
   await page.getByRole("button", { name: `Log ${BENCH} set 1` }).click();
   await expect(page.getByRole("button", { name: "Edit set 1" })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "60", exact: true }).first()).toHaveText("60");
 }
 
 test("log a workout offline; it survives a reload and lands in history", async ({
@@ -56,6 +57,27 @@ test("log a workout offline; it survives a reload and lands in history", async (
   );
 });
 
+test("correct a finished workout, then delete it", async ({ page }) => {
+  await page.goto("/gym");
+  await startWithBench(page);
+  await logSet(page);
+  await page.getByRole("button", { name: "Finish" }).click();
+  await page.getByRole("link", { name: "Edit workout" }).click();
+  await expect(heading(page, "Edit workout")).toBeVisible();
+  await page.getByRole("button", { name: "Edit set 1" }).click();
+  await page.getByLabel("kg", { exact: true }).fill("62.5");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("cell", { name: "62.5", exact: true })).toBeVisible();
+  // Straight from the notes to Done.
+  await page.getByLabel("Session notes").fill("Belt on");
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(page.getByTestId("workout-summary")).toContainText(/Lifted\s*500 kg/);
+  await expect(page.getByText("Belt on")).toBeVisible();
+  await page.getByRole("button", { name: "Delete workout" }).click();
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
+  await expect(page.getByText("No workouts yet.")).toBeVisible();
+});
+
 for (const scheme of ["light", "dark"] as const) {
   test.describe(`${scheme} theme`, () => {
     test.use({ colorScheme: scheme });
@@ -74,6 +96,12 @@ for (const scheme of ["light", "dark"] as const) {
       await page.getByRole("button", { name: "Finish" }).click();
       await expect(page.getByTestId("workout-summary")).toBeVisible();
       await expectNoSeriousA11yViolations(page);
+      await page.getByRole("link", { name: "Edit workout" }).click();
+      await expect(page.getByRole("button", { name: "Edit set 1" })).toBeVisible();
+      await expectNoSeriousA11yViolations(page);
+      await page.getByRole("button", { name: "Change time" }).click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+      await expectNoSeriousA11yViolations(page);
     });
 
     test("workout screens look right", async ({ page }) => {
@@ -89,6 +117,9 @@ for (const scheme of ["light", "dark"] as const) {
       await expect(page.getByTestId("workout-summary")).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
       await expect.soft(page).toHaveScreenshot(`workout-detail-${scheme}.png`, { fullPage: true });
+      await page.getByRole("link", { name: "Edit workout" }).click();
+      await expect(page.getByRole("button", { name: "Edit set 1" })).toBeVisible();
+      await expect.soft(page).toHaveScreenshot(`workout-edit-${scheme}.png`, { fullPage: true });
     });
   });
 }

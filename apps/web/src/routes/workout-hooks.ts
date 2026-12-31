@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { GritleafDB, WorkoutSession, WorkoutSet } from "../data/db.ts";
 import { fromCustom, label, type LibraryExercise } from "../data/exercises.ts";
 import type { CatalogState } from "../data/catalog-loader.ts";
-import type { Target, Workouts } from "../data/workouts.ts";
+import { exerciseIds, type Target, type Workouts } from "../data/workouts.ts";
 
 /** Hooks shared by the logger (#25) and Gym mode (#26). */
 
@@ -59,20 +59,20 @@ export interface LoggerData {
 
 export type Loaded<T> = { status: "loading" } | { status: "done"; value?: T } | { status: "error" };
 
-/** The session in progress with its sets and last time's sets; `load` re-reads it. */
-export function useActiveSession(workouts: Workouts) {
+/** The session in progress, or the one asked for, with its sets and last time's sets; `load` re-reads it. */
+export function useSession(workouts: Workouts, sessionId?: string) {
   const [data, setData] = useState<Loaded<LoggerData>>({ status: "loading" });
   const load = useCallback(async () => {
-    const session = await workouts.active();
+    const session = await (sessionId ? workouts.get(sessionId) : workouts.active());
     if (!session) return setData({ status: "done" });
     const sets = await workouts.setsOf(session.id);
     const targets = await workouts.targets(session);
-    const ids = session.exercise_ids ?? [];
+    const ids = exerciseIds(session, sets);
     const previous = Object.fromEntries(
       await Promise.all(ids.map(async (id) => [id, await workouts.previous(id, session.id)])),
     ) as Record<string, WorkoutSet[]>;
     setData({ status: "done", value: { session, sets, previous, targets } });
-  }, [workouts]);
+  }, [workouts, sessionId]);
   useEffect(() => {
     load().catch((cause: unknown) => {
       console.error("Loading the workout failed", cause);

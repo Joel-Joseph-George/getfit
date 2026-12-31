@@ -8,7 +8,7 @@ import {
   RouterProvider,
   useParams,
 } from "@tanstack/react-router";
-import { configure, render, screen, waitFor, within } from "@testing-library/react";
+import { configure, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { openDb, type GritleafDB } from "../data/db.ts";
@@ -20,6 +20,7 @@ import { seedWorkout } from "../test/workouts.ts";
 import { GymHomePage } from "./gym-home.tsx";
 import { formatDate, summaryLine, type WorkoutPageProps } from "./workout-common.tsx";
 import { WorkoutDetailPage } from "./workout-detail.tsx";
+import { WorkoutEditPage } from "./workout-edit.tsx";
 import { WorkoutPage } from "./workouts.tsx";
 
 configure({ asyncUtilTimeout: 4000 });
@@ -27,6 +28,7 @@ let db: GritleafDB;
 let n = 0;
 afterEach(async () => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   await db.delete();
 });
 
@@ -47,12 +49,17 @@ async function renderAt(path: string, options: { fetch?: typeof fetch; fresh?: b
     const { sessionId = "" } = useParams({ strict: false });
     return <WorkoutDetailPage {...props} sessionId={sessionId} />;
   }
+  function Edit() {
+    const { sessionId = "" } = useParams({ strict: false });
+    return <WorkoutEditPage {...props} sessionId={sessionId} />;
+  }
   const router = createRouter({
     routeTree: root.addChildren([
       route("/gym", () => <GymHomePage {...props} />),
       route("/gym/exercises", () => <h1>Exercises</h1>),
       route("/gym/workout", () => <WorkoutPage {...props} />),
       route("/gym/workouts/$sessionId", Detail),
+      route("/gym/workouts/$sessionId/edit", Edit),
     ]),
     history: createMemoryHistory({ initialEntries: [path] }),
   });
@@ -118,6 +125,118 @@ describe("a finished workout", () => {
     expect(await screen.findByTestId("workout-summary")).toHaveTextContent(/Sets0/);
     expect(screen.getByTestId("workout-summary")).not.toHaveTextContent("Lifted");
     expect(screen.queryByRole("group", { name: "Muscles worked" })).not.toBeInTheDocument();
+  });
+});
+
+describe("correcting a workout", () => {
+  const at = new Date(2026, 11, 3, 18, 30);
+  /** A bench press on 1 December, and the one to correct on the 3rd. */
+  async function seeded() {
+    db = openDb(`workouts-route-test-${n++}`);
+    await seedWorkout(db, new Date(2026, 11, 1, 9), { [BENCH_ID]: [[55, 8]] });
+    const id = await seedWorkout(db, at, { [BENCH_ID]: [[600, 8]] });
+    await createWorkouts(db).setTimes(id, at, 300);
+    // Later ones aren't "last time" for it.
+    await seedWorkout(db, new Date(2026, 11, 5, 9), { [BENCH_ID]: [[70, 8]] });
+    return id;
+  }
+
+  it("changes a set, adds one, and saves the notes", async () => {
+    const id = await seeded();
+    const { user, router } = await renderAt(`/gym/workouts/${id}`, { fresh: false });
+    await user.click(await screen.findByRole("link", { name: "Edit workout" }));
+    await h1("Edit workout");
+    expect(await screen.findByRole("cell", { name: "55 × 8" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Edit set 1" }));
+    await user.clear(await screen.findByLabelText("kg"));
+    await user.type(screen.getByLabelText("kg"), "60");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByRole("cell", { name: "60" })).toBeInTheDocument();
+    await user.type(await screen.findByLabelText(/set 2 reps/), "{Control>}a{/Control}6");
+    await user.click(screen.getByRole("button", { name: /^Log .* set 2/ }));
+    await screen.findByRole("button", { name: "Edit set 2" });
+    // Straight from the notes to Done.
+    await user.type(screen.getByLabelText("Session notes"), "Belt on");
+    await user.click(screen.getByRole("button", { name: "Done" }));
+    expect(await screen.findByTestId("workout-summary")).toHaveTextContent(/Sets2/);
+    expect(screen.getByText("Belt on")).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(`/gym/workouts/${id}`);
+  });
+
+  it("changes when it was, and refuses times that can't be", async () => {
+    const id = await seeded();
+    const { user } = await renderAt(`/gym/workouts/${id}/edit`, { fresh: false });
+    expect(await screen.findByText("300 min")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Change time" }));
+    const set = async (label: string, value: string) => {
+      fireEvent.change(await screen.findByLabelText(label), { target: { value } });
+    };
+    const refused = async (message: string) => {
+      await user.click(screen.getByRole("button", { name: "Save" }));
+      expect(screen.getByRole("alert")).toHaveTextContent(message);
+    };
+    expect(await screen.findByLabelText("Started")).toHaveValue("18:30");
+    await set("Minutes", "0");
+    await refused("Minutes should be from 1 to 1440.");
+    await set("Minutes", "50");
+    await set("Date", "2099-01-01");
+    await refused("That ends in the future.");
+    await set("Date", "");
+    await refused("Choose a date.");
+    await set("Date", "2026-12-02");
+    await set("Started", "");
+    await refused("Choose when it started.");
+    await set("Started", "07:15");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByText("50 min")).toBeInTheDocument();
+    expect(screen.getByText("Wed 2 Dec")).toBeInTheDocument();
+    expect(await createWorkouts(db).get(id)).toMatchObject({
+      started_at: new Date(2026, 11, 2, 7, 15).toISOString(),
+      ended_at: new Date(2026, 11, 2, 8, 5).toISOString(),
+    });
+  });
+
+  it("deletes a workout only after asking", async () => {
+    const id = await seeded();
+    const { user, router } = await renderAt(`/gym/workouts/${id}`, { fresh: false });
+    await user.click(await screen.findByRole("button", { name: "Delete workout" }));
+    await user.click(await screen.findByRole("button", { name: "Keep it" }));
+    expect(await createWorkouts(db).get(id)).toBeDefined();
+    await user.click(screen.getByRole("button", { name: "Delete workout" }));
+    await user.click(await screen.findByRole("button", { name: "Delete" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/gym"));
+    expect(await createWorkouts(db).get(id)).toBeUndefined();
+    expect(await createWorkouts(db).setsOf(id)).toEqual([]);
+  });
+
+  it("keeps the whole workout when deleting fails halfway", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const id = await seeded();
+    const { user } = await renderAt(`/gym/workouts/${id}`, { fresh: false });
+    await user.click(await screen.findByRole("button", { name: "Delete workout" }));
+    // The set goes, then the session doesn't.
+    const add = db.outbox.add.bind(db.outbox);
+    const queue = vi.spyOn(db.outbox, "add").mockImplementationOnce(add as never);
+    queue.mockRejectedValue(new Error("disk full"));
+    await user.click(await screen.findByRole("button", { name: "Delete" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("The workout is still there.");
+    expect(await createWorkouts(db).setsOf(id)).toHaveLength(1);
+  });
+
+  it("throws away a workout started by mistake", async () => {
+    const { user, router } = await renderAt("/gym");
+    // The button waits for the page's data.
+    await screen.findByText("No workouts yet.");
+    await user.click(screen.getByRole("button", { name: "Start workout" }));
+    await user.click(await screen.findByRole("button", { name: "Discard workout" }));
+    await user.click(await screen.findByRole("button", { name: "Discard" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/gym"));
+    expect(await screen.findByText("No workouts yet.")).toBeInTheDocument();
+  });
+
+  it("says when the workout to edit isn't there", async () => {
+    await renderAt("/gym/workouts/gone/edit");
+    expect(await screen.findByText(/isn't on this device/)).toBeInTheDocument();
   });
 });
 

@@ -16,6 +16,7 @@ import { ErrorText, useAction } from "../lib/use-action.tsx";
 import { useWide } from "../lib/use-wide.ts";
 import { ExerciseBlock, SetsHead } from "./exercise-block.tsx";
 import { AddExerciseSheet } from "./exercise-picker.tsx";
+import { DeleteWorkout } from "./workout-delete.tsx";
 import {
   NoWorkout,
   Page,
@@ -24,7 +25,7 @@ import {
   WORKOUT_NOT_LOADED,
   type WorkoutPageProps,
 } from "./workout-common.tsx";
-import { useActiveSession, useClock, useExerciseNames, type LoggerData } from "./workout-hooks.ts";
+import { useSession, useClock, useExerciseNames, type LoggerData } from "./workout-hooks.ts";
 
 /**
  * Workout logging (#25): start a session, add exercises, log sets (prefilled from
@@ -39,7 +40,7 @@ import { useActiveSession, useClock, useExerciseNames, type LoggerData } from ".
 export function WorkoutPage(props: WorkoutPageProps) {
   const { db, workouts } = useWorkouts(props);
   const navigate = useNavigate();
-  const { data, load } = useActiveSession(workouts);
+  const { data, load } = useSession(workouts);
 
   if (data.status === "loading") {
     return (
@@ -74,6 +75,7 @@ export function WorkoutPage(props: WorkoutPageProps) {
       onFinished={(id) =>
         void navigate({ to: "/gym/workouts/$sessionId", params: { sessionId: id } })
       }
+      onDiscarded={() => void navigate({ to: "/gym" })}
     />
   );
 }
@@ -84,6 +86,7 @@ function Logger({
   data,
   reload,
   onFinished,
+  onDiscarded,
   baseUrl,
   fetch,
   now,
@@ -93,6 +96,7 @@ function Logger({
   data: LoggerData;
   reload: () => Promise<void>;
   onFinished: (id: string) => void;
+  onDiscarded: () => void;
 }) {
   const { session, sets, previous, targets } = data;
   const { run, error } = useAction();
@@ -190,6 +194,14 @@ function Logger({
       />
     </div>
   );
+  const discard = (
+    <DeleteWorkout
+      name="Discard workout"
+      description="This workout and its sets go away. It won't be in your history."
+      remove={() => workouts.discard(session.id)}
+      onDeleted={onDiscarded}
+    />
+  );
   const restButtons = (
     <>
       <Button
@@ -257,6 +269,7 @@ function Logger({
               )}
             </Card>
             {notesBox}
+            {discard}
           </aside>
         </div>
       </Page>
@@ -288,6 +301,7 @@ function Logger({
         {blocks}
         {addExercise}
         {notesBox}
+        {discard}
         {rest > 0 && (
           // Stays above the phone's tabs, so starting it doesn't move the rows being tapped.
           <div

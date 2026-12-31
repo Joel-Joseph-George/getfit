@@ -14,7 +14,14 @@ import {
   type TrainingData,
 } from "../data/training.ts";
 import { useCatalog } from "../data/use-catalog.ts";
-import { badges, formatDuration, formatSet, setTypeOf, summarize } from "../data/workouts.ts";
+import {
+  badges,
+  exerciseIds,
+  formatDuration,
+  formatSet,
+  setTypeOf,
+  summarize,
+} from "../data/workouts.ts";
 import { isoDate } from "../lib/dates.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
 import { cn } from "../lib/utils.ts";
@@ -28,6 +35,7 @@ import {
   WORKOUT_NOT_LOADED,
   type WorkoutPageProps,
 } from "./workout-common.tsx";
+import { DeleteWorkout } from "./workout-delete.tsx";
 import type { Loaded } from "./workout-hooks.ts";
 
 /** A finished workout (#25, #102): its totals, new bests, muscles worked and every set. */
@@ -43,6 +51,7 @@ export function WorkoutDetailPage(props: WorkoutPageProps & { sessionId: string 
   const { sessionId, baseUrl, fetch } = props;
   const catalog = useCatalog({ db, ...(baseUrl ? { baseUrl } : {}), ...(fetch ? { fetch } : {}) });
   const [data, setData] = useState<Loaded<Finished>>({ status: "loading" });
+  const navigate = useNavigate();
   useEffect(() => {
     let live = true;
     void Promise.all([workouts.get(sessionId), workouts.setsOf(sessionId), loadTraining(db)]).then(
@@ -83,7 +92,7 @@ export function WorkoutDetailPage(props: WorkoutPageProps & { sessionId: string 
     );
   }
   const { session, sets, training } = data.value;
-  const ids = [...new Set([...(session.exercise_ids ?? []), ...sets.map((s) => s.exercise_id)])];
+  const ids = exerciseIds(session, sets);
   const own = (id: string) => training.custom.find((e) => e.id === id);
   const inLibrary = (id: string) =>
     catalog.status === "ready" ? catalog.library.get(id) : undefined;
@@ -118,7 +127,24 @@ export function WorkoutDetailPage(props: WorkoutPageProps & { sessionId: string 
             <SetList name={name(id)} sets={sets.filter((s) => s.exercise_id === id)} />
           </Card>
         ))}
-        <SaveAsTemplate db={db} session={session} sets={sets} />
+        <div className="flex flex-wrap gap-3">
+          {/* The one in progress is changed where it's logged. */}
+          {session.ended_at && (
+            <Button asChild variant="secondary">
+              {/* Replaced both ways, so "back" is still Gym after editing. */}
+              <Link to="/gym/workouts/$sessionId/edit" params={{ sessionId }} replace>
+                Edit workout
+              </Link>
+            </Button>
+          )}
+          <SaveAsTemplate db={db} session={session} sets={sets} />
+        </div>
+        <DeleteWorkout
+          name="Delete workout"
+          description="Its sets go away too, from your history, bests and charts."
+          remove={() => workouts.discard(session.id)}
+          onDeleted={() => void navigate({ to: "/gym", replace: true })}
+        />
       </div>
     </Page>
   );
