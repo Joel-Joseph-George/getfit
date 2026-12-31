@@ -79,6 +79,28 @@ for (const scheme of ["light", "dark"] as const)
     await expect(page.getByRole("timer", { name: "Rest timer" })).toHaveText("2:00");
   });
 
+for (const scheme of ["light", "dark"] as const)
+  test(`says which plates to load (${scheme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.clock.setFixedTime(new Date("2026-12-21T07:00:00Z"));
+    await page.goto("/gym");
+    await startInGymMode(page);
+    for (let i = 0; i < 18; i++) await page.getByRole("button", { name: "More kg" }).click();
+    await page.getByRole("button", { name: "Plates each side: 10 + 2.5" }).click();
+    await page.getByRole("radio", { name: "15" }).click();
+    await expect(page.getByRole("dialog")).toContainText("Plates each side: 15");
+    await expectNoSeriousA11yViolations(page);
+    if (visual) {
+      await page.evaluate(() => document.fonts.ready);
+      await expect.soft(page).toHaveScreenshot(`plates-${scheme}.png`);
+    }
+    await page.getByRole("button", { name: "Done", exact: true }).click();
+    await page.reload();
+    // Still this gym's bar.
+    await page.getByRole("button", { name: "More kg" }).click();
+    await expect(page.getByRole("button", { name: "Less than the 15 kg bar" })).toBeVisible();
+  });
+
 test("DONE doesn't cover the numbers it logs, also while resting", async ({ page }) => {
   await page.goto("/gym");
   await startInGymMode(page);

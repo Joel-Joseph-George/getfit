@@ -576,6 +576,37 @@ describe("the laptop workout page", () => {
     globalThis.localStorage.clear();
   });
 
+  it("says which plates to load, for the gym's own bar and plates", async () => {
+    globalThis.localStorage.clear();
+    db = openDb(`workouts-route-test-${n++}`);
+    await createWorkouts(db).start();
+    const { user } = await renderAt("/gym/workout", { fresh: false });
+    await addBench(user);
+    const plates = (name: string) => screen.findByRole("button", { name });
+    await plates("Plates for each side");
+    const kg = screen.getByLabelText(`${BENCH} set 1 kg`);
+    await user.type(kg, "15");
+    await plates("Less than the 20 kg bar");
+    await user.clear(kg);
+    await user.type(kg, "20");
+    await plates("Just the bar");
+    await user.clear(kg);
+    await user.type(kg, "70");
+    await user.click(await plates("Plates each side: 25"));
+    await user.click(await screen.findByRole("checkbox", { name: "25" }));
+    await user.click(screen.getByRole("radio", { name: "10" }));
+    await user.click(screen.getByRole("checkbox", { name: "10" }));
+    await user.click(screen.getByRole("checkbox", { name: "2.5" }));
+    await user.click(screen.getByRole("checkbox", { name: "5" }));
+    await user.click(screen.getByRole("button", { name: "Done" }));
+    // 30 on each side of a 10 kg bar, without 25s, 10s and 5s.
+    await plates("Plates each side: 15 + 15");
+    await user.clear(kg);
+    await user.type(kg, "71");
+    await plates("Plates each side: 15 + 15, makes 70 kg");
+    globalThis.localStorage.clear();
+  });
+
   it("logs a held-down Enter once", async () => {
     stubWideWindow();
     db = openDb(`workouts-route-test-${n++}`);

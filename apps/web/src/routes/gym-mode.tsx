@@ -23,6 +23,7 @@ import { nextDraft, suggestNext, type Suggestion } from "../data/suggest.ts";
 import { currentExerciseIndex, exerciseStartedAt, KG_STEP } from "../lib/gym-mode.ts";
 import { useWakeLock, type WakeLockState } from "../lib/wake-lock.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
+import { PlatesButton, usePlates, type Plates } from "./plates.tsx";
 import { RestButton, restText, useRest } from "./rest.tsx";
 import { SuggestionLine } from "./suggestion-line.tsx";
 import {
@@ -139,10 +140,11 @@ function GymMode({
   const { run, error } = useAction();
   const ids = session.exercise_ids ?? [];
   const catalog = useCatalog({ db, ...(baseUrl ? { baseUrl } : {}), ...(fetch ? { fetch } : {}) });
-  const { name } = useExerciseNames(db, catalog);
+  const { name, barbell } = useExerciseNames(db, catalog);
   const t = useClock(now);
   const [picked, setPicked] = useState(() => currentExerciseIndex(ids, sets));
   const rest = useRest(session.id, t, now);
+  const plates = usePlates();
   const index = Math.min(picked, ids.length - 1);
   const id = ids[index]!;
   const own = sets.filter((s) => s.exercise_id === id);
@@ -247,6 +249,7 @@ function GymMode({
         label={label}
         draft={draft}
         suggestion={shown}
+        plates={barbell(id) ? plates : undefined}
         rest_s={rest.lengthFor(id)}
         restButton={<RestButton name={name(id)} exerciseId={id} rest={rest} gym />}
         onDone={log}
@@ -338,6 +341,7 @@ function SetEntry({
   label,
   draft,
   suggestion,
+  plates,
   rest_s,
   restButton,
   onDone,
@@ -345,6 +349,7 @@ function SetEntry({
   label: string;
   draft: SetDraft;
   suggestion: Suggestion | undefined;
+  plates: Plates | undefined;
   rest_s: number;
   restButton: ReactNode;
   onDone: (input: { weight_kg: number; reps: number; set_type: SetType }) => Promise<boolean>;
@@ -385,6 +390,11 @@ function SetEntry({
             max={500}
             format={formatKg}
           />
+          {plates && (
+            <div className="-my-2 flex justify-center">
+              <PlatesButton weight_kg={kg} plates={plates} gym />
+            </div>
+          )}
         </div>
         <div className="bg-surface p-2">
           <Stepper label="reps" unit="reps" value={reps} onChange={setReps} max={100} />

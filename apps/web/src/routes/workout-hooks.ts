@@ -44,8 +44,17 @@ export function useExerciseNames(db: GritleafDB, state: CatalogState) {
       nameFromId(id),
     [all, state],
   );
+  /** Plates go on it, so the app can say which. */
+  const barbell = useCallback(
+    (id: string) =>
+      (
+        all.find((e) => e.id === id) ??
+        (state.status === "ready" ? state.library.get(id) : undefined)
+      )?.equipment.includes("barbell") ?? false,
+    [all, state],
+  );
   const custom = useMemo(() => all.filter((e) => !e.deleted), [all]);
-  return { name, custom };
+  return { name, barbell, custom };
 }
 
 export interface LoggerData {
