@@ -169,11 +169,13 @@ export function createFoodLog(db: GritleafDB, options: RepoOptions = {}) {
       });
     },
 
-    /** Changes how much was eaten. */
+    /** Changes how much was eaten, or what a quick entry says. */
     async setAmount(id: string, food: LoggableFood, amount: Amount): Promise<FoodLog> {
       checkGrams(amount.grams);
       // Explicit undefineds clear the old unit when switching to grams (hence the cast).
       return logs.update(id, {
+        food_id: food.id,
+        name: food.name,
         grams: amount.grams,
         portion_name: amount.portion_name,
         portion_count: amount.portion_count,

@@ -54,6 +54,8 @@ test("serves the app, the API and the food library from one address", async ({ r
 });
 
 test("finds food in the real library, also offline", async ({ page, context }) => {
+  // More than its waits together, so one slow moment on the way to the site is fine.
+  test.setTimeout(90_000);
   const blocked = await watchBlocked(page);
   await page.goto("/food/add?meal=Breakfast");
   await waitForServiceWorker(page);

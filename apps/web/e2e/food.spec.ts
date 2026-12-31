@@ -30,6 +30,27 @@ async function fillPlate(page: Page) {
   await expect(page.getByTestId("slot-effect")).toContainText("439 on plate");
 }
 
+test("log a meal by its calories alone, in light and dark", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-21T13:00:00Z"));
+  await page.goto("/food/add?meal=Lunch");
+  await page.getByRole("button", { name: "Quick calories" }).click();
+  await page.getByLabel("Calories (kcal)").fill("700");
+  await page.getByLabel(/What was it/).fill("Office lunch");
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expectNoSeriousA11yViolations(page);
+    await page.evaluate(() => document.fonts.ready);
+    if (visual) await expect.soft(page).toHaveScreenshot(`quick-calories-${colorScheme}.png`);
+  }
+  // Enter works too: it's a form.
+  await page.getByLabel(/What was it/).press("Enter");
+  await openPlate(page);
+  await page.getByRole("button", { name: "Log to Lunch" }).click();
+  await expect(slot(page, "Lunch").getByText("Office lunch")).toBeVisible();
+  await expect(slot(page, "Lunch").getByText("Quick entry")).toBeVisible();
+  await expect(page.getByTestId("day-total")).toContainText("700 kcal");
+});
+
 test("log a meal offline by count; it survives a reload and can be copied and edited", async ({
   page,
   context,
