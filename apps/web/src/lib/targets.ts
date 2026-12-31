@@ -167,6 +167,13 @@ export function slotGoalsFor(dayKcal: number, slots: readonly SlotGoal[] | undef
   const weights = slots.map((s) => s.kcal);
   const total = weights.reduce((a, b) => a + b, 0);
   if (total === dayKcal) return [...slots];
+  // Starter slots nobody changed are split afresh: scaling numbers that were already
+  // rounded would drift, 190 for a snack where a new user gets 200.
+  const starter = starterSlotGoals(total);
+  const untouched =
+    slots.length === starter.length &&
+    slots.every((s, i) => s.name === starter[i]!.name && s.kcal === starter[i]!.kcal);
+  if (untouched) return starterSlotGoals(dayKcal);
   const kcal = splitKcal(dayKcal, total > 0 ? weights : weights.map(() => 1));
   return slots.map((s, i) => ({ name: s.name, kcal: kcal[i]! }));
 }

@@ -141,6 +141,13 @@ describe("slotGoalsFor", () => {
     }
   });
 
+  it("splits starter slots nobody changed afresh, without rounding drift", () => {
+    expect(slotGoalsFor(2000, starterSlotGoals(1740))).toEqual(starterSlotGoals(2000));
+    // One rename makes them the user's own.
+    const own = starterSlotGoals(1740).map((s, i) => (i === 0 ? { ...s, name: "Brunch" } : s));
+    expect(slotGoalsFor(2000, own)[0]!.name).toBe("Brunch");
+  });
+
   it("shares evenly when no slot has a goal", () => {
     const empty = [
       { name: "A", kcal: 0 },
