@@ -148,6 +148,9 @@ export function ProgressPage({
   const healthDays = Object.values(health)
     .flat()
     .toSorted((a, b) => a.date.localeCompare(b.date));
+  // Laptops show two cards beside each other: Measurements goes with Apple Health's, and
+  // takes the row when it's alone, or when that one goes with "Eaten and burned".
+  const measurementsAlone = healthDays.length === 0 || health.active_kcal.length > 0;
   const ranges = (weight.length > 0 ||
     shown ||
     food.length > 0 ||
@@ -201,7 +204,11 @@ export function ProgressPage({
           today={today}
         />
 
-        <Card role="group" aria-label="Measurements">
+        <Card
+          role="group"
+          aria-label="Measurements"
+          className={measurementsAlone ? "lg:col-span-2" : ""}
+        >
           <CardHeader>
             <CardTitle>Measurements</CardTitle>
           </CardHeader>
