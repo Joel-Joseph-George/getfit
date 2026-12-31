@@ -93,6 +93,22 @@ test("offline: log weight and measurements, read the charts, reload", async ({ p
   await expect(weight(page).getByText("Entries (2)")).toBeVisible();
 });
 
+test("set a goal weight, get closer, change it and remove it", async ({ page }) => {
+  await page.goto("/progress");
+  await log(page, "Log weight", "2026-12-20", { "Weight (kg)": "78" });
+  await page.getByRole("button", { name: "Set a goal weight" }).click();
+  await page.getByLabel("Goal weight (kg)").fill("75");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(weight(page).getByText("3 kg to go")).toBeVisible();
+  await log(page, "Log weight", "2026-12-25", { "Weight (kg)": "76" });
+  await page.reload();
+  // The average of both days is 77.
+  await expect(weight(page).getByText("2 kg to go")).toBeVisible();
+  await weight(page).getByRole("button", { name: "Edit goal weight" }).click();
+  await page.getByRole("button", { name: "Remove" }).click();
+  await expect(page.getByRole("button", { name: "Set a goal weight" })).toBeVisible();
+});
+
 for (const scheme of ["light", "dark"] as const) {
   test.describe(`${scheme} theme`, () => {
     test.use({ colorScheme: scheme });
@@ -128,6 +144,28 @@ for (const scheme of ["light", "dark"] as const) {
       await page.getByRole("button", { name: "Log measurements" }).click();
       await expect(page.getByRole("dialog")).toBeVisible();
       await check("log-measurements");
+    });
+
+    test("a goal weight is accessible and looks right", async ({ page }) => {
+      await page.clock.setFixedTime(new Date("2026-12-01T09:00:00Z"));
+      await page.goto("/progress");
+      await log(page, "Log weight", "2026-12-01", { "Weight (kg)": "78.4" });
+      await page.getByRole("button", { name: "Set a goal weight" }).click();
+      await expect(page.getByLabel("Goal weight (kg)")).toBeVisible();
+      await expectNoSeriousA11yViolations(page);
+      await page.getByLabel("Goal weight (kg)").fill("76");
+      await page.getByRole("button", { name: "Save" }).click();
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await page.clock.setFixedTime(new Date("2026-12-25T09:00:00Z"));
+      await page.reload();
+      await log(page, "Log weight", "2026-12-12", { "Weight (kg)": "77.9" });
+      await log(page, "Log weight", "2026-12-25", { "Weight (kg)": "77.1" });
+      await expect(weight(page).getByText("1.1 kg to go · −1.3 kg since 1 Dec")).toBeVisible();
+      await page.mouse.move(0, 0);
+      await expectNoSeriousA11yViolations(page);
+      if (!visual) return;
+      await page.evaluate(() => document.fonts.ready);
+      await expect(weight(page)).toHaveScreenshot(`goal-weight-${scheme}.png`);
     });
 
     test("Apple Health's card is accessible and looks right", async ({ page }) => {

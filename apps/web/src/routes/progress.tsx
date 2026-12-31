@@ -22,6 +22,7 @@ import {
   type Units,
 } from "../data/body.ts";
 import { getDb, type GritleafDB, type Profile } from "../data/db.ts";
+import { goalInView } from "../data/goal-weight.ts";
 import { energyDays } from "../data/energy.ts";
 import { createFoodLog, type DayTotal } from "../data/food-log.ts";
 import { loadHealth, type HealthData } from "../data/health.ts";
@@ -35,6 +36,7 @@ import { useWide } from "../lib/use-wide.ts";
 import { EnergyCard } from "./energy-card.tsx";
 import { FoodCard } from "./food-card.tsx";
 import { HealthCard } from "./health-card.tsx";
+import { GoalWeight, GoalWeightSheet } from "./goal-weight.tsx";
 import { StreaksCard } from "./streaks-card.tsx";
 import { TrainingCards } from "./training-cards.tsx";
 import { Page } from "./workout-common.tsx";
@@ -90,6 +92,7 @@ export function ProgressPage({
   >();
   const [range, setRange] = useState<Range>("90");
   const [kind, setKind] = useState<MeasureKind>();
+  const [settingGoal, setSettingGoal] = useState(false);
   /** The sheet that's open, and the day it's for. */
   const [logging, setLogging] = useState<{ what: "weight" | "measurements"; date: string }>();
 
@@ -187,12 +190,24 @@ export function ProgressPage({
               points={weight}
               range={range}
               today={today}
+              goal={profile?.target_weight_kg}
               onEdit={(date) => setLogging({ what: "weight", date })}
             />
-            <div>
+            <GoalWeight
+              profile={profile}
+              weight={weight}
+              today={today}
+              onEdit={() => setSettingGoal(true)}
+            />
+            <div className="flex flex-wrap gap-3">
               <Button onClick={() => setLogging({ what: "weight", date: today })}>
                 Log weight
               </Button>
+              {weight.length > 0 && profile?.target_weight_kg === undefined && (
+                <Button variant="secondary" onClick={() => setSettingGoal(true)}>
+                  Set a goal weight
+                </Button>
+              )}
             </div>
           </CardContent>
         </Card>
@@ -264,6 +279,19 @@ export function ProgressPage({
           to={today}
         />
       </div>
+      {settingGoal && (
+        <GoalWeightSheet
+          profile={profile}
+          weight={weight}
+          today={today}
+          store={store}
+          onClose={() => setSettingGoal(false)}
+          onSaved={async () => {
+            await reload();
+            setSettingGoal(false);
+          }}
+        />
+      )}
       {logging && (
         <LogSheet
           {...logging}
@@ -288,6 +316,7 @@ function Series({
   points: all,
   range,
   today,
+  goal,
   onEdit,
 }: {
   kind: BodyKind;
@@ -295,6 +324,8 @@ function Series({
   points: Point[];
   range: Range;
   today: string;
+  /** Metric, like the points. */
+  goal?: number | undefined;
   onEdit: (date: string) => void;
 }) {
   const unit = unitOf(kind, units);
@@ -341,6 +372,7 @@ function Series({
         <LineChart
           points={points}
           {...(trend ? { trend, trendLabel: "7-day average", valueLabel: "Each day" } : {})}
+          goal={goalInView(line, goal === undefined ? undefined : toShown(goal, kind, units))}
           from={from}
           to={today}
           label={kind === "weight" ? "Body weight chart" : "Measurement chart"}

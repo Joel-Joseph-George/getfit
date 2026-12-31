@@ -75,6 +75,7 @@ const TABLES: Record<UserTableName, Check> = {
     activity_level: maybe(text),
     goal: maybe(text),
     target_weight_kg: maybe(number),
+    target_weight_on: maybe(day),
     units: maybe(oneOf("metric", "imperial")),
     macro_targets: maybe(macros),
     targets_custom: maybe(bool),
