@@ -33,7 +33,7 @@ import {
   WORKOUT_NOT_LOADED,
   type WorkoutPageProps,
 } from "./workout-common.tsx";
-import { useActiveSession, useClock, useExerciseNames, type LoggerData } from "./workout-hooks.ts";
+import { useSession, useClock, useExerciseNames, type LoggerData } from "./workout-hooks.ts";
 
 /**
  * Gym mode (#26): the current exercise only, in the high-contrast Gym theme, for
@@ -72,7 +72,7 @@ function Shell({ wake, children }: { wake: WakeLockState; children: ReactNode })
 
 export function GymModePage(props: WorkoutPageProps & { wakeLock?: WakeLockState }) {
   const { db, workouts } = useWorkouts(props);
-  const { data, load } = useActiveSession(workouts);
+  const { data, load } = useSession(workouts);
   const realWake = useWakeLock();
   const wake = props.wakeLock ?? realWake;
 

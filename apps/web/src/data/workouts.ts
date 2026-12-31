@@ -92,6 +92,12 @@ export function draftFor(
   };
 }
 
+/** A session's exercises in order; sets of one that isn't listed still count. */
+export const exerciseIds = (
+  session: Pick<WorkoutSession, "exercise_ids">,
+  sets: readonly Pick<WorkoutSet, "exercise_id">[],
+): string[] => [...new Set([...(session.exercise_ids ?? []), ...sets.map((s) => s.exercise_id)])];
+
 export interface SessionSummary {
   session: WorkoutSession;
   exercises: number;
@@ -104,7 +110,7 @@ export interface SessionSummary {
 export function summarize(session: WorkoutSession, sets: readonly WorkoutSet[]): SessionSummary {
   return {
     session,
-    exercises: new Set([...(session.exercise_ids ?? []), ...sets.map((s) => s.exercise_id)]).size,
+    exercises: exerciseIds(session, sets).length,
     sets: countedSets(sets),
     volume_kg: volumeKg(sets),
     ...(session.ended_at
@@ -196,11 +202,13 @@ export function createWorkouts(db: GritleafDB, options: RepoOptions = {}) {
 
     /** Takes an exercise out of the session, with its sets. */
     async removeExercise(sessionId: string, exerciseId: string): Promise<void> {
-      for (const s of await setsOf(sessionId))
-        if (s.exercise_id === exerciseId) await sets.remove(s.id);
-      const session = await sessions.get(sessionId);
-      await sessions.update(sessionId, {
-        exercise_ids: (session?.exercise_ids ?? []).filter((id) => id !== exerciseId),
+      await db.transaction("rw", db.workout_session, db.workout_set, db.outbox, async () => {
+        for (const s of await setsOf(sessionId))
+          if (s.exercise_id === exerciseId) await sets.remove(s.id);
+        const session = await sessions.get(sessionId);
+        await sessions.update(sessionId, {
+          exercise_ids: (session?.exercise_ids ?? []).filter((id) => id !== exerciseId),
+        });
       });
     },
 
@@ -235,19 +243,31 @@ export function createWorkouts(db: GritleafDB, options: RepoOptions = {}) {
 
     finish: (id: string) => sessions.update(id, { ended_at: now().toISOString() }),
 
-    /** Deletes a session and its sets. */
+    /** Corrects when a finished session was. */
+    setTimes: (id: string, start: Date, minutes: number) =>
+      sessions.update(id, {
+        started_at: start.toISOString(),
+        ended_at: new Date(start.getTime() + minutes * 60_000).toISOString(),
+      }),
+
+    /** Deletes a session and its sets, all or nothing. */
     async discard(id: string): Promise<void> {
-      for (const s of await setsOf(id)) await sets.remove(s.id);
-      await sessions.remove(id);
+      await db.transaction("rw", db.workout_session, db.workout_set, db.outbox, async () => {
+        for (const s of await setsOf(id)) await sets.remove(s.id);
+        await sessions.remove(id);
+      });
     },
 
     /**
-     * An exercise's sets from the last finished session (other than `sessionId`)
+     * An exercise's sets from the last finished session before `sessionId`
      * that has any, for the PREVIOUS column and prefilling.
      */
     async previous(exerciseId: string, sessionId: string): Promise<WorkoutSet[]> {
-      for (const session of await allSessions()) {
+      const all = await allSessions();
+      const start = all.find((s) => s.id === sessionId)?.started_at;
+      for (const session of all) {
         if (session.id === sessionId || !session.ended_at) continue;
+        if (start && session.started_at > start) continue;
         const found = (await setsOf(session.id)).filter((s) => s.exercise_id === exerciseId);
         if (found.length > 0) return found;
       }
