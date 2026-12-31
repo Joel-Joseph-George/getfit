@@ -97,6 +97,7 @@ export const exerciseIds = (
 
 export interface SessionSummary {
   session: WorkoutSession;
+  exercise_ids: string[];
   exercises: number;
   sets: number;
   volume_kg: number;
@@ -105,9 +106,11 @@ export interface SessionSummary {
 }
 
 export function summarize(session: WorkoutSession, sets: readonly WorkoutSet[]): SessionSummary {
+  const exercise_ids = exerciseIds(session, sets);
   return {
     session,
-    exercises: exerciseIds(session, sets).length,
+    exercise_ids,
+    exercises: exercise_ids.length,
     sets: countedSets(sets),
     volume_kg: volumeKg(sets),
     ...(session.ended_at

@@ -48,7 +48,9 @@ test("offline: make a template, start from it, and save the workout as another",
   await save(page);
   await expect(templates(page)).toBeVisible(); // Saved.
   await page.reload();
-  await expect(templates(page)).toContainText(/1 exercise · 3 sets|Push day\s*1\s*3/);
+  await expect(templates(page)).toContainText(
+    /1 exercise · 3 sets|Push day\s*Barbell bench press\s*1\s*3/,
+  );
 
   await page.getByRole("button", { name: "Start Push day" }).click();
   await expect(page.getByText("Target: 3 sets of 8")).toBeVisible();
@@ -127,6 +129,27 @@ for (const scheme of ["light", "dark"] as const) {
       await expectNoSeriousA11yViolations(page);
       if (visual) await expect.soft(page).toHaveScreenshot(`template-paste-${scheme}.png`);
       else await page.screenshot({ path: test.info().outputPath("paste.png") });
+    });
+
+    test("ready-made templates are accessible and look right", async ({ page }) => {
+      await page.goto("/gym");
+      const ready = page.getByRole("link", { name: "Ready-made templates" });
+      await expect(ready).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      if (visual)
+        await expect.soft(page).toHaveScreenshot(`gym-empty-${scheme}.png`, { fullPage: true });
+      await ready.click();
+      const push = page.getByRole("group", { name: "Push", exact: true });
+      await push.getByRole("button", { name: "Add to my templates" }).click();
+      await expect(push.getByRole("button", { name: "In your templates" })).toBeVisible();
+      await expectNoSeriousA11yViolations(page);
+      if (visual)
+        await expect
+          .soft(page)
+          .toHaveScreenshot(`templates-ready-${scheme}.png`, { fullPage: true });
+      await page.getByRole("link", { name: "Gym" }).first().click();
+      await expect(startButtons(page)).toHaveCount(1);
+      await expectNoSeriousA11yViolations(page);
     });
 
     test("template screens look right", async ({ page }) => {

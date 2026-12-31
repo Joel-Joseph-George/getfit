@@ -14,6 +14,7 @@ import {
 import { useCatalog } from "../data/use-catalog.ts";
 import { platformOf, useInstall } from "../lib/install.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
+import { TemplateCard } from "./template-card.tsx";
 import { BACK_LINK, Page, type WorkoutPageProps } from "./workout-common.tsx";
 import { useExerciseNames } from "./workout-hooks.ts";
 
@@ -33,7 +34,7 @@ export function SharedTemplatePage(props: Omit<WorkoutPageProps, "now">) {
       <div className="flex max-w-2xl flex-col gap-3">
         {template ? (
           <>
-            <TemplateCard key={code} {...props} template={template} />
+            <SharedCard key={code} {...props} template={template} />
             <HomeScreenHint />
           </>
         ) : (
@@ -44,7 +45,7 @@ export function SharedTemplatePage(props: Omit<WorkoutPageProps, "now">) {
   );
 }
 
-function TemplateCard({
+function SharedCard({
   template,
   db = getDb(),
   baseUrl,
@@ -53,41 +54,21 @@ function TemplateCard({
   const navigate = useNavigate();
   const catalog = useCatalog({ db, ...(baseUrl ? { baseUrl } : {}), ...(fetch ? { fetch } : {}) });
   const { name } = useExerciseNames(db, catalog);
-  const { run, error, busy } = useAction();
-  const add = () =>
-    void run(async () => {
-      await addShared(db, template);
-      await navigate({ to: "/gym" });
-    }, "The template wasn't added. Try again.");
-
   return (
-    <Card role="group" aria-label={template.name}>
-      <CardHeader>
-        <CardTitle className="break-words">{template.name}</CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-3">
-        <ul className="m-0 flex list-none flex-col p-0" aria-label="Exercises">
-          {template.exercises.map(({ exercise, sets, reps }) => {
-            const label = typeof exercise === "string" ? name(exercise) : exercise.name;
-            return (
-              <li
-                key={typeof exercise === "string" ? exercise : `own ${exercise.name}`}
-                className="flex items-baseline justify-between gap-3 border-b border-line py-2"
-              >
-                <span className="min-w-0 break-words">{label}</span>
-                <span className="tabular shrink-0 text-muted">
-                  {sets} × {reps}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-        <ErrorText>{error}</ErrorText>
-        <Button onClick={add} disabled={busy}>
-          Add to my templates
-        </Button>
-      </CardContent>
-    </Card>
+    <TemplateCard
+      title={template.name}
+      exercises={template.exercises.map(({ exercise, sets, reps }) => ({
+        ...(typeof exercise === "string"
+          ? { key: exercise, name: name(exercise) }
+          : { key: `own ${exercise.name}`, name: exercise.name }),
+        sets,
+        reps,
+      }))}
+      onAdd={async () => {
+        await addShared(db, template);
+        await navigate({ to: "/gym" });
+      }}
+    />
   );
 }
 

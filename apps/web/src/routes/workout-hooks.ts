@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { GritleafDB, WorkoutSession, WorkoutSet } from "../data/db.ts";
-import { fromCustom, label, type LibraryExercise } from "../data/exercises.ts";
+import { fromCustom, type LibraryExercise } from "../data/exercises.ts";
 import type { CatalogState } from "../data/catalog-loader.ts";
+import { nameFromId } from "../lib/label.ts";
 import { exerciseIds, type Target, type Workouts } from "../data/workouts.ts";
 
 /** Hooks shared by the logger (#25) and Gym mode (#26). */
@@ -16,9 +17,6 @@ export function useClock(now?: () => Date): number {
   // Read at render, so a change made between ticks (a new rest) shows at once.
   return (now?.() ?? new Date()).getTime();
 }
-
-/** "ex:barbell-bench-press" → "Barbell bench press": close to its name, and readable. */
-const nameFromId = (id: string) => (id.startsWith("ex:") ? label(id.slice(3)) : id);
 
 /**
  * Names for exercise ids (catalog + the user's own); made from the id until the catalog is

@@ -21,12 +21,15 @@ import { formatDate, H2, LINK } from "./workout-common.tsx";
 const HEAD = "px-3 py-2 text-secondary font-medium text-muted";
 const CELL = "border-t border-line px-3 py-1";
 const NUMBER = "tabular text-right font-head text-row font-semibold";
+/** Under the name; the numbers keep their columns. */
+const NAMES = "m-0 -mt-2 mb-1.5 line-clamp-1 text-secondary text-muted empty:hidden";
 const NAME = cn(LINK, "inline-flex min-h-tap items-center break-words");
 
 export function GymLedger({
   source,
   templates,
   history,
+  names,
   canStart,
   onStart,
   now,
@@ -34,6 +37,8 @@ export function GymLedger({
   source: CatalogSource;
   templates: WorkoutTemplate[];
   history: SessionSummary[];
+  /** What's in a template or workout, in one line. */
+  names: (ids: readonly string[]) => string;
   /** One workout at a time: a running one has to be finished first. */
   canStart: boolean;
   onStart: (template: WorkoutTemplate) => void;
@@ -56,7 +61,10 @@ export function GymLedger({
               No templates yet.{" "}
               <span className="text-muted">
                 Save the exercises you do together, like a push day, and start them with one click.
-              </span>
+              </span>{" "}
+              <Link to="/gym/templates/ready" className={cn(LINK, "whitespace-nowrap")}>
+                Ready-made templates
+              </Link>
             </p>
           ) : (
             <Table label="Templates" columns={["Template", "Exercises", "Sets"]} action="Start">
@@ -70,6 +78,7 @@ export function GymLedger({
                     >
                       {t.name}
                     </Link>
+                    <p className={NAMES}>{names(t.exercises.map((e) => e.exercise_id))}</p>
                   </td>
                   <td className={cn(CELL, NUMBER)}>{t.exercises.length}</td>
                   <td className={cn(CELL, NUMBER)}>
@@ -115,6 +124,7 @@ export function GymLedger({
                     >
                       {formatDate(s.session.started_at)}
                     </Link>
+                    <p className={NAMES}>{names(s.exercise_ids)}</p>
                   </td>
                   <td className={cn(CELL, NUMBER)}>{s.exercises}</td>
                   <td className={cn(CELL, NUMBER)}>{s.sets}</td>

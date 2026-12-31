@@ -21,6 +21,8 @@ import { useExerciseNames, type Loaded } from "./workout-hooks.ts";
 
 /** Create and edit a workout template (#27). Starting one happens on the Gym home. */
 
+const TEXT_LINK = "inline-flex min-h-tap items-center text-text underline underline-offset-4";
+
 type EditorProps = Omit<WorkoutPageProps, "now"> & { templateId?: string };
 
 export function TemplateEditorPage(props: EditorProps) {
@@ -154,8 +156,11 @@ function TemplateForm({
   return (
     <form className="flex max-w-2xl flex-col gap-4.5" onSubmit={submit} noValidate>
       {!template && (
-        <p className="m-0">
-          <Link to={SHARED_PATH} className="text-text underline underline-offset-4">
+        <p className="m-0 flex flex-wrap gap-x-5">
+          <Link to="/gym/templates/ready" className={TEXT_LINK}>
+            Use a ready-made one
+          </Link>
+          <Link to={SHARED_PATH} className={TEXT_LINK}>
             Add one from a friend
           </Link>
         </p>

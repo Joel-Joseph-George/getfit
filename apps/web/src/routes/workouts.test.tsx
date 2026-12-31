@@ -640,6 +640,7 @@ describe("summaryLine", () => {
     expect(
       summaryLine({
         session: {} as never,
+        exercise_ids: [],
         exercises: 1,
         sets: 2,
         volume_kg: 2514.4,
