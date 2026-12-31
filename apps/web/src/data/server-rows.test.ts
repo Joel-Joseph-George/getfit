@@ -118,6 +118,12 @@ const rows: { [T in keyof UserTables]: FullRow<UserTables[T]> } = {
       },
     ],
   },
+  skipped_meal: {
+    ...base("skipped_meal"),
+    date: "2026-12-25",
+    meal: "Evening snack",
+    kcal: 200.5,
+  },
   health_day: {
     ...base("health_day"),
     id: "2026-12-25",

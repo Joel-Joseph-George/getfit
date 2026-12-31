@@ -179,6 +179,7 @@ User-owned (all have `id, user_id, created_at, updated_at, deleted`):
 - `custom_recipe` — name, servings, cooked_g?
 - `recipe_ingredient` — recipe_id, food_id, order, grams, portion_name?, portion_count?, plus the food's name and per-100g values when added
 - `saved_meal` — name, items[] (food_id, grams, portion_name?, portion_count?, plus the food's name and per-100g values when saved)
+- `skipped_meal` — date, meal, kcal (the meal's goal when it was skipped; that day's goal drops by it)
 - `health_day` — date, steps?, active_kcal?, exercise_min?, resting_hr? (from Apple Health; the server writes it, and its id is the date)
 
 Catalog (shared, read-only, versioned):

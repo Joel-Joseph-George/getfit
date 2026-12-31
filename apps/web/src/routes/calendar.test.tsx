@@ -89,6 +89,15 @@ it("shows a month's workouts and food, and what the chosen day had", async () =>
   expect(current.map((l) => l.textContent)).toEqual(["21"]);
 });
 
+it("measures a day with a skipped meal against its lower goal", async () => {
+  await setGoal(2000);
+  await eat("2026-12-21", 900);
+  await createRepo(db, "skipped_meal").add({ date: "2026-12-21", meal: "Snack", kcal: 200 });
+  setup("?date=2026-12-21");
+  expect(within(await chosen()).getByText("40 g protein · goal 1,800 kcal")).toBeInTheDocument();
+  expect(filled(screen.getByRole("link", { name: /21 December, 900 kcal/ }))).toBe("50%");
+});
+
 it("goes back a month and on again, never past this one", async () => {
   await eat("2026-11-30", 1000);
   const { user, router } = setup();

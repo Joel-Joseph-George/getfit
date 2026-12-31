@@ -57,8 +57,8 @@ export function spreadKcal(kcals: readonly number[], diff: number, keep?: number
 
 /**
  * Saves the meals. Food logged under a renamed meal moves along with it, so
- * "Copy yesterday's lunch" and the meal's usual foods keep working. Food of a
- * removed meal keeps its old name. All of it is saved, or nothing.
+ * "Copy yesterday's lunch" and the meal's usual foods keep working; so do days it
+ * was skipped. Food of a removed meal keeps its old name. All of it is saved, or nothing.
  */
 export async function saveMeals(
   db: GritleafDB,
@@ -78,7 +78,8 @@ export async function saveMeals(
     ][],
   );
   const logs = createRepo(db, "food_log", options);
-  await db.transaction("rw", db.profile, db.food_log, db.outbox, async () => {
+  const skips = createRepo(db, "skipped_meal", options);
+  await db.transaction("rw", db.profile, db.food_log, db.skipped_meal, db.outbox, async () => {
     await createRepo(db, "profile", options).update(profile.id, {
       meal_slots: meals.map((m) => ({ name: m.name.trim(), kcal: m.kcal })),
       ...(dayKcal !== targets.kcal && {
@@ -89,6 +90,8 @@ export async function saveMeals(
     if (renamed.size === 0) return;
     // Read first, then write: with two names swapped, no entry is moved twice.
     const moving = (await logs.list()).filter((l) => renamed.has(l.meal));
+    const skipped = (await skips.list()).filter((s) => renamed.has(s.meal));
     for (const l of moving) await logs.update(l.id, { meal: renamed.get(l.meal)! });
+    for (const s of skipped) await skips.update(s.id, { meal: renamed.get(s.meal)! });
   });
 }

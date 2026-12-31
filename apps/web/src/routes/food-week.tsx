@@ -1,6 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { Bar } from "../components/ui/bar.tsx";
+import type { SkippedMeal } from "../data/db.ts";
 import { weekSummary } from "../data/food-log.ts";
+import { goalWithout } from "../data/skips.ts";
 import { addDays, shortDay, weekName, weekStart } from "../lib/dates.ts";
 import { ErrorText } from "../lib/use-action.tsx";
 import { AverageCard, kcal, useDiary, useFoodPage, type FoodPageProps } from "./food-common.tsx";
@@ -40,6 +42,7 @@ export function FoodWeekPage(props: FoodPageProps) {
           <Week
             summary={weekSummary(state.logs, start, today)}
             goals={state.profile?.macro_targets}
+            skips={state.skips}
             today={today}
             to={to}
           />
@@ -52,16 +55,24 @@ export function FoodWeekPage(props: FoodPageProps) {
 function Week({
   summary: { days, average, averageDays },
   goals,
+  skips,
   today,
   to,
 }: {
   summary: ReturnType<typeof weekSummary>;
   goals: Parameters<typeof AverageCard>[0]["goals"];
+  skips: SkippedMeal[];
   today: string;
   to: (day: string) => { date?: string };
 }) {
   // Without a goal, the bars compare the days with each other.
-  const scale = goals?.kcal ?? Math.max(...days.map((d) => d.total.kcal));
+  const most = Math.max(...days.map((d) => d.total.kcal));
+  // A day with a skipped meal had a lower goal.
+  const scale = (date: string) =>
+    goalWithout(
+      goals,
+      skips.filter((s) => s.date === date),
+    )?.kcal ?? most;
   return (
     <>
       <AverageCard
@@ -87,7 +98,7 @@ function Week({
                     <Bar
                       size="lg"
                       value={Math.round(total.kcal)}
-                      goal={scale}
+                      goal={scale(date)}
                       label={`${shortDay(date)} calories`}
                     />
                     <span className="w-16 shrink-0 text-right tabular font-head text-row font-bold">

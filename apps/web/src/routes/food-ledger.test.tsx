@@ -71,6 +71,17 @@ describe("the laptop diary", () => {
     expect(screen.getByLabelText("Adding to")).toHaveValue("Dinner");
   });
 
+  it("skips a meal, moves on to the next, and undoes it", async () => {
+    await addTargets(db);
+    const { user } = await renderFoodPages(db, "/food");
+    await user.click(await screen.findByRole("button", { name: "Skip Lunch" }));
+    const lunch = await meal("Lunch");
+    expect(await within(lunch).findByText("Skipped")).toBeInTheDocument();
+    expect(screen.getByTestId("day-total")).toHaveTextContent("0 of 600 kcal");
+    await user.click(within(lunch).getByRole("button", { name: "Undo skipping Lunch" }));
+    expect(await within(lunch).findByText("Nothing yet")).toBeInTheDocument();
+  });
+
   it("goes back to cards when the window gets narrow", async () => {
     await addTargets(db);
     await renderFoodPages(db, "/food");

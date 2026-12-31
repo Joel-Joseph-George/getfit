@@ -144,7 +144,10 @@ function Month({
                       )}
                     >
                       {Number(date.slice(-2))}
-                      <FoodMark eaten={days.get(date)?.food?.total.kcal} goal={goals?.kcal} />
+                      <FoodMark
+                        eaten={days.get(date)?.food?.total.kcal}
+                        goal={goalOf(goals, days.get(date))}
+                      />
                     </Link>
                   ) : (
                     date && (
@@ -190,6 +193,12 @@ function FoodMark({ eaten, goal }: { eaten: number | undefined; goal: number | u
   );
 }
 
+/** The day's calorie goal: lower when a meal was skipped. */
+const goalOf = (
+  goals: CalendarData["goals"],
+  day: { skipped_kcal?: number | undefined } | undefined,
+) => goals && Math.max(0, goals.kcal - (day?.skipped_kcal ?? 0));
+
 /** "Monday 21 December, 1 workout, 1,757 kcal" */
 function inWords(date: string, day: CalendarDay = NOTHING): string {
   return [
@@ -201,7 +210,7 @@ function inWords(date: string, day: CalendarDay = NOTHING): string {
 
 function Day({
   data: { goals, units },
-  day: { food, workouts, weight_kg, steps },
+  day: { food, skipped_kcal, workouts, weight_kg, steps },
   date,
   today,
   search,
@@ -226,7 +235,7 @@ function Day({
               food &&
               [
                 `${Math.round(food.total.protein_g)} g protein`,
-                ...(goals ? [`goal ${kcal(goals.kcal)} kcal`] : []),
+                ...(goals ? [`goal ${kcal(goalOf(goals, { skipped_kcal })!)} kcal`] : []),
               ].join(" · ")
             }
             link={(children, className) => (
