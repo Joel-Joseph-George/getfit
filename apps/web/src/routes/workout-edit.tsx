@@ -10,6 +10,7 @@ import { exerciseIds } from "../data/workouts.ts";
 import { isIsoDate, isoDate } from "../lib/dates.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
 import { ExerciseBlock } from "./exercise-block.tsx";
+import { ExerciseMenu } from "./exercise-menu.tsx";
 import { AddExerciseSheet } from "./exercise-picker.tsx";
 import {
   formatDate,
@@ -67,6 +68,7 @@ export function WorkoutEditPage({ sessionId, ...props }: WorkoutPageProps & { se
     );
 
   const { session, sets, previous, targets } = data.value;
+  const ids = exerciseIds(session, sets);
   const start = new Date(session.started_at);
   const notes = typedNotes ?? session.notes ?? "";
   /** A change to the workout, then a re-read. */
@@ -89,7 +91,7 @@ export function WorkoutEditPage({ sessionId, ...props }: WorkoutPageProps & { se
           </Button>
         </Card>
         <p className="m-0 text-secondary text-muted">Tap a set's number to change or delete it.</p>
-        {exerciseIds(session, sets).map((id) => (
+        {ids.map((id, i) => (
           <ExerciseBlock
             key={id}
             name={name(id)}
@@ -101,7 +103,16 @@ export function WorkoutEditPage({ sessionId, ...props }: WorkoutPageProps & { se
             }
             onUpdate={(setId, changes) => void change(() => workouts.updateSet(setId, changes))}
             onDelete={(setId) => void change(() => workouts.deleteSet(setId))}
-            onRemove={() => void change(() => workouts.removeExercise(session.id, id))}
+            menu={
+              <ExerciseMenu
+                name={name(id)}
+                sets={sets.filter((s) => s.exercise_id === id).length}
+                place={i + 1}
+                of={ids.length}
+                onMove={(by) => void change(() => workouts.moveExercise(session.id, id, by))}
+                onRemove={() => void change(() => workouts.removeExercise(session.id, id))}
+              />
+            }
           />
         ))}
         <Button

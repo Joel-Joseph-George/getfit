@@ -93,6 +93,10 @@ for (const scheme of ["light", "dark"] as const) {
       await expect(page.getByRole("dialog")).toBeVisible();
       await expectNoSeriousA11yViolations(page);
       await page.getByRole("button", { name: "Close" }).click();
+      await page.getByRole("button", { name: `Move or remove ${BENCH}` }).click();
+      await expect(page.getByText("Exercise 1 of 1")).toBeVisible();
+      await expectNoSeriousA11yViolations(page);
+      await page.getByRole("button", { name: "Close" }).click();
       await page.getByRole("button", { name: "Finish" }).click();
       await expect(page.getByTestId("workout-summary")).toBeVisible();
       await expectNoSeriousA11yViolations(page);
@@ -113,6 +117,10 @@ for (const scheme of ["light", "dark"] as const) {
       await logSet(page);
       await page.evaluate(() => document.fonts.ready);
       await expect.soft(page).toHaveScreenshot(`workout-logger-${scheme}.png`, { fullPage: true });
+      await page.getByRole("button", { name: `Move or remove ${BENCH}` }).click();
+      await expect(page.getByText("Exercise 1 of 1")).toBeVisible();
+      await expect.soft(page).toHaveScreenshot(`exercise-menu-${scheme}.png`);
+      await page.getByRole("button", { name: "Done", exact: true }).click();
       await page.getByRole("button", { name: "Finish" }).click();
       await expect(page.getByTestId("workout-summary")).toBeVisible();
       await page.evaluate(() => document.fonts.ready);

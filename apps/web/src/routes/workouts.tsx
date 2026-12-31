@@ -9,6 +9,7 @@ import { formatDuration, summarize, type LogSetInput, type Workouts } from "../d
 import { ErrorText, useAction } from "../lib/use-action.tsx";
 import { useWide } from "../lib/use-wide.ts";
 import { ExerciseBlock, SetsHead } from "./exercise-block.tsx";
+import { ExerciseMenu } from "./exercise-menu.tsx";
 import { AddExerciseSheet } from "./exercise-picker.tsx";
 import { RestButton, useRest } from "./rest.tsx";
 import { DeleteWorkout } from "./workout-delete.tsx";
@@ -137,7 +138,8 @@ function Logger({
       </Button>
     </>
   );
-  const blocks = (session.exercise_ids ?? []).map((id) => (
+  const ids = session.exercise_ids ?? [];
+  const blocks = ids.map((id, i) => (
     <ExerciseBlock
       key={id}
       inTable={wide}
@@ -149,7 +151,16 @@ function Logger({
       onLog={(draft) => log(id, draft)}
       onUpdate={(setId, changes) => change(() => workouts.updateSet(setId, changes))}
       onDelete={(setId) => change(() => workouts.deleteSet(setId))}
-      onRemove={() => change(() => workouts.removeExercise(session.id, id))}
+      menu={
+        <ExerciseMenu
+          name={name(id)}
+          sets={sets.filter((s) => s.exercise_id === id).length}
+          place={i + 1}
+          of={ids.length}
+          onMove={(by) => change(() => workouts.moveExercise(session.id, id, by))}
+          onRemove={() => change(() => workouts.removeExercise(session.id, id))}
+        />
+      }
     />
   ));
   const addExercise = (
