@@ -114,6 +114,14 @@ const progressRoute = createRoute({
   path: "/progress",
   component: lazyRouteComponent(() => import("./routes/progress.tsx"), "ProgressPage"),
 });
+// A month at a glance (#102): food, workouts and weight by day.
+const calendarRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/progress/calendar",
+  validateSearch: (raw: Record<string, unknown>): { date?: string } =>
+    isIsoDate(raw["date"]) ? { date: raw["date"] } : {},
+  component: lazyRouteComponent(() => import("./routes/calendar.tsx"), "CalendarPage"),
+});
 const friendsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/friends",
@@ -198,6 +206,7 @@ const routeTree = rootRoute.addChildren([
   foodWeekRoute,
   gymRoute,
   progressRoute,
+  calendarRoute,
   friendsRoute,
   designRoute,
   dataRoute,

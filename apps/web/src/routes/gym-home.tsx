@@ -187,7 +187,17 @@ export function GymHomePage(props: WorkoutPageProps) {
           )}
         </div>
         <div>
-          <h2 className={cn(H2, "mb-2")}>History</h2>
+          <div className="mb-2 flex items-center justify-between gap-4">
+            <h2 className={H2}>History</h2>
+            {data && data.history.length > 0 && (
+              <Link
+                to="/progress/calendar"
+                className={cn(LINK, "inline-flex min-h-tap items-center")}
+              >
+                Calendar
+              </Link>
+            )}
+          </div>
           {!data && error ? null : !data ? (
             LOADING
           ) : data.history.length === 0 ? (

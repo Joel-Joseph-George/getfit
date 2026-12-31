@@ -1,6 +1,7 @@
+import { Link } from "@tanstack/react-router";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card.tsx";
 import type { Streak } from "../data/streaks.ts";
-import { plural } from "./workout-common.tsx";
+import { LINK, plural } from "./workout-common.tsx";
 
 /** Progress › Streaks (#50). Shown once there's something to count. */
 
@@ -10,6 +11,12 @@ export function StreaksCard({ food, training }: { food: Streak; training: Streak
     <Card role="group" aria-label="Streaks" className="lg:col-span-2">
       <CardHeader>
         <CardTitle>Streaks</CardTitle>
+        <Link
+          to="/progress/calendar"
+          className={`${LINK} -my-3 inline-flex min-h-tap items-center`}
+        >
+          Calendar
+        </Link>
       </CardHeader>
       <CardContent>
         <dl className="m-0 grid grid-cols-2 gap-4">
