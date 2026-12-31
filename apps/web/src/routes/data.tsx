@@ -20,6 +20,7 @@ import { getDb, type GritleafDB } from "../data/db.ts";
 import { isoDate } from "../lib/dates.ts";
 import { download } from "../lib/download.ts";
 import { GYM_MODE_KEY } from "../lib/gym-mode.ts";
+import { REST_KEY } from "../lib/rest.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
 import { THEME_STORAGE_KEY } from "../theme/theme.ts";
 import { InstallCard, KeepDataCard } from "./device-cards.tsx";
@@ -194,7 +195,7 @@ function DeleteCard({ db, onDeleted }: { db: GritleafDB; onDeleted: () => void }
   const wipe = () =>
     void run(async () => {
       await deleteUserData(db);
-      for (const key of [THEME_STORAGE_KEY, GYM_MODE_KEY]) forget(key);
+      for (const key of [THEME_STORAGE_KEY, GYM_MODE_KEY, REST_KEY]) forget(key);
       onDeleted();
     }, "Nothing was deleted. Try again.");
   return (

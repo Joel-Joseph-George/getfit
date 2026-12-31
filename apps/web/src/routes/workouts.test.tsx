@@ -527,6 +527,33 @@ describe("the laptop workout page", () => {
     expect(screen.getByText(/1 exercise · 1 set · 540 kg/)).toBeInTheDocument();
   });
 
+  it("rests as long as chosen for the exercise, also after a reload", async () => {
+    globalThis.localStorage.clear();
+    db = openDb(`workouts-route-test-${n++}`);
+    await createWorkouts(db).start();
+    const { user, view } = await renderAt("/gym/workout", { fresh: false });
+    await addBench(user);
+    await user.click(screen.getByRole("button", { name: `Rest 1:30 after ${BENCH}` }));
+    await user.click(await screen.findByRole("radio", { name: "3:00" }));
+    await user.click(screen.getByRole("button", { name: "Done" }));
+    await user.type(screen.getByLabelText(`${BENCH} set 1 reps`), "8{Enter}");
+    expect(await screen.findByRole("timer", { name: "Rest timer" })).toHaveTextContent(/3:00|2:59/);
+    view.unmount();
+
+    await renderAt("/gym/workout", { fresh: false });
+    const rest = await screen.findByRole("timer", { name: "Rest timer" });
+    expect(rest).toHaveTextContent(/3:00|2:5/);
+    // Off for everything: the next set starts no timer.
+    await user.click(await screen.findByRole("button", { name: `Rest 3:00 after ${BENCH}` }));
+    await user.click(await screen.findByLabelText("Same for every exercise"));
+    await user.click(screen.getByRole("radio", { name: "Off" }));
+    await user.click(screen.getByRole("button", { name: "Done" }));
+    await user.click(screen.getByRole("button", { name: `Log ${BENCH} set 2` }));
+    await screen.findByRole("button", { name: "Edit set 2" });
+    expect(screen.queryByRole("timer", { name: "Rest timer" })).not.toBeInTheDocument();
+    globalThis.localStorage.clear();
+  });
+
   it("logs a held-down Enter once", async () => {
     stubWideWindow();
     db = openDb(`workouts-route-test-${n++}`);

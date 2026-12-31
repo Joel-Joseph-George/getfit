@@ -16,9 +16,6 @@ export const SET_TYPE_NAMES: Record<SetType, string> = {
   A: "AMRAP",
 };
 
-/** Rest after a logged set, in seconds, until rest settings arrive. */
-export const DEFAULT_REST_S = 90;
-
 export function setTypeOf(set: Pick<WorkoutSet, "set_type" | "is_warmup">): SetType {
   return set.set_type ?? (set.is_warmup ? "W" : "working");
 }

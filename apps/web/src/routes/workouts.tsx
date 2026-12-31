@@ -5,17 +5,12 @@ import { Card, CardTitle } from "../components/ui/card.tsx";
 import { Label } from "../components/ui/input.tsx";
 import type { GritleafDB } from "../data/db.ts";
 import { useCatalog } from "../data/use-catalog.ts";
-import {
-  DEFAULT_REST_S,
-  formatDuration,
-  summarize,
-  type LogSetInput,
-  type Workouts,
-} from "../data/workouts.ts";
+import { formatDuration, summarize, type LogSetInput, type Workouts } from "../data/workouts.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
 import { useWide } from "../lib/use-wide.ts";
 import { ExerciseBlock, SetsHead } from "./exercise-block.tsx";
 import { AddExerciseSheet } from "./exercise-picker.tsx";
+import { RestButton, useRest } from "./rest.tsx";
 import { DeleteWorkout } from "./workout-delete.tsx";
 import {
   NoWorkout,
@@ -104,17 +99,16 @@ function Logger({
   const { name, custom } = useExerciseNames(db, catalog);
   const t = useClock(now);
   const wide = useWide();
-  const [restEndsAt, setRestEndsAt] = useState<number>();
+  const rest = useRest(session.id, t, now);
   const [adding, setAdding] = useState(false);
   const [notes, setNotes] = useState(session.notes ?? "");
   const summary = summarize(session, sets);
   const empty = (session.exercise_ids ?? []).length === 0;
-  const rest = restEndsAt !== undefined ? Math.ceil((restEndsAt - t) / 1000) : 0;
 
   async function log(exerciseId: string, draft: Omit<LogSetInput, "exercise_id">) {
     return run(async () => {
       await workouts.logSet(session.id, { exercise_id: exerciseId, ...draft });
-      setRestEndsAt((now?.() ?? new Date()).getTime() + DEFAULT_REST_S * 1000);
+      rest.start(exerciseId);
       await reload();
     }, "That set wasn't saved. Try again.");
   }
@@ -147,6 +141,7 @@ function Logger({
     <ExerciseBlock
       key={id}
       inTable={wide}
+      rest={<RestButton name={name(id)} exerciseId={id} rest={rest} />}
       name={name(id)}
       sets={sets.filter((s) => s.exercise_id === id)}
       previous={previous[id] ?? []}
@@ -207,12 +202,12 @@ function Logger({
       <Button
         variant="secondary"
         size="sm"
-        onClick={() => setRestEndsAt((r) => (r ?? 0) + 15_000)}
+        onClick={() => rest.add(15)}
         aria-label="Add 15 seconds"
       >
         +15
       </Button>
-      <Button variant="secondary" size="sm" onClick={() => setRestEndsAt(undefined)}>
+      <Button variant="secondary" size="sm" onClick={rest.skip}>
         Skip
       </Button>
     </>
@@ -253,14 +248,14 @@ function Logger({
             </Card>
             <Card>
               <CardTitle>Rest</CardTitle>
-              {rest > 0 ? (
+              {rest.left > 0 ? (
                 <div className="mt-1 flex items-center gap-2">
                   <span
                     role="timer"
                     aria-label="Rest timer"
                     className="tabular mr-auto font-head text-title-lg font-bold"
                   >
-                    {formatDuration(rest * 1000)}
+                    {formatDuration(rest.left * 1000)}
                   </span>
                   {restButtons}
                 </div>
@@ -302,7 +297,7 @@ function Logger({
         {addExercise}
         {notesBox}
         {discard}
-        {rest > 0 && (
+        {rest.left > 0 && (
           // Stays above the phone's tabs, so starting it doesn't move the rows being tapped.
           <div
             data-theme="dark"
@@ -314,7 +309,7 @@ function Logger({
               aria-label="Rest timer"
               className="tabular font-head text-row-lg font-bold"
             >
-              {formatDuration(rest * 1000)}
+              {formatDuration(rest.left * 1000)}
             </span>
             {restButtons}
           </div>
