@@ -6,6 +6,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { registerSW } from "virtual:pwa-register";
 import { App } from "./App.tsx";
+import { getDb } from "./data/db.ts";
 import {
   checkOnReturn,
   reloadOnNewVersion,
@@ -27,6 +28,12 @@ followTextSize();
 // Before rendering: the browser may offer installing at any moment.
 watchInstall();
 watchUse();
+
+// The first screen waits for what's saved, so the database opens while it's being drawn.
+// If it can't open, the page that reads from it says so.
+getDb()
+  .open()
+  .catch(() => {});
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

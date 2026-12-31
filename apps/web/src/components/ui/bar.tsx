@@ -1,4 +1,3 @@
-import { Progress } from "radix-ui";
 import { cn } from "../../lib/utils.ts";
 
 /** How much of the bar is filled, and how much is "over", as fractions of the track. */
@@ -10,7 +9,7 @@ export function barParts(value: number, goal: number): { fill: number; over: num
 }
 
 /**
- * Bar (shadcn's Progress): 6 px, 4 px in tiles, 8 px in tables. The track is
+ * Bar: a plain element, as it's in the first download, which slow phones wait for. 6 px, 4 px in tiles, 8 px in tables. The track is
  * `line` and the fill `ink` (`track` / `text` on dark). An amount over the goal
  * is drawn as grey hatching at the end, never red.
  */
@@ -32,25 +31,27 @@ export function Bar({
 }) {
   const { fill, over } = barParts(value, goal);
   return (
-    <Progress.Root
+    <div
+      role="progressbar"
       data-slot="bar"
       aria-label={label}
-      value={Math.min(value, goal)}
-      max={goal > 0 ? goal : 1}
-      getValueLabel={() => `${value} of ${goal}`}
+      aria-valuemin={0}
+      aria-valuemax={goal > 0 ? goal : 1}
+      aria-valuenow={Math.max(0, Math.min(value, goal))}
+      aria-valuetext={`${value} of ${goal}`}
       className={cn(
         "relative flex w-full overflow-hidden bg-track",
         size === "sm" ? "h-1" : size === "lg" ? "h-2" : "h-1.5",
         className,
       )}
     >
-      <Progress.Indicator
+      <div
         className={cn("h-full", met ? "bg-signal" : "bg-fill")}
         style={{ width: `${fill * 100}%` }}
       />
       {over > 0 && (
         <span data-testid="bar-over" className="hatch h-full" style={{ width: `${over * 100}%` }} />
       )}
-    </Progress.Root>
+    </div>
   );
 }
