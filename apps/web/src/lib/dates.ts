@@ -72,3 +72,27 @@ export function dayName(date: string, today: string): string {
   if (date === addDays(today, -1)) return "Yesterday";
   return fullDate(date);
 }
+
+/** The first day of the month `months` away from a date's month. */
+export function monthStart(date: string, months = 0): string {
+  const d = atNoon(date);
+  return isoDate(new Date(d.getFullYear(), d.getMonth() + months, 1, 12));
+}
+
+/** A date's month in weeks from Monday to Sunday; undefined for days of other months. */
+export function monthWeeks(date: string): (string | undefined)[][] {
+  const [first, next] = [monthStart(date), monthStart(date, 1)];
+  const weeks: (string | undefined)[][] = [];
+  for (let monday = weekStart(first); monday < next; monday = addDays(monday, 7))
+    weeks.push(
+      Array.from({ length: 7 }, (_, i) => {
+        const day = addDays(monday, i);
+        return day >= first && day < next ? day : undefined;
+      }),
+    );
+  return weeks;
+}
+
+const monthYearFormat = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" });
+/** "December 2026" */
+export const monthName = (date: string) => monthYearFormat.format(atNoon(date));
