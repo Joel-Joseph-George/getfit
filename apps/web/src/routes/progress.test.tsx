@@ -494,3 +494,58 @@ describe("Streaks", () => {
     expect(await tile("Trained")).toHaveTextContent("Train this week to start.");
   });
 });
+
+describe("Food", () => {
+  const at = `${TODAY}T01:00:00.000Z`;
+  const base = { user_id: "local", created_at: at, updated_at: at, deleted: false };
+  const eat = (date: string, kcal: number, protein_g: number) =>
+    db.food_log.put({
+      ...base,
+      id: date,
+      date,
+      meal: "Lunch",
+      food_id: "f1",
+      name: "Rice",
+      grams: 100,
+      nutrition: { kcal, protein_g, carbs_g: 0, fat_g: 0 },
+    });
+  const goals = { kcal: 2000, protein_g: 93, carbs_g: 234, fat_g: 48 };
+
+  it("points to the diary before the first food", async () => {
+    setup();
+    expect(within(await card("Food")).getByRole("link", { name: "Food" })).toHaveAttribute(
+      "href",
+      "/food",
+    );
+  });
+
+  it("averages full days against the goal, for each number and time", async () => {
+    await db.profile.put({ ...base, id: "p1", macro_targets: goals });
+    await eat("2026-11-01", 3000, 30);
+    await eat("2026-12-23", 1800, 80);
+    await eat("2026-12-24", 2100, 101);
+    await eat(TODAY, 100, 1);
+    const user = setup();
+    const food = await card("Food");
+    expect(food).toHaveTextContent("2,300 kcal a day · goal 2,000");
+    expect(food).toHaveTextContent("Average of 3 days with food logged, not counting today.");
+    expect(within(food).getByText("Goal 2,000 kcal")).toBeInTheDocument();
+    const chart = within(food).getByRole("slider", { name: "Calories chart" });
+    expect(chart).toHaveAttribute("aria-valuetext", "24 Dec: 2,100 kcal, 7-day average 1,950 kcal");
+
+    await user.click(screen.getByRole("radio", { name: "Month" }));
+    expect(food).toHaveTextContent("1,950 kcal a day");
+    await user.click(within(food).getByRole("radio", { name: "Protein" }));
+    expect(food).toHaveTextContent("91 g a day · goal 93");
+    // The targets have no fibre here.
+    await user.click(within(food).getByRole("radio", { name: "Fibre" }));
+    expect(food).toHaveTextContent("0 g a day");
+    expect(food).not.toHaveTextContent(/goal/i);
+  });
+
+  it("waits for the first full day", async () => {
+    await eat(TODAY, 500, 10);
+    setup();
+    expect(await card("Food")).toHaveTextContent("Today counts from tomorrow.");
+  });
+});

@@ -53,6 +53,16 @@ describe("LineChart", () => {
     expect(readout()).toHaveTextContent("11 77 kg");
   });
 
+  it("draws a goal, and makes room for one far from the points", () => {
+    const trend = { trend: points, trendLabel: "average", valueLabel: "Each day" };
+    const { rerender } = render(<LineChart {...base} {...trend} points={points} />);
+    expect(screen.queryByTestId("chart-goal")).not.toBeInTheDocument();
+    rerender(<LineChart {...base} {...trend} points={points} goal={70} />);
+    // Ticks 70, 75, 80.
+    expect(screen.getByTestId("chart-goal")).toHaveAttribute("d", "M0 100H100");
+    expect(screen.getByText("Goal 70 kg")).toBeInTheDocument();
+  });
+
   it("snaps to the nearest point under a pointer", () => {
     render(<LineChart {...base} points={points} />);
     const chart = screen.getByRole("slider");

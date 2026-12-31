@@ -1,6 +1,4 @@
 import { daysBetween } from "../lib/dates.ts";
-import type { GritleafDB } from "./db.ts";
-import type { Trained } from "./training.ts";
 
 /**
  * Streaks (#50), worked out from what's on this device. Food counts days in a row;
@@ -13,11 +11,6 @@ export interface Streak {
   longest: number;
   /** Whether today, or this week, already counts. */
   done: boolean;
-}
-
-export interface Streaks {
-  food: Streak;
-  training: Streak;
 }
 
 const A_MONDAY = "2000-01-03";
@@ -39,24 +32,4 @@ export function streak(dates: Iterable<string>, today: string, by: "day" | "week
   const last = numbers.at(-1);
   const alive = last !== undefined && last >= current - 1;
   return { now: alive ? run : 0, longest, done: last === current };
-}
-
-export async function loadStreaks(
-  db: GritleafDB,
-  workouts: readonly Trained[],
-  today: string,
-): Promise<Streaks> {
-  const logs = await db.food_log.toArray();
-  return {
-    food: streak(
-      logs.filter((l) => !l.deleted).map((l) => l.date),
-      today,
-      "day",
-    ),
-    training: streak(
-      workouts.map((w) => w.date),
-      today,
-      "week",
-    ),
-  };
 }
