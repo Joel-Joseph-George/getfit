@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { ageOn, bmr, starterSlotGoals, suggestTargets, type Basics } from "./targets.ts";
+import {
+  ageOn,
+  bmr,
+  slotGoalsFor,
+  starterSlotGoals,
+  suggestTargets,
+  type Basics,
+} from "./targets.ts";
 
 const today = new Date(2026, 11, 21);
 const man: Basics = {
@@ -105,5 +112,40 @@ describe("starterSlotGoals", () => {
     expect(starterSlotGoals(2900).map((s) => s.kcal)).toEqual([730, 290, 870, 290, 720]);
     expect(starterSlotGoals(1925).map((s) => s.kcal)).toEqual([480, 190, 585, 190, 480]);
     for (const kcal of [800, 1234, 1999, 2401, 3190]) expect(total(kcal)).toBe(kcal);
+  });
+});
+
+describe("slotGoalsFor", () => {
+  const mine = [
+    { name: "Brunch", kcal: 655 },
+    { name: "Snack", kcal: 10 },
+    { name: "Dinner", kcal: 1335 },
+  ];
+
+  it("gives the starter slots to someone without any", () => {
+    expect(slotGoalsFor(2000, undefined)).toEqual(starterSlotGoals(2000));
+    expect(slotGoalsFor(2000, [])).toEqual(starterSlotGoals(2000));
+  });
+
+  it("leaves slots alone when the day goal didn't change", () => {
+    expect(slotGoalsFor(2000, mine)).toEqual(mine);
+  });
+
+  it("keeps each slot's share of a new day goal, and never drops one to nothing", () => {
+    for (const day of [800, 1003, 1999, 2500, 10000]) {
+      const slots = slotGoalsFor(day, mine);
+      expect(slots.map((s) => s.name)).toEqual(["Brunch", "Snack", "Dinner"]);
+      expect(slots.reduce((a, s) => a + s.kcal, 0)).toBe(day);
+      expect(Math.min(...slots.map((s) => s.kcal))).toBeGreaterThanOrEqual(10);
+      expect(Math.abs(slots[0]!.kcal - (day * 655) / 2000)).toBeLessThan(20);
+    }
+  });
+
+  it("shares evenly when no slot has a goal", () => {
+    const empty = [
+      { name: "A", kcal: 0 },
+      { name: "B", kcal: 0 },
+    ];
+    expect(slotGoalsFor(1000, empty).map((s) => s.kcal)).toEqual([500, 500]);
   });
 });

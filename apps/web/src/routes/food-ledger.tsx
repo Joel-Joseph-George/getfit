@@ -109,7 +109,7 @@ export function FoodLedger({
           </table>
           <p className="m-0">
             <Link to="/profile" className={cn(LINK, "inline-flex min-h-tap items-center")}>
-              {goals ? "Your targets" : "Set your targets"}
+              {goals ? "Your targets and meals" : "Set your targets"}
             </Link>
           </p>
         </div>

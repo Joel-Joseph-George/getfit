@@ -5,19 +5,21 @@ import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card.
 import { Input, Label, SectionLabel } from "../components/ui/input.tsx";
 import { Segmented, SegmentedItem } from "../components/ui/segmented.tsx";
 import { getDb, type GritleafDB, type MacroTargets, type Profile } from "../data/db.ts";
+import { saveMeals, type EditedMeal } from "../data/meals.ts";
 import { createRepo } from "../data/repo.ts";
 import { isoDate } from "../lib/dates.ts";
 import {
   CM_PER_INCH,
   KG_PER_LB,
   ageOn,
-  starterSlotGoals,
+  slotGoalsFor,
   suggestTargets,
   type Activity,
   type Basics,
   type Goal,
   type Sex,
 } from "../lib/targets.ts";
+import { MealsEditor } from "./meals-editor.tsx";
 
 /**
  * Profile and targets (#23). A new user fills in their basics once and gets
@@ -374,10 +376,10 @@ export function ProfilePage({
   const weights = useMemo(() => createRepo(db, "weight_entry"), [db]);
   const [today] = useState(now);
   const [loaded, setLoaded] = useState(false);
-  const { run, error } = useAction();
+  const { run, error, busy } = useAction();
   const [profile, setProfile] = useState<Profile>();
   const [weightKg, setWeightKg] = useState<number>();
-  const [mode, setMode] = useState<"view" | "basics" | "targets">("view");
+  const [mode, setMode] = useState<"view" | "basics" | "targets" | "meals">("view");
 
   const refresh = useCallback(async () => {
     const [p] = await profiles.list();
@@ -404,8 +406,8 @@ export function ProfilePage({
       macro_targets,
       targets_custom: Boolean(keepOwn),
       // Slot goals must add up to the day goal (docs/design/README.md, rule 1).
-      // Until slots can be edited (food diary), a new day goal re-splits them.
-      meal_slots: starterSlotGoals(macro_targets.kcal),
+      // The user's own meals stay, each with its share of a new day goal.
+      meal_slots: slotGoalsFor(macro_targets.kcal, profile?.meal_slots),
     };
     await run(async () => {
       if (profile) await profiles.update(profile.id, fields);
@@ -425,11 +427,20 @@ export function ProfilePage({
       await profiles.update(profile.id, {
         macro_targets,
         targets_custom: custom,
-        meal_slots: starterSlotGoals(macro_targets.kcal),
+        meal_slots: slotGoalsFor(macro_targets.kcal, profile.meal_slots),
       });
       setMode("view");
       await refresh();
     }, NOT_SAVED);
+  }
+
+  async function changeMeals(meals: EditedMeal[], dayKcal: number) {
+    if (!profile) return;
+    await run(async () => {
+      await saveMeals(db, profile, meals, dayKcal);
+      setMode("view");
+      await refresh();
+    }, "Your meals weren't saved. Try again.");
   }
 
   const basics: Basics | undefined =
@@ -471,7 +482,7 @@ export function ProfilePage({
               />
             </>
           )}
-          {!isNew && mode !== "basics" && (
+          {!isNew && (mode === "view" || mode === "targets") && (
             <Card>
               <CardHeader>
                 <CardTitle>Daily targets</CardTitle>
@@ -518,23 +529,34 @@ export function ProfilePage({
               </CardContent>
             </Card>
           )}
-          {!isNew && mode === "view" && profile.meal_slots && (
+          {!isNew && (mode === "view" || mode === "meals") && profile.meal_slots && (
             <Card>
               <CardHeader>
-                <CardTitle>Meal slots</CardTitle>
+                <CardTitle>Your meals</CardTitle>
               </CardHeader>
               <CardContent>
-                <ul className="m-0 list-none p-0" aria-label="Meal slots">
-                  {profile.meal_slots.map((s) => (
-                    <Row key={s.name} label={s.name}>
-                      {s.kcal.toLocaleString("en-IN")} kcal
-                    </Row>
-                  ))}
-                </ul>
-                <p className="muted m-0 mt-2 text-secondary">
-                  Starter split of your day goal. You'll be able to rename, retime and reorder slots
-                  in the food diary.
-                </p>
+                {mode === "meals" ? (
+                  <MealsEditor
+                    initial={profile.meal_slots}
+                    dayKcal={targets.kcal}
+                    busy={busy}
+                    onSave={(meals, day) => void changeMeals(meals, day)}
+                    onCancel={() => setMode("view")}
+                  />
+                ) : (
+                  <>
+                    <ul className="m-0 list-none p-0" aria-label="Your meals">
+                      {profile.meal_slots.map((s) => (
+                        <Row key={s.name} label={s.name}>
+                          {s.kcal.toLocaleString("en-IN")} kcal
+                        </Row>
+                      ))}
+                    </ul>
+                    <Button variant="secondary" className="mt-3" onClick={() => setMode("meals")}>
+                      Edit meals
+                    </Button>
+                  </>
+                )}
               </CardContent>
             </Card>
           )}
