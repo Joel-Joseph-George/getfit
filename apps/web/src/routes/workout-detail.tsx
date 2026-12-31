@@ -21,8 +21,10 @@ import {
   formatSet,
   setTypeOf,
   summarize,
+  type Workouts,
 } from "../data/workouts.ts";
 import { isoDate } from "../lib/dates.ts";
+import { readGymModePref } from "../lib/gym-mode.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
 import { cn } from "../lib/utils.ts";
 import { MuscleCard } from "./training-cards.tsx";
@@ -44,6 +46,8 @@ interface Finished {
   session: WorkoutSession;
   sets: WorkoutSet[];
   training: TrainingData;
+  /** Another workout is in progress. */
+  busy: boolean;
 }
 
 export function WorkoutDetailPage(props: WorkoutPageProps & { sessionId: string }) {
@@ -54,10 +58,18 @@ export function WorkoutDetailPage(props: WorkoutPageProps & { sessionId: string 
   const navigate = useNavigate();
   useEffect(() => {
     let live = true;
-    void Promise.all([workouts.get(sessionId), workouts.setsOf(sessionId), loadTraining(db)]).then(
-      ([session, sets, training]) =>
+    void Promise.all([
+      workouts.get(sessionId),
+      workouts.setsOf(sessionId),
+      loadTraining(db),
+      workouts.active(),
+    ]).then(
+      ([session, sets, training, active]) =>
         live &&
-        setData({ status: "done", ...(session ? { value: { session, sets, training } } : {}) }),
+        setData({
+          status: "done",
+          ...(session ? { value: { session, sets, training, busy: !!active } } : {}),
+        }),
       (cause: unknown) => {
         console.error("Loading the workout failed", cause);
         if (live) setData({ status: "error" });
@@ -91,7 +103,7 @@ export function WorkoutDetailPage(props: WorkoutPageProps & { sessionId: string 
       </Page>
     );
   }
-  const { session, sets, training } = data.value;
+  const { session, sets, training, busy } = data.value;
   const ids = exerciseIds(session, sets);
   const own = (id: string) => training.custom.find((e) => e.id === id);
   const inLibrary = (id: string) =>
@@ -128,6 +140,15 @@ export function WorkoutDetailPage(props: WorkoutPageProps & { sessionId: string 
           </Card>
         ))}
         <div className="flex flex-wrap gap-3">
+          {session.ended_at && (
+            <DoAgain
+              workouts={workouts}
+              templateId={session.template_id}
+              // Their own exercises that they deleted since can't be logged any more.
+              ids={ids.filter((id) => !own(id)?.deleted)}
+              busy={busy}
+            />
+          )}
           {/* The one in progress is changed where it's logged. */}
           {session.ended_at && (
             <Button asChild variant="secondary">
@@ -227,6 +248,49 @@ function SetList({ name, sets }: { name: string; sets: WorkoutSet[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Starts a new workout with the same exercises (#102); each is prefilled from its last time. */
+function DoAgain({
+  workouts,
+  templateId,
+  ids,
+  busy: other,
+}: {
+  workouts: Workouts;
+  templateId: string | undefined;
+  ids: string[];
+  busy: boolean;
+}) {
+  const navigate = useNavigate();
+  const { run, error, busy } = useAction();
+  if (ids.length === 0) return null;
+  return (
+    <div className="flex flex-col gap-2">
+      <Button
+        variant="secondary"
+        className="self-start"
+        disabled={busy || other}
+        onClick={() =>
+          void run(async () => {
+            await workouts.start({
+              id: templateId,
+              exercises: ids.map((exercise_id) => ({ exercise_id })),
+            });
+            const gymMode = readGymModePref(globalThis.localStorage);
+            await navigate({ to: gymMode ? "/gym/mode" : "/gym/workout" });
+          }, "Couldn't start the workout. Try again.")
+        }
+      >
+        Do it again
+      </Button>
+      {/* One workout at a time. */}
+      {other && (
+        <p className="m-0 text-secondary text-muted">Finish the workout in progress first.</p>
+      )}
+      <ErrorText>{error}</ErrorText>
+    </div>
   );
 }
 

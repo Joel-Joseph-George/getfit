@@ -52,9 +52,12 @@ test("log a workout offline; it survives a reload and lands in history", async (
   await page.getByRole("button", { name: "Finish" }).click();
   await expect(page.getByTestId("workout-summary")).toContainText(/Sets\s*1\s*Lifted\s*480 kg/);
   await page.getByRole("link", { name: "Gym" }).first().click();
-  await expect(page.getByLabel("Workout history", { exact: true }).getByRole("link")).toHaveCount(
-    1,
-  );
+  const history = page.getByLabel("Workout history", { exact: true }).getByRole("link");
+  await expect(history).toHaveCount(1);
+
+  await history.click();
+  await page.getByRole("button", { name: "Do it again" }).click();
+  await expect(page.getByLabel(`${BENCH} set 1 kg`)).toHaveValue("60");
 });
 
 test("correct a finished workout, then delete it", async ({ page }) => {

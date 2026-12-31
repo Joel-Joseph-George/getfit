@@ -164,17 +164,21 @@ export function createWorkouts(db: GritleafDB, options: RepoOptions = {}) {
     active,
 
     /**
-     * Starts a session, with a template's exercises if given, or returns the one
-     * already going. One transaction, so a double tap can't start two.
+     * Starts a session, with a template's or an earlier session's exercises if given, or
+     * returns the one already going. One transaction, so a double tap can't start two.
      */
-    start(template?: Pick<WorkoutTemplate, "id" | "exercises">): Promise<WorkoutSession> {
+    start(from?: {
+      /** The template, for its targets. */
+      id?: string | undefined;
+      exercises: readonly { exercise_id: string }[];
+    }): Promise<WorkoutSession> {
       return db.transaction("rw", db.workout_session, db.outbox, async () => {
         const going = await active();
         if (going) return going;
         return sessions.add({
           started_at: now().toISOString(),
-          exercise_ids: template?.exercises.map((e) => e.exercise_id) ?? [],
-          ...(template ? { template_id: template.id } : {}),
+          exercise_ids: from?.exercises.map((e) => e.exercise_id) ?? [],
+          ...(from?.id ? { template_id: from.id } : {}),
         });
       });
     },
