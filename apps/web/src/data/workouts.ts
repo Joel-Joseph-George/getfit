@@ -197,6 +197,21 @@ export function createWorkouts(db: GritleafDB, options: RepoOptions = {}) {
       return sessions.update(sessionId, { exercise_ids: [...ids, exerciseId] });
     },
 
+    /** Moves an exercise one place up (-1) or down (1); at the end of the list it stays. */
+    async moveExercise(sessionId: string, exerciseId: string, by: -1 | 1): Promise<void> {
+      await db.transaction("rw", db.workout_session, db.workout_set, db.outbox, async () => {
+        const session = await sessions.get(sessionId);
+        if (!session) return;
+        const ids = exerciseIds(session, await setsOf(sessionId));
+        const from = ids.indexOf(exerciseId);
+        const other = ids[from + by];
+        if (from === -1 || other === undefined) return;
+        ids[from + by] = exerciseId;
+        ids[from] = other;
+        await sessions.update(sessionId, { exercise_ids: ids });
+      });
+    },
+
     /** Takes an exercise out of the session, with its sets. */
     async removeExercise(sessionId: string, exerciseId: string): Promise<void> {
       await db.transaction("rw", db.workout_session, db.workout_set, db.outbox, async () => {

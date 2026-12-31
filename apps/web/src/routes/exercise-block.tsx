@@ -55,7 +55,7 @@ export function ExerciseBlock({
   onLog,
   onUpdate,
   onDelete,
-  onRemove,
+  menu,
   inTable = false,
   rest,
 }: {
@@ -68,7 +68,8 @@ export function ExerciseBlock({
   onLog: (draft: Omit<LogSetInput, "exercise_id">) => Promise<boolean>;
   onUpdate: (id: string, changes: SetChanges) => void;
   onDelete: (id: string) => void;
-  onRemove: () => void;
+  /** Moves it or takes it out: an ExerciseMenu. */
+  menu: ReactNode;
   /** Laptops: a group of rows in the workout's one table, instead of a card. */
   inTable?: boolean;
   /** Sets the rest after its sets; left out when there is no resting, in a finished workout. */
@@ -110,17 +111,6 @@ export function ExerciseBlock({
     if (e.key === "Enter" && !e.repeat && valid) void submit();
   };
 
-  const removeButton = sets.length === 0 && (
-    <Button
-      variant="tertiary"
-      size="icon"
-      className="-mr-2 text-muted no-underline"
-      onClick={onRemove}
-      aria-label={`Remove ${name}`}
-    >
-      ×
-    </Button>
-  );
   // Until the first set that counts: after that the rows follow it.
   const suggested = suggestion && countedSets(sets) === 0 && (
     <SuggestionLine
@@ -249,7 +239,7 @@ export function ExerciseBlock({
             </div>
             {target && <p className="m-0 text-secondary text-muted">{targetText(target)}</p>}
           </th>
-          <td className={CELL}>{removeButton}</td>
+          <td className={CELL}>{menu}</td>
         </tr>
         {suggested && (
           <tr className="border-t border-line">
@@ -269,7 +259,7 @@ export function ExerciseBlock({
         <h2 className={H2}>{name}</h2>
         <div className="-my-2 flex shrink-0 items-center gap-2">
           {rest}
-          {removeButton}
+          {menu}
         </div>
       </div>
       {target && <p className="m-0 text-secondary text-muted">{targetText(target)}</p>}

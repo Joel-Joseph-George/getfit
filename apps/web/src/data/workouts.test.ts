@@ -185,6 +185,22 @@ describe("createWorkouts", () => {
     expect((await w.history()).map((h) => h.session.id)).toEqual([second.id, first.id]);
   });
 
+  it("moves an exercise up or down, and no further than the ends", async () => {
+    const w = setup();
+    const s = await w.start();
+    for (const id of ["ex:bench", "ex:squat", "ex:row"]) await w.addExercise(s.id, id);
+    const order = async () => (await w.get(s.id))?.exercise_ids;
+    await w.moveExercise(s.id, "ex:row", -1);
+    expect(await order()).toEqual(["ex:bench", "ex:row", "ex:squat"]);
+    await w.moveExercise(s.id, "ex:bench", 1);
+    expect(await order()).toEqual(["ex:row", "ex:bench", "ex:squat"]);
+    await w.moveExercise(s.id, "ex:row", -1);
+    await w.moveExercise(s.id, "ex:squat", 1);
+    await w.moveExercise(s.id, "ex:curl", 1);
+    await w.moveExercise("gone", "ex:row", 1);
+    expect(await order()).toEqual(["ex:row", "ex:bench", "ex:squat"]);
+  });
+
   it("removes an exercise with its sets", async () => {
     const w = setup();
     const s = await w.start();

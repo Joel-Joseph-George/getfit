@@ -374,13 +374,35 @@ describe("workout logging", () => {
     expect(screen.getByLabelText(`${BENCH} set 1 reps`)).toHaveValue("6");
   });
 
-  it("removes an exercise with no sets", async () => {
+  it("moves an exercise, keeping what's typed, and removes it with its sets", async () => {
     db = openDb(`workouts-route-test-${n++}`);
     const w = createWorkouts(db);
     const s = await w.start();
-    await w.addExercise(s.id, "ex:barbell-bench-press");
+    await w.addExercise(s.id, BENCH_ID);
+    await w.addExercise(s.id, "ex:bench-dips");
+    for (const reps of [8, 7])
+      await w.logSet(s.id, { exercise_id: BENCH_ID, weight_kg: 60, reps, set_type: "working" });
     const { user } = await renderAt("/gym/workout", { fresh: false });
-    await user.click(await screen.findByRole("button", { name: `Remove ${BENCH}` }));
+    const names = () => screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+    await screen.findByRole("heading", { level: 2, name: BENCH });
+    expect(names()).toEqual([BENCH, "Bench dips"]);
+    await user.type(screen.getByLabelText("Bench dips set 1 reps"), "12");
+
+    await user.click(screen.getByRole("button", { name: `Move or remove ${BENCH}` }));
+    expect(await screen.findByText("Exercise 1 of 2")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Move up" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Move down" }));
+    expect(await screen.findByText("Exercise 2 of 2")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Done" }));
+    expect(names()).toEqual(["Bench dips", BENCH]);
+    expect(screen.getByLabelText("Bench dips set 1 reps")).toHaveValue("12");
+
+    await user.click(screen.getByRole("button", { name: `Move or remove ${BENCH}` }));
+    await user.click(await screen.findByRole("button", { name: "Remove with its 2 sets" }));
+    await waitFor(() => expect(names()).toEqual(["Bench dips"]));
+    expect(await w.setsOf(s.id)).toEqual([]);
+    await user.click(screen.getByRole("button", { name: "Move or remove Bench dips" }));
+    await user.click(await screen.findByRole("button", { name: "Remove exercise" }));
     expect(await screen.findByText("Add your first exercise.")).toBeInTheDocument();
   });
 
