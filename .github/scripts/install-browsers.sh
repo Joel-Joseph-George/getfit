@@ -28,5 +28,9 @@ for seconds in 150 150 270; do
   sleep 3
   # A stopped apt can leave its packages half set up.
   sudo dpkg --configure -a || true
+  # GitHub's machines ask Azure's copy of Ubuntu's server first. When that one is slow it stays
+  # slow, so the next tries ask Ubuntu's own. The packages are signed, whichever sends them.
+  sudo find /etc/apt -type f \( -name '*.txt' -o -name '*.list' -o -name '*.sources' \) \
+    -exec sed -i 's/azure\.archive\.ubuntu\.com/archive.ubuntu.com/g' {} + || true
 done
 exit 1
