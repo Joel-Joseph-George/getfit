@@ -13,8 +13,12 @@ Acquire::Retries "5";
 Acquire::http::Timeout "15";
 Acquire::https::Timeout "15";
 APT
-for try in 1 2 3; do
-  timeout --kill-after=10 150 \
+# A slow server is cut off too, but finished downloads are kept, so the next try goes on from
+# there. The last try gets longer.
+try=0
+for seconds in 150 150 270; do
+  try=$((try + 1))
+  timeout --kill-after=10 "$seconds" \
     pnpm --filter "$package" exec playwright install --with-deps "$@" && exit 0
   echo "::warning::Installing browsers failed or hung (try $try of 3)"
   # `timeout` can't stop apt, which runs as root: left alone it holds the lock and every

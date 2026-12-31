@@ -145,6 +145,19 @@ for (const scheme of ["light", "dark"] as const) {
       else await health.screenshot({ path: test.info().outputPath("health.png") });
     });
 
+    test("streaks are accessible and look right", async ({ page }) => {
+      await page.goto("/progress");
+      await expect(weight(page)).toBeVisible();
+      await seedHealth(page, true);
+      const streaks = page.getByRole("group", { name: "Streaks" });
+      await expect(streaks).toContainText("12 days in a row");
+      await page.mouse.move(0, 0);
+      await expectNoSeriousA11yViolations(page);
+      await page.evaluate(() => document.fonts.ready);
+      if (visual) await expect.soft(page).toHaveScreenshot(`streaks-${scheme}.png`);
+      else await page.screenshot({ path: test.info().outputPath("streaks.png") });
+    });
+
     test("eaten and burned is accessible and looks right", async ({ page }) => {
       await page.goto("/progress");
       await expect(weight(page)).toBeVisible();

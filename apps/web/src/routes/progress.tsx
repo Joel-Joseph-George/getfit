@@ -24,6 +24,7 @@ import {
 import { getDb, type GritleafDB } from "../data/db.ts";
 import { loadEnergy, type Energy } from "../data/energy.ts";
 import { loadHealth, type HealthData } from "../data/health.ts";
+import { loadStreaks, type Streaks } from "../data/streaks.ts";
 import { loadTraining, type TrainingData } from "../data/training.ts";
 import { addDays, isoDate, shortDate } from "../lib/dates.ts";
 import { parseDecimal } from "../lib/numbers.ts";
@@ -31,12 +32,13 @@ import { ErrorText, useAction } from "../lib/use-action.tsx";
 import { useWide } from "../lib/use-wide.ts";
 import { EnergyCard } from "./energy-card.tsx";
 import { HealthCard } from "./health-card.tsx";
+import { StreaksCard } from "./streaks-card.tsx";
 import { TrainingCards } from "./training-cards.tsx";
 import { Page } from "./workout-common.tsx";
 
 /**
  * Progress: body weight with its 7-day average, body measurements (#31), Apple Health
- * (#44) and training (#32).
+ * (#44), training (#32) and streaks (#50).
  */
 
 const RANGES = [
@@ -73,7 +75,14 @@ export function ProgressPage({
   const wide = useWide();
   const [today] = useState(() => isoDate(now()));
   const [data, setData] = useState<
-    { body: BodyData; training: TrainingData; health: HealthData; energy: Energy } | "error"
+    | {
+        body: BodyData;
+        training: TrainingData;
+        health: HealthData;
+        energy: Energy;
+        streaks: Streaks;
+      }
+    | "error"
   >();
   const [range, setRange] = useState<Range>("90");
   const [kind, setKind] = useState<MeasureKind>();
@@ -87,13 +96,16 @@ export function ProgressPage({
         loadTraining(db),
         loadHealth(db),
       ]);
-      const energy = await loadEnergy(db, body.weight, health.active_kcal);
-      setData({ body, training, health, energy });
+      const [energy, streaks] = await Promise.all([
+        loadEnergy(db, body.weight, health.active_kcal),
+        loadStreaks(db, training.workouts, today),
+      ]);
+      setData({ body, training, health, energy, streaks });
     } catch (cause) {
       console.error("Loading progress failed", cause);
       setData("error");
     }
-  }, [store, db]);
+  }, [store, db, today]);
   useEffect(() => {
     void reload();
   }, [reload]);
@@ -111,7 +123,7 @@ export function ProgressPage({
       </Page>
     );
 
-  const { body, training, health, energy } = data;
+  const { body, training, health, energy, streaks } = data;
   const { units, weight, measurements } = body;
   const measured = MEASURES.filter((m) => measurements[m.kind].length > 0);
   const shown = measured.find((m) => m.kind === kind) ?? measured[0];
@@ -140,6 +152,7 @@ export function ProgressPage({
     <Page title="Progress" actions={wide && ranges}>
       {/* Laptops (#105): two cards beside each other. */}
       <div className="ledger flex max-w-3xl flex-col gap-3 lg:grid lg:max-w-none lg:grid-cols-2 lg:gap-4">
+        <StreaksCard data={streaks} />
         {!wide && ranges}
 
         <Card role="group" aria-label="Body weight">

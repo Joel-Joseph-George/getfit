@@ -443,3 +443,54 @@ describe("Eaten and burned", () => {
     expect(await card("Eaten and burned")).toHaveTextContent(/Log what you eat/);
   });
 });
+
+describe("Streaks", () => {
+  const eat = (date: string, deleted = false) =>
+    db.food_log.put({
+      id: date,
+      user_id: "local",
+      created_at: `${date}T08:00:00.000Z`,
+      updated_at: `${date}T08:00:00.000Z`,
+      deleted,
+      date,
+      meal: "Breakfast",
+      food_id: "f1",
+      name: "Puttu",
+      grams: 100,
+      nutrition: { kcal: 200, protein_g: 4, carbs_g: 40, fat_g: 2 },
+    });
+  const train = (day: number) =>
+    seedWorkout(db, new Date(2026, 11, day, 9), { "ex:test-press": [[40, 8]] });
+  const tile = async (name: string) => within(await card("Streaks")).getByText(name).parentElement!;
+
+  it("isn't there before the first food or workout", async () => {
+    setup();
+    await card("Body weight");
+    expect(screen.queryByRole("group", { name: "Streaks" })).not.toBeInTheDocument();
+  });
+
+  it("counts days of food and weeks of training", async () => {
+    await Promise.all(["2026-12-23", "2026-12-24", "2026-12-25"].map((d) => eat(d)));
+    await train(16);
+    setup();
+    const food = await tile("Food logged");
+    expect(food).toHaveTextContent("3 days in a row");
+    expect(food).toHaveTextContent("Your longest yet");
+    expect(food).not.toHaveTextContent("to keep it");
+    // Last week's workout holds until this week is over.
+    const trained = await tile("Trained");
+    expect(trained).toHaveTextContent("1 week in a row");
+    expect(trained).toHaveTextContent("Train this week to keep it.");
+    expect(trained).not.toHaveTextContent(/longest/i);
+  });
+
+  it("shows the longest once a streak is over, without removed food", async () => {
+    await Promise.all([eat("2026-12-20"), eat("2026-12-21"), eat("2026-12-24", true)]);
+    setup();
+    const food = await tile("Food logged");
+    expect(food).toHaveTextContent("0 days in a row");
+    expect(food).toHaveTextContent("Log food today to start.");
+    expect(food).toHaveTextContent("Longest: 2 days");
+    expect(await tile("Trained")).toHaveTextContent("Train this week to start.");
+  });
+});
