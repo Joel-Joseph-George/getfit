@@ -118,6 +118,41 @@ describe("a finished workout", () => {
     expect(screen.queryByRole("link", { name: "Band pull" })).not.toBeInTheDocument();
   });
 
+  it("starts the same exercises again, prefilled from last time", async () => {
+    db = openDb(`workouts-route-test-${n++}`);
+    const gone = await createRepo(db, "custom_exercise").add({
+      name: "Gone",
+      equipment: [],
+      primary_muscles: [],
+      secondary_muscles: [],
+      instructions: [],
+    });
+    const id = await seedWorkout(db, new Date(2026, 11, 20, 18), {
+      [gone.id]: [[10, 10]],
+      [BENCH_ID]: [[60, 8]],
+    });
+    await createRepo(db, "custom_exercise").remove(gone.id);
+    const { user, router } = await renderAt(`/gym/workouts/${id}`, { fresh: false });
+    await user.click(await screen.findByRole("button", { name: "Do it again" }));
+    expect(await screen.findByLabelText(`${BENCH} set 1 kg`)).toHaveValue("60");
+    expect(router.state.location.pathname).toBe("/gym/workout");
+    // The exercise deleted since stays out.
+    const active = await createWorkouts(db).active();
+    expect(active?.exercise_ids).toEqual([BENCH_ID]);
+    expect(active?.id).not.toBe(id);
+  });
+
+  it("doesn't start another while one is going", async () => {
+    db = openDb(`workouts-route-test-${n++}`);
+    const id = await seedWorkout(db, new Date(2026, 11, 20, 18), { [BENCH_ID]: [[60, 8]] });
+    const going = await createWorkouts(db).start();
+    const { router } = await renderAt(`/gym/workouts/${id}`, { fresh: false });
+    expect(await screen.findByRole("button", { name: "Do it again" })).toBeDisabled();
+    expect(screen.getByText("Finish the workout in progress first.")).toBeInTheDocument();
+    await router.navigate({ to: `/gym/workouts/${going.id}` });
+    await waitFor(() => expect(screen.queryByText("Do it again")).not.toBeInTheDocument());
+  });
+
   it("leaves out weight and muscles when there are none", async () => {
     db = openDb(`workouts-route-test-${n++}`);
     const id = await seedWorkout(db, day(1), { [BENCH_ID]: [[0, 10, "W"]] });
