@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "../components/ui/button.tsx";
 import { Input, Label } from "../components/ui/input.tsx";
 import { Sheet, SheetContent } from "../components/ui/sheet.tsx";
@@ -23,6 +23,7 @@ export function QuickSheet({
   onSave,
   onRemove,
   onClose,
+  children,
 }: {
   /** The entry being changed; left out for a new one. */
   item?: PlateItem | undefined;
@@ -32,6 +33,8 @@ export function QuickSheet({
   onSave: (item: PlateItem) => void;
   onRemove?: () => void;
   onClose: () => void;
+  /** More to choose, below the numbers. */
+  children?: ReactNode;
 }) {
   const [name, setName] = useState(
     item ? (isNameless(item.food.name) ? "" : item.food.name) : initialName,
@@ -118,6 +121,7 @@ export function QuickSheet({
               Leave empty what you don't know. It counts as 0 g in your day.
             </p>
           </div>
+          {children}
           <ErrorText>{problem}</ErrorText>
         </form>
       </SheetContent>

@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { act, configure, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, act, configure, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openDb, type GritleafDB } from "../data/db.ts";
 import { createFoodLog } from "../data/food-log.ts";
@@ -119,6 +119,28 @@ describe("food diary", () => {
     await waitFor(() =>
       expect(screen.queryByRole("button", { name: /Appam/ })).not.toBeInTheDocument(),
     );
+  });
+
+  it("moves an entry logged at the wrong meal or day", async () => {
+    await createFoodLog(db).logPlate(TODAY, "Lunch", [twoAppam]);
+    const { user } = await renderAt("/food", offlineFetch);
+    await user.click(await screen.findByRole("button", { name: /Appam/ }));
+    await user.selectOptions(await screen.findByLabelText("Meal"), "Dinner");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(async () => expect(await card("Dinner")).toHaveTextContent("Appam"));
+    expect(await card("Lunch")).not.toHaveTextContent("Appam");
+
+    await user.click(screen.getByRole("button", { name: /Appam/ }));
+    const day = await within(await screen.findByRole("dialog")).findByLabelText("Day");
+    for (const bad of ["", "2026-12-26"]) {
+      fireEvent.change(day, { target: { value: bad } });
+      expect(screen.getByRole("alert")).toHaveTextContent("Choose a day up to today.");
+      expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+    }
+    fireEvent.change(day, { target: { value: "2026-12-24" } });
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(screen.queryByText("Appam")).not.toBeInTheDocument());
+    expect(await createFoodLog(db).day("2026-12-24")).toMatchObject([{ meal: "Dinner" }]);
   });
 
   it("keeps the page in place while a day loads, so taps and focus aren't lost", async () => {

@@ -96,3 +96,6 @@ export function monthWeeks(date: string): (string | undefined)[][] {
 const monthYearFormat = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" });
 /** "December 2026" */
 export const monthName = (date: string) => monthYearFormat.format(atNoon(date));
+
+/** Whether a date box holds a real day, and not a coming one. */
+export const isPastOrToday = (date: string, today: string) => isIsoDate(date) && date <= today;

@@ -176,9 +176,19 @@ describe("createFoodLog", () => {
     const changed = await diary.setAmount(row!.id, egg, { grams: 80 });
     expect(changed).toMatchObject({ grams: 80, nutrition: { kcal: 80 } });
     expect(changed.portion_name).toBeUndefined();
+    expect(changed).toMatchObject({ date: "2026-12-25", meal: "Lunch" });
     await expect(diary.setAmount(row!.id, egg, { grams: 0 })).rejects.toThrow("Bad amount");
     await diary.remove(row!.id);
     expect(await diary.day("2026-12-25")).toEqual([]);
+  });
+
+  it("moves an entry to another meal and day", async () => {
+    const diary = setup();
+    const [row] = await diary.logPlate("2026-12-25", "Lunch", [{ food: food("egg"), grams: 50 }]);
+    const to = { date: "2026-12-24", meal: "Dinner" };
+    await diary.setAmount(row!.id, food("egg"), { grams: 60 }, to);
+    expect(await diary.day("2026-12-25")).toEqual([]);
+    expect(await diary.day("2026-12-24")).toMatchObject([{ id: row!.id, grams: 60, ...to }]);
   });
 
   it("reads the week a day is in, Monday to Sunday", async () => {

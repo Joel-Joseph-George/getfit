@@ -5,11 +5,11 @@ import { Button } from "../components/ui/button.tsx";
 import { Card, CardContent, CardTitle } from "../components/ui/card.tsx";
 import { Chevron } from "../components/ui/chevron.tsx";
 import type { FoodLog } from "../data/db.ts";
-import { mealSlots } from "../data/food-log.ts";
+import { mealSlots, type LogPlace } from "../data/food-log.ts";
 import { amountOf, foodFromLog, formatAmount, sumMacros } from "../data/foods.ts";
 import { isQuick } from "../data/quick.ts";
 import { createSkips, goalWithout } from "../data/skips.ts";
-import { addDays, dayName } from "../lib/dates.ts";
+import { addDays, dayName, isPastOrToday } from "../lib/dates.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
 import { useWide } from "../lib/use-wide.ts";
 import { cn } from "../lib/utils.ts";
@@ -36,6 +36,10 @@ const ServingSheet = lazy(() =>
   import("./serving-sheet.tsx").then((m) => ({ default: m.ServingSheet })),
 );
 
+const LogPlaceFields = lazy(() =>
+  import("./log-place.tsx").then((m) => ({ default: m.LogPlaceFields })),
+);
+
 const QuickSheet = lazy(() => import("./quick-sheet.tsx").then((m) => ({ default: m.QuickSheet })));
 
 // The laptop layout, so phones don't download it with the first screen.
@@ -54,12 +58,18 @@ export function FoodHomePage(props: FoodPageProps) {
   const wide = useWide();
   const skipping = useMemo(() => createSkips(db), [db]);
   const [editing, setEditing] = useState<FoodLog>();
+  /** Where the entry being edited goes; undefined while it stays. */
+  const [place, setPlace] = useState<LogPlace>();
+  const edit = (log: FoodLog | undefined) => {
+    setEditing(log);
+    setPlace(undefined);
+  };
 
   const change = (action: () => Promise<unknown>) =>
     void run(async () => {
       await action();
       await reload();
-    }, "That change wasn't saved. Try again.").then(() => setEditing(undefined));
+    }, "That change wasn't saved. Try again.").then(() => edit(undefined));
 
   const day = (
     // On phones this is the page's header, so it leaves room for the symbol on the right.
@@ -141,9 +151,17 @@ export function FoodHomePage(props: FoodPageProps) {
   const shared = editing && {
     key: editing.id,
     saveLabel: "Save",
-    busy,
-    onClose: () => setEditing(undefined),
+    busy: busy || (place !== undefined && !isPastOrToday(place.date, today)),
+    onClose: () => edit(undefined),
     onRemove: () => change(() => diary.remove(editing.id)),
+    children: (
+      <LogPlaceFields
+        place={place ?? editing}
+        meals={[...new Set([...slots.map((s) => s.name), editing.meal])]}
+        today={today}
+        onChange={setPlace}
+      />
+    ),
   };
   const sheet = editing && eaten && shared && (
     <Suspense fallback={null}>
@@ -151,14 +169,16 @@ export function FoodHomePage(props: FoodPageProps) {
         <QuickSheet
           {...shared}
           item={eaten}
-          onSave={({ food, ...amount }) => change(() => diary.setAmount(editing.id, food, amount))}
+          onSave={({ food, ...amount }) =>
+            change(() => diary.setAmount(editing.id, food, amount, place))
+          }
         />
       ) : (
         <ServingSheet
           {...shared}
           food={eaten.food}
           amount={eaten}
-          onSave={(amount) => change(() => diary.setAmount(editing.id, eaten.food, amount))}
+          onSave={(amount) => change(() => diary.setAmount(editing.id, eaten.food, amount, place))}
         />
       )}
     </Suspense>
@@ -177,7 +197,7 @@ export function FoodHomePage(props: FoodPageProps) {
             goals={goals}
             usualKcal={profile?.macro_targets?.kcal}
             error={error}
-            onEdit={setEditing}
+            onEdit={edit}
             onSkip={onSkip}
             busy={busy}
           />
@@ -194,7 +214,7 @@ export function FoodHomePage(props: FoodPageProps) {
         <DayPanel total={total} goals={goals} />
         <InstallHint db={db} />
         {meals.map((m) => (
-          <SlotCard key={m.name} meal={m} onEdit={setEditing} onSkip={onSkip} busy={busy} />
+          <SlotCard key={m.name} meal={m} onEdit={edit} onSkip={onSkip} busy={busy} />
         ))}
         <p className="m-0">
           <Link to="/profile" className={cn(LINK, "inline-flex min-h-tap items-center")}>
