@@ -86,6 +86,9 @@ test("from Progress to this week, the week before, and back", async ({ page }) =
   await expect(page.getByRole("heading", { name: "This week" })).toBeVisible();
   await page.getByRole("link", { name: "Week before" }).click();
   await expect(page.getByRole("heading", { name: "Last week" })).toBeVisible();
+  // The month around that week; "back" still leaves the summaries.
+  await page.getByRole("link", { name: "Month", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "December 2026" })).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(/\/progress$/);
 });
@@ -116,6 +119,17 @@ for (const scheme of ["light", "dark"] as const) {
       if (!visual) return;
       await page.evaluate(() => document.fonts.ready);
       await expect(page).toHaveScreenshot(`week-summary-${scheme}.png`);
+    });
+
+    test("the monthly summary is accessible and looks right", async ({ page }) => {
+      await page.goto("/progress/month");
+      await expect(page.getByTestId("week-average")).toBeVisible();
+      await seed(page);
+      await expect(page.getByText(/kcal a day/)).toBeVisible();
+      await expectNoSeriousA11yViolations(page);
+      if (!visual) return;
+      await page.evaluate(() => document.fonts.ready);
+      await expect(page).toHaveScreenshot(`month-summary-${scheme}.png`);
     });
   });
 }

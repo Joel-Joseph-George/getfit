@@ -124,12 +124,18 @@ const calendarRoute = createRoute({
   validateSearch: dateSearch,
   component: lazyRouteComponent(() => import("./routes/calendar.tsx"), "CalendarPage"),
 });
-// One week next to the week before (#102).
+// One week or month next to the one before (#102).
 const weekSummaryRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/progress/week",
   validateSearch: dateSearch,
-  component: lazyRouteComponent(() => import("./routes/week-summary.tsx"), "WeekSummaryPage"),
+  component: lazyRouteComponent(() => import("./routes/summary.tsx"), "WeekSummaryPage"),
+});
+const monthSummaryRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/progress/month",
+  validateSearch: dateSearch,
+  component: lazyRouteComponent(() => import("./routes/summary.tsx"), "MonthSummaryPage"),
 });
 const friendsRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -217,6 +223,7 @@ const routeTree = rootRoute.addChildren([
   progressRoute,
   calendarRoute,
   weekSummaryRoute,
+  monthSummaryRoute,
   friendsRoute,
   designRoute,
   dataRoute,

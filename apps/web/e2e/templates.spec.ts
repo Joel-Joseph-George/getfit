@@ -22,7 +22,10 @@ async function fillTemplate(page: Page) {
     .getByRole("button", { name: BENCH })
     .click();
   await expect(page.getByLabel(`sets for ${BENCH}`)).toHaveValue("3");
+  // The closed sheet gives focus back in a timer; typing before that would lose it again.
+  await page.evaluate(() => new Promise((done) => setTimeout(done)));
   await page.getByLabel(`reps for ${BENCH}`).fill("8");
+  await expect(page.getByLabel(`reps for ${BENCH}`)).toBeFocused();
 }
 const save = (page: Page) => page.getByRole("button", { name: "Save template" }).click();
 /** Cards on phones and tablets, a table on laptops. */

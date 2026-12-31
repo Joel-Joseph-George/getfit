@@ -17,7 +17,7 @@ export function PeriodNav({
   title: string;
   /** The link to the page this one belongs to. */
   back: ReactNode;
-  to: "/food/week" | "/progress/week" | "/progress/calendar";
+  to: "/food/week" | "/progress/week" | "/progress/month" | "/progress/calendar";
   before: { date?: string };
   /** Left out when there is nothing after it yet. */
   after?: { date?: string } | undefined;
