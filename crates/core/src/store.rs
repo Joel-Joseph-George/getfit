@@ -99,6 +99,7 @@ pub const TABLES: &[Table] = &[
             may("activity_level", Text),
             may("goal", Text),
             may("target_weight_kg", Real),
+            may("target_weight_on", Text),
             may("units", Text),
             may("macro_targets", Json),
             may("targets_custom", Bool),

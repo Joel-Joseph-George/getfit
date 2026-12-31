@@ -33,7 +33,9 @@ export interface Profile extends BaseRow {
   height_cm?: number;
   activity_level?: string;
   goal?: string;
-  target_weight_kg?: number;
+  target_weight_kg?: number | undefined;
+  /** The day that goal was set: progress counts from there. */
+  target_weight_on?: string | undefined;
   units?: "metric" | "imperial";
   macro_targets?: MacroTargets;
   /** True once the user has typed their own targets instead of the suggested ones. */

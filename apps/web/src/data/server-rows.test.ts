@@ -27,6 +27,7 @@ const rows: { [T in keyof UserTables]: FullRow<UserTables[T]> } = {
     activity_level: "moderate",
     goal: "lose",
     target_weight_kg: 60.5,
+    target_weight_on: "2026-12-20",
     units: "metric",
     macro_targets: macros,
     targets_custom: true,

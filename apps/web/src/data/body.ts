@@ -4,7 +4,7 @@ import { CM_PER_INCH, KG_PER_LB } from "../lib/targets.ts";
 import type { GritleafDB, Measurement, Profile, WeightEntry } from "./db.ts";
 import { createRepo, type RepoOptions } from "./repo.ts";
 
-/** Body weight and measurements over time (#31): one value a day for each. */
+/** Body weight and measurements over time (#31), one value a day for each, and the goal weight (#102). */
 
 /** A value on a day. Always metric; `toShown` converts for people who use pounds and inches. */
 export interface Point {
@@ -91,6 +91,7 @@ export interface BodyData {
 }
 
 export function createBody(db: GritleafDB, options: RepoOptions = {}) {
+  const profiles = createRepo(db, "profile", options);
   const weights = createRepo(db, "weight_entry", options);
   const measurements = createRepo(db, "measurement", options);
 
@@ -114,8 +115,8 @@ export function createBody(db: GritleafDB, options: RepoOptions = {}) {
 
   return {
     async load(): Promise<BodyData> {
-      const [profiles, weightRows, measureRows] = await Promise.all([
-        createRepo(db, "profile").list(),
+      const [profileRows, weightRows, measureRows] = await Promise.all([
+        profiles.list(),
         weights.list(),
         measurements.list(),
       ]);
@@ -125,7 +126,7 @@ export function createBody(db: GritleafDB, options: RepoOptions = {}) {
           (m) => m.value,
         );
       return {
-        units: profiles[0]?.units ?? "metric",
+        units: profileRows[0]?.units ?? "metric",
         weight: byDay<WeightEntry>(weightRows, (w) => w.weight_kg),
         measurements: Object.fromEntries(
           MEASURES.map(({ kind }) => [kind, series(kind)]),
@@ -146,6 +147,16 @@ export function createBody(db: GritleafDB, options: RepoOptions = {}) {
             remove: (id) => weights.remove(id),
           },
         );
+      });
+    },
+
+    /** Sets the goal weight (kg) and the day it counts from, or removes it. */
+    setGoalWeight(goal: { kg: number; on: string } | undefined): Promise<void> {
+      const fields = { target_weight_kg: goal?.kg, target_weight_on: goal?.on };
+      return db.transaction("rw", db.profile, db.outbox, async () => {
+        const [profile] = await profiles.list();
+        if (profile) await profiles.update(profile.id, fields);
+        else if (goal) await profiles.add(fields);
       });
     },
 

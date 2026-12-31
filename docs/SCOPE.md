@@ -167,7 +167,7 @@ Exercises get a `movement_pattern` (horizontal press, squat, hinge…) so variat
 
 User-owned (all have `id, user_id, created_at, updated_at, deleted`):
 
-- `profile` — sex, birth_date, height_cm, activity_level, goal, target_weight_kg, units, macro_targets
+- `profile` — sex, birth_date, height_cm, activity_level, goal, target_weight_kg, target_weight_on, units, macro_targets
 - `weight_entry` — date, weight_kg, note
 - `measurement` — date, kind (waist/chest/…/body_fat), value (cm, or % for body fat)
 - `workout_template` — name, ordered exercise list with target sets/reps
