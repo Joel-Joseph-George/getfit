@@ -27,8 +27,9 @@ export default defineConfig({
     toHaveScreenshot: {
       // Strict: 1% of a big, mostly empty page let a full redesign through (#102).
       maxDiffPixelRatio: 0.001,
-      // The default (0.2) can't tell a dark card from the dark page behind it.
-      threshold: 0.05,
+      // The default (0.2) can't tell a card from the page behind it, and nor can 0.05: a card
+      // that changed its width went through.
+      threshold: 0.02,
       animations: "disabled",
     },
   },

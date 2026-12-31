@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import rows from "../../core/fixtures/rows.json";
 import example from "../../core/fixtures/sync.json";
-import { api, browser, signIn } from "./sign-in.ts";
+import { api, browser, tokenFor } from "./sign-in.ts";
 
 interface Change {
   table: string;
@@ -17,7 +17,7 @@ interface SyncAnswer {
 let people = 0;
 /** Signs in a person nobody else in these tests is, or the same one again. */
 async function token(sub = `sync-${++people}`) {
-  return (await signIn(browser(), { sub })).body.access_token;
+  return tokenFor({ sub });
 }
 
 async function post(auth: string | undefined, body: unknown) {
@@ -145,10 +145,7 @@ describe("DELETE /api/me", () => {
   it("deletes everything of this person, on every device, and nobody else's", async () => {
     const sub = `sync-${++people}`;
     const [phone, laptop] = [browser(), browser()];
-    const [auth, other] = [
-      (await signIn(phone, { sub })).body.access_token,
-      (await signIn(laptop, { sub })).body.access_token,
-    ];
+    const [auth, other] = [await tokenFor({ sub }, phone), await tokenFor({ sub }, laptop)];
     const biju = await token();
     for (const who of [auth, biju]) await sync(who, 0, [weight("a", 70)]);
 

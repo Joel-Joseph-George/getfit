@@ -1,12 +1,11 @@
 import { execFileSync } from "node:child_process";
 import { createPublicKey, verify } from "node:crypto";
 import { describe, expect, inject, it } from "vitest";
-import { api, browser, seconds, signIn } from "./sign-in.ts";
+import { api, seconds, tokenFor } from "./sign-in.ts";
 
 const service = inject("pushUrl");
 
-const as = async (sub: string) =>
-  (await signIn(browser(), { sub, email: "biju@gmail.com" })).body.access_token;
+const as = (sub: string) => tokenFor({ sub, email: "biju@gmail.com" });
 
 async function call(method: string, token?: string, body?: unknown) {
   const res = await fetch(`${api}/api/push`, {
