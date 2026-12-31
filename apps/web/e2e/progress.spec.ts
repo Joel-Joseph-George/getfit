@@ -35,7 +35,8 @@ async function seedHealth(page: Page, withFood = false) {
       const at = "2026-12-14T06:00:00.000Z";
       const base = { user_id: "local", created_at: at, updated_at: at, deleted: false };
       const basics = { sex: "male", birth_date: "1996-05-10", height_cm: 175 };
-      write.objectStore("profile").put({ ...base, id: "p1", ...basics });
+      const macro_targets = { kcal: 2150, protein_g: 95, carbs_g: 260, fat_g: 62, fibre_g: 26 };
+      write.objectStore("profile").put({ ...base, id: "p1", ...basics, macro_targets });
       const weight = { date: "2026-12-14", weight_kg: 77 };
       write.objectStore("weight_entry").put({ ...base, id: "w1", ...weight });
     }
@@ -156,6 +157,21 @@ for (const scheme of ["light", "dark"] as const) {
       await page.evaluate(() => document.fonts.ready);
       if (visual) await expect.soft(page).toHaveScreenshot(`streaks-${scheme}.png`);
       else await page.screenshot({ path: test.info().outputPath("streaks.png") });
+    });
+
+    test("the food trend is accessible and looks right", async ({ page }) => {
+      await page.goto("/progress");
+      await expect(weight(page)).toBeVisible();
+      await seedHealth(page, true);
+      await page.getByRole("radio", { name: "Month" }).click();
+      const food = page.getByRole("group", { name: "Food", exact: true });
+      await expect(food).toContainText("kcal a day · goal 2,150");
+      await page.mouse.move(0, 0);
+      await expectNoSeriousA11yViolations(page);
+      await page.evaluate(() => document.fonts.ready);
+      await food.evaluate((card) => card.scrollIntoView({ block: "center" }));
+      if (visual) await expect.soft(food).toHaveScreenshot(`food-trend-${scheme}.png`);
+      else await food.screenshot({ path: test.info().outputPath("food.png") });
     });
 
     test("eaten and burned is accessible and looks right", async ({ page }) => {

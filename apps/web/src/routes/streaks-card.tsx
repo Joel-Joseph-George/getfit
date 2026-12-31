@@ -1,10 +1,10 @@
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card.tsx";
-import type { Streak, Streaks } from "../data/streaks.ts";
+import type { Streak } from "../data/streaks.ts";
 import { plural } from "./workout-common.tsx";
 
 /** Progress › Streaks (#50). Shown once there's something to count. */
 
-export function StreaksCard({ data: { food, training } }: { data: Streaks }) {
+export function StreaksCard({ food, training }: { food: Streak; training: Streak }) {
   if (food.longest === 0 && training.longest === 0) return null;
   return (
     <Card role="group" aria-label="Streaks" className="lg:col-span-2">

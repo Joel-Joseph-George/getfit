@@ -72,6 +72,21 @@ describe("suggestions from past logs", () => {
   });
 });
 
+describe("days", () => {
+  it("adds up each day of the diary, oldest first, without removed food", async () => {
+    const diary = setup();
+    const item = { food: food("rice"), grams: 100 };
+    await diary.logPlate("2026-12-22", "Lunch", [item]);
+    await diary.logPlate("2026-12-20", "Lunch", [item, item]);
+    const [removed] = await diary.logPlate("2026-12-21", "Lunch", [item]);
+    await diary.remove(removed!.id);
+    expect((await diary.days()).map((d) => [d.date, d.entries, d.total.kcal])).toEqual([
+      ["2026-12-20", 2, 200],
+      ["2026-12-22", 1, 100],
+    ]);
+  });
+});
+
 describe("weekSummary", () => {
   const ate = (date: string, kcal: number, fibre?: number) =>
     ({

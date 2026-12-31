@@ -74,3 +74,13 @@ export async function signIn(b: Browser, claims: object = {}) {
   const nonce = await nonceFor(b);
   return b.post("google", { credential: idToken({ nonce, ...claims }) });
 }
+
+/** An access token for this person; if signing in fails, the test says what the server answered. */
+export async function tokenFor(claims: object, b = browser()): Promise<string> {
+  const { status, body } = await signIn(b, claims);
+  expect({ status, body }).toMatchObject({
+    status: 200,
+    body: { access_token: expect.any(String) },
+  });
+  return body.access_token;
+}

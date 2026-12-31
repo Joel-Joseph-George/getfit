@@ -9,7 +9,8 @@ export interface ChartPoint {
 
 /**
  * A line over time in ink, the latest point in yellow. With `trend`, the trend
- * is the line and the values are small grey dots behind it. Moving over the
+ * is the line and the values are small grey dots behind it; a `goal` is a dashed
+ * line across. Moving over the
  * chart (or the arrow keys) reads out any point; the readout has a fixed place,
  * so a finger never covers it.
  *
@@ -19,6 +20,7 @@ export interface ChartPoint {
 export function LineChart({
   points,
   trend,
+  goal,
   from,
   to,
   label,
@@ -31,6 +33,7 @@ export function LineChart({
   points: readonly ChartPoint[];
   /** One for each point. */
   trend?: readonly ChartPoint[];
+  goal?: number | undefined;
   from: string;
   to: string;
   label: string;
@@ -46,7 +49,7 @@ export function LineChart({
   const at = Math.min(active ?? last, last);
 
   const line = trend ?? points;
-  const values = [...points, ...line].map((p) => p.value);
+  const values = [...points, ...line].map((p) => p.value).concat(goal ?? []);
   const ticks = niceTicks(Math.min(...values), Math.max(...values));
   const [low, high] = [ticks[0]!, ticks.at(-1)!];
   const span = Math.max(1, daysBetween(from, to));
@@ -123,6 +126,15 @@ export function LineChart({
             {ticks.map((t) => (
               <path key={t} d={`M0 ${y(t)}H100`} className="stroke-line" />
             ))}
+            {goal !== undefined && (
+              <path
+                data-testid="chart-goal"
+                d={`M0 ${y(goal)}H100`}
+                className="stroke-muted"
+                strokeWidth={1.5}
+                strokeDasharray="4 5"
+              />
+            )}
             {active !== undefined && (
               <path d={`M${xs[at]} 0V100`} className="stroke-muted" strokeWidth={1} />
             )}
@@ -160,6 +172,12 @@ export function LineChart({
             <span className="inline-block size-1.5 rounded-full bg-faint" />
             {valueLabel}
           </span>
+          {goal !== undefined && (
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block w-4 border-t-2 border-dashed border-muted" />
+              Goal {format(goal)}
+            </span>
+          )}
         </p>
       )}
     </div>

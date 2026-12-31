@@ -65,6 +65,19 @@ export interface DayTotal {
   total: Required<Macros>;
 }
 
+/** Every day with food logged, oldest first. */
+export function foodDays(logs: readonly FoodLog[]): DayTotal[] {
+  const byDate = new Map<string, FoodLog["nutrition"][]>();
+  for (const { date, nutrition } of logs) {
+    const day = byDate.get(date);
+    if (day) day.push(nutrition);
+    else byDate.set(date, [nutrition]);
+  }
+  return [...byDate]
+    .map(([date, eaten]) => ({ date, entries: eaten.length, total: sumMacros(eaten) }))
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+
 /**
  * The seven days from `start`, and the average day. Only days with food logged
  * count, and today doesn't: it isn't over, so it would pull the average down.
@@ -111,6 +124,9 @@ export function createFoodLog(db: GritleafDB, options: RepoOptions = {}) {
   return {
     /** Entries from one day up to and including another. */
     between,
+
+    /** The whole diary, as days. */
+    days: async () => foodDays((await db.food_log.toArray()).filter((l) => !l.deleted)),
 
     /** One day's entries, in the order they were logged. */
     day: (date: string) => between(date, date),

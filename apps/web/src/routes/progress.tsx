@@ -21,16 +21,19 @@ import {
   type Point,
   type Units,
 } from "../data/body.ts";
-import { getDb, type GritleafDB } from "../data/db.ts";
-import { loadEnergy, type Energy } from "../data/energy.ts";
+import { getDb, type GritleafDB, type Profile } from "../data/db.ts";
+import { energyDays } from "../data/energy.ts";
+import { createFoodLog, type DayTotal } from "../data/food-log.ts";
 import { loadHealth, type HealthData } from "../data/health.ts";
-import { loadStreaks, type Streaks } from "../data/streaks.ts";
+import { streak } from "../data/streaks.ts";
+import { createRepo } from "../data/repo.ts";
 import { loadTraining, type TrainingData } from "../data/training.ts";
 import { addDays, isoDate, shortDate } from "../lib/dates.ts";
 import { parseDecimal } from "../lib/numbers.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
 import { useWide } from "../lib/use-wide.ts";
 import { EnergyCard } from "./energy-card.tsx";
+import { FoodCard } from "./food-card.tsx";
 import { HealthCard } from "./health-card.tsx";
 import { StreaksCard } from "./streaks-card.tsx";
 import { TrainingCards } from "./training-cards.tsx";
@@ -38,7 +41,8 @@ import { Page } from "./workout-common.tsx";
 
 /**
  * Progress: body weight with its 7-day average, body measurements (#31), Apple Health
- * (#44), training (#32) and streaks (#50).
+ * (#44), training (#32), streaks (#50)
+ * and food (#102).
  */
 
 const RANGES = [
@@ -79,8 +83,8 @@ export function ProgressPage({
         body: BodyData;
         training: TrainingData;
         health: HealthData;
-        energy: Energy;
-        streaks: Streaks;
+        food: DayTotal[];
+        profile: Profile | undefined;
       }
     | "error"
   >();
@@ -91,26 +95,38 @@ export function ProgressPage({
 
   const reload = useCallback(async () => {
     try {
-      const [body, training, health] = await Promise.all([
+      const [body, training, health, food, profiles] = await Promise.all([
         store.load(),
         loadTraining(db),
         loadHealth(db),
+        createFoodLog(db).days(),
+        createRepo(db, "profile").list(),
       ]);
-      const [energy, streaks] = await Promise.all([
-        loadEnergy(db, body.weight, health.active_kcal),
-        loadStreaks(db, training.workouts, today),
-      ]);
-      setData({ body, training, health, energy, streaks });
+      setData({ body, training, health, food, profile: profiles[0] });
     } catch (cause) {
       console.error("Loading progress failed", cause);
       setData("error");
     }
-  }, [store, db, today]);
+  }, [store, db]);
   useEffect(() => {
     void reload();
   }, [reload]);
 
-  if (data === undefined || data === "error")
+  const loaded = data === "error" ? undefined : data;
+  const derived = useMemo(() => {
+    if (!loaded) return undefined;
+    const { body, training, health, food, profile } = loaded;
+    const dates = (days: readonly { date: string }[]) => days.map((d) => d.date);
+    return {
+      energy: energyDays(profile ?? {}, body.weight, health.active_kcal, food),
+      streaks: {
+        food: streak(dates(food), today, "day"),
+        training: streak(dates(training.workouts), today, "week"),
+      },
+    };
+  }, [loaded, today]);
+
+  if (!loaded || !derived)
     return (
       <Page title="Progress">
         {data ? (
@@ -123,7 +139,8 @@ export function ProgressPage({
       </Page>
     );
 
-  const { body, training, health, energy, streaks } = data;
+  const { body, training, health, food, profile } = loaded;
+  const { energy, streaks } = derived;
   const { units, weight, measurements } = body;
   const measured = MEASURES.filter((m) => measurements[m.kind].length > 0);
   const shown = measured.find((m) => m.kind === kind) ?? measured[0];
@@ -131,8 +148,12 @@ export function ProgressPage({
   const healthDays = Object.values(health)
     .flat()
     .toSorted((a, b) => a.date.localeCompare(b.date));
+  // Laptops show two cards beside each other: Measurements goes with Apple Health's, and
+  // takes the row when it's alone, or when that one goes with "Eaten and burned".
+  const measurementsAlone = healthDays.length === 0 || health.active_kcal.length > 0;
   const ranges = (weight.length > 0 ||
     shown ||
+    food.length > 0 ||
     healthDays.length > 0 ||
     training.workouts.length > 0) && (
     <Segmented
@@ -152,7 +173,7 @@ export function ProgressPage({
     <Page title="Progress" actions={wide && ranges}>
       {/* Laptops (#105): two cards beside each other. */}
       <div className="ledger flex max-w-3xl flex-col gap-3 lg:grid lg:max-w-none lg:grid-cols-2 lg:gap-4">
-        <StreaksCard data={streaks} />
+        <StreaksCard {...streaks} />
         {!wide && ranges}
 
         <Card role="group" aria-label="Body weight">
@@ -176,7 +197,18 @@ export function ProgressPage({
           </CardContent>
         </Card>
 
-        <Card role="group" aria-label="Measurements">
+        <FoodCard
+          days={food}
+          goals={profile?.macro_targets}
+          from={rangeStart(range, today, food)}
+          today={today}
+        />
+
+        <Card
+          role="group"
+          aria-label="Measurements"
+          className={measurementsAlone ? "lg:col-span-2" : ""}
+        >
           <CardHeader>
             <CardTitle>Measurements</CardTitle>
           </CardHeader>

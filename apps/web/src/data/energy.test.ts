@@ -4,7 +4,8 @@ import { energyDays } from "./energy.ts";
 const basics = { sex: "male", birth_date: "1996-12-24", height_cm: 180 } as const;
 const ate = (date: string, kcal: number) => ({
   date,
-  nutrition: { kcal, protein_g: 0, carbs_g: 0, fat_g: 0 },
+  entries: 1,
+  total: { kcal, protein_g: 0, carbs_g: 0, fat_g: 0, fibre_g: 0 },
 });
 
 it("adds active energy to resting energy, with the weight and age of that day", () => {
@@ -17,12 +18,7 @@ it("adds active energy to resting energy, with the weight and age of that day", 
     { date: "2026-12-23", value: 400 },
     { date: "2026-12-24", value: 500 },
   ];
-  const logs = [
-    ate("2026-12-20", 2000),
-    ate("2026-12-23", 1500),
-    ate("2026-12-23", 700),
-    ate("2026-12-24", 1800),
-  ];
+  const logs = [ate("2026-12-20", 2000), ate("2026-12-23", 2200), ate("2026-12-24", 1800)];
   // Mifflin-St Jeor by hand: 10 × kg + 6.25 × 180 − 5 × age + 5.
   expect(energyDays(basics, weight, active, logs)).toEqual({
     ready: true,

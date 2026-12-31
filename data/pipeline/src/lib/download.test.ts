@@ -41,11 +41,13 @@ describe("downloadVerified", () => {
       calls++;
       return Promise.resolve(new Response("", { status: 503 }));
     }) as typeof fetch;
-    const sleep = () => Promise.resolve();
+    const sleeps: number[] = [];
+    const sleep = async (ms: number) => void sleeps.push(ms);
     await expect(downloadVerified({ url: "u", sha256: "", fetchImpl, sleep })).rejects.toThrow(
       /HTTP 503/,
     );
-    expect(calls).toBe(5);
+    expect(calls).toBe(12);
+    expect(sleeps.slice(0, 5)).toEqual([1000, 2000, 4000, 5000, 5000]);
   });
 
   it("retries flaky servers with exponential backoff until the checksum matches", async () => {

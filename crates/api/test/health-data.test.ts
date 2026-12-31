@@ -1,15 +1,14 @@
 import { randomInt } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { api, browser, signIn } from "./sign-in.ts";
+import { api, tokenFor } from "./sign-in.ts";
 
 /** What iOS sent, with made-up numbers on the phone. */
 const real = JSON.parse(
   readFileSync(new URL("../../core/fixtures/apple-health.json", import.meta.url), "utf8"),
 ) as { week: object; empty: object };
 
-const as = async (sub: string, email = "biju@gmail.com") =>
-  (await signIn(browser(), { sub, email })).body.access_token;
+const as = (sub: string, email = "biju@gmail.com") => tokenFor({ sub, email });
 
 interface Answer {
   key: string;
