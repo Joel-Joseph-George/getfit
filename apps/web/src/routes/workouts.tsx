@@ -11,6 +11,7 @@ import { useWide } from "../lib/use-wide.ts";
 import { ExerciseBlock, SetsHead } from "./exercise-block.tsx";
 import { ExerciseMenu } from "./exercise-menu.tsx";
 import { AddExerciseSheet } from "./exercise-picker.tsx";
+import { usePlates } from "./plates.tsx";
 import { RestButton, useRest } from "./rest.tsx";
 import { DeleteWorkout } from "./workout-delete.tsx";
 import {
@@ -97,10 +98,11 @@ function Logger({
   const { session, sets, previous, targets } = data;
   const { run, error } = useAction();
   const catalog = useCatalog({ db, ...(baseUrl ? { baseUrl } : {}), ...(fetch ? { fetch } : {}) });
-  const { name, custom } = useExerciseNames(db, catalog);
+  const { name, barbell, custom } = useExerciseNames(db, catalog);
   const t = useClock(now);
   const wide = useWide();
   const rest = useRest(session.id, t, now);
+  const plates = usePlates();
   const [adding, setAdding] = useState(false);
   const [notes, setNotes] = useState(session.notes ?? "");
   const summary = summarize(session, sets);
@@ -144,6 +146,7 @@ function Logger({
       key={id}
       inTable={wide}
       rest={<RestButton name={name(id)} exerciseId={id} rest={rest} />}
+      plates={barbell(id) ? plates : undefined}
       name={name(id)}
       sets={sets.filter((s) => s.exercise_id === id)}
       previous={previous[id] ?? []}

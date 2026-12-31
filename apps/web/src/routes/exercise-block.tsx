@@ -19,6 +19,7 @@ import {
   type Target,
 } from "../data/workouts.ts";
 import { cn } from "../lib/utils.ts";
+import { PlatesButton, type Plates } from "./plates.tsx";
 import { SuggestionLine } from "./suggestion-line.tsx";
 import { H2, targetText } from "./workout-common.tsx";
 
@@ -58,6 +59,7 @@ export function ExerciseBlock({
   menu,
   inTable = false,
   rest,
+  plates,
 }: {
   name: string;
   sets: WorkoutSet[];
@@ -74,6 +76,8 @@ export function ExerciseBlock({
   inTable?: boolean;
   /** Sets the rest after its sets; left out when there is no resting, in a finished workout. */
   rest?: ReactNode;
+  /** For a barbell: says which plates make the next set's weight. */
+  plates?: Plates | undefined;
 }) {
   const suggestion = suggestNext(previous, target);
   const prefill = nextDraft(sets, previous, target?.reps, suggestion);
@@ -125,6 +129,7 @@ export function ExerciseBlock({
       }
     />
   );
+  const platesButton = plates && <PlatesButton weight_kg={kgN} plates={plates} />;
   const rows = (
     <>
       {sets.map((s, i) => (
@@ -249,6 +254,13 @@ export function ExerciseBlock({
           </tr>
         )}
         {rows}
+        {platesButton && (
+          <tr>
+            <td colSpan={5} className="px-3">
+              {platesButton}
+            </td>
+          </tr>
+        )}
         {sheet}
       </tbody>
     );
@@ -269,6 +281,7 @@ export function ExerciseBlock({
         <SetsHead />
         <tbody>{rows}</tbody>
       </table>
+      {platesButton && <div className="-my-2">{platesButton}</div>}
       {sheet}
     </div>
   );
