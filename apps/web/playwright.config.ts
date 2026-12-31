@@ -25,8 +25,9 @@ export default defineConfig({
   snapshotPathTemplate: "{testDir}/__screenshots__/{testFileName}/{arg}-{projectName}{ext}",
   expect: {
     toHaveScreenshot: {
-      // Strict: 1% of a big, mostly empty page let a full redesign through (#102).
-      maxDiffPixelRatio: 0.001,
+      // A count, not a share of the page: 0.1% of a laptop's page let a whole new link through,
+      // and changed numbers on a chart.
+      maxDiffPixels: 20,
       // The default (0.2) can't tell a card from the page behind it, and nor can 0.05: a card
       // that changed its width went through.
       threshold: 0.02,
