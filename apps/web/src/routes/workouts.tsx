@@ -333,7 +333,7 @@ function Logger({
       <div className="flex flex-col gap-4.5">
         {/* On phones this is the page's header, like the day on Food. */}
         <div>
-          <div className="flex min-h-tap flex-wrap items-center gap-2 max-md:-mt-1 max-md:pr-11">
+          <div className="flex min-h-tap flex-wrap items-center gap-2 max-md:-mt-1 max-md:pr-11 max-[340px]:gap-1.5 max-[340px]:*:px-2">
             <span
               className="mr-auto tabular font-head text-title font-bold"
               aria-label="Session time"

@@ -18,6 +18,10 @@
 /* `gym:` utilities apply only inside Gym mode. */
 @custom-variant gym (&:where([data-theme="gym"], [data-theme="gym"] *));
 
+/* `short:` utilities apply on short screens: small phones, phones in Safari (its bars take
+   180 px) and phones held sideways. */
+@custom-variant short (@media (max-height: 700px));
+
 /* ---------- Light (food, progress, everyday). The default. ---------- */
 :root,
 [data-theme="light"] {

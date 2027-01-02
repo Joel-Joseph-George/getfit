@@ -60,7 +60,10 @@ function Shell({ wake, children }: { wake?: WakeLockState; children: ReactNode }
 
   return (
     <ThemeScope theme="gym" className="gym-page -mx-4 min-h-dvh px-4 pt-3 pb-6">
-      <section className="mx-auto flex max-w-xl flex-col gap-4" aria-labelledby="page-title">
+      <section
+        className="mx-auto flex max-w-xl flex-col gap-4 short:gap-3"
+        aria-labelledby="page-title"
+      >
         {children}
         {wake && (
           <p className={cn(LABEL, "text-center")} data-testid="wake-lock">
@@ -251,8 +254,8 @@ function GymMode({
           </div>
         </div>
       ) : shown ? null : (
-        // Makes way for a suggestion, so DONE stays on the screen of a phone.
-        <div className="border-t border-line pt-3">
+        // Makes way for a suggestion, so DONE stays on the screen of a phone. Last on a short one.
+        <div className="border-t border-line pt-3 short:order-last">
           <p className={LABEL}>Up next</p>
           <p className="m-0 mt-1 flex justify-between gap-3 text-body-lg" data-testid="up-next">
             {nextId ? (
@@ -387,67 +390,72 @@ function SetEntry({
   const [busy, setBusy] = useState(false);
 
   return (
-    <div className="mt-auto flex flex-col gap-3">
-      {suggestion && (
-        <SuggestionLine
-          suggestion={suggestion}
-          onUse={
-            draft.set_type === "W"
-              ? undefined
-              : () => {
-                  setKg(suggestion.weight_kg);
-                  setReps(suggestion.reps);
-                }
-          }
-        />
-      )}
-      <div className="-my-2 flex min-h-tap items-center justify-between gap-3">
-        <p className="m-0 text-secondary text-muted">
-          Set type: <strong className="text-text">{SET_TYPE_NAMES[draft.set_type]}</strong>
-        </p>
-        {restButton}
-      </div>
-      <div className="grid gap-2 sm:grid-cols-2">
-        <div className="bg-surface p-2">
-          <Stepper
-            label="kg"
-            unit="kg"
-            value={kg}
-            onChange={setKg}
-            step={KG_STEP}
-            max={500}
-            format={formatKg}
+    <>
+      <div className="-mb-1 flex flex-col gap-3 short:mb-0">
+        {suggestion && (
+          <SuggestionLine
+            suggestion={suggestion}
+            onUse={
+              draft.set_type === "W"
+                ? undefined
+                : () => {
+                    setKg(suggestion.weight_kg);
+                    setReps(suggestion.reps);
+                  }
+            }
           />
-          {plates && (
-            <div className="-my-2 flex justify-center">
-              <PlatesButton weight_kg={kg} plates={plates} gym />
-            </div>
-          )}
-        </div>
-        <div className="bg-surface p-2">
-          <Stepper label="reps" unit="reps" value={reps} onChange={setReps} max={100} />
+        )}
+        <div className="-my-2 flex min-h-tap items-center justify-between gap-3">
+          <p className="m-0 text-secondary text-muted">
+            Set type: <strong className="text-text">{SET_TYPE_NAMES[draft.set_type]}</strong>
+          </p>
+          {restButton}
         </div>
       </div>
-      <Button
-        size="lg"
-        // Always in reach of the thumb, however long the page gets.
-        className="flex min-h-20 w-full flex-col gap-0 text-title max-md:sticky max-md:bottom-[calc(12px+env(safe-area-inset-bottom))]"
-        disabled={reps <= 0 || busy}
-        onClick={() => {
-          setBusy(true);
-          // Saved: this entry is replaced by the next set's. Not saved: allow another try.
-          void onDone({ weight_kg: kg, reps, set_type: draft.set_type }).then(
-            (saved) => !saved && setBusy(false),
-          );
-        }}
-      >
-        <span>Done · set {label}</span>
-        {rest_s > 0 && (
-          <span className="font-body text-body font-semibold normal-case">
-            then rest {restText(rest_s)}
-          </span>
-        )}
-      </Button>
-    </div>
+      {/* Always in reach of the thumb, however long the page gets. The numbers stay with DONE,
+          so it never covers what it's about to log. */}
+      <div className="flex flex-col gap-3 bg-bg short:gap-2 max-md:sticky max-md:bottom-[calc(12px+env(safe-area-inset-bottom))] short:sticky short:bottom-[calc(12px+env(safe-area-inset-bottom))]">
+        <div className="grid gap-2 sm:grid-cols-2">
+          <div className="bg-surface p-2">
+            <Stepper
+              label="kg"
+              unit="kg"
+              value={kg}
+              onChange={setKg}
+              step={KG_STEP}
+              max={500}
+              format={formatKg}
+            />
+            {plates && (
+              <div className="-my-2 flex justify-center">
+                <PlatesButton weight_kg={kg} plates={plates} gym />
+              </div>
+            )}
+          </div>
+          <div className="bg-surface p-2">
+            <Stepper label="reps" unit="reps" value={reps} onChange={setReps} max={100} />
+          </div>
+        </div>
+        <Button
+          size="lg"
+          className="flex min-h-20 w-full flex-col gap-0 text-title short:min-h-16"
+          disabled={reps <= 0 || busy}
+          onClick={() => {
+            setBusy(true);
+            // Saved: this entry is replaced by the next set's. Not saved: allow another try.
+            void onDone({ weight_kg: kg, reps, set_type: draft.set_type }).then(
+              (saved) => !saved && setBusy(false),
+            );
+          }}
+        >
+          <span>Done · set {label}</span>
+          {rest_s > 0 && (
+            <span className="font-body text-body font-semibold normal-case">
+              then rest {restText(rest_s)}
+            </span>
+          )}
+        </Button>
+      </div>
+    </>
   );
 }

@@ -194,7 +194,11 @@ export function FoodHomePage(props: FoodPageProps) {
 
   // As tall as the card will be, so nothing below it moves. A goal has a bar.
   const space = (
-    <Card className={profile?.water_goal_ml === undefined ? "min-h-17" : "min-h-21.5"} />
+    <Card
+      className={
+        profile?.water_goal_ml === undefined ? "min-h-17 md:min-h-18" : "min-h-20.5 md:min-h-21.5"
+      }
+    />
   );
   const water = WaterCard ? <WaterCard key={date} db={db} date={date} loading={space} /> : space;
 
