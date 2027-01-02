@@ -29,10 +29,11 @@ import { loadHealth, type HealthData } from "../data/health.ts";
 import { streak } from "../data/streaks.ts";
 import { createRepo } from "../data/repo.ts";
 import { loadTraining, type TrainingData } from "../data/training.ts";
-import { addDays, isoDate, shortDate } from "../lib/dates.ts";
+import { addDays, shortDate } from "../lib/dates.ts";
 import { parseDecimal } from "../lib/numbers.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
 import { useWide } from "../lib/use-wide.ts";
+import { useToday } from "../lib/use-today.ts";
 import { EnergyCard } from "./energy-card.tsx";
 import { FoodCard } from "./food-card.tsx";
 import { HealthCard } from "./health-card.tsx";
@@ -79,7 +80,7 @@ export function ProgressPage({
 }) {
   const store = useMemo(() => createBody(db), [db]);
   const wide = useWide();
-  const [today] = useState(() => isoDate(now()));
+  const today = useToday(now);
   const [data, setData] = useState<
     | {
         body: BodyData;

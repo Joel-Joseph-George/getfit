@@ -14,8 +14,9 @@ import type { Macros } from "../data/foods.ts";
 import { createFoodLog, type FoodDiary } from "../data/food-log.ts";
 import { createRepo } from "../data/repo.ts";
 import { createSkips } from "../data/skips.ts";
-import { addDays, isoDate, weekStart } from "../lib/dates.ts";
+import { addDays, weekStart } from "../lib/dates.ts";
 import { cn } from "../lib/utils.ts";
+import { useToday } from "../lib/use-today.ts";
 import { plural } from "./workout-common.tsx";
 
 /** Shared by the food diary and Add food (#28). Kept free of the catalog so the diary stays small. */
@@ -51,7 +52,7 @@ export function useFoodPage({ db, now }: FoodPageProps) {
   const resolved = db ?? getDb();
   const diary = useMemo(() => createFoodLog(resolved, now ? { now } : {}), [resolved, now]);
   const search = useSearch({ strict: false });
-  const today = isoDate(now?.() ?? new Date());
+  const today = useToday(now);
   const date = search.date && search.date < today ? search.date : today;
   return { db: resolved, diary, today, date, meal: search.meal };
 }

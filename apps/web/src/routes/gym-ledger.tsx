@@ -7,9 +7,10 @@ import type { WorkoutTemplate } from "../data/db.ts";
 import { loadTraining, type TrainingData } from "../data/training.ts";
 import { useCatalog, type CatalogSource } from "../data/use-catalog.ts";
 import { formatDuration, type SessionSummary } from "../data/workouts.ts";
-import { addDays, isoDate } from "../lib/dates.ts";
+import { addDays } from "../lib/dates.ts";
 import { ErrorText } from "../lib/use-action.tsx";
 import { cn } from "../lib/utils.ts";
+import { useToday } from "../lib/use-today.ts";
 import { MuscleCard } from "./training-cards.tsx";
 import { formatDate, H2, LINK } from "./workout-common.tsx";
 
@@ -230,7 +231,7 @@ function LastSevenDays({
 }) {
   const { db } = source;
   const catalog = useCatalog(source);
-  const [today] = useState(() => isoDate(now()));
+  const today = useToday(now);
   const [data, setData] = useState<TrainingData | "error">();
   useEffect(() => {
     let live = true;

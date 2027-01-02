@@ -14,6 +14,7 @@ import {
 import { useCatalog } from "../data/use-catalog.ts";
 import { platformOf, useInstall } from "../lib/install.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
+import { useSettled } from "../lib/use-settled.ts";
 import { TemplateCard } from "./template-card.tsx";
 import { BACK_LINK, Page, type WorkoutPageProps } from "./workout-common.tsx";
 import { useExerciseNames } from "./workout-hooks.ts";
@@ -53,7 +54,9 @@ function SharedCard({
 }: Omit<WorkoutPageProps, "now"> & { template: SharedTemplate }) {
   const navigate = useNavigate();
   const catalog = useCatalog({ db, ...(baseUrl ? { baseUrl } : {}), ...(fetch ? { fetch } : {}) });
-  const { name } = useExerciseNames(db, catalog);
+  const { name, ready } = useExerciseNames(db, catalog);
+  const settled = useSettled(ready);
+  if (!settled) return null;
   return (
     <TemplateCard
       title={template.name}

@@ -1,13 +1,4 @@
-import {
-  lazy,
-  Suspense,
-  useCallback,
-  useDeferredValue,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { Bar } from "../components/ui/bar.tsx";
 import { Button } from "../components/ui/button.tsx";
@@ -47,6 +38,8 @@ import { round2 } from "../lib/numbers.ts";
 import { useWide } from "../lib/use-wide.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
 import { cn } from "../lib/utils.ts";
+import { usePart } from "../lib/use-part.ts";
+import { useSettled } from "../lib/use-settled.ts";
 import {
   kcal,
   MacroRow,
@@ -67,12 +60,9 @@ import { BACK_LINK, H2, LINK, Page, plural } from "./workout-common.tsx";
  */
 
 // The editors (#29) are only needed now and then, so they load when opened.
-const FoodEditor = lazy(() => import("./food-editor.tsx").then((m) => ({ default: m.FoodEditor })));
-const RecipeEditor = lazy(() =>
-  import("./food-editor.tsx").then((m) => ({ default: m.RecipeEditor })),
-);
+const foodEditors = () => import("./food-editor.tsx");
 
-const ScanSheet = lazy(() => import("./scan-sheet.tsx").then((m) => ({ default: m.ScanSheet })));
+const scanSheet = () => import("./scan-sheet.tsx").then((m) => m.ScanSheet);
 
 const LIST_LIMIT = 20;
 
@@ -206,15 +196,19 @@ function AddFood({
   const [scanning, setScanning] = useState(false);
   /** A scanned food that isn't saved yet: what the food form starts with. */
   const [draft, setDraft] = useState<FoodDraft>();
+  const ScanSheet = usePart(scanning ? scanSheet : undefined);
   const { run, error, busy } = useAction();
   const store = useMemo(() => createMyFoods(db), [db]);
   const { value: mine, failed, reload } = useList<MyFoods>(store);
   const mealStore = useMemo(() => createSavedMeals(db), [db]);
   const savedMeals = useList<SavedMeal[]>(mealStore);
   const meals = savedMeals.value ?? NO_MEALS;
+  // Saved meals come first in the list, so what's below would jump when they arrive.
+  const settled = useSettled((!!mine || failed) && (!!savedMeals.value || savedMeals.failed));
   const [openMeal, setOpenMeal] = useState<ReadyMeal>();
   const myFoods = mine?.all ?? NO_FOODS;
   const { make, id: editId } = useSearch({ strict: false });
+  const editors = usePart(make ? foodEditors : undefined);
 
   const known = useMemo(() => logs.filter((l) => !isNameless(l.name)), [logs]);
   const recent = useMemo(() => recentFoods(known), [known]);
@@ -329,7 +323,7 @@ function AddFood({
   const fromLogs = (rows: FoodLog[]) => rows.slice(0, LIST_LIMIT).map(again);
 
   if (make) {
-    if (!mine)
+    if (!mine || !editors)
       return failed ? (
         <ErrorText>Couldn't load your foods. Reload to try again.</ErrorText>
       ) : (
@@ -360,21 +354,15 @@ function AddFood({
     if (editId && !(make === "food" ? food : recipe))
       return <p className="m-0">That {make} isn't on this device.</p>;
     return (
-      <Suspense
-        fallback={
-          <p className="m-0" role="status">
-            Loading…
-          </p>
-        }
-      >
+      <>
         {make === "food" ? (
-          <FoodEditor
+          <editors.FoodEditor
             {...shared}
             editing={editId && food ? { id: editId, input: food } : undefined}
             draft={editId ? undefined : draft}
           />
         ) : (
-          <RecipeEditor
+          <editors.RecipeEditor
             {...shared}
             editing={editId && recipe ? { id: editId, input: recipe } : undefined}
             search={searchIngredients}
@@ -387,9 +375,16 @@ function AddFood({
             }
           />
         )}
-      </Suspense>
+      </>
     );
   }
+
+  if (!settled)
+    return (
+      <p className="m-0" role="status">
+        Loading your food…
+      </p>
+    );
 
   const target = (
     <div data-theme="dark" className="flex flex-col gap-2 bg-raised p-3.5 text-text">
@@ -639,23 +634,21 @@ function AddFood({
         </div>
       )}
 
-      {scanning && (
-        <Suspense fallback={null}>
-          <ScanSheet
-            isSaved={(barcode) => scanned(barcode) !== undefined}
-            onSaved={(barcode) => {
-              setScanning(false);
-              const food = scanned(barcode);
-              if (food) setServing(find(food.id) ?? suggest(food));
-            }}
-            onDraft={(found) => {
-              setScanning(false);
-              setDraft(found);
-              void navigate({ to: "/food/add", search: { ...here, make: "food" } });
-            }}
-            onClose={() => setScanning(false)}
-          />
-        </Suspense>
+      {scanning && ScanSheet && (
+        <ScanSheet
+          isSaved={(barcode) => scanned(barcode) !== undefined}
+          onSaved={(barcode) => {
+            setScanning(false);
+            const food = scanned(barcode);
+            if (food) setServing(find(food.id) ?? suggest(food));
+          }}
+          onDraft={(found) => {
+            setScanning(false);
+            setDraft(found);
+            void navigate({ to: "/food/add", search: { ...here, make: "food" } });
+          }}
+          onClose={() => setScanning(false)}
+        />
       )}
 
       <Sheet open={!wide && reviewing && !serving && !quick} onOpenChange={setReviewing}>

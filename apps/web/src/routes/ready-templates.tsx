@@ -4,6 +4,7 @@ import { getDb } from "../data/db.ts";
 import { READY_TEMPLATES } from "../data/ready-templates.ts";
 import { createTemplates } from "../data/templates.ts";
 import { useCatalog } from "../data/use-catalog.ts";
+import { useSettled } from "../lib/use-settled.ts";
 import { TemplateCard } from "./template-card.tsx";
 import { BACK_LINK, Page, type WorkoutPageProps } from "./workout-common.tsx";
 import { useExerciseNames } from "./workout-hooks.ts";
@@ -16,8 +17,10 @@ export function ReadyTemplatesPage({
 }: Omit<WorkoutPageProps, "now">) {
   const templates = useMemo(() => createTemplates(db), [db]);
   const catalog = useCatalog({ db, ...(baseUrl ? { baseUrl } : {}), ...(fetch ? { fetch } : {}) });
-  const { name } = useExerciseNames(db, catalog);
-  const [mine, setMine] = useState<string[]>([]);
+  const { name, ready } = useExerciseNames(db, catalog);
+  const [loaded, setMine] = useState<string[]>();
+  const mine = loaded ?? [];
+  const settled = useSettled(ready && loaded !== undefined);
   useEffect(() => {
     let live = true;
     templates.list().then(
@@ -41,26 +44,28 @@ export function ReadyTemplatesPage({
         Common routines to start from. Begin with light weights, and change the exercises, sets and
         reps to suit you.
       </p>
-      <div className="grid max-w-2xl gap-3 lg:max-w-none lg:grid-cols-2 lg:gap-4">
-        {READY_TEMPLATES.map(({ name: title, about, exercises }) => (
-          <TemplateCard
-            key={title}
-            title={title}
-            oneOfMany
-            about={about}
-            exercises={exercises.map((e) => ({
-              ...e,
-              key: e.exercise_id,
-              name: name(e.exercise_id),
-            }))}
-            added={mine.includes(title)}
-            onAdd={async () => {
-              await templates.save({ name: title, exercises });
-              setMine((all) => [...all, title]);
-            }}
-          />
-        ))}
-      </div>
+      {settled && (
+        <div className="grid max-w-2xl gap-3 lg:max-w-none lg:grid-cols-2 lg:gap-4">
+          {READY_TEMPLATES.map(({ name: title, about, exercises }) => (
+            <TemplateCard
+              key={title}
+              title={title}
+              oneOfMany
+              about={about}
+              exercises={exercises.map((e) => ({
+                ...e,
+                key: e.exercise_id,
+                name: name(e.exercise_id),
+              }))}
+              added={mine.includes(title)}
+              onAdd={async () => {
+                await templates.save({ name: title, exercises });
+                setMine((all = []) => [...all, title]);
+              }}
+            />
+          ))}
+        </div>
+      )}
     </Page>
   );
 }

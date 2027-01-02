@@ -53,7 +53,7 @@ describe("SyncProvider", () => {
     const before = await screen.findByTestId("signed-in-as");
     act(() => onNews());
     expect(before).not.toBeInTheDocument();
-    expect(screen.getByTestId("signed-in-as")).toBeInTheDocument();
+    expect(await screen.findByTestId("signed-in-as")).toBeInTheDocument();
     expect(notice()).not.toBeInTheDocument();
   });
 

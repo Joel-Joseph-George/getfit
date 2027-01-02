@@ -108,51 +108,56 @@ export function YouPage({ db = getDb() }: { db?: GritleafDB }) {
       <h1 id="page-title" className="page-title mb-0">
         You
       </h1>
-      <section aria-labelledby="targets-title">
-        <h2 id="targets-title" className={H2}>
-          Daily targets
-        </h2>
-        <ErrorText>{error}</ErrorText>
-        {data && <Targets {...data} />}
-      </section>
-      <section aria-labelledby="settings-title">
-        <h2 id="settings-title" className={H2}>
-          Settings
-        </h2>
-        <div className={CARD}>
-          <Link to="/account" className={ROW}>
-            <span className="min-w-0">
-              {user ? "Account" : "Sign in"}
-              <span
-                className="block break-words text-secondary text-muted"
-                data-testid="signed-in-as"
-              >
-                {user ? `Signed in as ${user.name}` : "Not signed in"}
-              </span>
-            </span>
-            <Chevron className="size-5 text-muted" />
-          </Link>
-          {user?.canInvite && (
-            <Link to="/invite" className={`${ROW} border-t border-line`}>
-              Invite friends
-              <Chevron className="size-5 text-muted" />
-            </Link>
-          )}
-          <div className="border-t border-line px-3.5 py-3">
-            <ThemeSwitcher />
-          </div>
-          <ul className="m-0 list-none p-0">
-            {SETTINGS.map((s) => (
-              <li key={s.to} className="border-t border-line">
-                <Link to={s.to} className={ROW}>
-                  {s.label}
+      {/* Nothing until the targets are there: they would push the settings down. */}
+      {(data || error) && (
+        <>
+          <section aria-labelledby="targets-title">
+            <h2 id="targets-title" className={H2}>
+              Daily targets
+            </h2>
+            <ErrorText>{error}</ErrorText>
+            {data && <Targets {...data} />}
+          </section>
+          <section aria-labelledby="settings-title">
+            <h2 id="settings-title" className={H2}>
+              Settings
+            </h2>
+            <div className={CARD}>
+              <Link to="/account" className={ROW}>
+                <span className="min-w-0">
+                  {user ? "Account" : "Sign in"}
+                  <span
+                    className="block break-words text-secondary text-muted"
+                    data-testid="signed-in-as"
+                  >
+                    {user ? `Signed in as ${user.name}` : "Not signed in"}
+                  </span>
+                </span>
+                <Chevron className="size-5 text-muted" />
+              </Link>
+              {user?.canInvite && (
+                <Link to="/invite" className={`${ROW} border-t border-line`}>
+                  Invite friends
                   <Chevron className="size-5 text-muted" />
                 </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+              )}
+              <div className="border-t border-line px-3.5 py-3">
+                <ThemeSwitcher />
+              </div>
+              <ul className="m-0 list-none p-0">
+                {SETTINGS.map((s) => (
+                  <li key={s.to} className="border-t border-line">
+                    <Link to={s.to} className={ROW}>
+                      {s.label}
+                      <Chevron className="size-5 text-muted" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        </>
+      )}
     </section>
   );
 }

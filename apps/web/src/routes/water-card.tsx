@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { Bar } from "../components/ui/bar.tsx";
 import { Button } from "../components/ui/button.tsx";
 import { Card, CardTitle } from "../components/ui/card.tsx";
@@ -21,7 +21,16 @@ import { ErrorText, useAction } from "../lib/use-action.tsx";
 
 const NOT_SAVED = "That wasn't saved. Try again.";
 
-export function WaterCard({ db, date }: { db: GritleafDB; date: string }) {
+export function WaterCard({
+  db,
+  date,
+  loading = null,
+}: {
+  db: GritleafDB;
+  date: string;
+  /** Keeps its place until it knows what was drunk. */
+  loading?: ReactNode;
+}) {
   const store = useMemo(() => createWater(db), [db]);
   const [day, setDay] = useState<WaterDay | "error">();
   const [open, setOpen] = useState(false);
@@ -36,7 +45,7 @@ export function WaterCard({ db, date }: { db: GritleafDB; date: string }) {
   }, [load]);
 
   if (day === "error") return <ErrorText>Couldn't load your water. Reload to try again.</ErrorText>;
-  if (!day) return <Card className="min-h-17" />;
+  if (!day) return loading;
 
   const { total, goal, glass } = day;
   const change = (action: () => Promise<unknown>) =>

@@ -14,6 +14,7 @@ import {
   watchUse,
   whenNothingIsLost,
 } from "./lib/app-update.ts";
+import { fontsFirst } from "./lib/fonts-first.ts";
 import { watchInstall } from "./lib/install.ts";
 import { followTextSize } from "./lib/text-size.ts";
 import { applyTheme, readPreference, resolveTheme, systemPrefersDark } from "./theme/theme.ts";
@@ -33,10 +34,12 @@ watchUse();
 // The first screen waits for what's saved, so the database opens while it's being drawn.
 void openAhead(getDb());
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
+void fontsFirst().then(() =>
+  createRoot(document.getElementById("root")!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  ),
 );
 
 // Service worker (app-shell cache) only in built apps; dev stays cache-free.

@@ -1,21 +1,14 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { Link, useSearch } from "@tanstack/react-router";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card.tsx";
 import { Chevron } from "../components/ui/chevron.tsx";
 import { toShown, unitOf } from "../data/body.ts";
 import type { CalendarData, CalendarDay } from "../data/calendar.ts";
 import { getDb, type GritleafDB } from "../data/db.ts";
-import {
-  addDays,
-  dayName,
-  fullDate,
-  isoDate,
-  monthName,
-  monthStart,
-  monthWeeks,
-} from "../lib/dates.ts";
+import { addDays, dayName, fullDate, monthName, monthStart, monthWeeks } from "../lib/dates.ts";
 import { ErrorText } from "../lib/use-action.tsx";
 import { cn } from "../lib/utils.ts";
+import { useToday } from "../lib/use-today.ts";
 import { kcal } from "./food-common.tsx";
 import { PeriodNav } from "./period-nav.tsx";
 import { useCalendar } from "./use-calendar.ts";
@@ -34,7 +27,7 @@ export function CalendarPage({
   now?: () => Date;
 }) {
   const search = useSearch({ strict: false });
-  const [today] = useState(() => isoDate(now()));
+  const today = useToday(now);
   const chosen = search.date && search.date < today ? search.date : today;
   const data = useCalendar(db);
 

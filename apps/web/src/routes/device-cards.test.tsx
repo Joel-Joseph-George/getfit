@@ -2,19 +2,21 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { watchInstall } from "../lib/install.ts";
-import { InstallCard, KeepDataCard } from "./device-cards.tsx";
+import { InstallCard, KeepDataCard, useKeepState } from "./device-cards.tsx";
 
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
+const KeepCard = () => <KeepDataCard keep={useKeepState()} />;
+
 describe("KeepDataCard", () => {
   const status = () => screen.getByTestId("keep-status");
   const ASK = { name: "Ask it to keep my data" };
   function withStorage(persist: () => Promise<boolean>, persisted = () => Promise.resolve(false)) {
     vi.stubGlobal("navigator", { storage: { persist, persisted } });
-    render(<KeepDataCard />);
+    render(<KeepCard />);
   }
 
   it("asks the browser and says when it agrees", async () => {

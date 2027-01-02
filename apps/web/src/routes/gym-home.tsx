@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Button } from "../components/ui/button.tsx";
 import { Checkbox } from "../components/ui/input.tsx";
@@ -9,6 +9,7 @@ import { cn } from "../lib/utils.ts";
 import type { WorkoutSession, WorkoutTemplate } from "../data/db.ts";
 import { createTemplates } from "../data/templates.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
+import { usePart } from "../lib/use-part.ts";
 import type { SessionSummary } from "../data/workouts.ts";
 import {
   formatDate,
@@ -27,7 +28,7 @@ import {
  */
 
 // Needs the catalog and the muscle map, which phones don't load here.
-const GymLedger = lazy(() => import("./gym-ledger.tsx").then((m) => ({ default: m.GymLedger })));
+const gymLedger = () => import("./gym-ledger.tsx").then((m) => m.GymLedger);
 
 /** At most two lines of exercise names. */
 const NAMES = "mt-1 line-clamp-2 text-secondary";
@@ -41,6 +42,7 @@ const LOADING = (
 export function GymHomePage(props: WorkoutPageProps) {
   const { baseUrl, fetch, now } = props;
   const wide = useWide();
+  const GymLedger = usePart(wide ? gymLedger : undefined);
   const { db, workouts } = useWorkouts(props);
   const navigate = useNavigate();
   // Gym mode on session start (#26): saved on this device.
@@ -83,6 +85,15 @@ export function GymHomePage(props: WorkoutPageProps) {
       live = false;
     };
   }, [workouts, db, setError]);
+
+  // Until then it isn't known whether the first button starts a workout or resumes one.
+  if (!error && (!data || (wide && !GymLedger)))
+    return (
+      <Page title="Gym">
+        {/* The same width as the page will have. */}
+        <div className={wide ? "ledger" : undefined}>{LOADING}</div>
+      </Page>
+    );
 
   const start = (template?: WorkoutTemplate) =>
     void run(async () => {
@@ -128,20 +139,16 @@ export function GymHomePage(props: WorkoutPageProps) {
         }
       >
         <ErrorText>{error}</ErrorText>
-        {data ? (
-          <Suspense fallback={LOADING}>
-            <GymLedger
-              source={{ db, ...(baseUrl ? { baseUrl } : {}), ...(fetch ? { fetch } : {}) }}
-              templates={data.templates}
-              history={data.history}
-              names={names}
-              canStart={!busy && data.active === undefined}
-              onStart={start}
-              now={now}
-            />
-          </Suspense>
-        ) : (
-          !error && LOADING
+        {data && GymLedger && (
+          <GymLedger
+            source={{ db, ...(baseUrl ? { baseUrl } : {}), ...(fetch ? { fetch } : {}) }}
+            templates={data.templates}
+            history={data.history}
+            names={names}
+            canStart={!busy && data.active === undefined}
+            onStart={start}
+            now={now}
+          />
         )}
       </Page>
     );
@@ -157,103 +164,108 @@ export function GymHomePage(props: WorkoutPageProps) {
           </Link>
         </div>
         <ErrorText>{error}</ErrorText>
-        <div>
-          <div className="mb-2 flex items-center justify-between gap-4">
-            <h2 className={H2}>Templates</h2>
-            <Link
-              to="/gym/templates/new"
-              className={cn(LINK, "inline-flex min-h-tap items-center")}
-            >
-              New template
-            </Link>
-          </div>
-          {data?.templates.length === 0 && (
-            <div className="border border-dashed border-line-strong p-3.5">
-              <p className="m-0">No templates yet.</p>
-              <p className="m-0 text-secondary text-muted">
-                Save the exercises you do together, like a push day, and start them with one tap.
-              </p>
-              <Button asChild variant="secondary" className="mt-3">
-                <Link to="/gym/templates/ready">Ready-made templates</Link>
-              </Button>
-            </div>
-          )}
-          {data && data.templates.length > 0 && (
-            <ul className="m-0 flex list-none flex-col gap-2 p-0" aria-label="Templates">
-              {data.templates.map((t) => (
-                <li
-                  key={t.id}
-                  className="flex items-center justify-between gap-3 border border-line bg-surface p-3.5"
+        {data && (
+          <>
+            <div>
+              <div className="mb-2 flex items-center justify-between gap-4">
+                <h2 className={H2}>Templates</h2>
+                <Link
+                  to="/gym/templates/new"
+                  className={cn(LINK, "inline-flex min-h-tap items-center")}
                 >
-                  <Link
-                    to="/gym/templates/$templateId"
-                    params={{ templateId: t.id }}
-                    className="block min-w-0 flex-1"
-                  >
-                    <span className="block font-head text-row font-bold break-words uppercase">
-                      {t.name}
-                    </span>
-                    <span className="block text-secondary text-muted">
-                      {plural(t.exercises.length, "exercise")} ·{" "}
-                      {plural(
-                        t.exercises.reduce((n, e) => n + e.sets, 0),
-                        "set",
-                      )}
-                    </span>
-                    <span className={NAMES}>{names(t.exercises.map((e) => e.exercise_id))}</span>
-                  </Link>
-                  {/* One workout at a time: resume or finish it first. */}
-                  <Button
-                    variant="secondary"
-                    aria-label={`Start ${t.name}`}
-                    disabled={busy || data.active !== undefined}
-                    onClick={() => start(t)}
-                  >
-                    Start
+                  New template
+                </Link>
+              </div>
+              {data.templates.length === 0 && (
+                <div className="border border-dashed border-line-strong p-3.5">
+                  <p className="m-0">No templates yet.</p>
+                  <p className="m-0 text-secondary text-muted">
+                    Save the exercises you do together, like a push day, and start them with one
+                    tap.
+                  </p>
+                  <Button asChild variant="secondary" className="mt-3">
+                    <Link to="/gym/templates/ready">Ready-made templates</Link>
                   </Button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-        <div>
-          <div className="mb-2 flex items-center justify-between gap-4">
-            <h2 className={H2}>History</h2>
-            {data && data.history.length > 0 && (
-              <Link
-                to="/progress/calendar"
-                className={cn(LINK, "inline-flex min-h-tap items-center")}
-              >
-                Calendar
-              </Link>
-            )}
-          </div>
-          {!data && error ? null : !data ? (
-            LOADING
-          ) : data.history.length === 0 ? (
-            <p className="m-0 border border-dashed border-line-strong p-3.5">
-              No workouts yet. <span className="text-muted">Finished ones show up here.</span>
-            </p>
-          ) : (
-            <ul className="m-0 flex list-none flex-col gap-2 p-0" aria-label="Workout history">
-              {data.history.map((s) => (
-                <li key={s.session.id} className="border border-line bg-surface">
+                </div>
+              )}
+              {data.templates.length > 0 && (
+                <ul className="m-0 flex list-none flex-col gap-2 p-0" aria-label="Templates">
+                  {data.templates.map((t) => (
+                    <li
+                      key={t.id}
+                      className="flex items-center justify-between gap-3 border border-line bg-surface p-3.5"
+                    >
+                      <Link
+                        to="/gym/templates/$templateId"
+                        params={{ templateId: t.id }}
+                        className="block min-w-0 flex-1"
+                      >
+                        <span className="block font-head text-row font-bold break-words uppercase">
+                          {t.name}
+                        </span>
+                        <span className="block text-secondary text-muted">
+                          {plural(t.exercises.length, "exercise")} ·{" "}
+                          {plural(
+                            t.exercises.reduce((n, e) => n + e.sets, 0),
+                            "set",
+                          )}
+                        </span>
+                        <span className={NAMES}>
+                          {names(t.exercises.map((e) => e.exercise_id))}
+                        </span>
+                      </Link>
+                      {/* One workout at a time: resume or finish it first. */}
+                      <Button
+                        variant="secondary"
+                        aria-label={`Start ${t.name}`}
+                        disabled={busy || data.active !== undefined}
+                        onClick={() => start(t)}
+                      >
+                        Start
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <div>
+              <div className="mb-2 flex items-center justify-between gap-4">
+                <h2 className={H2}>History</h2>
+                {data.history.length > 0 && (
                   <Link
-                    to="/gym/workouts/$sessionId"
-                    params={{ sessionId: s.session.id }}
-                    className="block p-3.5"
+                    to="/progress/calendar"
+                    className={cn(LINK, "inline-flex min-h-tap items-center")}
                   >
-                    <span className="block font-head text-row font-bold uppercase">
-                      {formatDate(s.session.started_at)}
-                    </span>
-                    <span className="block text-secondary text-muted">{summaryLine(s)}</span>
-                    <span className={NAMES}>{names(s.exercise_ids)}</span>
+                    Calendar
                   </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+                )}
+              </div>
+              {data.history.length === 0 ? (
+                <p className="m-0 border border-dashed border-line-strong p-3.5">
+                  No workouts yet. <span className="text-muted">Finished ones show up here.</span>
+                </p>
+              ) : (
+                <ul className="m-0 flex list-none flex-col gap-2 p-0" aria-label="Workout history">
+                  {data.history.map((s) => (
+                    <li key={s.session.id} className="border border-line bg-surface">
+                      <Link
+                        to="/gym/workouts/$sessionId"
+                        params={{ sessionId: s.session.id }}
+                        className="block p-3.5"
+                      >
+                        <span className="block font-head text-row font-bold uppercase">
+                          {formatDate(s.session.started_at)}
+                        </span>
+                        <span className="block text-secondary text-muted">{summaryLine(s)}</span>
+                        <span className={NAMES}>{names(s.exercise_ids)}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </>
+        )}
       </div>
     </Page>
   );

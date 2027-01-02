@@ -17,12 +17,11 @@
       body:has(> #root:empty) {
         background: #f6f5f0;
       }
-      @media (prefers-color-scheme: dark) {
-        body:has(> #root:empty) {
-          background: #0b0b0c;
-        }
+      [data-theme="dark"] body:has(> #root:empty) {
+        background: #0b0b0c;
       }
     </style>
+    <script src="/theme.js"></script>
   </head>
   <body>
     <div id="root"></div>

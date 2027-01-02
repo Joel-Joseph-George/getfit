@@ -9,6 +9,7 @@ import { useCatalog } from "../data/use-catalog.ts";
 import { exerciseIds } from "../data/workouts.ts";
 import { isIsoDate, isoDate } from "../lib/dates.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
+import { useSettled } from "../lib/use-settled.ts";
 import { ExerciseBlock } from "./exercise-block.tsx";
 import { ExerciseMenu } from "./exercise-menu.tsx";
 import { AddExerciseSheet } from "./exercise-picker.tsx";
@@ -42,15 +43,16 @@ export function WorkoutEditPage({ sessionId, ...props }: WorkoutPageProps & { se
   const { data, load } = useSession(workouts, sessionId);
   const { run, error } = useAction();
   const catalog = useCatalog({ db, ...(baseUrl ? { baseUrl } : {}), ...(fetch ? { fetch } : {}) });
-  const { name, custom } = useExerciseNames(db, catalog);
+  const { name, custom, ready } = useExerciseNames(db, catalog);
+  const settled = useSettled(ready);
   const [sheet, setSheet] = useState<"exercise" | "time">();
   /** What's typed; until then, what's saved. */
   const [typedNotes, setNotes] = useState<string>();
 
-  if (data.status !== "done" || !data.value)
+  if (data.status !== "done" || !data.value || !settled)
     return (
       <Page title="Edit workout">
-        {data.status === "loading" ? (
+        {data.status === "loading" || !settled ? (
           <p className="m-0" role="status">
             Loading workout…
           </p>

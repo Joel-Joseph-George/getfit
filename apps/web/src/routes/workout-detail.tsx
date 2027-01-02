@@ -27,6 +27,8 @@ import { isoDate } from "../lib/dates.ts";
 import { readGymModePref } from "../lib/gym-mode.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
 import { cn } from "../lib/utils.ts";
+import { useSettled } from "../lib/use-settled.ts";
+import { nameFromId } from "../lib/label.ts";
 import { MuscleCard } from "./training-cards.tsx";
 import {
   BACK_LINK,
@@ -87,11 +89,12 @@ export function WorkoutDetailPage(props: WorkoutPageProps & { sessionId: string 
       </Link>
     </p>
   );
-  if (data.status !== "done" || !data.value) {
+  const settled = useSettled(catalog.status !== "loading");
+  if (data.status !== "done" || !data.value || !settled) {
     return (
       <Page title="Workout">
         {back}
-        {data.status === "loading" ? (
+        {data.status === "loading" || !settled ? (
           <p className="m-0" role="status">
             Loading workout…
           </p>
@@ -108,7 +111,7 @@ export function WorkoutDetailPage(props: WorkoutPageProps & { sessionId: string 
   const own = (id: string) => training.custom.find((e) => e.id === id);
   const inLibrary = (id: string) =>
     catalog.status === "ready" ? catalog.library.get(id) : undefined;
-  const name = (id: string) => (own(id) ?? inLibrary(id))?.name ?? id;
+  const name = (id: string) => (own(id) ?? inLibrary(id))?.name ?? nameFromId(id);
   const counted = sets.filter((s) => setTypeOf(s) !== "W");
   return (
     <Page title={formatDate(session.started_at)}>

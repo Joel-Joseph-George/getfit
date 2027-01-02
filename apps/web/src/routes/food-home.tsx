@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Bar } from "../components/ui/bar.tsx";
 import { Button } from "../components/ui/button.tsx";
@@ -13,6 +13,7 @@ import { addDays, dayName, isPastOrToday } from "../lib/dates.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
 import { useWide } from "../lib/use-wide.ts";
 import { cn } from "../lib/utils.ts";
+import { usePart } from "../lib/use-part.ts";
 import {
   canSkip,
   DAY_LINK,
@@ -32,20 +33,20 @@ import { BACK_LINK, LINK, Page } from "./workout-common.tsx";
  */
 
 // Only needed once a food is tapped, so it stays out of the first download.
-const ServingSheet = lazy(() =>
-  import("./serving-sheet.tsx").then((m) => ({ default: m.ServingSheet })),
-);
+const editParts = async () => {
+  const [{ ServingSheet }, { QuickSheet }, { LogPlaceFields }] = await Promise.all([
+    import("./serving-sheet.tsx"),
+    import("./quick-sheet.tsx"),
+    import("./log-place.tsx"),
+  ]);
+  return { ServingSheet, QuickSheet, LogPlaceFields };
+};
 
-const LogPlaceFields = lazy(() =>
-  import("./log-place.tsx").then((m) => ({ default: m.LogPlaceFields })),
-);
-
-const QuickSheet = lazy(() => import("./quick-sheet.tsx").then((m) => ({ default: m.QuickSheet })));
-
-const WaterCard = lazy(() => import("./water-card.tsx").then((m) => ({ default: m.WaterCard })));
+// Kept out of the first download, but on screen from the start.
+const waterCard = () => import("./water-card.tsx").then((m) => m.WaterCard);
 
 // The laptop layout, so phones don't download it with the first screen.
-const FoodLedger = lazy(() => import("./food-ledger.tsx").then((m) => ({ default: m.FoodLedger })));
+const foodLedger = () => import("./food-ledger.tsx").then((m) => m.FoodLedger);
 
 const LOADING = (
   <p className="m-0" role="status">
@@ -58,8 +59,11 @@ export function FoodHomePage(props: FoodPageProps) {
   const { state, reload } = useDiary(db, diary, date, "day");
   const { run, error, busy } = useAction();
   const wide = useWide();
+  const WaterCard = usePart(waterCard);
+  const FoodLedger = usePart(wide ? foodLedger : undefined);
   const skipping = useMemo(() => createSkips(db), [db]);
   const [editing, setEditing] = useState<FoodLog>();
+  const parts = usePart(editing ? editParts : undefined);
   /** Where the entry being edited goes; undefined while it stays. */
   const [place, setPlace] = useState<LogPlace>();
   const edit = (log: FoodLog | undefined) => {
@@ -110,7 +114,7 @@ export function FoodHomePage(props: FoodPageProps) {
     </nav>
   );
 
-  if (state.status !== "ready") {
+  if (state.status !== "ready" || (wide && !FoodLedger)) {
     return (
       <Page title="Food" quiet>
         <div className="flex flex-col gap-3">
@@ -150,68 +154,67 @@ export function FoodHomePage(props: FoodPageProps) {
   const goals = goalWithout(profile?.macro_targets, skips);
 
   const eaten = editing && { food: foodFromLog(editing), ...amountOf(editing) };
-  const shared = editing && {
-    key: editing.id,
-    saveLabel: "Save",
-    busy: busy || (place !== undefined && !isPastOrToday(place.date, today)),
-    onClose: () => edit(undefined),
-    onRemove: () => change(() => diary.remove(editing.id)),
-    children: (
-      <LogPlaceFields
-        place={place ?? editing}
-        meals={[...new Set([...slots.map((s) => s.name), editing.meal])]}
-        today={today}
-        onChange={setPlace}
+  const shared = editing &&
+    parts && {
+      key: editing.id,
+      saveLabel: "Save",
+      busy: busy || (place !== undefined && !isPastOrToday(place.date, today)),
+      onClose: () => edit(undefined),
+      onRemove: () => change(() => diary.remove(editing.id)),
+      children: (
+        <parts.LogPlaceFields
+          place={place ?? editing}
+          meals={[...new Set([...slots.map((s) => s.name), editing.meal])]}
+          today={today}
+          onChange={setPlace}
+        />
+      ),
+    };
+  const sheet =
+    editing &&
+    eaten &&
+    parts &&
+    shared &&
+    (isQuick(eaten.food) ? (
+      <parts.QuickSheet
+        {...shared}
+        item={eaten}
+        onSave={({ food, ...amount }) =>
+          change(() => diary.setAmount(editing.id, food, amount, place))
+        }
       />
-    ),
-  };
-  const sheet = editing && eaten && shared && (
-    <Suspense fallback={null}>
-      {isQuick(eaten.food) ? (
-        <QuickSheet
-          {...shared}
-          item={eaten}
-          onSave={({ food, ...amount }) =>
-            change(() => diary.setAmount(editing.id, food, amount, place))
-          }
-        />
-      ) : (
-        <ServingSheet
-          {...shared}
-          food={eaten.food}
-          amount={eaten}
-          onSave={(amount) => change(() => diary.setAmount(editing.id, eaten.food, amount, place))}
-        />
-      )}
-    </Suspense>
-  );
+    ) : (
+      <parts.ServingSheet
+        {...shared}
+        food={eaten.food}
+        amount={eaten}
+        onSave={(amount) => change(() => diary.setAmount(editing.id, eaten.food, amount, place))}
+      />
+    ));
 
-  const water = (
-    // As tall as the card, so nothing below it moves.
-    <Suspense fallback={<Card className="min-h-17" />}>
-      <WaterCard key={date} db={db} date={date} />
-    </Suspense>
+  // As tall as the card will be, so nothing below it moves. A goal has a bar.
+  const space = (
+    <Card className={profile?.water_goal_ml === undefined ? "min-h-17" : "min-h-21.5"} />
   );
+  const water = WaterCard ? <WaterCard key={date} db={db} date={date} loading={space} /> : space;
 
-  if (wide)
+  if (FoodLedger && wide)
     return (
       <Page title="Food" quiet="always">
-        <Suspense fallback={LOADING}>
-          <FoodLedger
-            diary={diary}
-            date={date}
-            today={today}
-            meals={meals}
-            logs={logs}
-            goals={goals}
-            usualKcal={profile?.macro_targets?.kcal}
-            error={error}
-            onEdit={edit}
-            onSkip={onSkip}
-            busy={busy}
-            water={water}
-          />
-        </Suspense>
+        <FoodLedger
+          diary={diary}
+          date={date}
+          today={today}
+          meals={meals}
+          logs={logs}
+          goals={goals}
+          usualKcal={profile?.macro_targets?.kcal}
+          error={error}
+          onEdit={edit}
+          onSkip={onSkip}
+          busy={busy}
+          water={water}
+        />
         {sheet}
       </Page>
     );
