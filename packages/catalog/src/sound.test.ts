@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { soundKey, soundKeys } from "./sound.ts";
+import { hasOtherNames, soundKey, soundKeys } from "./sound.ts";
 
 describe("soundKey", () => {
   it.each([
@@ -33,6 +33,14 @@ describe("soundKeys", () => {
     expect(soundKeys("kari")).toEqual(soundKeys("curry"));
     expect(soundKeys("meen")).toEqual(soundKeys("fish"));
     expect(soundKeys("kozhi")).toEqual(soundKeys("chicken"));
+  });
+
+  it("takes cemmeen, parata and pathal for chemmeen, parotta and pathiri", () => {
+    expect(soundKeys("cemmeen")).toEqual(soundKeys("chemmeen"));
+    expect(soundKeys("parata")).toEqual(soundKeys("parotta"));
+    expect(soundKeys("pathal")).toEqual(soundKeys("pathiri"));
+    expect(["pathal", "cemmeen"].every(hasOtherNames)).toBe(true);
+    expect(["milk", "puttu", ""].some(hasOtherNames)).toBe(false);
   });
 
   it("splits a curry written as one word", () => {

@@ -9,6 +9,8 @@
 const SOUNDS: readonly (readonly [RegExp, string])[] = [
   // "puttum kadalayum" (puttu and kadala): the ending means "and".
   [/(?<=.{3})y?um$/, ""],
+  // "Cemmeen": before e and i, people leave the h out of ch.
+  [/c(?=[ei])/g, "ch"],
   // Pairs of letters for one sound, before the single letters in them.
   [/zh?/g, "l"],
   [/sh/g, "s"],
@@ -43,10 +45,15 @@ const SAME: readonly (readonly string[])[] = [
   ["cabbage", "muttakoose", "muttakos"],
   ["duck", "tharavu"],
   ["stew", "ishtu"],
+  ["pathiri", "pathil", "pathal"],
+  ["porotta", "parotta", "paratha", "prata"],
 ];
 const FIRST_OF = new Map(
   SAME.flatMap((words) => words.map((w) => [soundKey(w), soundKey(words[0]!)])),
 );
+/** Whether a word is one of those: then what it means is known, however it's spelled. */
+export const hasOtherNames = (word: string): boolean => FIRST_OF.has(soundKey(word));
+
 const CURRY = soundKey("curry");
 /** "Meencurry" and "kadalakari" are two words written as one. */
 const ENDS_IN_CURRY = /^(.{3,})(?:curry|kar[iy])$/;

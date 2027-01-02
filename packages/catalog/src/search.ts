@@ -19,7 +19,7 @@
  */
 import MiniSearch, { type SearchOptions as MiniSearchOptions, type SearchResult } from "minisearch";
 import type { Catalog, Food } from "./schema.ts";
-import { soundKeys } from "./sound.ts";
+import { hasOtherNames, soundKeys } from "./sound.ts";
 
 export type SearchTier = "kerala" | "indian" | "world";
 export type SearchKind = "food" | "exercise";
@@ -102,6 +102,12 @@ export const SEARCH_CONFIG = {
 
 /** With fewer hits than this, foods that sound like the query are added. */
 const FEW = 5;
+
+/** Each food once, where it came first. */
+function once(results: SearchResult[]): SearchResult[] {
+  const seen = new Set<unknown>();
+  return results.filter((r) => !seen.has(r.id) && seen.add(r.id));
+}
 
 export class CatalogSearch {
   private readonly index = new MiniSearch<Doc>({
@@ -194,14 +200,16 @@ export class CatalogSearch {
   private withSounds(query: string, found: SearchResult[], how: MiniSearchOptions): SearchResult[] {
     const words = normalizeTerm(query).split(/\s+/).filter(Boolean);
     // As typed, and not only something spelled a bit like it.
-    const asTyped = found.some((r) =>
-      words.every((w) => r.terms.some((term) => term.startsWith(w))),
-    );
-    if (asTyped && found.length >= FEW) return found;
+    const isAsTyped = (r: SearchResult) =>
+      words.every((w) => r.terms.some((term) => term.startsWith(w)));
+    const asTyped = found.filter(isAsTyped);
+    // "Pathal" is known to be pathiri, so guesses at a typo don't count as enough.
+    const enough = words.every(hasOtherNames) ? asTyped : found;
+    if (asTyped.length > 0 && enough.length >= FEW) return this.withShortA(query, found, how);
     // Keys leave out most ways to misspell a word, so fewer typos on top of that.
     const bySound = { ...how, fuzzy: 0.15 };
     const alike = this.sounds.search(query, bySound);
-    const all = asTyped ? [...found, ...alike] : [...alike, ...found];
+    const all = [...asTyped, ...alike, ...found];
     // "Puttu kadala" is two dishes: show each of them when no Kerala dish is both.
     if (found.length === 0 && words.length > 1 && !alike.some((r) => r["tier"] === "kerala"))
       all.unshift(
@@ -209,7 +217,21 @@ export class CatalogSearch {
           .search(query, { ...bySound, combineWith: "OR" })
           .filter((r) => r["tier"] === "kerala"),
       );
-    const seen = new Set<unknown>();
-    return all.filter((r) => !seen.has(r.id) && seen.add(r.id));
+    return once(all);
+  }
+
+  /** "Achaar" finds plenty, but all from the north: what it is with a short a, achar, goes third. */
+  private withShortA(query: string, found: SearchResult[], how: MiniSearchOptions): SearchResult[] {
+    const short = query.replace(/aa/gi, "a");
+    if (
+      short === query ||
+      short.length < 4 ||
+      found.slice(0, 3).some((r) => r["tier"] === "kerala")
+    )
+      return found;
+    const kerala = this.index
+      .search(short, { ...how, fuzzy: false })
+      .filter((r) => r["tier"] === "kerala");
+    return once([...found.slice(0, 2), ...kerala, ...found.slice(2)]);
   }
 }

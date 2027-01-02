@@ -1,6 +1,6 @@
 /**
  * How people type Kerala dishes, and the dishes that should come up: one of them
- * must be in the first three hits. Ids are without "food:kerala:", with | for "or".
+ * must be in the first three hits. Ids are without "food:", and "kerala:" too, with | for "or".
  */
 export const SPELLINGS: readonly (readonly [typed: string, ids: string])[] = [
   ["putt", "puttu"],
@@ -243,4 +243,22 @@ export const SPELLINGS: readonly (readonly [typed: string, ids: string])[] = [
   ["pork viralan", "pork-piralan"],
   ["vindaloo", "pork-vindaloo"],
   ["kaalan", "kaalan"],
+  ["pathal", "pathiri"],
+  ["pathil", "pathiri"],
+  ["parata", "kerala-porotta"],
+  ["prata", "kerala-porotta"],
+  // A dish of its own isn't in the library: the closest are.
+  ["payar thoran", "achinga-payar-mezhukkupuratti|beans-thoran"],
+  ["kichdi", "indb:bfp144"],
+  ["khichdi", "indb:bfp144"],
+  ["achaar", "naranga-achar|kadumanga-achar"],
+  ["cemmeen", "chemmeen-curry|chemmeen-roast"],
+  ["cemmeen curry", "chemmeen-curry"],
+  // Meant as they are, not as the Kerala dish that sounds like them.
+  ["paratha", "indb:asc097|indb:asc098|indb:asc099"],
+  ["haldi", "ifct:g033"],
 ];
+
+/** The whole id of one in the list. */
+export const spelledId = (id: string): string =>
+  id.includes(":") ? `food:${id}` : `food:kerala:${id}`;
