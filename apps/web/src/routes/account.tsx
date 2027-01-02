@@ -7,6 +7,7 @@ import { Button } from "../components/ui/button.tsx";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card.tsx";
 import { Sheet, SheetContent } from "../components/ui/sheet.tsx";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
+import { cn } from "../lib/utils.ts";
 import type { SyncStatus } from "../data/sync-runner.ts";
 import { LINK } from "./workout-common.tsx";
 import { useSync } from "../shell/sync.tsx";
@@ -23,6 +24,10 @@ const PROBLEMS: Record<string, string> = {
   too_many_requests: "Too many tries. Wait a minute, then try again.",
 };
 
+/** The server takes a sign-in for 10 minutes after the button was drawn; renewed before that. */
+const RENEW_MS = 8 * 60_000;
+const CHECK_MS = 30_000;
+
 export function SignInCard({ session, invite }: { session: Session; invite?: string }) {
   const online = useOnlineStatus();
   const place = useRef<HTMLDivElement>(null);
@@ -33,13 +38,14 @@ export function SignInCard({ session, invite }: { session: Session; invite?: str
 
   useEffect(() => {
     if (!online) return;
-    let live = true;
+    const ended = new AbortController();
+    const live = () => !ended.signal.aborted;
     const signIn = (credential: string) => {
       setError(undefined);
       setState("signing-in");
       // On success this card goes away.
       session.signIn(credential, invite).catch((cause: unknown) => {
-        if (!live) return;
+        if (!live()) return;
         const problem = cause instanceof AuthError ? PROBLEMS[cause.code] : undefined;
         if (!problem) console.error("Signing in failed", cause);
         setError(problem ?? "Signing in didn't work. Try again.");
@@ -47,18 +53,33 @@ export function SignInCard({ session, invite }: { session: Session; invite?: str
         setAttempt((n) => n + 1);
       });
     };
-    showGoogleButton(place.current!, session.start(), signIn, () => live).then(
-      () => live && setState("ready"),
+    showGoogleButton(place.current!, session.start(), signIn, ended.signal).then(
+      () => live() && setState("ready"),
       (cause: unknown) => {
-        if (!live) return;
+        if (!live()) return;
         console.error("Showing Google's button failed", cause);
         setState("failed");
       },
     );
-    return () => {
-      live = false;
-    };
+    return () => ended.abort();
   }, [session, invite, online, attempt]);
+
+  useEffect(() => {
+    if (state !== "ready") return;
+    const drawn = Date.now();
+    // Not while another window has the focus: that's Google's, with a sign-in under way.
+    const renew = () => {
+      if (Date.now() - drawn < RENEW_MS || !document.hasFocus()) return;
+      setState("loading");
+      setAttempt((n) => n + 1);
+    };
+    const timer = setInterval(renew, CHECK_MS);
+    window.addEventListener("focus", renew);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", renew);
+    };
+  }, [state]);
 
   const retry = () => {
     setState("loading");
@@ -82,14 +103,21 @@ export function SignInCard({ session, invite }: { session: Session; invite?: str
             What Gritleaf keeps, and who can see it
           </Link>
         </p>
-        <p className="m-0" role="status">
-          {!online && "You're offline. Connect to the internet to sign in."}
-          {online && state === "loading" && "Loading Google's button…"}
-          {online && state === "signing-in" && "Signing in…"}
-          {online && state === "failed" && "Google's button didn't load."}
-        </p>
-        {/* Google draws its button in here. */}
-        <div ref={place} className="min-h-11" hidden={!online || state !== "ready"} />
+        {/* One place for the text and the button, so nothing moves when it's ready. */}
+        <div className="grid min-h-11 grid-cols-1 items-center *:[grid-area:1/1]">
+          <p className="m-0" role="status">
+            {!online && "You're offline. Connect to the internet to sign in."}
+            {online && state === "loading" && "Loading Google's button…"}
+            {online && state === "signing-in" && "Signing in…"}
+            {online && state === "failed" && "Google's button didn't load."}
+          </p>
+          {/* Google draws its button in here. Its frame is light, and in a dark page the
+              browser would paint a white box behind it. */}
+          <div
+            ref={place}
+            className={cn("h-11 scheme-light", (!online || state !== "ready") && "invisible")}
+          />
+        </div>
         {online && state === "failed" && (
           <div>
             <Button variant="secondary" onClick={retry}>

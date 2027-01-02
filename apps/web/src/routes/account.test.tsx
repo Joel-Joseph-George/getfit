@@ -38,6 +38,14 @@ beforeEach(() => {
       path === "nonce" ? [200, { client_id: "c", nonce: `n${++n}` }] : server[path]!;
     return Promise.resolve(new Response(JSON.stringify(body), { status }));
   });
+  // jsdom has none. What it's for is tested in auth/google.test.ts.
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
   vi.spyOn(navigator, "onLine", "get").mockImplementation(() => online);
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
@@ -137,6 +145,26 @@ describe("AccountPage", () => {
     server["google"] = [200, SIGNED_IN];
     await userEvent.click(await googleButton());
     expect(await screen.findByText("asha@gmail.com")).toBeInTheDocument();
+  });
+
+  it("draws a new button before the server stops taking the old one", async () => {
+    vi.spyOn(document, "hasFocus").mockReturnValue(true);
+    await show();
+    await googleButton();
+    await waitFor(() => expect(screen.getByRole("status")).toBeEmptyDOMElement());
+    expect(nonces).toEqual(["n1"]);
+    act(() => void window.dispatchEvent(new Event("focus")));
+    expect(nonces).toEqual(["n1"]);
+    const later = Date.now() + 9 * 60_000;
+    vi.spyOn(Date, "now").mockImplementation(() => later);
+    // Google's window is open: a new button would break the sign-in that's under way.
+    vi.mocked(document.hasFocus).mockReturnValue(false);
+    act(() => void window.dispatchEvent(new Event("focus")));
+    expect(nonces).toEqual(["n1"]);
+    vi.mocked(document.hasFocus).mockReturnValue(true);
+    act(() => void window.dispatchEvent(new Event("focus")));
+    await waitFor(() => expect(nonces).toEqual(["n1", "n2"]));
+    expect(await googleButton()).toBeInTheDocument();
   });
 
   it("goes back to the sign-in button when the session has ended", async () => {

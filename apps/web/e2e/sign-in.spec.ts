@@ -16,15 +16,27 @@ const visual = process.platform === "linux";
 const ASHA = { id: "u1", name: "Asha", email: "asha@gmail.com" };
 const SIGNED_IN = { access_token: "t", expires_in: 900, user: ASHA };
 
-/** Stands in for Google's script: a button that gives a token at once. */
+/**
+ * Stands in for Google's script: a button that gives a token at once. It's drawn the way
+ * the real one is in Safari: first a stand-in, then a light frame below it, and then the
+ * stand-in goes on top of the frame.
+ */
 const GOOGLE = `window.google = { accounts: { id: {
   initialize(o) { this.o = o; },
-  renderButton(parent) {
+  renderButton(parent, { width }) {
     const b = document.createElement("button");
     b.textContent = "Sign in with Google";
-    b.style.cssText = "height:40px;padding:0 12px;background:#fff;color:#1f1f1f;border:1px solid #747775";
+    b.style.cssText = "display:block;height:40px;width:" + width + "px;padding:0 12px;background:#fff;color:#1f1f1f;border:1px solid #747775";
     b.onclick = () => this.o.callback({ credential: "for " + this.o.nonce });
-    parent.append(b);
+    const frame = document.createElement("iframe");
+    frame.title = "Google's frame";
+    frame.tabIndex = -1;
+    frame.style.cssText = "display:block;border:0;width:0;height:0";
+    parent.append(b, frame);
+    setTimeout(() => {
+      frame.style.cssText = "display:block;border:0;margin:-2px -10px;height:44px;width:" + (Number(width) + 20) + "px";
+      setTimeout(() => { b.style.position = "absolute"; }, 50);
+    }, 150);
   },
 } } };`;
 
@@ -186,6 +198,44 @@ test.describe("with stand-ins", () => {
     await signInButton(page).click();
     await expect(page.getByRole("alert")).toContainText("isn't invited");
     await expect(signInButton(page)).toBeVisible();
+  });
+
+  test("Google's button never shows half drawn, and fits when the phone is turned", async ({
+    page,
+  }) => {
+    await standIns(page);
+    await page.goto("/you");
+    // Looks at every frame from before the button is there until after it's done.
+    const sizes = page.evaluate(async () => {
+      const shown = new Set<string>();
+      for (const end = Date.now() + 2000; Date.now() < end;) {
+        const box = document.querySelector("iframe[title^=Google]")?.parentElement;
+        if (box && getComputedStyle(box).visibility === "visible")
+          shown.add(`${box.scrollHeight} high, ${getComputedStyle(box).colorScheme}`);
+        await new Promise(requestAnimationFrame);
+      }
+      return [...shown];
+    });
+    await page.getByRole("link", { name: "Sign in" }).click();
+    expect(await sizes).toEqual(["44 high, light"]);
+
+    const { width, height } = page.viewportSize()!;
+    const fits = async () => {
+      await expect(signInButton(page)).toBeVisible();
+      const [button, card] = await Promise.all([
+        signInButton(page).boundingBox(),
+        page.getByRole("group", { name: "Sign in" }).boundingBox(),
+      ]);
+      // Neither is there for a moment while it's drawn again.
+      return !!button && !!card && button.x + button.width < card.x + card.width;
+    };
+    await page.setViewportSize({ width: 740, height });
+    await expect.poll(fits).toBe(true);
+    await page.setViewportSize({ width: 340, height });
+    await expect.poll(fits).toBe(true);
+    await page.setViewportSize({ width, height });
+    await signInButton(page).click();
+    await expect(page.getByText(ASHA.email)).toBeVisible();
   });
 
   test("a friend joins with an invite link", async ({ page }) => {
