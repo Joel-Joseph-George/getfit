@@ -75,7 +75,7 @@ function Write({ session, onSent }: { session: Session; onSent: () => void }) {
         {draft.page && (
           <>
             {" "}
-            and the page you were on (<span className="break-all">{draft.page}</span>)
+            and the page you were on (<span className="break-words">{draft.page}</span>)
           </>
         )}
         . Nothing you logged goes with it.
@@ -108,7 +108,7 @@ function NoteItem({ note, onRemove }: { note: Note; onRemove: () => void }) {
             {day.format(note.sentAt)}, version {note.version}
           </span>
           {note.page && (
-            <span className="block text-secondary break-all text-muted">{note.page}</span>
+            <span className="block text-secondary break-words text-muted">{note.page}</span>
           )}
         </span>
         <Button
