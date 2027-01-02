@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useAuth } from "../auth/auth.tsx";
 import { Button } from "../components/ui/button.tsx";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card.tsx";
 import { askToKeep, keepState, type KeepState } from "../data/keep-data.ts";
@@ -82,6 +83,7 @@ const STEPS: Record<Platform, string[]> = {
 };
 
 export function InstallCard({ platform = platformOf() }: { platform?: Platform }) {
+  const { user } = useAuth();
   const state = useInstall();
   const { run, error, busy } = useAction();
   if (state === "app") return null;
@@ -117,8 +119,10 @@ export function InstallCard({ platform = platformOf() }: { platform?: Platform }
         {state === "manual" && platform !== "other" && (
           // Safari gives an installed web app its own, separate storage.
           <p className="m-0 text-secondary text-muted">
-            The installed app starts empty. If you've logged anything here, export a backup first,
-            then restore it in the app.
+            The installed app starts empty.{" "}
+            {user
+              ? "Sign in there with the same Google account, and what you've logged comes back."
+              : "If you've logged anything here, sign in here and in the app with the same Google account. Or export a backup here, then restore it in the app."}
           </p>
         )}
         <ErrorText>{error}</ErrorText>

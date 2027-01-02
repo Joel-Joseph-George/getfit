@@ -4,6 +4,7 @@ import { useAuth } from "../auth/auth.tsx";
 import { Button } from "../components/ui/button.tsx";
 import type { GritleafDB } from "../data/db.ts";
 import { platformOf, useInstall, type Platform } from "../lib/install.ts";
+import { LINK } from "./workout-common.tsx";
 
 /**
  * On iPhones, for people who aren't signed in (#102). Safari deletes what a website
@@ -13,6 +14,12 @@ import { platformOf, useInstall, type Platform } from "../lib/install.ts";
  */
 
 export const HINT_KEY = "gritleaf.installHint";
+
+const signIn = (text: string) => (
+  <Link to="/account" className={LINK}>
+    {text}
+  </Link>
+);
 
 function wasClosed(): boolean {
   try {
@@ -64,19 +71,26 @@ export function InstallHint({
       <p className="m-0">
         {inApp ? (
           <>
-            <strong>Logged something in Safari?</strong> It's still there. Export a backup in
-            Safari, then restore it here.
+            <strong>Logged something in Safari?</strong> It's still there. {signIn("Sign in")} here
+            and in Safari and it comes over, or restore a backup from Safari.
           </>
         ) : (
           <>
             <strong>Add Gritleaf to your Home Screen.</strong> Safari deletes what you've logged
-            after 7 days without a visit. The app keeps it.
+            after 7 days without a visit. The app keeps it. Or {signIn("sign in")}, and your account
+            keeps a copy.
           </>
         )}
       </p>
       <div className="mt-2 flex gap-2">
         <Button asChild variant="secondary" size="sm">
-          <Link to="/data">{inApp ? "Restore a backup" : "Show me how"}</Link>
+          {inApp ? (
+            <Link to="/data">Restore a backup</Link>
+          ) : (
+            <Link to="/data" hash="install">
+              Show me how
+            </Link>
+          )}
         </Button>
         <Button variant="tertiary" size="sm" onClick={close}>
           Not now

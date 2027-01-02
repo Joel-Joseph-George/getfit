@@ -257,6 +257,9 @@ test.describe("with stand-ins", () => {
     await signInButton(page).click();
     await expect(page.getByText("Signed in as Asha.")).toBeVisible();
     expect(bodies["google"]).toMatchObject({ invite: CODE });
+    await page.getByRole("link", { name: "Show me how" }).click();
+    await expect(page.locator("main h3").first()).toHaveText("Install Gritleaf");
+    await page.goBack();
     await page.getByRole("link", { name: "Start logging" }).click();
     await expect(page).toHaveURL(/\/food/);
   });
