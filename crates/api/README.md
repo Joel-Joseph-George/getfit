@@ -73,6 +73,8 @@ One Worker serves everything: the API, the app and the food library. `pnpm site:
 (always the production build) and the library in `site/`. Cloudflare serves those files itself, with the
 headers in `apps/web/public/_headers`; `src/app_page.rs` answers the app's page addresses.
 
+Publishing is done by hand for now, from an up-to-date `main` with green CI (from CI: #42).
+
 ```bash
 pnpm site:build
 pnpm test:site                  # the whole site on this machine, with the real Worker
