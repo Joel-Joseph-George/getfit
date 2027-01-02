@@ -122,6 +122,28 @@ describe("CatalogSearch", () => {
       expect(s.search(typed)[0]?.id, typed).toBe("food:kerala:meen-curry");
   });
 
+  it("makes room for Kerala pickles among plenty of others with a long a", () => {
+    const s = new CatalogSearch();
+    const north = [1, 2, 3, 4, 5].map((i) =>
+      food({
+        id: `food:indb:${i}`,
+        name: "Achaar",
+        aliases: ["aam achaar", "aam achar"],
+        cuisine: "indian",
+      }),
+    );
+    const naranga = food({
+      id: "food:kerala:naranga",
+      name: "Naranga curry with plenty of other words in its name",
+      aliases: ["lime pickle", "lemon pickle", "narangakari", "naranga achar"],
+      cuisine: "kerala",
+    });
+    s.add({ exercises: [], foods: [...north, naranga] });
+    const hits = s.search("achaar");
+    expect(hits).toHaveLength(6);
+    expect(hits[2]?.id).toBe("food:kerala:naranga");
+  });
+
   it("shows both dishes when two are typed together", () => {
     const ids = index()
       .search("puttum meencurry")

@@ -13,7 +13,7 @@ import {
 import { beforeAll, describe, expect, it } from "vitest";
 import { BUDGETS } from "./bundle/budget.ts";
 import { buildCatalogBundle, type BuildResult } from "./bundle/build.ts";
-import { SPELLINGS } from "./spellings.fixture.ts";
+import { spelledId, SPELLINGS } from "./spellings.fixture.ts";
 
 const catalogDir = new URL("../../catalog/", import.meta.url);
 const read = (name: string) => readFileSync(new URL(name, catalogDir), "utf8");
@@ -148,14 +148,14 @@ describe("search over the bundle", () => {
     expect(SPELLINGS.length).toBeGreaterThan(200);
     const missed = SPELLINGS.filter(([typed, ids]) => {
       const top = search.search(typed, { kind: "food", limit: 3 }).map((h) => h.id);
-      return !ids.split("|").some((id) => top.includes(`food:kerala:${id}`));
+      return !ids.split("|").some((id) => top.includes(spelledId(id)));
     });
     expect(missed).toEqual([]);
   });
 
   it("only looks up dishes that exist", () => {
     const ids = SPELLINGS.flatMap(([, list]) => list.split("|"));
-    expect(ids.filter((id) => !foodById.has(`food:kerala:${id}`))).toEqual([]);
+    expect(ids.filter((id) => !foodById.has(spelledId(id)))).toEqual([]);
   });
 
   it("finds nothing for nonsense", () => {
