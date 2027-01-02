@@ -13,3 +13,5 @@ onlyBuiltDependencies:
 overrides:
   # wrangler's local server pins ws 8.23.1 (GHSA-8862-65x6-997w and three more).
   miniflare>ws: ^8.23.4
+  # Only lists the files to keep for offline while building (GHSA-ph72-6qx5-m2gq and four more).
+  workbox-build>glob: ^15.0.14
