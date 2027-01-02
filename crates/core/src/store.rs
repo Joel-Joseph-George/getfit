@@ -439,7 +439,7 @@ mod tests {
             .prepare(
                 "SELECT name FROM sqlite_schema WHERE type = 'table' \
                  AND name NOT IN ('user', 'auth_session', 'push_device', 'push_pass', \
-                 'health_key', 'invite')",
+                 'health_key', 'invite', 'feedback')",
             )
             .unwrap();
         let real: BTreeSet<String> = query

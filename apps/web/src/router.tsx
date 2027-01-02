@@ -210,6 +210,13 @@ const appleHealthRoute = createRoute({
   component: lazyRouteComponent(() => import("./routes/apple-health.tsx"), "AppleHealthPage"),
 });
 
+// Notes about the app (#164): linked from You.
+const feedbackRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/feedback",
+  component: lazyRouteComponent(() => import("./routes/feedback.tsx"), "FeedbackPage"),
+});
+
 // Privacy note (#43): linked from You and the sign-in card.
 const privacyRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -264,6 +271,7 @@ const routeTree = rootRoute.addChildren([
   joinRoute,
   remindersRoute,
   appleHealthRoute,
+  feedbackRoute,
   privacyRoute,
   profileRoute,
   exercisesRoute,

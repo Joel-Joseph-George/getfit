@@ -3,7 +3,7 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   plugins: [react()],
-  define: { __TEST_AUTH_BYPASS__: "true" },
+  define: { __TEST_AUTH_BYPASS__: "true", __APP_VERSION__: '"test"' },
   test: {
     include: ["src/**/*.test.{ts,tsx}", "scripts/**/*.test.ts"],
     environment: "jsdom",

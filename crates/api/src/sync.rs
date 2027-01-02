@@ -8,18 +8,14 @@ use getfit_core::{
 };
 use worker::{Env, Error, Request, Response, js_sys};
 
-use crate::{auth, db, error::ApiError};
+use crate::{auth, body, db, error::ApiError};
 
 /// Room for 200 large rows.
 const MAX_BODY: usize = 1024 * 1024;
 
 pub async fn post(req: &mut Request, env: &Env) -> Result<Response, ApiError> {
     let user = auth::signed_in_user(req, env)?;
-    let text = req.text().await?;
-    if text.len() > MAX_BODY {
-        return Err(ApiError::BadRequest);
-    }
-    let request: sync::Request = serde_json::from_str(&text).map_err(|_| ApiError::BadRequest)?;
+    let request: sync::Request = body::read(req, MAX_BODY).await?;
 
     let now = String::from(js_sys::Date::new_0().to_iso_string());
     let plan = sync::plan(&user, &now, &request)?;

@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
@@ -18,11 +19,19 @@ export default defineConfig(async ({ mode, command }) => {
   // constant is `false`, so the bundler drops the bypass code.
   const testAuth = testAuthEnabled(mode, env);
 
+  // Sent with feedback (#164). Always the same in tests, for the pictures.
+  const version = testAuth
+    ? "test"
+    : execFileSync("git", ["rev-parse", "--short", "HEAD"], { encoding: "utf8" }).trim();
+
   // Reminders (#48): shows notifications. Development has no service worker.
   const push = command === "build" ? await pushWorker() : undefined;
 
   return {
-    define: { __TEST_AUTH_BYPASS__: JSON.stringify(testAuth) },
+    define: {
+      __TEST_AUTH_BYPASS__: JSON.stringify(testAuth),
+      __APP_VERSION__: JSON.stringify(version),
+    },
     plugins: [
       react(),
       tailwindcss(),
