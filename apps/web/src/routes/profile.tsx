@@ -20,6 +20,7 @@ import {
   type Sex,
 } from "../lib/targets.ts";
 import { MealsEditor } from "./meals-editor.tsx";
+import { SettingsTitle } from "./settings-title.tsx";
 
 /**
  * Profile and targets (#23). A new user fills in their basics once and gets
@@ -459,9 +460,7 @@ export function ProfilePage({
 
   return (
     <section className="page" aria-labelledby="page-title">
-      <h1 id="page-title" className="page-title">
-        {isNew ? "Set up your targets" : "Profile and targets"}
-      </h1>
+      <SettingsTitle>{isNew ? "Set up your targets" : "Profile and targets"}</SettingsTitle>
       <ErrorText>{error}</ErrorText>
       {loaded && (
         <div className="flex max-w-xl flex-col gap-4">

@@ -31,7 +31,7 @@ describe("App shell", () => {
     await heading("Gym");
     for (const nav of screen.getAllByRole("navigation", { name: "Main" })) {
       const links = within(nav).getAllByRole("link");
-      expect(links.map((l) => l.textContent)).toEqual(["Food", "Gym", "Progress", "Friends"]);
+      expect(links.map((l) => l.textContent)).toEqual(["Food", "Gym", "Progress", "You"]);
       expect(within(nav).getByRole("link", { name: "Gym" })).toHaveAttribute(
         "aria-current",
         "page",
@@ -44,11 +44,28 @@ describe("App shell", () => {
     const user = userEvent.setup();
     const history = renderAt("/food");
     await heading("Food");
-    for (const name of ["Gym", "Progress", "Friends", "Food"]) {
+    for (const name of ["Gym", "Progress", "You", "Food"]) {
       await user.click(within(rail()).getByRole("link", { name }));
       expect(await heading(name)).toBeInTheDocument();
       expect(history.location.pathname).toBe(`/${name.toLowerCase()}`);
     }
+  });
+
+  it("keeps You marked on the pages opened from it, which lead back to it", async () => {
+    const user = userEvent.setup();
+    const history = renderAt("/reminders");
+    await heading("Reminders");
+    const you = within(rail()).getByRole("link", { name: "You" });
+    expect(you).toHaveAttribute("aria-current", "page");
+    await user.click(within(screen.getByRole("main")).getByRole("link", { name: "You" }));
+    await heading("You");
+    expect(history.location.pathname).toBe("/you");
+  });
+
+  it("opens You from the tab's old address", async () => {
+    const history = renderAt("/friends");
+    await heading("You");
+    expect(history.location.pathname).toBe("/you");
   });
 
   it("shows the Gritleaf brand", async () => {
@@ -59,9 +76,9 @@ describe("App shell", () => {
     expect(screen.getByAltText("Gritleaf")).toHaveAttribute("src");
   });
 
-  it("has the theme switcher on Friends, and keeps the developers' gallery out of the settings", async () => {
-    renderAt("/friends");
-    await heading("Friends");
+  it("has the theme switcher on You, and keeps the developers' gallery out of the settings", async () => {
+    renderAt("/you");
+    await heading("You");
     expect(screen.getByRole("radiogroup", { name: "Theme" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Component gallery" })).not.toBeInTheDocument();
   });
@@ -92,14 +109,14 @@ describe("App shell", () => {
       "gritleaf-test-auth-bypass",
       JSON.stringify({ id: "t1", name: "Test User", email: "test@example.test" }),
     );
-    renderAt("/friends");
-    await heading("Friends");
+    renderAt("/you");
+    await heading("You");
     expect(screen.getByTestId("signed-in-as")).toHaveTextContent("Signed in as Test User");
   });
 
   it("is signed out by default", async () => {
-    renderAt("/friends");
-    await heading("Friends");
+    renderAt("/you");
+    await heading("You");
     expect(screen.getByTestId("signed-in-as")).toHaveTextContent("Not signed in");
   });
 

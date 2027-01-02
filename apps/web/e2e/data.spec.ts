@@ -38,7 +38,7 @@ test("offline: search the library, export, delete everything, restore", async ({
   page,
   context,
 }) => {
-  await page.goto("/friends");
+  await page.goto("/you");
   // The service worker is in charge from the start, as on a returning phone.
   await waitForServiceWorker(page);
   await page.getByRole("link", { name: "Data on this device" }).click();

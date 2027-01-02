@@ -15,6 +15,7 @@ import {
 import { platformOf, useInstall } from "../lib/install.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
 import { LINK } from "./workout-common.tsx";
+import { SettingsTitle } from "./settings-title.tsx";
 
 /** Connecting Apple Health (#44): the key for the iPhone's shortcut, and whether it works. */
 
@@ -235,9 +236,7 @@ export function AppleHealthPage() {
   const { user, session } = useAuth();
   return (
     <section className="page flex max-w-xl flex-col gap-4" aria-labelledby="page-title">
-      <h1 id="page-title" className="page-title mb-0">
-        Apple Health
-      </h1>
+      <SettingsTitle className="mb-0">Apple Health</SettingsTitle>
       <p className="m-0">
         Your iPhone can send your steps, active energy, exercise minutes and resting heart rate to
         Gritleaf. They show up under Progress on all your devices.

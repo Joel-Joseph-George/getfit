@@ -76,6 +76,3 @@ export async function openPlate(page: Page) {
     await expect(page.getByRole("complementary", { name: "Your plate" })).toBeVisible();
   else await page.getByRole("button", { name: /^Review plate/ }).click();
 }
-
-/** For pictures with a striped ring: WebKit draws the stripes a little differently each time. */
-export const STRIPED_RING = { maxDiffPixels: 300 };

@@ -11,7 +11,7 @@ import {
 // so visual comparison only runs on Linux; every other check runs everywhere.
 const visual = process.platform === "linux";
 
-const SECTIONS = ["Food", "Gym", "Progress", "Friends"] as const;
+const SECTIONS = ["Food", "Gym", "Progress", "You"] as const;
 
 test("opens on Food with the Gritleaf title", async ({ page }) => {
   await page.goto("/");
@@ -75,12 +75,12 @@ test("is keyboard usable", async ({ page, browserName }) => {
 });
 
 test("test auth bypass signs in a fake user", async ({ signedIn: page }) => {
-  await page.goto("/friends");
+  await page.goto("/you");
   await expect(page.getByTestId("signed-in-as")).toHaveText(`Signed in as ${TEST_USER.name}`);
 });
 
 test("is signed out without the bypass", async ({ page }) => {
-  await page.goto("/friends");
+  await page.goto("/you");
   await expect(page.getByTestId("signed-in-as")).toHaveText("Not signed in");
 });
 
@@ -159,15 +159,7 @@ test.describe("PWA", () => {
 });
 
 test("the largest text size makes no screen wider than the phone", async ({ page }) => {
-  for (const path of [
-    "/food",
-    "/food/add",
-    "/gym",
-    "/gym/workout",
-    "/progress",
-    "/friends",
-    "/data",
-  ]) {
+  for (const path of ["/food", "/food/add", "/gym", "/gym/workout", "/progress", "/you", "/data"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     // LARGEST in src/lib/text-size.ts.

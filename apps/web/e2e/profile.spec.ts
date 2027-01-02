@@ -119,3 +119,28 @@ for (const scheme of ["light", "dark"] as const) {
     });
   });
 }
+
+for (const scheme of ["light", "dark"] as const) {
+  test.describe(`You, ${scheme} theme`, () => {
+    test.use({ colorScheme: scheme });
+
+    test("is accessible and looks right, before and after setting targets", async ({ page }) => {
+      await page.clock.setFixedTime(new Date("2026-12-21T09:00:00Z"));
+      const look = async (name: string) => {
+        await expectNoSeriousA11yViolations(page);
+        if (!visual) return;
+        await page.evaluate(() => document.fonts.ready);
+        await expect.soft(page).toHaveScreenshot(`${name}-${scheme}.png`, { fullPage: true });
+      };
+      await page.goto("/you");
+      const setUp = page.getByRole("link", { name: "Set up your targets" });
+      await expect(setUp).toBeVisible();
+      await look("you-new");
+      await setUp.click();
+      await onboard(page);
+      await page.getByRole("main").getByRole("link", { name: "You" }).click();
+      await expect(page.getByText("Lose weight · 58 kg now")).toBeVisible();
+      await look("you");
+    });
+  });
+}

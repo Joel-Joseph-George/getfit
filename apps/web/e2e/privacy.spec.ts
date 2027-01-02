@@ -2,8 +2,8 @@ import { expect, expectNoSeriousA11yViolations, test } from "./fixtures.ts";
 
 const visual = process.platform === "linux";
 
-test("the privacy note is one tap from Friends", async ({ page }) => {
-  await page.goto("/friends");
+test("the privacy note is one tap from You", async ({ page }) => {
+  await page.goto("/you");
   await page.getByRole("link", { name: "Privacy" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Privacy" })).toBeVisible();
 });
@@ -19,7 +19,7 @@ test("using the app without an account asks nothing of other websites", async ({
     const url = new URL(request.url());
     if (url.protocol.startsWith("http") && url.origin !== baseURL) outside.push(request.url());
   });
-  for (const path of ["food", "gym", "progress", "friends", "profile", "data", "privacy"]) {
+  for (const path of ["food", "gym", "progress", "you", "profile", "data", "privacy"]) {
     await page.goto(`/${path}`);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await page.waitForLoadState("networkidle");

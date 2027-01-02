@@ -65,10 +65,10 @@ test("offline, the app still knows who is signed in", async ({ page, context }) 
     (user) => localStorage.setItem("gritleaf-user", user),
     JSON.stringify(ASHA),
   );
-  await page.goto("/friends");
+  await page.goto("/you");
   await waitForServiceWorker(page);
   await context.setOffline(true);
-  await page.goto("/friends");
+  await page.goto("/you");
   await expect(page.getByTestId("signed-in-as")).toHaveText("Signed in as Asha");
   await page.getByRole("link", { name: "Account" }).click();
   await page.getByRole("button", { name: "Sign out" }).click();
@@ -82,7 +82,7 @@ test.describe("with stand-ins", () => {
 
   test("sign in, stay signed in, sign out", async ({ page }) => {
     const { asked } = await standIns(page);
-    await page.goto("/friends");
+    await page.goto("/you");
     await expect(page.getByTestId("signed-in-as")).toHaveText("Not signed in");
     // Using the app without an account contacts nobody.
     expect(asked).toEqual([]);
@@ -90,13 +90,13 @@ test.describe("with stand-ins", () => {
     await signInButton(page).click();
     await expect(page.getByText(ASHA.email)).toBeVisible();
 
-    await page.goto("/friends");
+    await page.goto("/you");
     await expect(page.getByTestId("signed-in-as")).toHaveText("Signed in as Asha");
     await expect.poll(() => asked).toContain("refresh");
     await page.getByRole("link", { name: "Account" }).click();
     await page.getByRole("button", { name: "Sign out" }).click();
     await expect(signInButton(page)).toBeVisible();
-    await mainNav(page).getByRole("link", { name: "Friends" }).click();
+    await mainNav(page).getByRole("link", { name: "You" }).click();
     await expect(page.getByTestId("signed-in-as")).toHaveText("Not signed in");
   });
 
@@ -164,7 +164,7 @@ test.describe("with stand-ins", () => {
     await page.getByRole("button", { name: "Delete account" }).click();
     await expect(signInButton(page)).toBeVisible();
     expect(asked).toContain("/api/me");
-    await page.goto("/friends");
+    await page.goto("/you");
     await expect(page.getByTestId("signed-in-as")).toHaveText("Not signed in");
   });
 

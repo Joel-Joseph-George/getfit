@@ -1,4 +1,4 @@
-import { expect, expectNoSeriousA11yViolations, test, STRIPED_RING } from "./fixtures.ts";
+import { expect, expectNoSeriousA11yViolations, test } from "./fixtures.ts";
 
 // Screenshot baselines are Linux renders (CI); see shell.spec.ts.
 const visual = process.platform === "linux";
@@ -35,16 +35,14 @@ for (const { label, theme } of PREVIEWS) {
       // The fixed phone tab bar would sit over the middle of a full-page shot.
       await page.addStyleTag({ content: ".tabs { position: static; }" });
       await page.evaluate(() => document.fonts.ready);
-      await expect
-        .soft(page)
-        .toHaveScreenshot(`gallery-${theme}.png`, { fullPage: true, ...STRIPED_RING });
+      await expect.soft(page).toHaveScreenshot(`gallery-${theme}.png`, { fullPage: true });
     });
   });
 }
 
 test("theme choice is saved and survives a reload", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
-  await page.goto("/friends");
+  await page.goto("/you");
   const html = page.locator("html");
   const switcher = page.getByRole("radiogroup", { name: "Theme" });
   await expect(switcher.getByRole("radio", { name: "System" })).toHaveAttribute(

@@ -148,10 +148,18 @@ const monthSummaryRoute = createRoute({
   validateSearch: dateSearch,
   component: lazyRouteComponent(() => import("./routes/summary.tsx"), "MonthSummaryPage"),
 });
+const youRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/you",
+  component: lazyRouteComponent(() => import("./routes/you.tsx"), "YouPage"),
+});
+/** The tab's first name; the address may be saved somewhere. */
 const friendsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/friends",
-  component: lazyRouteComponent(() => import("./routes/friends.tsx"), "FriendsPage"),
+  beforeLoad: () => {
+    throw redirect({ to: "/you", replace: true });
+  },
 });
 
 // Component gallery (#21): every component in every theme. Not in the nav, and
@@ -162,35 +170,35 @@ const designRoute = createRoute({
   component: lazyRouteComponent(() => import("./routes/gallery.tsx"), "GalleryPage"),
 });
 
-// Data on this device (#22): linked from Friends, loaded on demand (Dexie + catalog).
+// Data on this device (#22): linked from You, loaded on demand (Dexie + catalog).
 const dataRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/data",
   component: lazyRouteComponent(() => import("./routes/data.tsx"), "DataPage"),
 });
 
-// Sign in and out (#35): linked from Friends.
+// Sign in and out (#35): linked from You.
 const accountRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/account",
   component: lazyRouteComponent(() => import("./routes/account.tsx"), "AccountPage"),
 });
 
-// Reminders to log (#48): linked from Friends, loaded on demand (Dexie).
+// Reminders to log (#48): linked from You, loaded on demand (Dexie).
 const remindersRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/reminders",
   component: lazyRouteComponent(() => import("./routes/reminders.tsx"), "RemindersPage"),
 });
 
-// Connecting Apple Health (#44): linked from Friends, loaded on demand (Dexie).
+// Connecting Apple Health (#44): linked from You, loaded on demand (Dexie).
 const appleHealthRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/apple-health",
   component: lazyRouteComponent(() => import("./routes/apple-health.tsx"), "AppleHealthPage"),
 });
 
-// Privacy note (#43): linked from Friends and the sign-in card.
+// Privacy note (#43): linked from You and the sign-in card.
 const privacyRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/privacy",
@@ -235,6 +243,7 @@ const routeTree = rootRoute.addChildren([
   calendarRoute,
   weekSummaryRoute,
   monthSummaryRoute,
+  youRoute,
   friendsRoute,
   designRoute,
   dataRoute,

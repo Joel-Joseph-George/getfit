@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { deleteUserData } from "../data/backup.ts";
@@ -6,6 +6,7 @@ import { openDb, type GritleafDB } from "../data/db.ts";
 import { createRepo } from "../data/repo.ts";
 import * as files from "../lib/download.ts";
 import { fixtureBundle, offlineFetch, serveBundle } from "../test/catalog-bundle.ts";
+import { renderPage } from "../test/one-page.tsx";
 import { DataPage } from "./data.tsx";
 
 let db: GritleafDB;
@@ -22,14 +23,14 @@ afterEach(async () => {
 async function setup(fetch: typeof globalThis.fetch) {
   vi.stubGlobal("fetch", fetch);
   db = openDb(`page-test-${n++}`);
-  render(
+  await renderPage(() => (
     <DataPage
       db={db}
       baseUrl="/catalog/"
       now={() => new Date(2026, 11, 25, 9)}
       onDeleted={onDeleted}
-    />,
-  );
+    />
+  ));
   return userEvent.setup();
 }
 

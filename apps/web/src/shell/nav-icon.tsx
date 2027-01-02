@@ -8,9 +8,8 @@ const PATHS: Record<NavPath, string> = {
   "/gym": "M8 12h8M6 6v12M3 9v6M18 6v12M21 9v6",
   // A rising line on its axes
   "/progress": "M4 3v17h17M8 15l4-5 3 3 5-7",
-  // Two people
-  "/friends":
-    "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M2 20q0-6 7-6t7 6M15.5 4.5a3.5 3.5 0 0 1 0 6M18 14.5q4 1.2 4 5.5",
+  // One person
+  "/you": "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21q0-7 8-7t8 7",
 };
 
 export function NavIcon({ to }: { to: NavPath }) {

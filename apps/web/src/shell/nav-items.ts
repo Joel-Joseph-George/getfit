@@ -3,7 +3,12 @@ export const NAV_ITEMS = [
   { to: "/food", label: "Food" },
   { to: "/gym", label: "Gym" },
   { to: "/progress", label: "Progress" },
-  { to: "/friends", label: "Friends" },
+  { to: "/you", label: "You" },
 ] as const;
 
 export type NavPath = (typeof NAV_ITEMS)[number]["to"];
+
+/** Pages opened from You, which stays marked there. Their addresses don't start with its own. */
+const UNDER_YOU = ["/profile", "/account", "/reminders", "/apple-health", "/data", "/privacy"];
+
+export const isUnder = (to: NavPath, path: string) => to === "/you" && UNDER_YOU.includes(path);

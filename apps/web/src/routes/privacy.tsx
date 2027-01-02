@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card.tsx";
 import { LINK } from "./workout-common.tsx";
+import { SettingsTitle } from "./settings-title.tsx";
 
 /**
  * Privacy note (#43). Every sentence here is a promise about what the code does, so
@@ -22,9 +23,7 @@ function Part({ title, children }: { title: string; children: ReactNode }) {
 export function PrivacyPage() {
   return (
     <section className="page" aria-labelledby="page-title">
-      <h1 id="page-title" className="page-title">
-        Privacy
-      </h1>
+      <SettingsTitle>Privacy</SettingsTitle>
       <div className="flex max-w-xl flex-col gap-4">
         <Part title="Without an account">
           <p>
