@@ -17,7 +17,7 @@ export function Segmented({
     <ToggleGroup.Root
       data-slot="segmented"
       type="single"
-      className={cn("flex flex-wrap gap-2", className)}
+      className={cn("flex flex-wrap gap-2 max-[375px]:gap-1.5", className)}
       {...props}
     />
   );
@@ -28,7 +28,7 @@ export function SegmentedItem({ className, ...props }: ComponentProps<typeof Tog
     <ToggleGroup.Item
       data-slot="segmented-item"
       className={cn(
-        "inline-flex min-h-tap min-w-tap cursor-pointer items-center justify-center border border-line-strong bg-surface px-3.5 font-head text-row font-semibold text-text",
+        "inline-flex min-h-tap min-w-tap cursor-pointer items-center justify-center border border-line-strong bg-surface px-3.5 max-[375px]:px-2 font-head text-row font-semibold text-text",
         "data-[state=on]:border-text data-[state=on]:bg-text data-[state=on]:text-bg",
         className,
       )}

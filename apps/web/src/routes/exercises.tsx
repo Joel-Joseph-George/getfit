@@ -397,6 +397,19 @@ export function ExerciseDetailPage(props: ExercisePageProps & { exerciseId: stri
         (own.status === "done" && own.row ? fromCustom(own.row) : undefined))
       : undefined;
 
+  // Nothing under the title yet: a long name takes two lines, and would push it down.
+  if (
+    state.status === "loading" ||
+    (state.status === "ready" && !exercise && own.status === "loading")
+  )
+    return (
+      <Page title="Exercise">
+        <p className="m-0" role="status">
+          Loading exercise…
+        </p>
+      </Page>
+    );
+
   return (
     <Page title={exercise?.name ?? "Exercise"}>
       <p className="m-0 mb-4">
@@ -421,10 +434,6 @@ export function ExerciseDetailPage(props: ExercisePageProps & { exerciseId: stri
               }
             : {})}
         />
-      ) : own.status === "loading" ? (
-        <p className="m-0" role="status">
-          Loading exercise…
-        </p>
       ) : own.status === "error" ? (
         <ErrorText>Couldn't load that exercise. Reload to try again.</ErrorText>
       ) : (

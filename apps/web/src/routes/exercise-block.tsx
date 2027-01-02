@@ -45,8 +45,10 @@ function Badge({
   );
 }
 
-const CELL = "px-1 py-1 text-center";
-const NUM_INPUT = "mx-auto min-h-tap w-full max-w-24 px-2 text-center tabular";
+// Phones narrower than 375 px: less space around the numbers, so "102.5" fits in its box.
+const CELL = "px-1 py-1 text-center max-[375px]:px-0.5";
+const NUM_INPUT =
+  "mx-auto min-h-tap w-full max-w-24 px-2 text-center tabular max-[375px]:px-0.5 max-[375px]:tracking-tight";
 
 export function ExerciseBlock({
   name,
@@ -189,7 +191,7 @@ export function ExerciseBlock({
             value={kg}
             onChange={(e) => setKg(e.target.value)}
             onKeyDown={logOnEnter}
-            className={NUM_INPUT}
+            className={cn(NUM_INPUT, "min-w-13")}
           />
         </td>
         <td className={CELL}>
@@ -275,7 +277,7 @@ export function ExerciseBlock({
     );
 
   return (
-    <div className="flex flex-col gap-2 border border-line bg-surface p-3">
+    <div className="flex flex-col gap-2 border border-line bg-surface p-3 max-[375px]:px-2">
       <div className="flex items-start justify-between gap-3">
         <h2 className={H2}>{name}</h2>
         <div className="-my-2 flex shrink-0 items-center gap-2">
@@ -305,7 +307,7 @@ export function SetsHead() {
         <th scope="col" className={CELL}>
           Set
         </th>
-        <th scope="col" className={CELL}>
+        <th scope="col" className={cn(CELL, "max-[375px]:tracking-normal")}>
           Previous
         </th>
         <th scope="col" className={CELL}>
