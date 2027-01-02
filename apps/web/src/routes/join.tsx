@@ -20,7 +20,7 @@ function JoinedCard({ name }: { name: string }) {
         {!inApp && (
           <p className="m-0">
             Next, add Gritleaf to your Home Screen and sign in there with the same Google account.{" "}
-            <Link to="/data" className={LINK}>
+            <Link to="/data" hash="install" className={LINK}>
               Show me how
             </Link>
           </p>

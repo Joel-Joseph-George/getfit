@@ -21,15 +21,12 @@ export interface AuthState {
  */
 export function readTestUser(storage: Pick<Storage, "getItem">): User | null {
   if (!__TEST_AUTH_BYPASS__) return null;
-  const raw = storage.getItem("gritleaf-test-auth-bypass");
-  if (!raw) return null;
   try {
-    const parsed: unknown = JSON.parse(raw);
-    if (isUser(parsed)) return parsed;
+    const parsed: unknown = JSON.parse(storage.getItem("gritleaf-test-auth-bypass") ?? "null");
+    return isUser(parsed) ? parsed : null;
   } catch {
-    // Malformed value: treat as signed out.
+    return null; // Malformed value or blocked storage: treat as signed out.
   }
-  return null;
 }
 
 const AuthContext = createContext<AuthState>({ user: null, session: null });

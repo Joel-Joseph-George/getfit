@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import type { SearchHit } from "@getfit/catalog";
+import { useLocation } from "@tanstack/react-router";
 import { useAuth } from "../auth/auth.tsx";
 import { Button } from "../components/ui/button.tsx";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card.tsx";
@@ -263,6 +264,8 @@ export function DataPage({
 }) {
   const [catalog, setCatalog] = useState<CatalogState>({ status: "loading" });
   const [pending, setPending] = useState<number>();
+  // "Show me how" in the rest of the app links to /data#install.
+  const stepsFirst = useLocation({ select: (l) => l.hash }) === "install";
   const keep = useKeepState();
   const settled = useSettled(keep[0] !== undefined && pending !== undefined);
 
@@ -286,9 +289,10 @@ export function DataPage({
       <div className="flex max-w-xl flex-col gap-4">
         {settled && (
           <>
+            {stepsFirst && <InstallCard />}
             <BackupCard db={db} now={now} onChange={countOutbox} />
             <KeepDataCard keep={keep} />
-            <InstallCard />
+            {!stepsFirst && <InstallCard />}
             <DeleteCard db={db} onDeleted={onDeleted} />
             <p className="m-0" data-testid="outbox-count">
               Changes waiting to sync: {pending ?? "–"}

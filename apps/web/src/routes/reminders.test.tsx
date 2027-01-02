@@ -125,7 +125,10 @@ it("on an iPhone, says to install the app; elsewhere that it can't", async () =>
   Reflect.deleteProperty(window, "Notification");
   const agent = vi.spyOn(navigator, "userAgent", "get").mockReturnValue("iPhone");
   const view = await show();
-  expect(await screen.findByRole("link", { name: "Show me how" })).toHaveAttribute("href", "/data");
+  expect(await screen.findByRole("link", { name: "Show me how" })).toHaveAttribute(
+    "href",
+    "/data#install",
+  );
   view.unmount();
   agent.mockReturnValue("Linux");
   await show();

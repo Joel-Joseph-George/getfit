@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { deleteUserData } from "../data/backup.ts";
@@ -20,22 +20,36 @@ afterEach(async () => {
   await db.delete();
 });
 
-async function setup(fetch: typeof globalThis.fetch) {
+async function setup(fetch: typeof globalThis.fetch, address?: string) {
   vi.stubGlobal("fetch", fetch);
   db = openDb(`page-test-${n++}`);
-  await renderPage(() => (
-    <DataPage
-      db={db}
-      baseUrl="/catalog/"
-      now={() => new Date(2026, 11, 25, 9)}
-      onDeleted={onDeleted}
-    />
-  ));
+  await renderPage(
+    () => (
+      <DataPage
+        db={db}
+        baseUrl="/catalog/"
+        now={() => new Date(2026, 11, 25, 9)}
+        onDeleted={onDeleted}
+      />
+    ),
+    address,
+  );
   await screen.findByRole("group", { name: "Keep your data" });
   return userEvent.setup();
 }
 
 describe("DataPage", () => {
+  it("starts with the Home Screen steps after Show me how, and else with the backup", async () => {
+    const first = () => screen.getAllByRole("heading", { level: 3 })[0];
+    await setup(offlineFetch, "/data#install");
+    expect(first()).toHaveTextContent("Install Gritleaf");
+    expect(screen.getAllByRole("group", { name: "Install Gritleaf" })).toHaveLength(1);
+    cleanup();
+    await setup(offlineFetch, "/data");
+    expect(first()).not.toHaveTextContent("Install Gritleaf");
+    expect(screen.getAllByRole("group", { name: "Install Gritleaf" })).toHaveLength(1);
+  });
+
   it("shows the catalog and searches it", async () => {
     const user = await setup(serveBundle(await fixtureBundle(3)).fetch);
     expect(screen.getByTestId("catalog-status")).toHaveTextContent("Loading catalog…");

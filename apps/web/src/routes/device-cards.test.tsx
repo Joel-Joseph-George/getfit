@@ -1,7 +1,9 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { watchInstall } from "../lib/install.ts";
+import { AuthProvider } from "../auth/auth.tsx";
+import { USER_KEY } from "../auth/session.ts";
 import { InstallCard, KeepDataCard, useKeepState } from "./device-cards.tsx";
 
 afterEach(() => {
@@ -67,6 +69,23 @@ describe("InstallCard", () => {
     rerender(<InstallCard platform="other" />);
     expect(screen.getByText(/Install app or Add to Home screen/)).toBeInTheDocument();
     expect(screen.queryByText(/starts empty/)).not.toBeInTheDocument();
+  });
+
+  it("says how the data gets into the app: with the account, or a backup without one", () => {
+    render(<InstallCard platform="ios" />);
+    expect(screen.getByText(/sign in here and in the app.*Or export a backup/)).toBeInTheDocument();
+    cleanup();
+    const asha = { id: "u1", name: "Asha", email: "asha@gmail.com" };
+    localStorage.setItem(USER_KEY, JSON.stringify(asha));
+    vi.spyOn(navigator, "onLine", "get").mockReturnValue(false); // No check with the server.
+    render(
+      <AuthProvider>
+        <InstallCard platform="ios" />
+      </AuthProvider>,
+    );
+    expect(screen.getByText(/Sign in there with the same Google account/)).toBeInTheDocument();
+    expect(screen.queryByText(/backup/)).not.toBeInTheDocument();
+    localStorage.clear();
   });
 
   it("uses the browser's prompt when there is one, then says it's installed", async () => {

@@ -159,7 +159,7 @@ function NotHere({ support }: { support: Support }) {
     return (
       <p className="m-0">
         Reminders work once Gritleaf is installed.{" "}
-        <Link to="/data" className={LINK}>
+        <Link to="/data" hash="install" className={LINK}>
           Show me how
         </Link>
       </p>
