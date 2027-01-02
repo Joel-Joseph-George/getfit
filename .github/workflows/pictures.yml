@@ -1,0 +1,54 @@
+name: Pictures
+
+# Renews the reference screenshots before a pull request is opened, so CI there only fails
+# for real problems. They have to be made on Linux, like the ones CI compares them with.
+# Start it on a branch, then commit what it made: docs/TESTING.md, "Reference pictures".
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: pictures-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  pictures:
+    name: New pictures ${{ matrix.shard }} of 4
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install Chromium and WebKit
+        run: .github/scripts/install-browsers.sh @getfit/web chromium webkit
+      # All the tests, not only those with pictures: a broken one should show up here too.
+      - name: Run the tests, renewing pictures that changed
+        run: pnpm --filter @getfit/web exec playwright test --update-snapshots=changed --shard=${{ matrix.shard }}/4
+      - name: Collect the new and changed pictures
+        if: always()
+        run: |
+          mkdir -p new-pictures
+          git ls-files --modified --others --exclude-standard -z -- apps/web/e2e/__screenshots__ |
+            xargs -0 --no-run-if-empty cp --parents -t new-pictures
+          find new-pictures -type f | sort
+      - name: Upload them
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pictures-${{ matrix.shard }}
+          path: new-pictures
+          if-no-files-found: ignore
+          retention-days: 7

@@ -25,7 +25,18 @@ pnpm --filter @getfit/web e2e        # web app in Chromium + WebKit (needs `play
 pnpm --filter @getfit/web build && pnpm --filter @getfit/web lhci   # Lighthouse budget (needs Chrome)
 ```
 
-Web screenshot baselines (`apps/web/e2e/__screenshots__`) are Linux renders from CI, so visual checks only run on Linux. If the UI changes on purpose, download the `playwright-web-1` to `-4` artifacts from the failed CI run and commit the new images in the same PR. CI splits these tests across 4 machines (`playwright test --shard=1/4`), and each uploads its own part. Compare screenshots with `expect.soft`, so one run lists every changed picture instead of stopping at the first.
+### Reference pictures
+
+Web screenshot baselines (`apps/web/e2e/__screenshots__`) are Linux renders, so visual checks only run on Linux. If the UI changes on purpose, renew them before opening the pull request:
+
+```bash
+git push -u origin <branch>
+scripts/pictures.sh     # starts the "Pictures" workflow, waits, and puts the new pictures in place
+```
+
+Look at every changed picture, then commit them with the change. The workflow fails only when a test fails for another reason. When CI does find a picture that differs, its `new-screenshots-1` to `-4` artifacts have the new ones.
+
+CI splits these tests across 4 machines (`playwright test --shard=1/4`). Compare screenshots with `expect.soft`, so one run lists every changed picture instead of stopping at the first.
 
 Lighthouse 12+ dropped its PWA category, so "installable" and "opens offline" are Playwright tests (`apps/web/e2e/shell.spec.ts › PWA`) using Chrome's own installability check.
 
