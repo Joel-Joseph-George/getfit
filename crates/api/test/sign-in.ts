@@ -16,6 +16,7 @@ interface SignInAnswer {
   access_token: string;
   expires_in: number;
   user: { id: string; email: string; name: string };
+  can_invite: boolean;
 }
 
 /** A browser: it keeps cookies, and has its own address, so tests don't share the rate limit. */
@@ -70,9 +71,9 @@ export function idToken(claims: object, { key = googleKey, header = {} as object
   return `${signed}.${sign("sha256", Buffer.from(signed), key as KeyObject).toString("base64url")}`;
 }
 
-export async function signIn(b: Browser, claims: object = {}) {
+export async function signIn(b: Browser, claims: object = {}, invite?: string) {
   const nonce = await nonceFor(b);
-  return b.post("google", { credential: idToken({ nonce, ...claims }) });
+  return b.post("google", { credential: idToken({ nonce, ...claims }), invite });
 }
 
 /** An access token for this person; if signing in fails, the test says what the server answered. */

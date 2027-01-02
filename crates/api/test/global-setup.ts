@@ -102,13 +102,18 @@ async function startPushService() {
 async function start(state: string, settings: string) {
   const port = await freePort();
   const url = `http://127.0.0.1:${port}`;
-  const args = ["exec", "wrangler", "dev", "--port", String(port), "--ip", "127.0.0.1"];
-  const proc = spawn("pnpm", [...args, "--persist-to", state, "--env-file", settings], {
-    cwd,
-    stdio: ["ignore", "pipe", "pipe"],
-    env,
-    detached: true,
-  });
+  const args = ["dev", "--port", String(port), "--ip", "127.0.0.1"];
+  // Not through pnpm: its standalone program reads `--env-file` as its own.
+  const proc = spawn(
+    "node_modules/.bin/wrangler",
+    [...args, "--persist-to", state, "--env-file", settings],
+    {
+      cwd,
+      stdio: ["ignore", "pipe", "pipe"],
+      env,
+      detached: true,
+    },
+  );
   let log = "";
   proc.stdout?.on("data", (d) => (log += d));
   proc.stderr?.on("data", (d) => (log += d));

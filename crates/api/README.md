@@ -46,11 +46,11 @@ For the live database, see "Publishing".
 
 1. `POST /api/auth/nonce` puts a secret in a cookie and returns a nonce made from it, for Google's button.
 2. `POST /api/auth/google` takes Google's token. It checks the signature, that the token was made for
-   this app and this browser, and the invite list. The answer has an access token (15 minutes, for the
+   this app and this browser, and that the person is invited (below). The answer has an access token (15 minutes, for the
    `Authorization: Bearer` header); a refresh token goes in a cookie that scripts can't read.
 3. `POST /api/auth/refresh` gives the next access token and replaces the cookie. An old cookie turning
-   up means someone copied it, and ends that session. Taking an email off the list signs the person out
-   at their next refresh, so within 15 minutes.
+   up means someone copied it, and ends that session. Someone whose invite is gone is signed out at
+   their next refresh, so within 15 minutes.
 4. `POST /api/auth/sign-out` ends this browser's session.
 
 `DELETE /api/me` deletes the account: the `user` row, and with it every row and session of that person
@@ -60,6 +60,17 @@ For the live database, see "Publishing".
 
 A route for signed-in people starts with `auth::signed_in_user(req, env)?`, which gives the `UserId`.
 `GET /api/me` is the smallest example.
+
+**Who is invited (#43).** `ALLOWED_EMAILS` has the people who run Gritleaf. They can make an invite link in
+the app (You → Invite friends), and whoever signs in with it is in from then on (`user.invited_at`).
+`src/invites.rs` has the routes; the rules are in `crates/core/src/invite.rs`.
+
+- Each of them has one link at a time. It works for a week, for 10 people; the database has only its hash.
+- The code is after the `#` in the link, so it isn't in the address that a browser asks a server for.
+- Removing a friend signs them out everywhere and stops every link, or they could come straight back.
+  Their data stays until they delete the account.
+- Friends don't have to be added at Google: its test user list isn't used for apps that only ask who
+  someone is ([Manage app audience](https://support.google.com/cloud/answer/15549945)).
 
 - **Settings:** `GOOGLE_CLIENT_ID` is public and in `wrangler.toml`. `SESSION_SECRET` and
   `ALLOWED_EMAILS` are secrets. There is no Google client secret: this kind of sign-in doesn't use one.

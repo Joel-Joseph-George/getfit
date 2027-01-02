@@ -1,7 +1,8 @@
 //! Signing in with Google and staying signed in (#35).
 //!
 //! 1. `nonce`: the browser gets a secret in a cookie, and a nonce made from it to give to Google.
-//! 2. `google`: the browser sends Google's token. If it's good and the person is invited, they
+//! 2. `google`: the browser sends Google's token. If it's good and the person is invited (by
+//!    the `ALLOWED_EMAILS` setting, or with a link, see `invites.rs`), they
 //!    get an access token, and a refresh token in a cookie.
 //! 3. `refresh`: the cookie gets the next access token, and is replaced.
 //! 4. `sign_out`: ends this browser's session.
@@ -13,6 +14,7 @@
 
 use getfit_core::{
     google::{IdToken, Refusal, is_invited, nonce_for},
+    invite::{self, InviteCode},
     session::{self, ACCESS_SECONDS, AccessKey, RefreshToken, SESSION_SECONDS, random_text},
     store::{Row, UserId},
 };
@@ -34,6 +36,8 @@ const MAX_BODY: usize = 8 * 1024;
 #[derive(Deserialize)]
 struct GoogleBody {
     credential: String,
+    /// The code from an invite link, when they came with one.
+    invite: Option<String>,
 }
 
 pub async fn nonce(req: &Request, env: &Env) -> Answer {
@@ -66,11 +70,23 @@ pub async fn google(req: &mut Request, env: &Env) -> Answer {
             Refusal::BadToken(why) => ApiError::SignInFailed(why),
             Refusal::UnconfirmedEmail => ApiError::UnconfirmedEmail,
         })?;
-    if !is_invited(&invite_list(env), &person.email) {
-        return Err(ApiError::NotInvited);
+    let database = env.d1("DB")?;
+    let on_list = is_invited(&invite_list(env), &person.email);
+    let known = on_list
+        || !db::run(&database, &invite::find_friend(&person.google_sub))
+            .await?
+            .is_empty();
+    if !known {
+        let code = body.invite.as_deref().ok_or(ApiError::NotInvited)?;
+        let code = InviteCode::parse(code).ok_or(ApiError::InviteOver)?;
+        if db::run(&database, &invite::take_place(&code, now()))
+            .await?
+            .is_empty()
+        {
+            return Err(ApiError::InviteOver);
+        }
     }
 
-    let database = env.d1("DB")?;
     let new_id = random_text(&google_keys::random::<16>()?);
     let created_at = String::from(js_sys::Date::new_0().to_iso_string());
     let saved = db::run(
@@ -79,11 +95,15 @@ pub async fn google(req: &mut Request, env: &Env) -> Answer {
     )
     .await?;
     let user_id = text_of(&saved, "id")?;
+    if !known {
+        db::run(&database, &invite::let_in(&user_id, &created_at)).await?;
+    }
     let token = RefreshToken::new(random_text(&google_keys::random::<16>()?), new_secret()?);
     db::run_all(&database, &session::start(&token, &user_id, now())).await?;
 
-    let user = json!({"id": user_id, "email": person.email, "name": person.name});
-    let mut res = signed_in(req, env, &user_id, &user, &token)?;
+    let rows = db::run(&database, &session::read_person(&user_id)).await?;
+    let user = rows.first().ok_or(ApiError::SignedOut)?;
+    let mut res = signed_in(req, env, &user_id, user, &token)?;
     // Used once.
     set_cookie(req, &mut res, NONCE_COOKIE, "", 0)?;
     Ok(res)
@@ -105,11 +125,12 @@ pub async fn refresh(req: &Request, env: &Env) -> Answer {
     let user_id = text_of(&rows, "user_id")?;
     let rows = db::run(&database, &session::read_person(&user_id)).await?;
     // The invite may have been taken back since.
-    if !is_invited(&invite_list(env), &text_of(&rows, "email")?) {
+    let person = rows.first().ok_or(ApiError::SignedOut)?;
+    if !may_use(env, person) {
         db::run(&database, &session::end_all(&user_id)).await?;
         return without_session(req, ApiError::NotInvited);
     }
-    signed_in(req, env, &user_id, &json!(rows[0]), &next)
+    signed_in(req, env, &user_id, person, &next)
 }
 
 pub async fn sign_out(req: &Request, env: &Env) -> Answer {
@@ -128,7 +149,7 @@ pub async fn me(req: &Request, env: &Env) -> Answer {
     let rows = db::run(&env.d1("DB")?, &session::read_person(user.as_str())).await?;
     // The account may have been deleted within the last 15 minutes.
     let person = rows.first().ok_or(ApiError::SignedOut)?;
-    Ok(Response::from_json(person)?)
+    Ok(Response::from_json(&who(person))?)
 }
 
 /// Deletes the account and everything the server has of this person.
@@ -181,13 +202,14 @@ fn signed_in(
     req: &Request,
     env: &Env,
     user_id: &str,
-    user: &serde_json::Value,
+    person: &Row,
     token: &RefreshToken,
 ) -> Answer {
     let mut res = Response::from_json(&json!({
         "access_token": access_key(env)?.issue(user_id, now()),
         "expires_in": ACCESS_SECONDS,
-        "user": user,
+        "user": who(person),
+        "can_invite": is_host(env, person),
     }))?;
     set_cookie(
         req,
@@ -206,8 +228,25 @@ fn without_session(req: &Request, error: ApiError) -> Answer {
     Ok(res)
 }
 
+/// What the app may know of a person's row.
+fn who(person: &Row) -> serde_json::Value {
+    json!({"id": person.get("id"), "email": person.get("email"), "name": person.get("name")})
+}
+
+/// Is this person in the `ALLOWED_EMAILS` setting? They run Gritleaf, and can invite others.
+pub fn is_host(env: &Env, person: &Row) -> bool {
+    let email = person.get("email").and_then(|email| email.as_str());
+    email.is_some_and(|email| is_invited(&invite_list(env), email))
+}
+
+/// May this person use Gritleaf? Asked again on each refresh: an invite can be taken back.
+pub fn may_use(env: &Env, person: &Row) -> bool {
+    let joined = person.get("invited_at").is_some_and(|at| at.is_string());
+    joined || is_host(env, person)
+}
+
 /// Seconds since 1970.
-fn now() -> i64 {
+pub fn now() -> i64 {
     (Date::now().as_millis() / 1000) as i64
 }
 
@@ -220,8 +259,8 @@ fn access_key(env: &Env) -> worker::Result<AccessKey> {
         .ok_or_else(|| Error::RustError("SESSION_SECRET is too short".into()))
 }
 
-/// Without a list, nobody is invited.
-pub fn invite_list(env: &Env) -> String {
+/// Without a list, nobody is on it.
+fn invite_list(env: &Env) -> String {
     env.secret("ALLOWED_EMAILS")
         .map(|list| list.to_string())
         .unwrap_or_default()

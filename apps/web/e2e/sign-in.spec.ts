@@ -28,6 +28,15 @@ const GOOGLE = `window.google = { accounts: { id: {
   },
 } } };`;
 
+const CODE = "abcdefghijklmnopqrstuv";
+const INVITE = { expires_at: Date.UTC(2027, 0, 9, 8) / 1000, places_left: 10 };
+const MEERA = {
+  id: "u2",
+  name: "Meera",
+  email: "meera@gmail.com",
+  invited_at: "2027-01-02T08:00:00Z",
+};
+
 type Answer = [status: number, body: unknown];
 
 /** Stands in for Google and the API. Change `answers` to change what the API says. */
@@ -40,6 +49,7 @@ async function standIns(page: Page, sync = fakeSyncServer()) {
     "/api/me": [200, {}],
   };
   const asked: string[] = [];
+  const bodies: Record<string, unknown> = {};
   await page.route("https://accounts.google.com/**", (route) => {
     asked.push("google's script");
     return route.fulfill({ contentType: "text/javascript", body: GOOGLE });
@@ -51,10 +61,11 @@ async function standIns(page: Page, sync = fakeSyncServer()) {
       const answer = sync.answer(route.request().postDataJSON() as SyncRequest);
       return route.fulfill({ json: answer });
     }
-    const [status, json] = answers[path]!;
+    bodies[path] = route.request().postDataJSON();
+    const [status, json] = answers[`${route.request().method()} ${path}`] ?? answers[path]!;
     return route.fulfill({ status, json });
   });
-  return { answers, asked };
+  return { answers, asked, bodies };
 }
 
 const signInButton = (page: Page) => page.getByRole("button", { name: "Sign in with Google" });
@@ -177,6 +188,20 @@ test.describe("with stand-ins", () => {
     await expect(signInButton(page)).toBeVisible();
   });
 
+  test("a friend joins with an invite link", async ({ page }) => {
+    const { answers, bodies } = await standIns(page);
+    answers["google"] = [403, { error: { code: "invite_over" } }];
+    await page.goto(`/join#${CODE}`);
+    await signInButton(page).click();
+    await expect(page.getByRole("alert")).toContainText("Ask your friend for a new one");
+    answers["google"] = [200, SIGNED_IN];
+    await signInButton(page).click();
+    await expect(page.getByText("Signed in as Asha.")).toBeVisible();
+    expect(bodies["google"]).toMatchObject({ invite: CODE });
+    await page.getByRole("link", { name: "Start logging" }).click();
+    await expect(page).toHaveURL(/\/food/);
+  });
+
   test("a session that has ended shows the sign-in button after a restart", async ({ page }) => {
     const { answers } = await standIns(page);
     await page.goto("/account");
@@ -209,6 +234,38 @@ test.describe("with stand-ins", () => {
           .getByTestId("sync-status")
           .evaluate((line) => (line.textContent = "Synced at 12:00."));
         await check("signed-in");
+      });
+
+      test("inviting and joining are accessible and look right", async ({ page }) => {
+        const check = async (name: string) => {
+          await expectNoSeriousA11yViolations(page);
+          if (!visual) return;
+          await page.evaluate(() => document.fonts.ready);
+          await expect.soft(page).toHaveScreenshot(`${name}-${scheme}.png`);
+        };
+        const { answers } = await standIns(page);
+        await page.goto(`/join#${CODE}`);
+        await expect(signInButton(page)).toBeVisible();
+        await check("join");
+        answers["google"] = answers["refresh"] = [200, { ...SIGNED_IN, can_invite: true }];
+        await signInButton(page).click();
+        await expect(page.getByText("You're in")).toBeVisible();
+        await check("joined");
+
+        answers["GET /api/invites"] = [200, { link: null, friends: [MEERA] }];
+        answers["POST /api/invites"] = [200, { code: CODE, ...INVITE }];
+        await mainNav(page).getByRole("link", { name: "You" }).click();
+        await page.getByRole("link", { name: "Invite friends" }).click();
+        await page.getByRole("button", { name: "Make a link" }).click();
+        // The address is another one on each machine.
+        await page
+          .getByLabel("Your link")
+          .evaluate((box: HTMLInputElement) => (box.value = "https://gritleaf.example/join#abc"));
+        await page.getByRole("heading", { level: 1 }).click();
+        await check("invite");
+        await page.getByRole("button", { name: "Remove Meera" }).click();
+        await expect(page.getByRole("dialog")).toBeVisible();
+        await check("invite-remove");
       });
     });
   }

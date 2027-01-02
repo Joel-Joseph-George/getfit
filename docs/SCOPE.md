@@ -32,7 +32,7 @@ A personal fitness + nutrition tracker for a **small friend group**. Kerala-firs
 
 **Auth & profile**
 
-- Sign in with Google (OAuth). Invite-only: allow-list of emails (friend group).
+- Sign in with Google (OAuth). Invite-only: the owner sends friends an invite link.
 - Profile: name, sex, birth date, height, activity level, goal (lose / maintain / gain), target weight, units (kg/lb, cm/in).
 - Data export (JSON/CSV), restore from a JSON backup, and account delete.
 

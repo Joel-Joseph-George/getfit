@@ -47,7 +47,9 @@ export function PrivacyPage() {
           </ul>
           <p>
             The server and its database run at Cloudflare. The friend who runs Gritleaf can open the
-            database, so they could see what's in it. Your other friends can't.
+            database, so they could see what's in it. If you joined with an invite link, the app
+            also shows them your name, email address and the day you joined. Your other friends see
+            none of this.
           </p>
         </Part>
         <Part title="Other companies">

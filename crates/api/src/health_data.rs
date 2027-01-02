@@ -5,7 +5,6 @@
 //! read anything or do anything else.
 
 use getfit_core::{
-    google::is_invited,
     health::{self, Days, HealthKey, Sent},
     session::read_person,
     store::UserId,
@@ -73,7 +72,7 @@ pub async fn receive(req: &mut Request, env: &Env) -> Answer {
             .unwrap_or_default()
     };
     // The invite may have been taken back since.
-    if !is_invited(&auth::invite_list(env), text_of("email")) {
+    if !auth::may_use(env, owner) {
         return Err(ApiError::NotInvited);
     }
     let user = UserId::from_verified_sign_in(text_of("id"));
