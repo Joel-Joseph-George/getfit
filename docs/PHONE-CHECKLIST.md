@@ -28,10 +28,10 @@ The app is at <https://gritleaf.getfit-api.workers.dev>.
 - [ ] Sign in with Google on the Account page.
 - [ ] Turn airplane mode off. What you logged shows up on a second device with the same account.
 - [ ] Log something on the second device. It shows up on the phone.
-- [ ] Friends, Reminders: turn on Food with a time a few minutes away, and save. The phone asks
+- [ ] You, Reminders: turn on Food with a time a few minutes away, and save. The phone asks
       once. Close the app; the notification comes within five minutes of the time.
 - [ ] Tap the notification. The Food page opens.
-- [ ] iPhone: Friends, Apple Health. Follow the steps there, also from the installed app. After
+- [ ] iPhone: You, Apple Health. Follow the steps there, also from the installed app. After
       the first run the page says when the numbers came, and Progress shows your steps.
 - [ ] iPhone: set the shortcut's first time to a few minutes away and leave the phone unlocked.
       The numbers arrive by themselves, without questions. (A simulator can't run schedules.)

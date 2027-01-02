@@ -20,6 +20,7 @@ import { platformOf, useInstall } from "../lib/install.ts";
 import { ErrorText } from "../lib/use-action.tsx";
 import { KINDS, type Kind, type Reminder, type Reminders } from "../push/reminders.ts";
 import { LINK } from "./workout-common.tsx";
+import { SettingsTitle } from "./settings-title.tsx";
 
 /** Reminders to log food, weight and workouts (#48), for this device. */
 
@@ -187,9 +188,7 @@ export function RemindersPage() {
 
   return (
     <section className="page flex max-w-xl flex-col gap-4" aria-labelledby="page-title">
-      <h1 id="page-title" className="page-title mb-0">
-        Reminders
-      </h1>
+      <SettingsTitle className="mb-0">Reminders</SettingsTitle>
       <p className="m-0">
         A notification on this device when it's time to log. It can come up to five minutes late.
       </p>

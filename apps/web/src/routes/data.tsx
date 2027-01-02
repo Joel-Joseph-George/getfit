@@ -26,6 +26,7 @@ import { ErrorText, useAction } from "../lib/use-action.tsx";
 import { THEME_STORAGE_KEY } from "../theme/theme.ts";
 import { InstallCard, KeepDataCard } from "./device-cards.tsx";
 import { plural } from "./workout-common.tsx";
+import { SettingsTitle } from "./settings-title.tsx";
 
 /**
  * "Data on this device": the library's status and offline search (#22), and the
@@ -278,9 +279,7 @@ export function DataPage({
 
   return (
     <section className="page" aria-labelledby="page-title">
-      <h1 id="page-title" className="page-title">
-        Data on this device
-      </h1>
+      <SettingsTitle>Data on this device</SettingsTitle>
       <div className="flex max-w-xl flex-col gap-4">
         <BackupCard db={db} now={now} onChange={countOutbox} />
         <KeepDataCard />

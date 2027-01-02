@@ -44,7 +44,7 @@ for (const { label, theme } of PREVIEWS) {
 
 test("theme choice is saved and survives a reload", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
-  await page.goto("/friends");
+  await page.goto("/you");
   const html = page.locator("html");
   const switcher = page.getByRole("radiogroup", { name: "Theme" });
   await expect(switcher.getByRole("radio", { name: "System" })).toHaveAttribute(

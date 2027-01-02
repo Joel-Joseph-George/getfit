@@ -65,7 +65,7 @@ test.describe("settings", () => {
 
   test("turn on, change and turn off", async ({ page }) => {
     const sent = await canRemind(page);
-    await page.goto("/friends");
+    await page.goto("/you");
     await page.getByRole("link", { name: "Reminders" }).click();
     await food(page).getByRole("switch").click();
     await food(page).getByLabel("Time 1").fill("13:15");

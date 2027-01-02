@@ -11,6 +11,7 @@ import type { SyncStatus } from "../data/sync-runner.ts";
 import { LINK } from "./workout-common.tsx";
 import { useSync } from "../shell/sync.tsx";
 import { useOnlineStatus } from "../shell/useOnlineStatus.ts";
+import { SettingsTitle } from "./settings-title.tsx";
 
 /** Account (#35): sign in with Google, see who is signed in, sign out. */
 
@@ -227,9 +228,7 @@ export function AccountPage() {
   const { user, session } = useAuth();
   return (
     <section className="page" aria-labelledby="page-title">
-      <h1 id="page-title" className="page-title">
-        Account
-      </h1>
+      <SettingsTitle>Account</SettingsTitle>
       {session &&
         (user ? (
           <div className="flex flex-col gap-4">

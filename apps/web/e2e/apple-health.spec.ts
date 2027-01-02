@@ -32,7 +32,7 @@ test.use({ serviceWorkers: "block" });
 
 test("connect and disconnect", async ({ page }) => {
   await signedIn(page);
-  await page.goto("/friends");
+  await page.goto("/you");
   await page.getByRole("link", { name: "Apple Health" }).click();
   await page.getByRole("button", { name: "Make a key" }).click();
   await expect(page.getByLabel("Your key")).toHaveValue(/^gritleaf_health_/);

@@ -42,13 +42,13 @@ const notice = () => screen.queryByText("New data arrived from your other device
 describe("SyncProvider", () => {
   it("doesn't start without a signed-in user", async () => {
     localStorage.clear();
-    render(<App history={createMemoryHistory({ initialEntries: ["/friends"] })} />);
+    render(<App history={createMemoryHistory({ initialEntries: ["/you"] })} />);
     await screen.findByText("Not signed in");
     expect(engine.start).not.toHaveBeenCalled();
   });
 
   it("opens an untouched page again when news arrives", async () => {
-    const { userId, onNews } = await open("/friends");
+    const { userId, onNews } = await open("/you");
     expect(userId).toBe("u1");
     const before = await screen.findByTestId("signed-in-as");
     act(() => onNews());
@@ -58,7 +58,7 @@ describe("SyncProvider", () => {
   });
 
   it("asks first on a page in use, and forgets it on the next page", async () => {
-    const { onNews } = await open("/friends");
+    const { onNews } = await open("/you");
     const before = await screen.findByTestId("signed-in-as");
     act(() => void window.dispatchEvent(new Event("input")));
     act(() => onNews());
@@ -69,7 +69,7 @@ describe("SyncProvider", () => {
 
     act(() => onNews());
     expect(notice()).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("link", { name: "Account" }));
+    await userEvent.click(screen.getByRole("link", { name: /^Account/ }));
     expect(await screen.findByTestId("sync-status")).toBeInTheDocument();
     expect(notice()).not.toBeInTheDocument();
   });

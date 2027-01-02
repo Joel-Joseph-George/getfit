@@ -6,7 +6,7 @@ import { useUpdateOnNewPage } from "../lib/app-update.ts";
 import lockupUrl from "./gritleaf-lockup-horizontal-reversed.svg";
 import symbolUrl from "./gritleaf-symbol-small.svg";
 import { NavIcon } from "./nav-icon.tsx";
-import { NAV_ITEMS } from "./nav-items.ts";
+import { isUnder, NAV_ITEMS, type NavPath } from "./nav-items.ts";
 import { useSync } from "./sync.tsx";
 import { useOnlineStatus } from "./useOnlineStatus.ts";
 
@@ -64,6 +64,9 @@ export function AppShell() {
   useUpdateOnNewPage(path);
   const { version, newsSeen } = useSync();
   useEffect(newsSeen, [path, newsSeen]);
+  // The router marks the page itself and what's under its address.
+  const current = (to: NavPath) =>
+    isUnder(to, path) ? ({ "aria-current": "page" } as const) : undefined;
   return (
     <div className="shell">
       <a className="skip-link" href="#main">
@@ -85,7 +88,7 @@ export function AppShell() {
         <ul>
           {NAV_ITEMS.map((item) => (
             <li key={item.to}>
-              <Link to={item.to} className="rail-link">
+              <Link to={item.to} className="rail-link" {...current(item.to)}>
                 {item.label}
               </Link>
             </li>
@@ -109,7 +112,7 @@ export function AppShell() {
         <ul>
           {NAV_ITEMS.map((item) => (
             <li key={item.to}>
-              <Link to={item.to} className="tab-link">
+              <Link to={item.to} className="tab-link" {...current(item.to)}>
                 <NavIcon to={item.to} />
                 {item.label}
               </Link>

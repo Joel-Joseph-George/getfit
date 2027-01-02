@@ -1,8 +1,9 @@
-import { cleanup, configure, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, configure, screen, waitFor, within } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { openDb, type GritleafDB } from "../data/db.ts";
 import { createRepo } from "../data/repo.ts";
+import { renderPage } from "../test/one-page.tsx";
 import { ProfilePage } from "./profile.tsx";
 
 let db: GritleafDB;
@@ -18,7 +19,7 @@ const now = () => new Date(2026, 11, 21, 9);
 
 async function setup() {
   db = openDb(`profile-test-${n++}`);
-  render(<ProfilePage db={db} now={now} />);
+  await renderPage(() => <ProfilePage db={db} now={now} />);
   await screen.findByRole("button", { name: "Get my targets" });
   return userEvent.setup();
 }
@@ -204,7 +205,7 @@ describe("ProfilePage", () => {
     await submit(user);
     expect(await screen.findByRole("alert")).toHaveTextContent("Your profile wasn't saved.");
     cleanup();
-    render(<ProfilePage db={db} now={now} />);
+    await renderPage(() => <ProfilePage db={db} now={now} />);
     expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't load your profile.");
     log.mockRestore();
   });
