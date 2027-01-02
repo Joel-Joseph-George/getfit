@@ -12,9 +12,14 @@
  * Ranking: Kerala dishes first, then Indian foods (IFCT/INDB), then world
  * foods (USDA). Each document's BM25 score is multiplied by its tier's boost,
  * so a good Kerala match beats an equally good Indian or world match.
+ *
+ * Spelling: Kerala and Indian foods are also indexed by how they sound (sound.ts).
+ * That index only helps out when the normal one finds little, so it can't push
+ * down a good match.
  */
-import MiniSearch from "minisearch";
+import MiniSearch, { type SearchOptions as MiniSearchOptions, type SearchResult } from "minisearch";
 import type { Catalog, Food } from "./schema.ts";
+import { soundKeys } from "./sound.ts";
 
 export type SearchTier = "kerala" | "indian" | "world";
 export type SearchKind = "food" | "exercise";
@@ -95,6 +100,9 @@ export const SEARCH_CONFIG = {
   },
 } as const;
 
+/** With fewer hits than this, foods that sound like the query are added. */
+const FEW = 5;
+
 export class CatalogSearch {
   private readonly index = new MiniSearch<Doc>({
     ...SEARCH_CONFIG,
@@ -106,6 +114,14 @@ export class CatalogSearch {
     },
   });
 
+  /** Kerala and Indian foods by sound. */
+  private readonly sounds = new MiniSearch<Doc>({
+    ...SEARCH_CONFIG,
+    fields: [...SEARCH_CONFIG.fields],
+    storeFields: [...SEARCH_CONFIG.storeFields],
+    processTerm: (term) => soundKeys(normalizeTerm(term)),
+  });
+
   /** Number of indexed foods + exercises. */
   get size(): number {
     return this.index.documentCount;
@@ -114,6 +130,8 @@ export class CatalogSearch {
   /** Indexes a catalog's foods and exercises. Rows already indexed are skipped. */
   add(catalog: Pick<Catalog, "foods" | "exercises">): void {
     const docs: Doc[] = [];
+    /** Names of two or three words as one, like "noolputtu". */
+    const joined = new Map<string, string>();
     for (const e of catalog.exercises) {
       docs.push({
         id: e.id,
@@ -126,6 +144,14 @@ export class CatalogSearch {
       });
     }
     for (const f of catalog.foods) {
+      const names = [f.name.replace(/\(.*/, "").trim(), ...f.aliases];
+      joined.set(
+        f.id,
+        names
+          .filter((n) => /^\S+( \S+){1,2}$/.test(n))
+          .map((n) => n.replaceAll(" ", ""))
+          .join(" "),
+      );
       docs.push({
         id: f.id,
         kind: "food",
@@ -137,19 +163,22 @@ export class CatalogSearch {
       });
     }
     this.index.addAll(docs.filter((d) => !this.index.has(d.id)));
+    this.sounds.addAll(
+      docs
+        .filter((d) => (d.tier === "kerala" || d.tier === "indian") && !this.sounds.has(d.id))
+        .map((d) => ({ ...d, aliases: `${d.aliases} ${joined.get(d.id) ?? ""}` })),
+    );
   }
 
   search(query: string, options: SearchOptions = {}): SearchHit[] {
     const { kind, limit = 20, rawFirst } = options;
-    const results = this.index.search(query, {
+    const how: MiniSearchOptions = {
+      ...SEARCH_CONFIG.searchOptions,
       ...(kind ? { filter: (r) => r["kind"] === kind } : {}),
-      ...(rawFirst
-        ? {
-            boostDocument: (_id, _term, stored) =>
-              tierBoost(stored) * (stored?.["raw"] ? RAW_BOOST : 1),
-          }
-        : {}),
-    });
+      boostDocument: (_id, _term, stored) =>
+        tierBoost(stored) * (rawFirst && stored?.["raw"] ? RAW_BOOST : 1),
+    };
+    const results = this.withSounds(query, this.index.search(query, how), how);
     return results.slice(0, limit).map((r) => {
       const tier = r["tier"] as SearchTier | undefined;
       return {
@@ -160,5 +189,27 @@ export class CatalogSearch {
         score: r.score,
       };
     });
+  }
+
+  private withSounds(query: string, found: SearchResult[], how: MiniSearchOptions): SearchResult[] {
+    const words = normalizeTerm(query).split(/\s+/).filter(Boolean);
+    // As typed, and not only something spelled a bit like it.
+    const asTyped = found.some((r) =>
+      words.every((w) => r.terms.some((term) => term.startsWith(w))),
+    );
+    if (asTyped && found.length >= FEW) return found;
+    // Keys leave out most ways to misspell a word, so fewer typos on top of that.
+    const bySound = { ...how, fuzzy: 0.15 };
+    const alike = this.sounds.search(query, bySound);
+    const all = asTyped ? [...found, ...alike] : [...alike, ...found];
+    // "Puttu kadala" is two dishes: show each of them when no Kerala dish is both.
+    if (found.length === 0 && words.length > 1 && !alike.some((r) => r["tier"] === "kerala"))
+      all.unshift(
+        ...this.sounds
+          .search(query, { ...bySound, combineWith: "OR" })
+          .filter((r) => r["tier"] === "kerala"),
+      );
+    const seen = new Set<unknown>();
+    return all.filter((r) => !seen.has(r.id) && seen.add(r.id));
   }
 }
