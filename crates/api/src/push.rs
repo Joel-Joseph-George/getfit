@@ -15,7 +15,7 @@ use worker::{
     console_error, console_log,
 };
 
-use crate::{auth, db, error::ApiError, google_keys};
+use crate::{auth, body, db, error::ApiError, google_keys};
 
 type Answer = std::result::Result<Response, ApiError>;
 
@@ -42,17 +42,12 @@ pub fn key(req: &Request, env: &Env) -> Answer {
 
 /// Saves the times of this device.
 pub async fn save(req: &mut Request, env: &Env) -> Answer {
-    let user = auth::signed_in_user(req, env)?;
-    let device = read(req).await?;
+    let database = env.d1("DB")?;
+    let (user, _) = auth::signed_in_person(req, env, &database).await?;
+    let device: Device = body::read(req, MAX_BODY).await?;
     let times = Times::new(device.minutes).ok_or(ApiError::BadRequest)?;
     let known = env.var("PUSH_SERVICES")?.to_string();
     push::audience(&device.endpoint, &known).ok_or(ApiError::BadRequest)?;
-    let database = env.d1("DB")?;
-    // An access token outlives a deleted account by a few minutes.
-    let person = getfit_core::session::read_person(user.as_str());
-    if db::run(&database, &person).await?.is_empty() {
-        return Err(ApiError::SignedOut);
-    }
     let save = push::save(&user, &device.endpoint, &times, now());
     db::run(&database, &save).await?;
     Ok(Response::from_json(&json!({}))?)
@@ -61,17 +56,9 @@ pub async fn save(req: &mut Request, env: &Env) -> Answer {
 /// Stops the reminders of this device.
 pub async fn remove(req: &mut Request, env: &Env) -> Answer {
     let user = auth::signed_in_user(req, env)?;
-    let device = read(req).await?;
+    let device: Device = body::read(req, MAX_BODY).await?;
     db::run(&env.d1("DB")?, &push::remove(&user, &device.endpoint)).await?;
     Ok(Response::from_json(&json!({}))?)
-}
-
-async fn read(req: &mut Request) -> std::result::Result<Device, ApiError> {
-    let text = req.text().await?;
-    if text.len() > MAX_BODY {
-        return Err(ApiError::BadRequest);
-    }
-    serde_json::from_str(&text).map_err(|_| ApiError::BadRequest)
 }
 
 /// Nudges every device whose time has come. Runs every few minutes (`crons` in wrangler.toml).

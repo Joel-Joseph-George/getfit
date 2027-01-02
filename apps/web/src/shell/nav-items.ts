@@ -17,6 +17,7 @@ const UNDER_YOU = [
   "/reminders",
   "/apple-health",
   "/data",
+  "/feedback",
   "/privacy",
 ];
 

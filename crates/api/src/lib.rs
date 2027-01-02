@@ -5,8 +5,10 @@
 
 mod app_page;
 mod auth;
+mod body;
 mod db;
 mod error;
+mod feedback;
 mod google_keys;
 mod health;
 mod health_data;
@@ -43,6 +45,9 @@ async fn route(req: &mut Request, env: &Env) -> std::result::Result<Response, Ap
         (Method::Post, "/api/invites") => invites::new_link(req, env).await,
         (Method::Delete, "/api/invites") => invites::stop_link(req, env).await,
         (Method::Post, "/api/invites/remove") => invites::remove(req, env).await,
+        (Method::Get, "/api/feedback") => feedback::list(req, env).await,
+        (Method::Post, "/api/feedback") => feedback::send(req, env).await,
+        (Method::Post, "/api/feedback/remove") => feedback::remove(req, env).await,
         // A known path with the wrong method. Keep in step with the lines above.
         (
             _,
@@ -56,7 +61,9 @@ async fn route(req: &mut Request, env: &Env) -> std::result::Result<Response, Ap
             | "/api/push"
             | "/api/health-data"
             | "/api/invites"
-            | "/api/invites/remove",
+            | "/api/invites/remove"
+            | "/api/feedback"
+            | "/api/feedback/remove",
         ) => Err(ApiError::MethodNotAllowed),
         _ => Err(ApiError::NotFound),
     }

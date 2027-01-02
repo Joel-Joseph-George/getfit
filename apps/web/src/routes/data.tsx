@@ -16,6 +16,7 @@ import {
   restoreBackup,
 } from "../data/backup.ts";
 import { loadCatalog, type CatalogState } from "../data/catalog-loader.ts";
+import { DRAFT_KEY } from "../data/feedback.ts";
 import { getDb, type GritleafDB } from "../data/db.ts";
 import { isoDate } from "../lib/dates.ts";
 import { download } from "../lib/download.ts";
@@ -198,7 +199,8 @@ function DeleteCard({ db, onDeleted }: { db: GritleafDB; onDeleted: () => void }
   const wipe = () =>
     void run(async () => {
       await deleteUserData(db);
-      for (const key of [THEME_STORAGE_KEY, GYM_MODE_KEY, REST_KEY, PLATES_KEY]) forget(key);
+      for (const key of [THEME_STORAGE_KEY, GYM_MODE_KEY, REST_KEY, PLATES_KEY, DRAFT_KEY])
+        forget(key);
       onDeleted();
     }, "Nothing was deleted. Try again.");
   return (

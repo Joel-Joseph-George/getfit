@@ -44,6 +44,7 @@ describe("YouPage", () => {
       "/reminders",
       "/apple-health",
       "/data",
+      "/feedback",
       "/privacy",
     ]);
   });

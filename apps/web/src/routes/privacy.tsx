@@ -44,12 +44,15 @@ export function PrivacyPage() {
               Apple Health
             </li>
             <li>the times of your reminders, if you turn them on</li>
+            <li>
+              the feedback you send, with the version of the app and the kind of page you were on
+            </li>
           </ul>
           <p>
             The server and its database run at Cloudflare. The friend who runs Gritleaf can open the
             database, so they could see what's in it. If you joined with an invite link, the app
-            also shows them your name, email address and the day you joined. Your other friends see
-            none of this.
+            also shows them your name, email address and the day you joined. It shows them your
+            feedback too, with your name. Your other friends see none of this.
           </p>
         </Part>
         <Part title="Other companies">
