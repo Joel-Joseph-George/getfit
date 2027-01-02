@@ -1,13 +1,14 @@
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { Link, useSearch } from "@tanstack/react-router";
 import { Card } from "../components/ui/card.tsx";
 import { toShown, unitOf } from "../data/body.ts";
 import type { CalendarData } from "../data/calendar.ts";
 import { getDb, type GritleafDB } from "../data/db.ts";
 import { compareMonth, compareWeek, type Comparison } from "../data/period.ts";
-import { addDays, isoDate, monthName, monthStart, weekName, weekStart } from "../lib/dates.ts";
+import { addDays, monthName, monthStart, weekName, weekStart } from "../lib/dates.ts";
 import { ErrorText } from "../lib/use-action.tsx";
 import { cn } from "../lib/utils.ts";
+import { useToday } from "../lib/use-today.ts";
 import { AverageCard, kcal } from "./food-common.tsx";
 import { PeriodNav } from "./period-nav.tsx";
 import { useCalendar } from "./use-calendar.ts";
@@ -51,7 +52,7 @@ function SummaryPage({
 }: SummaryProps & { unit: Unit }) {
   const { title, to: path, startOf, move, name, compare } = PERIODS[unit];
   const search = useSearch({ strict: false });
-  const [today] = useState(() => isoDate(now()));
+  const today = useToday(now);
   const chosen = search.date && search.date < today ? search.date : today;
   const start = startOf(chosen);
   const data = useCalendar(db);

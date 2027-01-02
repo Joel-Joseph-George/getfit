@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { MuscleMap } from "@getfit/muscle-map";
 import { Button } from "../components/ui/button.tsx";
@@ -22,6 +22,7 @@ import {
 } from "../data/exercises.ts";
 import { createRepo } from "../data/repo.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
+import { useSettled } from "../lib/use-settled.ts";
 import { useCatalog, type CatalogSource } from "../data/use-catalog.ts";
 import type { CatalogState } from "../data/catalog-loader.ts";
 import { NoteSheet, NoteText, useExerciseNotes } from "./exercise-note.tsx";
@@ -252,6 +253,10 @@ function ExerciseDetail({
   library: ExerciseLibrary;
   onDelete?: () => void;
 }) {
+  const notes = useExerciseNotes(db);
+  const [hasProgress, setHasProgress] = useState(false);
+  const progressLoaded = useCallback(() => setHasProgress(true), []);
+  const settled = useSettled(notes.ready && hasProgress);
   const names = library.muscleNames();
   const secondary = exercise.secondaryMuscles.filter((m) => !exercise.primaryMuscles.includes(m));
   const subtitle = [
@@ -285,32 +290,36 @@ function ExerciseDetail({
           <MuscleNames title="Helpers" ids={secondary} library={library} />
         </div>
       </div>
-      <YourNote db={db} exerciseId={exercise.id} name={exercise.name} />
-      <ExerciseProgress db={db} exerciseId={exercise.id} />
-      {exercise.images.length > 0 && (
-        <div className="grid grid-cols-2 gap-2">
-          {exercise.images.map((src, i) => (
-            <img
-              key={src}
-              src={src}
-              alt={`${exercise.name}, position ${i + 1}`}
-              loading="lazy"
-              className="w-full border border-line"
-            />
-          ))}
-        </div>
-      )}
-      <div>
-        <h2 className="m-0 mb-2 font-head text-row-lg font-bold uppercase">How to</h2>
-        {exercise.instructions.length > 0 ? (
-          <ol className="m-0 flex list-decimal flex-col gap-2 pl-5" aria-label="Steps">
-            {exercise.instructions.map((step, i) => (
-              <li key={i}>{step}</li>
+      {/* Both come from the device a moment later: what's below waits, so it doesn't jump. */}
+      <div className={settled ? "contents" : "hidden"}>
+        <YourNote notes={notes} exerciseId={exercise.id} name={exercise.name} />
+        <ExerciseProgress db={db} exerciseId={exercise.id} onLoaded={progressLoaded} />
+        {exercise.images.length > 0 && (
+          <div className="grid grid-cols-2 gap-2">
+            {exercise.images.map((src, i) => (
+              <img
+                key={src}
+                src={src}
+                alt={`${exercise.name}, position ${i + 1}`}
+                loading="lazy"
+                // Keeps its place while it loads; most are this shape.
+                className="aspect-[auto_3/2] w-full border border-line"
+              />
             ))}
-          </ol>
-        ) : (
-          <p className="m-0 text-muted">No steps yet.</p>
+          </div>
         )}
+        <div>
+          <h2 className="m-0 mb-2 font-head text-row-lg font-bold uppercase">How to</h2>
+          {exercise.instructions.length > 0 ? (
+            <ol className="m-0 flex list-decimal flex-col gap-2 pl-5" aria-label="Steps">
+              {exercise.instructions.map((step, i) => (
+                <li key={i}>{step}</li>
+              ))}
+            </ol>
+          ) : (
+            <p className="m-0 text-muted">No steps yet.</p>
+          )}
+        </div>
       </div>
       {onDelete && (
         <div>
@@ -323,8 +332,16 @@ function ExerciseDetail({
   );
 }
 
-function YourNote({ db, exerciseId, name }: { db: GritleafDB; exerciseId: string; name: string }) {
-  const { ready, noteFor, save } = useExerciseNotes(db);
+function YourNote({
+  notes,
+  exerciseId,
+  name,
+}: {
+  notes: ReturnType<typeof useExerciseNotes>;
+  exerciseId: string;
+  name: string;
+}) {
+  const { ready, noteFor, save } = notes;
   const [open, setOpen] = useState(false);
   const note = noteFor(exerciseId);
   if (!ready) return null;
@@ -439,22 +456,13 @@ export function NewExercisePage(props: ExercisePageProps) {
   const [primary, setPrimary] = useState("");
   const [helpers, setHelpers] = useState<string[]>([]);
   const [steps, setSteps] = useState("");
-  const [error, setError] = useState("");
+  const { run, error, setError, busy } = useAction();
 
-  async function save(input: Parameters<typeof repo.add>[0]) {
-    try {
-      return await repo.add(input);
-    } catch (cause) {
-      console.error("Saving the exercise failed", cause);
-      setError("Your exercise wasn't saved. Try again.");
-    }
-  }
-
-  async function submit(e: FormEvent) {
+  function submit(e: FormEvent) {
     e.preventDefault();
     if (!name.trim()) return setError("Give it a name.");
     if (!primary) return setError("Choose the main muscle.");
-    const row = await save({
+    const input = {
       name: name.trim(),
       equipment: [equipment],
       ...(level ? { level } : {}),
@@ -464,8 +472,11 @@ export function NewExercisePage(props: ExercisePageProps) {
         .split("\n")
         .map((s) => s.trim())
         .filter(Boolean),
-    });
-    if (row) await navigate({ to: "/gym/exercises/$exerciseId", params: { exerciseId: row.id } });
+    };
+    void run(async () => {
+      const row = await repo.add(input);
+      await navigate({ to: "/gym/exercises/$exerciseId", params: { exerciseId: row.id } });
+    }, "Your exercise wasn't saved. Try again.");
   }
 
   return (
@@ -478,7 +489,7 @@ export function NewExercisePage(props: ExercisePageProps) {
       {state.status !== "ready" ? (
         <CatalogStatus state={state} />
       ) : (
-        <form onSubmit={(e) => void submit(e)} className="flex max-w-xl flex-col gap-4" noValidate>
+        <form onSubmit={submit} className="flex max-w-xl flex-col gap-4" noValidate>
           <div>
             <Label htmlFor="ex-name">Name</Label>
             <Input id="ex-name" value={name} onChange={(e) => setName(e.target.value)} />
@@ -561,7 +572,9 @@ export function NewExercisePage(props: ExercisePageProps) {
             </p>
           )}
           <div>
-            <Button type="submit">Save exercise</Button>
+            <Button type="submit" disabled={busy}>
+              Save exercise
+            </Button>
           </div>
         </form>
       )}

@@ -18,23 +18,29 @@ export function useClock(now?: () => Date): number {
   return (now?.() ?? new Date()).getTime();
 }
 
+const NO_EXERCISES: (LibraryExercise & { deleted: boolean })[] = [];
+
 /**
  * Names for exercise ids (catalog + the user's own); made from the id until the catalog is
  * ready. Deleted ones have a name too, as old workouts and templates still show them.
  */
 export function useExerciseNames(db: GritleafDB, state: CatalogState) {
-  const [all, setAll] = useState<(LibraryExercise & { deleted: boolean })[]>([]);
+  const [loaded, setAll] = useState<(LibraryExercise & { deleted: boolean })[]>();
   useEffect(() => {
     let live = true;
     db.custom_exercise.toArray().then(
       (rows) => live && setAll(rows.map((row) => ({ ...fromCustom(row), deleted: row.deleted }))),
       // The workout can go on: those exercises show their id instead of a name.
-      (cause: unknown) => console.error("Loading your exercises failed", cause),
+      (cause: unknown) => {
+        console.error("Loading your exercises failed", cause);
+        if (live) setAll([]);
+      },
     );
     return () => {
       live = false;
     };
   }, [db]);
+  const all = loaded ?? NO_EXERCISES;
   const name = useCallback(
     (id: string) =>
       all.find((e) => e.id === id)?.name ??
@@ -52,7 +58,7 @@ export function useExerciseNames(db: GritleafDB, state: CatalogState) {
     [all, state],
   );
   const custom = useMemo(() => all.filter((e) => !e.deleted), [all]);
-  return { name, barbell, custom };
+  return { name, barbell, custom, ready: loaded !== undefined && state.status !== "loading" };
 }
 
 export interface LoggerData {

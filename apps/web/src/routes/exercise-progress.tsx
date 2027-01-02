@@ -12,8 +12,9 @@ import {
   type ExerciseChart,
   type ExerciseDay,
 } from "../data/training.ts";
-import { isoDate, shortDate } from "../lib/dates.ts";
+import { shortDate } from "../lib/dates.ts";
 import { ErrorText } from "../lib/use-action.tsx";
+import { useToday } from "../lib/use-today.ts";
 import { H2, plural } from "./workout-common.tsx";
 
 /** How many of the latest days are listed under the chart. */
@@ -25,28 +26,33 @@ const whole = (n: number) => Math.round(n).toLocaleString("en-GB");
 export function ExerciseProgress({
   db,
   exerciseId,
+  onLoaded,
   now = () => new Date(),
 }: {
   db: GritleafDB;
   exerciseId: string;
+  /** Called once it's known whether there is anything to show. */
+  onLoaded?: () => void;
   now?: () => Date;
 }) {
-  const [today] = useState(() => isoDate(now()));
+  const today = useToday(now);
   const [days, setDays] = useState<ExerciseDay[] | "error">([]);
   const [picked, setPicked] = useState<ExerciseChart>();
   useEffect(() => {
     let live = true;
-    loadTraining(db, exerciseId).then(
-      ({ workouts }) => live && setDays(exerciseDays(workouts, exerciseId)),
-      (cause: unknown) => {
-        console.error("Loading exercise progress failed", cause);
-        if (live) setDays("error");
-      },
-    );
+    loadTraining(db, exerciseId)
+      .then(
+        ({ workouts }) => live && setDays(exerciseDays(workouts, exerciseId)),
+        (cause: unknown) => {
+          console.error("Loading exercise progress failed", cause);
+          if (live) setDays("error");
+        },
+      )
+      .then(() => live && onLoaded?.());
     return () => {
       live = false;
     };
-  }, [db, exerciseId]);
+  }, [db, exerciseId, onLoaded]);
 
   const charts = useMemo(
     () =>

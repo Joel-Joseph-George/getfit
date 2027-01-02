@@ -67,6 +67,7 @@ All of these are part of the required **CI passed** check:
 Rules for UI work:
 
 - Each feature issue's "Done when" includes its Playwright flow.
+- A new page goes in the `PAGES` list of `apps/web/e2e/steady.spec.ts`, which fails when something on a page moves after it's shown. Wait with `useSettled` for parts that come in late, and use `usePart` instead of `lazy` for parts on screen from the start.
 - Tests use stable `data-testid`/role selectors, seeded test data, and never hit real Google sign-in (a test-only auth bypass is enabled **only** in local/CI builds).
 - Flaky tests are fixed or quarantined with an issue, never silently retried forever.
 

@@ -31,6 +31,7 @@ async function setup(fetch: typeof globalThis.fetch) {
       onDeleted={onDeleted}
     />
   ));
+  await screen.findByRole("group", { name: "Keep your data" });
   return userEvent.setup();
 }
 

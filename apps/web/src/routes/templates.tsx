@@ -16,6 +16,7 @@ import { useCatalog } from "../data/use-catalog.ts";
 import { createWorkouts } from "../data/workouts.ts";
 import { shareLink } from "../lib/share-link.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
+import { useSettled } from "../lib/use-settled.ts";
 import { AddExerciseSheet } from "./exercise-picker.tsx";
 import { BACK_LINK, H2, Page, type WorkoutPageProps } from "./workout-common.tsx";
 import { useExerciseNames, type Loaded } from "./workout-hooks.ts";
@@ -23,6 +24,12 @@ import { useExerciseNames, type Loaded } from "./workout-hooks.ts";
 /** Create and edit a workout template (#27). Starting one happens on the Gym home. */
 
 const TEXT_LINK = "inline-flex min-h-tap items-center text-text underline underline-offset-4";
+
+const LoadingTemplate = () => (
+  <p className="m-0" role="status">
+    Loading template…
+  </p>
+);
 
 type EditorProps = Omit<WorkoutPageProps, "now"> & { templateId?: string };
 
@@ -57,9 +64,7 @@ export function TemplateEditorPage(props: EditorProps) {
         </Link>
       </p>
       {data.status === "loading" ? (
-        <p className="m-0" role="status">
-          Loading template…
-        </p>
+        <LoadingTemplate />
       ) : data.status === "error" ? (
         <ErrorText>Couldn't load that template. Reload to try again.</ErrorText>
       ) : templateId && !template ? (
@@ -102,7 +107,7 @@ function TemplateForm({
   const navigate = useNavigate();
   const workouts = useMemo(() => createWorkouts(db), [db]);
   const catalog = useCatalog({ db, ...(baseUrl ? { baseUrl } : {}), ...(fetch ? { fetch } : {}) });
-  const { name: exerciseName, custom } = useExerciseNames(db, catalog);
+  const { name: exerciseName, custom, ready } = useExerciseNames(db, catalog);
   const { run, error, setError, busy } = useAction();
   const [name, setName] = useState(template?.name ?? "");
   const [rows, setRows] = useState<DraftExercise[]>(
@@ -116,6 +121,8 @@ function TemplateForm({
   const [adding, setAdding] = useState(false);
   const [copied, setCopied] = useState(false);
   const [deleting, setDeleting] = useState(false);
+
+  const settled = useSettled(ready);
 
   const change = (id: string, fields: Partial<DraftExercise>) =>
     setRows((all) => all.map((r) => (r.exercise_id === id ? { ...r, ...fields } : r)));
@@ -146,6 +153,7 @@ function TemplateForm({
     }, "The template wasn't shared. Try again, or remove any exercise you deleted.");
   }
 
+  if (!settled) return <LoadingTemplate />;
   return (
     <form className="flex max-w-2xl flex-col gap-4.5" onSubmit={submit} noValidate>
       {!template && (

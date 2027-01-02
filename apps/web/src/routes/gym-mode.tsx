@@ -23,6 +23,7 @@ import { nextDraft, suggestNext, type Suggestion } from "../data/suggest.ts";
 import { currentExerciseIndex, exerciseStartedAt, KG_STEP } from "../lib/gym-mode.ts";
 import { useWakeLock, type WakeLockState } from "../lib/wake-lock.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
+import { useSettled } from "../lib/use-settled.ts";
 import { NoteSheet, NoteText, useExerciseNotes } from "./exercise-note.tsx";
 import { PlatesButton, usePlates, type Plates } from "./plates.tsx";
 import { RestButton, restText, useRest } from "./rest.tsx";
@@ -46,7 +47,8 @@ import { useSession, useClock, useExerciseNames, type LoggerData } from "./worko
 
 const LABEL = "m-0 text-label uppercase text-muted";
 
-function Shell({ wake, children }: { wake: WakeLockState; children: ReactNode }) {
+/** `wake` is left out while the workout loads. */
+function Shell({ wake, children }: { wake?: WakeLockState; children: ReactNode }) {
   // Gym mode is dark whatever the app's theme is, so the bars around it are too.
   useEffect(() => {
     setBarColor(document, "dark");
@@ -60,17 +62,30 @@ function Shell({ wake, children }: { wake: WakeLockState; children: ReactNode })
     <ThemeScope theme="gym" className="gym-page -mx-4 min-h-dvh px-4 pt-3 pb-6">
       <section className="mx-auto flex max-w-xl flex-col gap-4" aria-labelledby="page-title">
         {children}
-        <p className={cn(LABEL, "text-center")} data-testid="wake-lock">
-          {wake === "on"
-            ? "Screen stays on"
-            : wake === "off"
-              ? "Screen may sleep"
-              : "This browser can't keep the screen on"}
-        </p>
+        {wake && (
+          <p className={cn(LABEL, "text-center")} data-testid="wake-lock">
+            {wake === "on"
+              ? "Screen stays on"
+              : wake === "off"
+                ? "Screen may sleep"
+                : "This browser can't keep the screen on"}
+          </p>
+        )}
       </section>
     </ThemeScope>
   );
 }
+
+const LoadingGymMode = () => (
+  <Shell>
+    <h1 id="page-title" className="page-title">
+      Gym mode
+    </h1>
+    <p className="m-0" role="status">
+      Loading workout…
+    </p>
+  </Shell>
+);
 
 export function GymModePage(props: WorkoutPageProps & { wakeLock?: WakeLockState }) {
   const { db, workouts } = useWorkouts(props);
@@ -78,28 +93,23 @@ export function GymModePage(props: WorkoutPageProps & { wakeLock?: WakeLockState
   const realWake = useWakeLock();
   const wake = props.wakeLock ?? realWake;
 
+  if (data.status === "loading") return <LoadingGymMode />;
   if (data.status !== "done" || !data.value) {
     return (
       <Shell wake={wake}>
         <h1 id="page-title" className="page-title">
           Gym mode
         </h1>
-        {data.status === "loading" ? (
-          <p className="m-0" role="status">
-            Loading workout…
-          </p>
-        ) : (
-          <>
-            {data.status === "error" ? (
-              <ErrorText>{WORKOUT_NOT_LOADED}</ErrorText>
-            ) : (
-              <NoWorkout workouts={workouts} onStarted={load} size="lg" />
-            )}
-            <Link to="/gym" className={cn(LINK, "inline-flex min-h-tap items-center self-start")}>
-              Back to Gym
-            </Link>
-          </>
-        )}
+        <>
+          {data.status === "error" ? (
+            <ErrorText>{WORKOUT_NOT_LOADED}</ErrorText>
+          ) : (
+            <NoWorkout workouts={workouts} onStarted={load} size="lg" />
+          )}
+          <Link to="/gym" className={cn(LINK, "inline-flex min-h-tap items-center self-start")}>
+            Back to Gym
+          </Link>
+        </>
       </Shell>
     );
   }
@@ -117,9 +127,7 @@ export function GymModePage(props: WorkoutPageProps & { wakeLock?: WakeLockState
     );
   }
   return (
-    <Shell wake={wake}>
-      <GymMode {...props} db={db} workouts={workouts} data={data.value} reload={load} />
-    </Shell>
+    <GymMode {...props} wake={wake} db={db} workouts={workouts} data={data.value} reload={load} />
   );
 }
 
@@ -131,7 +139,9 @@ function GymMode({
   baseUrl,
   fetch,
   now,
+  wake,
 }: WorkoutPageProps & {
+  wake: WakeLockState;
   db: GritleafDB;
   workouts: Workouts;
   data: LoggerData;
@@ -141,7 +151,7 @@ function GymMode({
   const { run, error } = useAction();
   const ids = session.exercise_ids ?? [];
   const catalog = useCatalog({ db, ...(baseUrl ? { baseUrl } : {}), ...(fetch ? { fetch } : {}) });
-  const { name, barbell } = useExerciseNames(db, catalog);
+  const { name, barbell, ready } = useExerciseNames(db, catalog);
   const t = useClock(now);
   const [picked, setPicked] = useState(() => currentExerciseIndex(ids, sets));
   const rest = useRest(session.id, t, now);
@@ -162,6 +172,9 @@ function GymMode({
     { set_type: draft.set_type, is_warmup: draft.set_type === "W" },
   ]).at(-1)!;
 
+  const settled = useSettled(ready && notes.ready);
+  if (!settled) return <LoadingGymMode />;
+
   async function log(input: { weight_kg: number; reps: number; set_type: SetType }) {
     return run(async () => {
       await workouts.logSet(session.id, { exercise_id: id, ...input });
@@ -171,7 +184,7 @@ function GymMode({
   }
 
   return (
-    <>
+    <Shell wake={wake}>
       <div className="flex items-start justify-between gap-4">
         <p className="m-0 text-secondary text-muted">
           Exercise {index + 1} of {ids.length}
@@ -283,7 +296,7 @@ function GymMode({
           Next <span aria-hidden="true">›</span>
         </Button>
       </nav>
-    </>
+    </Shell>
   );
 }
 

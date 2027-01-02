@@ -8,6 +8,7 @@ import { useCatalog } from "../data/use-catalog.ts";
 import { formatDuration, summarize, type LogSetInput, type Workouts } from "../data/workouts.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
 import { useWide } from "../lib/use-wide.ts";
+import { useSettled } from "../lib/use-settled.ts";
 import { ExerciseBlock, SetsHead } from "./exercise-block.tsx";
 import { ExerciseMenu } from "./exercise-menu.tsx";
 import { NoteSheet, NoteText, useExerciseNotes } from "./exercise-note.tsx";
@@ -35,19 +36,21 @@ import { useSession, useClock, useExerciseNames, type LoggerData } from "./worko
 // Logger
 // ---------------------------------------------------------------------------
 
+const LoadingWorkout = () => (
+  <Page title="Workout">
+    <p className="m-0" role="status">
+      Loading workout…
+    </p>
+  </Page>
+);
+
 export function WorkoutPage(props: WorkoutPageProps) {
   const { db, workouts } = useWorkouts(props);
   const navigate = useNavigate();
   const { data, load } = useSession(workouts);
 
   if (data.status === "loading") {
-    return (
-      <Page title="Workout">
-        <p className="m-0" role="status">
-          Loading workout…
-        </p>
-      </Page>
-    );
+    return <LoadingWorkout />;
   }
   if (data.status === "error") {
     return (
@@ -99,7 +102,7 @@ function Logger({
   const { session, sets, previous, targets } = data;
   const { run, error } = useAction();
   const catalog = useCatalog({ db, ...(baseUrl ? { baseUrl } : {}), ...(fetch ? { fetch } : {}) });
-  const { name, barbell, custom } = useExerciseNames(db, catalog);
+  const { name, barbell, custom, ready } = useExerciseNames(db, catalog);
   const t = useClock(now);
   const wide = useWide();
   const rest = useRest(session.id, t, now);
@@ -111,6 +114,7 @@ function Logger({
   /** The exercise that makes way for another. */
   const [swapping, setSwapping] = useState<string>();
   const [notes, setNotes] = useState(session.notes ?? "");
+  const settled = useSettled(ready && exerciseNotes.ready);
   const summary = summarize(session, sets);
   const empty = (session.exercise_ids ?? []).length === 0;
 
@@ -125,6 +129,8 @@ function Logger({
   /** A change to the workout, then a re-read. */
   const change = (action: () => Promise<unknown>) =>
     void run(() => action().then(reload), "That change wasn't saved. Try again.");
+
+  if (!settled) return <LoadingWorkout />;
 
   const time = formatDuration(t - Date.parse(session.started_at));
   const buttons = (

@@ -9,6 +9,7 @@ import {
   useParams,
 } from "@tanstack/react-router";
 import {
+  act,
   cleanup,
   configure,
   fireEvent,
@@ -733,6 +734,22 @@ describe("the laptop workout page", () => {
     await user.type(kg, "71");
     await plates("Plates each side: 15 + 15, makes 70 kg");
     globalThis.localStorage.clear();
+  });
+
+  it("logs a double tap on ✓ once", async () => {
+    db = openDb(`workouts-route-test-${n++}`);
+    await createWorkouts(db).start();
+    const { user } = await renderAt("/gym/workout", { fresh: false });
+    await addBench(user);
+    await user.type(screen.getByLabelText(`${BENCH} set 1 kg`), "60");
+    await user.type(screen.getByLabelText(`${BENCH} set 1 reps`), "8");
+    const tick = screen.getByRole("button", { name: `Log ${BENCH} set 1` });
+    act(() => {
+      tick.click();
+      tick.click();
+    });
+    await screen.findByRole("button", { name: "Edit set 1" });
+    expect(await db.workout_set.count()).toBe(1);
   });
 
   it("logs a held-down Enter once", async () => {

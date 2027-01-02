@@ -1,4 +1,4 @@
-import { useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
+import { useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { Button } from "../components/ui/button.tsx";
 import { Input, Label } from "../components/ui/input.tsx";
 import { Select } from "../components/ui/select.tsx";
@@ -89,6 +89,7 @@ export function ExerciseBlock({
   const [type, setType] = useState<SetType>(prefill.set_type);
   const [rpe, setRpe] = useState<number>();
   const [editing, setEditing] = useState<WorkoutSet | "draft">();
+  const saving = useRef(false);
   const labels = badges([...sets, { set_type: type, is_warmup: type === "W" }]);
   const nextLabel = labels.at(-1)!;
   const repsN = Number(reps);
@@ -97,12 +98,16 @@ export function ExerciseBlock({
     reps !== "" && Number.isInteger(repsN) && repsN > 0 && Number.isFinite(kgN) && kgN >= 0;
 
   async function submit() {
+    // A second tap while it saves would log the set twice.
+    if (saving.current) return;
+    saving.current = true;
     const saved = await onLog({
       weight_kg: kgN,
       reps: repsN,
       set_type: type,
       ...(rpe !== undefined ? { rpe } : {}),
     });
+    saving.current = false;
     if (!saved) return;
     // Prefill the next row from what's next last time (or this set).
     const done = { weight_kg: kgN, reps: repsN, set_type: type } as WorkoutSet;

@@ -14,10 +14,9 @@ const KEEP_TEXT: Record<KeepState, string> = {
     "This browser can't promise to keep what you've logged. Export a backup now and then.",
 };
 
-export function KeepDataCard() {
-  const { run, error, busy } = useAction();
+/** Whether the browser keeps the data; undefined until it has said so. */
+export function useKeepState() {
   const [state, setState] = useState<KeepState>();
-  const [refused, setRefused] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -32,6 +31,16 @@ export function KeepDataCard() {
       live = false;
     };
   }, []);
+  return [state, setState] as const;
+}
+
+export function KeepDataCard({
+  keep: [state, setState],
+}: {
+  keep: ReturnType<typeof useKeepState>;
+}) {
+  const { run, error, busy } = useAction();
+  const [refused, setRefused] = useState(false);
 
   const ask = () =>
     void run(async () => {

@@ -23,8 +23,9 @@ import { GYM_MODE_KEY } from "../lib/gym-mode.ts";
 import { PLATES_KEY } from "../lib/plates.ts";
 import { REST_KEY } from "../lib/rest.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
+import { useSettled } from "../lib/use-settled.ts";
 import { THEME_STORAGE_KEY } from "../theme/theme.ts";
-import { InstallCard, KeepDataCard } from "./device-cards.tsx";
+import { InstallCard, KeepDataCard, useKeepState } from "./device-cards.tsx";
 import { plural } from "./workout-common.tsx";
 import { SettingsTitle } from "./settings-title.tsx";
 
@@ -261,7 +262,9 @@ export function DataPage({
   onDeleted?: () => void;
 }) {
   const [catalog, setCatalog] = useState<CatalogState>({ status: "loading" });
-  const [pending, setPending] = useState(0);
+  const [pending, setPending] = useState<number>();
+  const keep = useKeepState();
+  const settled = useSettled(keep[0] !== undefined && pending !== undefined);
 
   useEffect(() => {
     let live = true;
@@ -281,14 +284,19 @@ export function DataPage({
     <section className="page" aria-labelledby="page-title">
       <SettingsTitle>Data on this device</SettingsTitle>
       <div className="flex max-w-xl flex-col gap-4">
-        <BackupCard db={db} now={now} onChange={countOutbox} />
-        <KeepDataCard />
-        <InstallCard />
-        <DeleteCard db={db} onDeleted={onDeleted} />
-        <CatalogCard state={catalog} />
-        <p className="m-0" data-testid="outbox-count">
-          Changes waiting to sync: {pending}
-        </p>
+        {settled && (
+          <>
+            <BackupCard db={db} now={now} onChange={countOutbox} />
+            <KeepDataCard keep={keep} />
+            <InstallCard />
+            <DeleteCard db={db} onDeleted={onDeleted} />
+            <p className="m-0" data-testid="outbox-count">
+              Changes waiting to sync: {pending ?? "–"}
+            </p>
+            {/* Last, as it grows when the library is there. */}
+            <CatalogCard state={catalog} />
+          </>
+        )}
       </div>
     </section>
   );
