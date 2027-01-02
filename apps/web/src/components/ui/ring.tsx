@@ -3,6 +3,8 @@ import { cn } from "../../lib/utils.ts";
 import { barParts } from "./bar.tsx";
 
 const RADIUS = 44;
+/** Slanted lines over the whole ring, 4 apart. */
+const STRIPES = Array.from({ length: 51 }, (_, i) => `M0 ${i * 4} ${i * 4} 0`).join("");
 
 /** An arc from `from` to `from + size`, both as fractions of the ring. */
 const arc = (from: number, size: number) => ({
@@ -41,22 +43,25 @@ export function Ring({
         fill="none"
         strokeWidth={9}
       >
-        <pattern id={hatch} width="4" height="4" patternUnits="userSpaceOnUse">
-          <path d="M0 4 4 0M-1 1 1-1M3 5 5 3" stroke="#8f8f89" strokeWidth="1.4" />
-        </pattern>
         <circle cx="50" cy="50" r={RADIUS} className="stroke-track" />
         {fill > 0 && (
           <circle cx="50" cy="50" r={RADIUS} className="stroke-signal" {...arc(0, fill)} />
         )}
         {over > 0 && (
-          <circle
-            data-testid="ring-over"
-            cx="50"
-            cy="50"
-            r={RADIUS}
-            stroke={`url(#${hatch})`}
-            {...arc(fill, over)}
-          />
+          <>
+            {/* Lines cut to the arc, not a <pattern>: WebKit draws those differently each time. */}
+            <mask id={hatch} maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+              <circle
+                data-testid="ring-over"
+                cx="50"
+                cy="50"
+                r={RADIUS}
+                stroke="#fff"
+                {...arc(fill, over)}
+              />
+            </mask>
+            <path d={STRIPES} stroke="#8f8f89" strokeWidth="1.4" mask={`url(#${hatch})`} />
+          </>
         )}
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
