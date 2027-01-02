@@ -49,12 +49,12 @@ Lighthouse 12+ dropped its PWA category, so "installable" and "opens offline" ar
 3. **Every API route gets a Worker test** in `crates/api/test/` covering success and main error cases (auth, validation, not-found).
 4. **Data pipeline outputs are tested**: schema validation + spot-checks of known foods/exercises.
 5. **Don't lower coverage thresholds** to make CI pass. Exclusions (e.g. thin CLI entry points) must be listed in config with a reason.
-6. **Web app** (from step 14): see "UI testing" below — every user-facing feature lands with its tests.
+6. **Web app**: see "UI testing" below — every user-facing feature lands with its tests.
 7. **Every PR goes through the same gates**, whoever opened it (Claude, the owner, Dependabot). The owner may merge without reading the code, so the tests are the review.
 
-## UI testing (added with the web app, step 14 / #20)
+## UI testing
 
-These become CI jobs and part of the required **CI passed** check as soon as `apps/web` exists:
+All of these are part of the required **CI passed** check:
 
 | Layer                  | Tool                                                                  | What it proves                                                                                                 |
 | ---------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
@@ -70,11 +70,11 @@ Rules for UI work:
 - Tests use stable `data-testid`/role selectors, seeded test data, and never hit real Google sign-in (a test-only auth bypass is enabled **only** in local/CI builds).
 - Flaky tests are fixed or quarantined with an issue, never silently retried forever.
 
-## Preview deploys (from deploy step, #42)
+## On a real phone
 
 What only a real phone can show is in [PHONE-CHECKLIST.md](PHONE-CHECKLIST.md).
 
-Every PR gets its own Cloudflare preview (web + Worker + throwaway D1). Playwright smoke tests run against the preview URL, and the link is posted on the PR so changes can be tried on a phone before merging.
+Not there yet (#42): a Cloudflare preview for every PR, to try a change on a phone before merging. Until then `pnpm test:site` checks the built site before and after it's published.
 
 ## Dependency updates
 
