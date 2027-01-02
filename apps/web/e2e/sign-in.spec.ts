@@ -49,6 +49,15 @@ const MEERA = {
   invited_at: "2027-01-02T08:00:00Z",
 };
 
+const NOTE = {
+  id: "n1",
+  name: "Meera",
+  text: "The plus button is hard to reach with one hand.",
+  page: "/food",
+  version: "939d45f",
+  created_at: Date.UTC(2027, 0, 2, 8) / 1000,
+};
+
 type Answer = [status: number, body: unknown];
 
 /** Stands in for Google and the API. Change `answers` to change what the API says. */
@@ -73,7 +82,7 @@ async function standIns(page: Page, sync = fakeSyncServer()) {
       const answer = sync.answer(route.request().postDataJSON() as SyncRequest);
       return route.fulfill({ json: answer });
     }
-    bodies[path] = route.request().postDataJSON();
+    if (route.request().method() !== "GET") bodies[path] = route.request().postDataJSON();
     const [status, json] = answers[`${route.request().method()} ${path}`] ?? answers[path]!;
     return route.fulfill({ status, json });
   });
@@ -319,6 +328,36 @@ test.describe("with stand-ins", () => {
         await page.getByRole("button", { name: "Remove Meera" }).click();
         await expect(page.getByRole("dialog")).toBeVisible();
         await check("invite-remove");
+      });
+
+      test("sending feedback is accessible and looks right", async ({ page }) => {
+        const { answers, bodies } = await standIns(page);
+        answers["refresh"] = [200, { ...SIGNED_IN, can_invite: true }];
+        answers["GET /api/feedback"] = [200, { notes: [NOTE] }];
+        answers["POST /api/feedback"] = [200, {}];
+        await page.addInitScript(
+          (user) => localStorage.setItem("gritleaf-user", user),
+          JSON.stringify({ ...ASHA, canInvite: true }),
+        );
+        await page.goto("/gym/exercises/new");
+        await mainNav(page).getByRole("link", { name: "You" }).click();
+        await page.getByRole("link", { name: "Send feedback" }).click();
+        await expect(page.getByText(NOTE.text)).toBeVisible();
+        const box = page.getByLabel("What's wrong, or what would you like?");
+        await box.fill("The rest timer is too quiet.");
+        // No blinking cursor in the picture.
+        await page.getByRole("heading", { level: 1 }).click();
+        await expectNoSeriousA11yViolations(page);
+        if (visual) {
+          await page.evaluate(() => document.fonts.ready);
+          await expect.soft(page).toHaveScreenshot(`feedback-${scheme}.png`);
+        }
+        await page.getByRole("button", { name: "Send" }).click();
+        await expect(page.getByText("Sent. Thank you!")).toBeVisible();
+        expect(bodies["/api/feedback"]).toMatchObject({
+          text: "The rest timer is too quiet.",
+          page: "/gym/exercises/new",
+        });
       });
     });
   }

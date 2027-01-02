@@ -131,6 +131,15 @@ free plan has a limit for each request.
 To add a field: the app's `db.ts`, a new migration, the table in `store.rs`, and the sample row in
 `crates/core/fixtures/rows.json`. Tests fail until all four agree.
 
+## Feedback
+
+You → Send feedback saves a note (`POST /api/feedback`) with the app's version and the kind of page, like
+`/gym/workouts/$sessionId` (#164). The people in `ALLOWED_EMAILS` read and remove notes on the same page of
+the app. `src/feedback.rs` has the routes; the rules are in `crates/core/src/feedback.rs`.
+
+- The app makes the note's id, so one that's sent again after a lost answer is saved once.
+- One person can send 10 an hour. Notes go with the account.
+
 ## Free-plan limits
 
 Measured on 25 December 2026 (Apple silicon, `wrangler dev`, 100 to 1,000 requests each):

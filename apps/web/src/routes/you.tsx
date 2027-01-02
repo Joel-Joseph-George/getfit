@@ -16,6 +16,7 @@ const SETTINGS = [
   { to: "/reminders", label: "Reminders" },
   { to: "/apple-health", label: "Apple Health" },
   { to: "/data", label: "Data on this device" },
+  { to: "/feedback", label: "Send feedback" },
   { to: "/privacy", label: "Privacy" },
 ] as const;
 

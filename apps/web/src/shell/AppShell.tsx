@@ -1,8 +1,9 @@
 import { Fragment, useEffect } from "react";
-import { Link, Outlet, useLocation } from "@tanstack/react-router";
+import { Link, Outlet, useLocation, useMatches } from "@tanstack/react-router";
 import { Button } from "../components/ui/button.tsx";
 import { useSlowDb } from "../data/db-slow.ts";
 import { useUpdateOnNewPage } from "../lib/app-update.ts";
+import { rememberPage } from "../lib/last-page.ts";
 import lockupUrl from "./gritleaf-lockup-horizontal-reversed.svg";
 import symbolUrl from "./gritleaf-symbol-small.svg";
 import { NavIcon } from "./nav-icon.tsx";
@@ -62,6 +63,8 @@ function NewsNotice() {
 export function AppShell() {
   const path = useLocation({ select: (location) => location.pathname });
   useUpdateOnNewPage(path);
+  const page = useMatches({ select: (matches) => matches.at(-1)?.fullPath });
+  useEffect(() => rememberPage(page), [page]);
   const { version, newsSeen } = useSync();
   useEffect(newsSeen, [path, newsSeen]);
   // The router marks the page itself and what's under its address.

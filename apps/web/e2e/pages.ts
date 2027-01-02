@@ -27,6 +27,7 @@ export const PAGES = [
   "/data",
   "/reminders",
   "/apple-health",
+  "/feedback",
   "/privacy",
   "/invite",
   "/friends",

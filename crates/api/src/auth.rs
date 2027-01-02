@@ -20,9 +20,9 @@ use getfit_core::{
 };
 use serde::Deserialize;
 use serde_json::json;
-use worker::{Date, Env, Error, Request, Response, js_sys};
+use worker::{D1Database, Date, Env, Error, Request, Response, js_sys};
 
-use crate::{db, error::ApiError, google_keys};
+use crate::{body, db, error::ApiError, google_keys};
 
 type Answer = Result<Response, ApiError>;
 
@@ -53,11 +53,7 @@ pub async fn nonce(req: &Request, env: &Env) -> Answer {
 
 pub async fn google(req: &mut Request, env: &Env) -> Answer {
     guard(req, env).await?;
-    let text = req.text().await?;
-    if text.len() > MAX_BODY {
-        return Err(ApiError::BadRequest);
-    }
-    let body: GoogleBody = serde_json::from_str(&text).map_err(|_| ApiError::BadRequest)?;
+    let body: GoogleBody = body::read(req, MAX_BODY).await?;
     let token = IdToken::parse(&body.credential).ok_or(ApiError::SignInFailed("not a token"))?;
     let secret = cookie(req, NONCE_COOKIE)?.ok_or(ApiError::SignInFailed("no nonce cookie"))?;
     if !google_keys::is_signed_by_google(env, &token).await? {
@@ -233,8 +229,34 @@ fn who(person: &Row) -> serde_json::Value {
     json!({"id": person.get("id"), "email": person.get("email"), "name": person.get("name")})
 }
 
+/// Who is signed in, if their account is still there: an access token outlives a deleted
+/// account by a few minutes. For a route that saves something without `/api/sync`.
+pub async fn signed_in_person(
+    req: &Request,
+    env: &Env,
+    database: &D1Database,
+) -> Result<(UserId, Row), ApiError> {
+    let user = signed_in_user(req, env)?;
+    let rows = db::run(database, &session::read_person(user.as_str())).await?;
+    let person = rows.into_iter().next().ok_or(ApiError::SignedOut)?;
+    Ok((user, person))
+}
+
+/// Who is signed in, for a route that's only for the people who run Gritleaf.
+pub async fn signed_in_host(
+    req: &Request,
+    env: &Env,
+    database: &D1Database,
+) -> Result<UserId, ApiError> {
+    let (user, person) = signed_in_person(req, env, database).await?;
+    if !is_host(env, &person) {
+        return Err(ApiError::NotAllowed);
+    }
+    Ok(user)
+}
+
 /// Is this person in the `ALLOWED_EMAILS` setting? They run Gritleaf, and can invite others.
-pub fn is_host(env: &Env, person: &Row) -> bool {
+fn is_host(env: &Env, person: &Row) -> bool {
     let email = person.get("email").and_then(|email| email.as_str());
     email.is_some_and(|email| is_invited(&invite_list(env), email))
 }
