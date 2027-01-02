@@ -191,7 +191,7 @@ export function ExerciseBlock({
             value={kg}
             onChange={(e) => setKg(e.target.value)}
             onKeyDown={logOnEnter}
-            className={cn(NUM_INPUT, "min-w-13")}
+            className={cn(NUM_INPUT, "max-[375px]:min-w-13")}
           />
         </td>
         <td className={CELL}>

@@ -391,24 +391,26 @@ function SetEntry({
 
   return (
     <>
-      {suggestion && (
-        <SuggestionLine
-          suggestion={suggestion}
-          onUse={
-            draft.set_type === "W"
-              ? undefined
-              : () => {
-                  setKg(suggestion.weight_kg);
-                  setReps(suggestion.reps);
-                }
-          }
-        />
-      )}
-      <div className="-my-2 flex min-h-tap items-center justify-between gap-3">
-        <p className="m-0 text-secondary text-muted">
-          Set type: <strong className="text-text">{SET_TYPE_NAMES[draft.set_type]}</strong>
-        </p>
-        {restButton}
+      <div className="-mb-1 flex flex-col gap-3 short:mb-0">
+        {suggestion && (
+          <SuggestionLine
+            suggestion={suggestion}
+            onUse={
+              draft.set_type === "W"
+                ? undefined
+                : () => {
+                    setKg(suggestion.weight_kg);
+                    setReps(suggestion.reps);
+                  }
+            }
+          />
+        )}
+        <div className="-my-2 flex min-h-tap items-center justify-between gap-3">
+          <p className="m-0 text-secondary text-muted">
+            Set type: <strong className="text-text">{SET_TYPE_NAMES[draft.set_type]}</strong>
+          </p>
+          {restButton}
+        </div>
       </div>
       {/* Always in reach of the thumb, however long the page gets. The numbers stay with DONE,
           so it never covers what it's about to log. */}
