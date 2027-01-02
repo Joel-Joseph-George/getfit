@@ -100,16 +100,14 @@ export function GymModePage(props: WorkoutPageProps & { wakeLock?: WakeLockState
         <h1 id="page-title" className="page-title">
           Gym mode
         </h1>
-        <>
-          {data.status === "error" ? (
-            <ErrorText>{WORKOUT_NOT_LOADED}</ErrorText>
-          ) : (
-            <NoWorkout workouts={workouts} onStarted={load} size="lg" />
-          )}
-          <Link to="/gym" className={cn(LINK, "inline-flex min-h-tap items-center self-start")}>
-            Back to Gym
-          </Link>
-        </>
+        {data.status === "error" ? (
+          <ErrorText>{WORKOUT_NOT_LOADED}</ErrorText>
+        ) : (
+          <NoWorkout workouts={workouts} onStarted={load} size="lg" />
+        )}
+        <Link to="/gym" className={cn(LINK, "inline-flex min-h-tap items-center self-start")}>
+          Back to Gym
+        </Link>
       </Shell>
     );
   }
