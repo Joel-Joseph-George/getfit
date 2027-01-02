@@ -114,6 +114,30 @@ describe("CatalogSearch", () => {
     expect(s.search("creme brulee")[0]?.id).toBe("food:usda:2");
   });
 
+  it("finds a dish by how it sounds, or by its name in the other language", () => {
+    const s = index();
+    for (const typed of ["pootu", "putt", "puttum"])
+      expect(s.search(typed)[0]?.id, typed).toBe("food:test:puttu");
+    for (const typed of ["meencurry", "meenkari", "fish kari", "min curry"])
+      expect(s.search(typed)[0]?.id, typed).toBe("food:kerala:meen-curry");
+  });
+
+  it("shows both dishes when two are typed together", () => {
+    const ids = index()
+      .search("puttum meencurry")
+      .map((h) => h.id);
+    expect(ids).toContain("food:test:puttu");
+    expect(ids).toContain("food:kerala:meen-curry");
+  });
+
+  it("lists a food once, and keeps what was typed first", () => {
+    const ids = index()
+      .search("fish curry")
+      .map((h) => h.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(index().search("rice puttu")[0]?.id).toBe("food:ifct:1");
+  });
+
   it("filters by kind and limits results", () => {
     const s = index();
     expect(s.search("bench", { kind: "food" })).toEqual([]);
