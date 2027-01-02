@@ -145,10 +145,10 @@ pub fn save_person(person: &Person, new_id: &str, created_at: &str) -> Statement
     )
 }
 
-/// A row with `id`, `email` and `name`.
+/// A row with `id`, `email`, `name`, and `invited_at` if they joined with a link.
 pub fn read_person(user_id: &str) -> Statement {
     statement(
-        "SELECT id, email, name FROM user WHERE id = ?1",
+        "SELECT id, email, name, invited_at FROM user WHERE id = ?1",
         vec![user_id.into()],
     )
 }

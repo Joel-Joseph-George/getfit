@@ -184,6 +184,18 @@ const accountRoute = createRoute({
   component: lazyRouteComponent(() => import("./routes/account.tsx"), "AccountPage"),
 });
 
+// Invite links (#43): making one, linked from You, and where one opens.
+const inviteRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/invite",
+  component: lazyRouteComponent(() => import("./routes/invite.tsx"), "InvitePage"),
+});
+const joinRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/join",
+  component: lazyRouteComponent(() => import("./routes/join.tsx"), "JoinPage"),
+});
+
 // Reminders to log (#48): linked from You, loaded on demand (Dexie).
 const remindersRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -248,6 +260,8 @@ const routeTree = rootRoute.addChildren([
   designRoute,
   dataRoute,
   accountRoute,
+  inviteRoute,
+  joinRoute,
   remindersRoute,
   appleHealthRoute,
   privacyRoute,

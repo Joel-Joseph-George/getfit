@@ -132,6 +132,12 @@ export function YouPage({ db = getDb() }: { db?: GritleafDB }) {
             </span>
             <Chevron className="size-5 text-muted" />
           </Link>
+          {user?.canInvite && (
+            <Link to="/invite" className={`${ROW} border-t border-line`}>
+              Invite friends
+              <Chevron className="size-5 text-muted" />
+            </Link>
+          )}
           <div className="border-t border-line px-3.5 py-3">
             <ThemeSwitcher />
           </div>

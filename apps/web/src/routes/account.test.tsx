@@ -123,6 +123,7 @@ describe("AccountPage", () => {
 
   it.each([
     ["not_invited", "isn't invited"],
+    ["invite_over", "Ask your friend for a new one"],
     ["unconfirmed_email", "Use a Gmail"],
     ["too_many_requests", "Wait a minute"],
     ["sign_in_failed", "Signing in didn't work."],

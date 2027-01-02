@@ -14,6 +14,7 @@ import {
 import { SHARED_PATH, templateLink } from "../data/share-template.ts";
 import { useCatalog } from "../data/use-catalog.ts";
 import { createWorkouts } from "../data/workouts.ts";
+import { shareLink } from "../lib/share-link.ts";
 import { ErrorText, useAction } from "../lib/use-action.tsx";
 import { AddExerciseSheet } from "./exercise-picker.tsx";
 import { BACK_LINK, H2, Page, type WorkoutPageProps } from "./workout-common.tsx";
@@ -141,15 +142,7 @@ function TemplateForm({
     const problem = templateProblem(input);
     if (problem) return setError(problem);
     void run(async () => {
-      const url = templateLink(input, custom);
-      if (!navigator.share) {
-        await navigator.clipboard.writeText(url);
-        return setCopied(true);
-      }
-      await navigator.share({ title: name.trim(), url }).catch((cause: unknown) => {
-        // Closing the phone's share sheet isn't a failure.
-        if (!(cause instanceof DOMException && cause.name === "AbortError")) throw cause;
-      });
+      setCopied(await shareLink(name.trim(), templateLink(input, custom)));
     }, "The template wasn't shared. Try again, or remove any exercise you deleted.");
   }
 

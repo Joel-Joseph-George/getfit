@@ -10,6 +10,8 @@ export interface User {
   id: string;
   name: string;
   email: string;
+  /** They run Gritleaf, so they can invite friends. */
+  canInvite?: true;
 }
 
 export function isUser(value: unknown): value is User {
@@ -87,7 +89,8 @@ export function createSession({
     if (typeof token !== "string" || typeof seconds !== "number" || !isUser(who))
       throw new Error("The server's answer isn't one this version knows");
     access = { token, until: now() + seconds * 1000 - SPARE_MS };
-    setUser({ id: who.id, name: who.name, email: who.email });
+    const canInvite = answer.can_invite === true ? { canInvite: true as const } : {};
+    setUser({ id: who.id, name: who.name, email: who.email, ...canInvite });
     return token;
   }
 
@@ -135,9 +138,9 @@ export function createSession({
       return starting;
     },
 
-    /** Signs in with the token that Google's button gave. */
-    async signIn(credential: string): Promise<void> {
-      accept(await inTurn(() => post("google", { credential })));
+    /** Signs in with the token that Google's button gave, and the code of an invite link. */
+    async signIn(credential: string, invite?: string): Promise<void> {
+      accept(await inTurn(() => post("google", { credential, invite })));
     },
 
     /** Needs the server: only it can end the session and remove the cookie. */

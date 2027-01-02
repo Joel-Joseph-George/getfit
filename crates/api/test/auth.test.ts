@@ -17,7 +17,12 @@ describe("signing in", () => {
     const { status, body, set } = await signIn(b);
     expect(status).toBe(200);
     const user = { id: expect.any(String) as string, email: "asha@gmail.com", name: "Asha" };
-    expect(body).toEqual({ access_token: expect.any(String) as string, expires_in: 900, user });
+    expect(body).toEqual({
+      access_token: expect.any(String) as string,
+      expires_in: 900,
+      user,
+      can_invite: true,
+    });
     expect(await me(body.access_token)).toEqual({ status: 200, body: body.user });
 
     // The script on the page never sees the refresh token.

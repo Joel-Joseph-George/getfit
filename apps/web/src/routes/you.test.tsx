@@ -1,5 +1,7 @@
 import { cleanup, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AuthProvider } from "../auth/auth.tsx";
+import { USER_KEY } from "../auth/session.ts";
 import { createBody } from "../data/body.ts";
 import { openDb, type GritleafDB, type Profile } from "../data/db.ts";
 import { createRepo } from "../data/repo.ts";
@@ -61,6 +63,29 @@ describe("YouPage", () => {
     await addProfile({ units: "imperial", target_weight_kg: 70 });
     await show();
     expect(await screen.findByText("goal 154.3 lb")).toBeVisible();
+  });
+
+  it("offers inviting friends only to those who can", async () => {
+    vi.spyOn(navigator, "onLine", "get").mockReturnValue(false); // No check with the server.
+    for (const canInvite of [true, undefined]) {
+      localStorage.setItem(
+        USER_KEY,
+        JSON.stringify({ id: "u1", name: "Asha", email: "asha@gmail.com", canInvite }),
+      );
+      await renderPage(() => (
+        <ThemeProvider>
+          <AuthProvider>
+            <YouPage db={db} />
+          </AuthProvider>
+        </ThemeProvider>
+      ));
+      expect(await screen.findByText("Signed in as Asha")).toBeVisible();
+      expect(screen.queryAllByRole("link", { name: "Invite friends" })).toHaveLength(
+        canInvite ? 1 : 0,
+      );
+      cleanup();
+    }
+    localStorage.clear();
   });
 
   it("says when the targets can't be read, and still has the settings", async () => {

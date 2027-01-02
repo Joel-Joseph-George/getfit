@@ -216,10 +216,10 @@ pub fn read_key(user: &UserId) -> Statement {
     )
 }
 
-/// Whose key it is: a row with `id` and `email`.
+/// Whose key it is: a row with `id`, `email` and `invited_at`.
 pub fn owner(key: &HealthKey) -> Statement {
     statement(
-        "SELECT user.id, user.email FROM health_key JOIN user ON user.id = health_key.user_id \
+        "SELECT user.id, user.email, user.invited_at FROM health_key JOIN user ON user.id = health_key.user_id \
          WHERE key_hash = ?1",
         vec![key.hash().into()],
     )

@@ -16,12 +16,14 @@ import { SettingsTitle } from "./settings-title.tsx";
 /** Account (#35): sign in with Google, see who is signed in, sign out. */
 
 const PROBLEMS: Record<string, string> = {
-  not_invited: "This Google account isn't invited. Ask the friend who runs Gritleaf to add it.",
+  not_invited:
+    "This Google account isn't invited. Ask the friend who runs Gritleaf for an invite link.",
+  invite_over: "This invite link doesn't work any more. Ask your friend for a new one.",
   unconfirmed_email: "Use a Gmail or Google Workspace account.",
   too_many_requests: "Too many tries. Wait a minute, then try again.",
 };
 
-function SignInCard({ session }: { session: Session }) {
+export function SignInCard({ session, invite }: { session: Session; invite?: string }) {
   const online = useOnlineStatus();
   const place = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<string>();
@@ -36,7 +38,7 @@ function SignInCard({ session }: { session: Session }) {
       setError(undefined);
       setState("signing-in");
       // On success this card goes away.
-      session.signIn(credential).catch((cause: unknown) => {
+      session.signIn(credential, invite).catch((cause: unknown) => {
         if (!live) return;
         const problem = cause instanceof AuthError ? PROBLEMS[cause.code] : undefined;
         if (!problem) console.error("Signing in failed", cause);
@@ -56,7 +58,7 @@ function SignInCard({ session }: { session: Session }) {
     return () => {
       live = false;
     };
-  }, [session, online, attempt]);
+  }, [session, invite, online, attempt]);
 
   const retry = () => {
     setState("loading");

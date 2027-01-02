@@ -5,6 +5,7 @@
 
 pub mod google;
 pub mod health;
+pub mod invite;
 pub mod push;
 pub mod recipe;
 pub mod session;
